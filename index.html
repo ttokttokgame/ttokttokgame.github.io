@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑게임</title>
+<meta property="og:title" content="똑똑게임 — 한 판 하면 머리가 똑똑">
+<meta property="og:description" content="설치 없이 바로 하는 두뇌·상식 미니게임 모음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 다정한 동네 오락실, 누구나 한 판
+   IDEA: 문을 "똑똑" 두드리면 열리는 놀이방 — 게임 카드들이 문 너머 선반에 놓여 있음
+   PICTURE: 노란 바탕 위 큰 말풍선 "똑똑!"과 게임기 그림, 그 아래 오늘의 문제
+   COLOUR and TYPE: 해바라기 노랑 바탕, 남색 글씨, 코랄 포인트 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 위 로고줄 → 노란 첫 화면(제목+그림) → 오늘의 문제 → 게임 카드 → 광고 자리 → 바닥글 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14161f);--ink:light-dark(#1d2340,#f1f2f7);--sub:light-dark(#5b6280,#a8adc4);--card:light-dark(#ffffff,#1e2130);--line:light-dark(#efe4cc,#2d3145);--sun:#ffd43b;--sun2:#ffc107;--acc:#ff6b57;--ok:#2fb67c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1080px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);background:var(--sun);color:#1d2340}
+.logo{display:flex;align-items:center;gap:8px;font:400 26px/1 "Jua",sans-serif;text-decoration:none}
+.logo svg{width:34px;height:34px}
+nav .links{display:flex;gap:6px;flex-wrap:wrap}
+nav .links a{font-weight:700;font-size:15px;text-decoration:none;padding:8px 12px;border-radius:99px}
+nav .links a:hover{background:rgba(29,35,64,.08)}
+.hero{background:var(--sun);color:#1d2340;padding-top:8px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+h1{font:400 clamp(38px,6vw,56px)/1.05 "Jua",sans-serif;margin:0 0 14px;text-wrap:balance}
+.hero p{font-size:17px;margin:0 0 20px;max-width:30em}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:16px;background:#1d2340;color:#fff;font:400 21px "Jua",sans-serif;text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chips span{font-size:14px;font-weight:700;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.55)}
+.art{position:relative;aspect-ratio:1/0.86}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+h2{font:400 clamp(28px,4vw,38px)/1.1 "Jua",sans-serif;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 20px}
+/* 오늘의 문제 */
+.daily{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+.daily .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.daily .meta span{font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;background:light-dark(#fff3c4,#2c2a1c)}
+.q{font:400 clamp(22px,3vw,28px)/1.3 "Jua",sans-serif;margin:0 0 14px;min-height:2.6em}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox button{min-height:64px;border:0;border-radius:18px;font:400 34px "Jua",sans-serif;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ox button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ox .o{background:#3b82f6}.ox .x{background:var(--acc)}
+.ox button:disabled{opacity:.45;cursor:default;transform:none}
+.fb{min-height:48px;margin-top:12px;font-weight:700}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--acc)}
+.dots{display:flex;gap:6px;margin-bottom:10px}
+.dots i{width:28px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--sun2)}.dots i.g{background:var(--ok)}.dots i.b{background:var(--acc)}
+.done{text-align:center}
+.done .big{font:400 46px/1 "Jua",sans-serif;margin:6px 0}
+.btn2{min-height:48px;padding:0 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.kakao{background:#fee500;border-color:#fee500;color:#191919}
+/* 게임 카드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.thumb{aspect-ratio:16/10;display:block}
+.game .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.game h3{font:400 23px/1.15 "Jua",sans-serif;margin:0}
+.game p{margin:0;color:var(--sub);font-size:15px}
+.game .tag{margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;color:var(--acc)}
+.game.soon{opacity:.6;pointer-events:none}
+.game.soon .tag{color:var(--sub)}
+/* 광고 자리 */
+.ad{border:2px dashed var(--line);border-radius:18px;min-height:120px;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:14px;padding:16px}
+.ad b{display:block;color:var(--ink);font-size:15px}
+.disc{font-size:13px;color:var(--sub);margin:8px 0 0}
+footer{border-top:2px solid var(--line);font-size:14px;color:var(--sub)}
+footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2340;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:720px){.hero .in,.daily{grid-template-columns:1fr}.art{max-width:420px;width:100%;margin:0 auto}nav .links{display:none}}
+@media(prefers-reduced-motion:reduce){.game{transition:none}#bub{animation:none!important}}
+@keyframes knock{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#top" aria-label="똑똑게임 처음으로">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1d2340"/><path d="M13 14h14v6a7 7 0 0 1-14 0z" fill="#ffd43b"/><rect x="16" y="27" width="8" height="4" rx="1.5" fill="#ffd43b"/><circle cx="17" cy="17" r="1.6" fill="#1d2340"/><circle cx="23" cy="17" r="1.6" fill="#1d2340"/></svg>
+    똑똑게임
+  </a>
+  <div class="links"><a href="#daily">오늘의 문제</a><a href="#games">게임 모음</a></div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="in">
+    <div>
+      <h1>한 판 하면<br>머리가 똑똑</h1>
+      <p>설치도, 가입도 없이 바로 하는 두뇌·상식 미니게임 모음이에요. 쉬는 시간 5분이면 충분해요.</p>
+      <a class="cta" href="#games">게임 고르기 →</a>
+      <div class="chips"><span>무료</span><span>가입 없음</span><span>폰에서 바로</span></div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 380" role="img" aria-label="똑똑 말풍선과 게임기 그림">
+        <ellipse cx="220" cy="350" rx="170" ry="18" fill="rgba(29,35,64,.15)"/>
+        <rect x="90" y="110" width="260" height="230" rx="34" fill="#1d2340"/>
+        <rect x="90" y="110" width="260" height="22" rx="11" fill="#2d3560"/>
+        <rect x="118" y="140" width="204" height="120" rx="14" fill="#fffaf0"/>
+        <g id="blocks">
+          <rect x="138" y="158" width="38" height="16" rx="5" fill="#ff6b57"/><rect x="182" y="158" width="38" height="16" rx="5" fill="#ffa94d"/><rect x="226" y="158" width="38" height="16" rx="5" fill="#3b82f6"/><rect x="270" y="158" width="38" height="16" rx="5" fill="#2fb67c"/>
+          <rect x="160" y="180" width="38" height="16" rx="5" fill="#b197fc"/><rect x="204" y="180" width="38" height="16" rx="5" fill="#ffd43b"/><rect x="248" y="180" width="38" height="16" rx="5" fill="#ff6b57"/>
+        </g>
+        <circle cx="236" cy="222" r="8" fill="#ffc107"/>
+        <rect x="196" y="244" width="56" height="8" rx="4" fill="#1d2340"/>
+        <rect x="140" y="282" width="16" height="44" rx="5" fill="#ffd43b"/><rect x="126" y="296" width="44" height="16" rx="5" fill="#ffd43b"/>
+        <circle cx="282" cy="296" r="14" fill="#ff6b57"/><circle cx="312" cy="312" r="14" fill="#3b82f6"/>
+        <g id="bub" style="transform-origin:330px 100px;animation:knock 2.4s ease-in-out infinite">
+          <path d="M250 22h160a24 24 0 0 1 24 24v52a24 24 0 0 1-24 24h-92l-30 26 6-26h-44a24 24 0 0 1-24-24V46a24 24 0 0 1 24-24z" fill="#fff" stroke="#1d2340" stroke-width="4"/>
+          <text x="330" y="86" text-anchor="middle" font-family="Jua, sans-serif" font-size="44" fill="#1d2340">똑똑!</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="daily">
+  <div class="in">
+    <div class="daily">
+      <div>
+        <h2>오늘의 문제</h2>
+        <p class="lead" style="margin:0">매일 새로 바뀌는 O·X 3문제. 하루 한 번, 다 맞히면 연속 기록이 쌓여요.</p>
+        <div class="meta"><span id="today"></span><span id="streak">연속 0일</span></div>
+      </div>
+      <div id="quiz"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="games" style="padding-top:0">
+  <div class="in">
+    <h2>게임 모음</h2>
+    <p class="lead">눌러서 바로 시작해요. 새 게임은 계속 늘어나요.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="in">
+    <div class="ad" id="ad"><div><b>광고 자리</b>쿠팡 파트너스 다이나믹 배너가 들어갈 곳이에요</div></div>
+    <p class="disc">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in"><span>© 2026 똑똑게임 · 개발 김성훈</span><span>모든 게임은 무료로 즐길 수 있어요</span></div>
+</footer>
+<div id="toast"></div>
+
+<script>
+{
+const GAMES = [
+  { t:'구슬 블록', d:'떨어지는 구슬을 가로로 꽉 채워 지워요.', tag:'퍼즐 · 1~3분', url:'marble.html', art:'marble' },
+  { t:'생활 상식 벽돌깨기', d:'벽돌을 깰 때마다 재미있는 상식이 튀어나와요.', tag:'상식 · 5단계', url:'quiz.html', art:'brick' },
+  { t:'안개 벽돌깨기', d:'흐린 화면에서 해를 받아 안개를 걷어요.', tag:'아케이드 · 무한 단계', url:'fog.html', art:'fog' },
+  { t:'구구단 게임', d:'떨어지는 답을 골라 구구단을 익혀요.', tag:'준비 중', soon:true, art:'num' },
+  { t:'영어 단어 게임', d:'그림과 단어를 짝지어요.', tag:'준비 중', soon:true, art:'abc' },
+];
+const OX = [
+  ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
+  ['박쥐는 새의 한 종류다.', false, '박쥐는 날 수 있는 포유류예요.'],
+  ['태양계에서 가장 큰 행성은 토성이다.', false, '가장 큰 행성은 목성이에요.'],
+  ['물은 0℃에서 얼기 시작한다.', true, '맞아요, 물의 어는점은 0℃예요.'],
+  ['낙타의 혹에는 물이 들어 있다.', false, '혹에는 물이 아니라 지방이 들어 있어요.'],
+  ['빛은 소리보다 빠르다.', true, '그래서 번개가 천둥보다 먼저 보여요.'],
+  ['기린의 목뼈는 사람보다 많다.', false, '기린도 사람처럼 목뼈가 7개예요.'],
+  ['어른의 이는 사랑니까지 32개다.', true, '사랑니 4개를 포함해 32개예요.'],
+  ['달은 스스로 빛을 낸다.', false, '달은 햇빛을 반사해서 빛나 보여요.'],
+  ['공기 중에 가장 많은 기체는 산소다.', false, '가장 많은 건 질소(약 78%)예요.'],
+  ['지구 표면의 약 70%는 바다다.', true, '맞아요, 약 70%가 바다예요.'],
+  ['펭귄은 하늘을 날 수 있다.', false, '펭귄은 날지 못하지만 헤엄을 아주 잘 쳐요.'],
+  ['피부는 우리 몸에서 가장 큰 기관이다.', true, '피부가 가장 큰 기관이에요.'],
+  ['수성은 태양에 가장 가까운 행성이다.', true, '맞아요, 수성이 가장 가까워요.'],
+  ['자석은 같은 극끼리 서로 당긴다.', false, '같은 극끼리는 밀어내요.'],
+  ['대왕고래는 지구에서 가장 큰 동물이다.', true, '대왕고래가 가장 커요.'],
+  ['7 × 8 = 54 이다.', false, '7 × 8 = 56이에요.'],
+  ['9 × 9 = 81 이다.', true, '맞아요, 81이에요.'],
+  ['거미는 곤충이다.', false, '거미는 다리가 8개인 거미류예요. 곤충은 다리가 6개예요.'],
+  ['높은 산에서는 물이 100℃보다 낮은 온도에서 끓는다.', true, '기압이 낮아서 더 낮은 온도에서 끓어요.'],
+  ['한글은 세종대왕 때 만들어졌다.', true, '세종대왕이 훈민정음을 만들었어요.'],
+  ['우리나라의 국화는 무궁화다.', true, '맞아요, 무궁화예요.'],
+  ['치타는 땅에서 가장 빠른 동물이다.', true, '시속 100km 넘게 달려요.'],
+  ['얼음은 물에 가라앉는다.', false, '물이 얼면 부피가 커져서 물에 떠요.'],
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ttok-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('ttok-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
+
+/* 게임 카드 그림 */
+function art(k) {
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', abc:'#e8f4ff' }[k];
+  let g = '';
+  if (k === 'marble') {
+    const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
+    for (let i = 0; i < 6; i++) g += `<circle cx="${70 + i * 34}" cy="128" r="14" fill="${cs[i]}"/><circle cx="${65 + i * 34}" cy="123" r="4" fill="#fff" opacity=".8"/>`;
+    g += `<circle cx="150" cy="70" r="14" fill="#a9dcff"/><circle cx="184" cy="70" r="14" fill="#a9dcff"/><circle cx="184" cy="40" r="14" fill="#a9dcff"/>`;
+  } else if (k === 'brick') {
+    const cs = ['#FF6B6B','#FFA94D','#FFD43B','#69DB7C'];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g += `<rect x="${44 + c * 60}" y="${30 + r * 26}" width="52" height="18" rx="5" fill="${cs[(r + c) % 4]}"/>`;
+    g += `<circle cx="160" cy="110" r="8" fill="#FFC531"/><rect x="128" y="140" width="64" height="9" rx="4" fill="#F2EFE8"/>`;
+  } else if (k === 'fog') {
+    g += `<g filter="url(#bl)">` + [0,1,2,3,4].map(c => `<rect x="${50 + c * 46}" y="34" width="40" height="16" rx="4" fill="${['#ff6f59','#ffb547','#7ee0c8','#5aa9e6','#a78bfa'][c]}"/>`).join('') + `</g>`;
+    g += `<circle cx="210" cy="104" r="16" fill="#ffd23f"/>` + [0,1,2,3,4,5,6,7].map(i => { const a = i * Math.PI / 4; return `<line x1="${210 + Math.cos(a) * 22}" y1="${104 + Math.sin(a) * 22}" x2="${210 + Math.cos(a) * 30}" y2="${104 + Math.sin(a) * 30}" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>`; }).join('');
+    g += `<rect x="112" y="142" width="64" height="9" rx="4" fill="#f4fafb"/>`;
+  } else if (k === 'num') {
+    g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">7×8</text>`;
+  } else {
+    g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">ABC</text>`;
+  }
+  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
+}
+$('grid').innerHTML = GAMES.map(g => g.soon
+  ? `<div class="game soon">${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
+  : `<a class="game" href="${esc(g.url)}" >${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
+).join('');
+
+/* 오늘의 문제 */
+const now = new Date();
+const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+$('today').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+const dayNum = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 864e5);
+const picks = [0, 1, 2].map(i => OX[(dayNum * 7 + i * 5) % OX.length]);
+let st = store.get('day', null);
+if (!st || st.key !== key) st = { key, i: 0, res: [] };
+let streak = store.get('streak', { n: 0, last: '' });
+$('streak').textContent = `연속 ${streak.n}일`;
+
+function dots() { return `<div class="dots">${[0,1,2].map(i => `<i class="${st.res[i] === true ? 'g' : st.res[i] === false ? 'b' : i === st.i ? 'on' : ''}"></i>`).join('')}</div>`; }
+function renderQ() {
+  if (st.i >= 3) return renderDone();
+  const [q] = picks[st.i];
+  $('quiz').innerHTML = `${dots()}<p class="q">${esc(q)}</p>
+    <div class="ox"><button class="o" data-a="1" aria-label="맞다">O</button><button class="x" data-a="0" aria-label="틀리다">X</button></div>
+    <div class="fb" id="fb"></div>`;
+  $('quiz').querySelectorAll('.ox button').forEach(b => b.onclick = () => answer(b.dataset.a === '1'));
+}
+function answer(a) {
+  const [, right, why] = picks[st.i], ok = a === right;
+  st.res[st.i] = ok;
+  $('quiz').querySelectorAll('.ox button').forEach(b => b.disabled = true);
+  const fb = $('fb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+  fb.textContent = (ok ? '정답! ' : '아쉬워요! ') + why;
+  st.i++; store.set('day', st);
+  setTimeout(renderQ, 1700);
+}
+function renderDone() {
+  const n = st.res.filter(Boolean).length;
+  if (n === 3 && streak.last !== key) {
+    const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const yk = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+    streak = { n: streak.last === yk ? streak.n + 1 : 1, last: key }; store.set('streak', streak);
+    $('streak').textContent = `연속 ${streak.n}일`;
+  }
+  $('quiz').innerHTML = `<div class="done">${dots()}<div class="big">${n} / 3</div>
+    <p class="lead" style="margin:0 0 14px">${n === 3 ? '오늘 문제 완벽! 내일 또 만나요.' : '내일 새 문제로 다시 도전해요.'}</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn2 kakao" id="sh">친구에게 문제 내기</button><a class="btn2" href="#games" style="display:inline-flex;align-items:center;text-decoration:none">게임 하러 가기</a></div></div>`;
+  $('sh').onclick = async () => {
+    const txt = `똑똑게임 오늘의 문제 ${n}/3 맞혔어요! 너는 몇 개? 🧠\n${location.href.split('#')[0]}`;
+    try { await navigator.clipboard.writeText(txt); toast('복사했어요! 카톡에 붙여넣기 하세요'); }
+    catch (e) { toast('주소창 링크를 복사해서 보내주세요'); }
+  };
+}
+renderQ();
+}
+</script>
+</body>
+</html>

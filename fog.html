@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>안개 벽돌깨기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동네 오락실처럼 밝고 친근하게
+   IDEA: 안개 낀 아침의 오락기 — 해가 뜨면 화면이 걷힘
+   PICTURE: 게임 화면 자체(흐릿한 벽돌 → 해를 받으면 선명)
+   COLOUR and TYPE: 딥틸 바탕, 흰 화면, 코랄 포인트 / Jua 제목 + Noto Sans KR
+   LAYOUT: 한 칸 세로 배치 — 제목, 점수줄, 게임, 크레딧 */
+:root{color-scheme:light dark;--bg:light-dark(#0f4c5c,#082a33);--card:light-dark(#ffffff,#10353f);--ink:light-dark(#12323b,#eaf6f7);--soft:light-dark(#e3f2f3,#0c2f37);--accent:#ff6f59;--sub:light-dark(#5a7a82,#9cc0c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+#app{max-width:440px;margin:0 auto;padding:12px 12px 16px;min-height:100vh;display:flex;flex-direction:column;gap:10px}
+.title{color:#fff;font:26px/1.2 "Jua",sans-serif;text-align:center;padding-top:4px}
+.hud{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:8px 14px;font-size:15px}
+.hud b{font:20px "Jua",sans-serif;color:var(--accent)}
+#bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+#fill{height:100%;width:0;background:#ffd23f;transition:width .2s}
+#wrap{position:relative;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+canvas{display:block;width:100%;aspect-ratio:360/540;touch-action:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;background:color-mix(in srgb,var(--card) 94%,transparent)}
+.ov[hidden]{display:none}
+.ov h1{font:34px/1.1 "Jua",sans-serif;margin:0;color:var(--ink)}
+.ov h2{font:26px/1.15 "Jua",sans-serif;margin:0}
+.ov p{margin:0;color:var(--sub)}
+.big{font:20px "Jua",sans-serif;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:12px 28px;min-height:48px;cursor:pointer}
+.ghost{font:16px "Noto Sans KR",sans-serif;font-weight:700;background:var(--soft);color:var(--ink);border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.tip{background:var(--soft);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:15px;max-width:300px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+footer{color:rgba(255,255,255,.75);text-align:center;font-size:13px;margin-top:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12323b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#fill,#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="title">안개 벽돌깨기</div>
+  <div class="hud">
+    <span>점수 <b id="score">0</b></span>
+    <span>단계 <b id="stage">1</b></span>
+    <span id="lives">❤️❤️❤️</span>
+  </div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="wrap">
+    <canvas id="c"></canvas>
+    <div class="ov" id="ov"></div>
+  </div>
+  <footer>개발 김성훈 · © 2026 김성훈. All rights reserved.</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+/* ===== 게임 설정 ===== */
+const CONFIG = {
+  shareUrl: '',
+  blur: 3.5,                 // 안개 정도(px)
+  clearFrames: 600           // 해 효과 시간(60 = 1초)
+};
+const TIPS = [
+  '첫 단계 성공! 해를 많이 받을수록 벽돌이 잘 보여요.',
+  '잘하고 있어요! 받침대 끝으로 받으면 공이 비스듬히 튀어요.',
+  '굳은 벽돌은 두 번 맞혀야 깨져요. 테두리를 잘 보세요.',
+  '여기까지 오다니 대단해요! 잠깐 쉬면서 물 한 잔 어때요?',
+  '공이 빨라졌죠? 받침대를 미리 공 아래로 옮겨 두세요.',
+  '안개 속 고수 인정! 다음 단계도 가 볼까요?'
+];
+const COLORS = ['#ff6f59','#ffb547','#7ee0c8','#5aa9e6','#a78bfa','#f472b6','#34d399','#fb923c'];
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d'), ov = $('ov');
+const W = 360, H = 540;
+
+function fit(){ const d = window.devicePixelRatio || 1; cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0); }
+fit();
+
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const st = { running:false, score:0, stage:1, lives:3, clear:0 };
+const paddle = { x:145, y:H-42, w:72, h:12 };
+const ball = { x:0, y:0, r:7, vx:0, vy:0, stuck:true };
+let bricks = [], items = [], lastFilter = '';
+
+function best(){ try { return +localStorage.getItem('fogGameBest') || 0; } catch(e){ return 0; } }
+function saveBest(v){ try { localStorage.setItem('fogGameBest', v); } catch(e){} }
+
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+
+function hud(){
+  $('score').textContent = st.score;
+  $('stage').textContent = st.stage;
+  $('lives').textContent = '❤️'.repeat(Math.max(st.lives,0)) || '💔';
+  $('fill').style.width = (st.clear / CONFIG.clearFrames * 100) + '%';
+}
+function addScore(n){ st.score += n; hud(); }
+
+function buildBricks(){
+  bricks = [];
+  const cols = 7, rows = Math.min(3 + st.stage, 8), bw = 44, bh = 18, gap = 5;
+  const ox = (W - (cols*bw + (cols-1)*gap)) / 2, oy = 56;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    bricks.push({ x:ox+c*(bw+gap), y:oy+r*(bh+gap), w:bw, h:bh, hp:(st.stage >= 3 && r < 2) ? 2 : 1, color:COLORS[r % COLORS.length] });
+}
+function speed(){ return Math.min(4.2 + st.stage*0.4, 7.2); }
+function resetBall(){ ball.stuck = true; ball.vx = ball.vy = 0; }
+function launch(){
+  if (!st.running || !ball.stuck) return;
+  const a = (Math.random()*0.8 - 0.4), s = speed();
+  ball.vx = s*Math.sin(a); ball.vy = -s*Math.cos(a); ball.stuck = false;
+}
+
+function movePaddle(e){
+  const r = cv.getBoundingClientRect();
+  paddle.x = clamp((e.clientX - r.left) * W / r.width - paddle.w/2, 0, W - paddle.w);
+}
+cv.addEventListener('pointermove', movePaddle);
+cv.addEventListener('pointerdown', e => { movePaddle(e); launch(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') paddle.x = clamp(paddle.x - 24, 0, W - paddle.w);
+  if (e.key === 'ArrowRight') paddle.x = clamp(paddle.x + 24, 0, W - paddle.w);
+  if (e.key === ' ') { e.preventDefault(); launch(); }
+});
+
+function update(){
+  if (ball.stuck){ ball.x = paddle.x + paddle.w/2; ball.y = paddle.y - ball.r - 1; }
+  else {
+    for (let s = 0; s < 3; s++){
+      ball.x += ball.vx/3; ball.y += ball.vy/3;
+      if (ball.x < ball.r){ ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+      if (ball.x > W-ball.r){ ball.x = W-ball.r; ball.vx = -Math.abs(ball.vx); }
+      if (ball.y < ball.r){ ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+      if (ball.vy > 0 && ball.y+ball.r >= paddle.y && ball.y+ball.r <= paddle.y+paddle.h+8 &&
+          ball.x >= paddle.x-ball.r && ball.x <= paddle.x+paddle.w+ball.r){
+        const hit = clamp((ball.x - (paddle.x + paddle.w/2)) / (paddle.w/2), -1, 1) * 1.05;
+        const sp = Math.hypot(ball.vx, ball.vy);
+        ball.vx = sp*Math.sin(hit); ball.vy = -sp*Math.cos(hit); ball.y = paddle.y - ball.r;
+      }
+      for (const b of bricks){
+        if (b.dead) continue;
+        if (ball.x+ball.r > b.x && ball.x-ball.r < b.x+b.w && ball.y+ball.r > b.y && ball.y-ball.r < b.y+b.h){
+          const ol = ball.x+ball.r-b.x, or = b.x+b.w-(ball.x-ball.r), ot = ball.y+ball.r-b.y, ob = b.y+b.h-(ball.y-ball.r);
+          const m = Math.min(ol, or, ot, ob);
+          if (m === ol){ ball.vx = -Math.abs(ball.vx); ball.x -= ol; }
+          else if (m === or){ ball.vx = Math.abs(ball.vx); ball.x += or; }
+          else if (m === ot){ ball.vy = -Math.abs(ball.vy); ball.y -= ot; }
+          else { ball.vy = Math.abs(ball.vy); ball.y += ob; }
+          b.hp--;
+          if (b.hp <= 0){ b.dead = true; addScore(100); if (Math.random() < 0.18) items.push({ x:b.x+b.w/2, y:b.y+b.h/2 }); }
+          else addScore(30);
+          break;
+        }
+      }
+      if (ball.y > H + 20){ loseLife(); return; }
+    }
+  }
+  for (const it of items){
+    it.y += 2.2;
+    if (!it.got && it.y+12 >= paddle.y && it.y-12 <= paddle.y+paddle.h && it.x >= paddle.x-10 && it.x <= paddle.x+paddle.w+10){
+      it.got = true; st.clear = CONFIG.clearFrames; addScore(50); toast('☀️ 해가 떴어요! 안개가 걷혔어요');
+    }
+  }
+  items = items.filter(i => !i.got && i.y < H + 20);
+  if (st.clear > 0){ st.clear--; if (st.clear % 10 === 0) hud(); }
+  if (bricks.every(b => b.dead)) stageClear();
+}
+
+function vision(){
+  let k = 1;
+  if (st.clear > 0) k = st.clear < 90 ? 1 - st.clear/90 : 0;
+  const blur = CONFIG.blur*k;
+  const f = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : 'none';
+  if (f !== lastFilter){ cv.style.filter = f; lastFilter = f; }
+}
+
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function scene(){
+  for (const b of bricks){
+    if (b.dead) continue;
+    ctx.fillStyle = b.color; rr(b.x,b.y,b.w,b.h,5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(b.x+3,b.y+2,b.w-6,4,2); ctx.fill();
+    if (b.hp > 1){ ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; rr(b.x+1,b.y+1,b.w-2,b.h-2,5); ctx.stroke(); }
+  }
+  ctx.fillStyle = '#12323b'; rr(paddle.x,paddle.y,paddle.w,paddle.h,6); ctx.fill();
+  ctx.fillStyle = '#ff6f59'; rr(paddle.x+4,paddle.y+3,paddle.w-8,3,2); ctx.fill();
+  ctx.fillStyle = '#ff6f59'; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(ball.x-2,ball.y-2,2.2,0,Math.PI*2); ctx.fill();
+  ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const it of items) ctx.fillText('☀️', it.x, it.y);
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#f4fafb'; ctx.fillRect(0,0,W,H);
+  scene();
+  if (st.running && ball.stuck){
+    ctx.fillStyle = '#5a7a82'; ctx.font = '15px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('화면을 터치하면 공이 출발해요', W/2, H-80);
+  }
+}
+
+let last = 0, acc = 0;
+function loop(t){
+  const dt = Math.min(t - last, 100); last = t; acc += dt;
+  while (acc >= 16.67){ if (st.running) update(); acc -= 16.67; }
+  vision(); draw();
+  requestAnimationFrame(loop);
+}
+
+function show(html){ ov.innerHTML = html; ov.hidden = false; }
+function hide(){ ov.hidden = true; }
+
+function startScreen(){
+  show(`<h1>☀️ 안개<br>벽돌깨기</h1>
+    <p>화면에 안개가 꼈죠?<br>떨어지는 ☀️를 받으면 잠깐 선명해져요!</p>
+    <button class="big" id="go">게임 시작</button>
+    <p style="font-size:14px">최고 기록 ${best().toLocaleString()}점</p>`);
+  $('go').onclick = startGame;
+}
+
+function startGame(){
+  Object.assign(st, { score:0, stage:1, lives:3, clear:0, running:true });
+  items = []; buildBricks(); resetBall(); hud(); hide();
+}
+
+function loseLife(){
+  st.lives--; items = []; st.clear = 0; hud();
+  if (st.lives <= 0) gameOver();
+  else { resetBall(); toast('아쉬워요! 다시 터치해서 출발'); }
+}
+
+function stageClear(){
+  st.running = false; addScore(500);
+  const tip = TIPS[(st.stage - 1) % TIPS.length];
+  show(`<h2>${st.stage}단계 성공! 🎉</h2><p>보너스 +500점</p>
+    <div class="tip">💡 ${tip}</div>
+    <button class="big" id="next">다음 단계</button>`);
+  $('next').onclick = () => { st.stage++; items = []; st.clear = 0; buildBricks(); resetBall(); st.running = true; hud(); hide(); };
+}
+
+function gameOver(){
+  st.running = false;
+  const b = Math.max(best(), st.score); saveBest(b);
+  show(`<h2>게임 끝!</h2><p>내 점수 <b style="color:var(--accent);font-size:22px">${st.score.toLocaleString()}</b> · 최고 ${b.toLocaleString()}</p>
+    <div class="row"><button class="big" id="again">다시 하기</button><button class="ghost" id="share">친구에게 자랑하기</button></div>`);
+  $('again').onclick = startScreen;
+  $('share').onclick = share;
+}
+
+async function share(){
+  const url = CONFIG.shareUrl || location.href.split('#')[0];
+  const text = `안개 벽돌깨기 ${st.score.toLocaleString()}점! 나보다 잘할 수 있어? ☀️\n${url}`;
+  try { await navigator.clipboard.writeText(text); toast('복사했어요! 카톡에 붙여넣기 하세요'); }
+  catch(e){ toast('주소창의 링크를 복사해서 보내주세요'); }
+}
+
+hud(); startScreen(); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
