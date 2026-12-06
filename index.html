@@ -81,6 +81,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 @media(max-width:720px){.hero .in,.daily{grid-template-columns:1fr}.art{max-width:420px;width:100%;margin:0 auto}nav .links{display:none}}
 @media(prefers-reduced-motion:reduce){.game{transition:none}#bub{animation:none!important}}
 @keyframes knock{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
+.game .sub{font-size:12px;color:var(--sub);margin:-2px 0 6px;letter-spacing:.2px}
 </style>
 <script>
 /* 카톡 안에서 열면 크롬·사파리 같은 외부 브라우저로 자동으로 넘김 (카톡 브라우저는 음성 읽기를 막음) */
@@ -162,18 +163,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
-  <div class="in">
-    <div class="cp-ad" style="max-width:680px;margin:0 auto;overflow:hidden;text-align:center">
-<p style="font-size:14px;font-weight:700;color:var(--sub);margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-<script src="https://ads-partners.coupang.com/g.js"></script>
-<script>
-    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
-</script>
-    </div>
-    <style>.cp-ad iframe{max-width:100%!important}</style>
-  </div>
-</section>
 
 <footer class="band">
   <div class="in"><span>© 2026 똑똑게임 · 개발 김성훈</span><span>모든 게임은 무료로 즐길 수 있어요</span></div>
@@ -187,7 +176,7 @@ const GAMES = [
   { t:'생활 상식 벽돌깨기', d:'벽돌을 깰 때마다 재미있는 상식이 튀어나와요.', tag:'상식 · 5단계', url:'quiz.html', art:'brick' },
   { t:'안개 벽돌깨기', d:'흐린 화면에서 해를 받아 안개를 걷어요.', tag:'아케이드 · 무한 단계', url:'fog.html', art:'fog' },
   { t:'구구단 게임', d:'떨어지는 답을 골라 구구단을 익혀요.', tag:'준비 중', soon:true, art:'num' },
-  { t:'영어 단어 벽돌깨기', d:'영어·일본어·중국어 등 7개 언어, 단어 3,000개. 깰 때마다 발음과 뜻을 읽어줘요.', tag:'7개 언어 · 10단계', url:'word.html', art:'abc' },
+  { t:'다국어 단어 벽돌깨기', sub:'English · 日本語 · 中文 · Tiếng Việt · Русский · Français', d:'7개 언어, 단어 3,000개. 깰 때마다 발음과 뜻을 읽어줘요.', tag:'7개 언어 · 10단계', url:'word.html', art:'abc' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -226,7 +215,7 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 /* 게임 카드 그림 */
 function art(k) {
-  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', abc:'#e8f4ff' }[k];
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', abc:'url(#abg)' }[k];
   let g = '';
   if (k === 'marble') {
     const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
@@ -243,13 +232,22 @@ function art(k) {
   } else if (k === 'num') {
     g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">7×8</text>`;
   } else {
-    g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">ABC</text>`;
+    const W = [['Hello','#FF6B6B'],['안녕','#FFA94D'],['こんにちは','#FFD43B'],['你好','#69DB7C'],['Bonjour','#4DABF7'],['Привет','#9775FA'],['Xin chào','#F783AC']];
+    const pos = [[20,22,88],[116,22,88],[212,22,88],[20,52,88],[116,52,88],[212,52,88]];
+    g += `<g font-family="'Noto Sans KR','Noto Sans JP',sans-serif" font-weight="700" text-anchor="middle">`;
+    pos.forEach(([x,y,w],i) => { const [t,c] = W[i]; g += `<rect x="${x}" y="${y}" width="${w}" height="24" rx="6" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="8" rx="4" fill="#fff" opacity=".22"/><text x="${x + w / 2}" y="${y + 17}" font-size="${t.length > 6 ? 12 : 14}" fill="#1d2340">${t}</text>`; });
+    g += `</g>`;
+    g += `<g transform="rotate(-8 168 98)"><rect x="128" y="84" width="80" height="22" rx="6" fill="#F783AC" opacity=".95"/><text x="168" y="100" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#1d2340">Xin chào</text></g>`;
+    g += `<circle cx="196" cy="124" r="8" fill="#FFC531"/><circle cx="193" cy="121" r="2.5" fill="#fff"/>`;
+    g += `<path d="M206 116 q10 -6 14 -2 M210 124 q10 0 13 4" stroke="#FFC531" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    g += `<g transform="translate(228 108)"><rect width="80" height="30" rx="15" fill="#fff"/><path d="M14 28 l-6 10 l14 -9z" fill="#fff"/><text x="40" y="20" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#1d2340">🔊 7개 언어</text></g>`;
+    g += `<rect x="132" y="168" width="72" height="10" rx="5" fill="#F2EFE8"/>`;
   }
-  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
+  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
 }
 $('grid').innerHTML = GAMES.map(g => g.soon
   ? `<div class="game soon">${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
-  : `<a class="game" href="${esc(g.url)}" >${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
+  : `<a class="game" href="${esc(g.url)}" >${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
 ).join('');
 
 /* 오늘의 문제 */
