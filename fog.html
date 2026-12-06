@@ -39,6 +39,22 @@ footer{color:rgba(255,255,255,.75);text-align:center;font-size:13px;margin-top:a
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#fill,#toast{transition:none}}
 </style>
+<script>
+/* 카톡 안에서 열면 크롬·사파리 같은 외부 브라우저로 자동으로 넘김 (카톡 브라우저는 음성 읽기를 막음) */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(!/KAKAOTALK/i.test(ua))return;
+  var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  document.addEventListener('DOMContentLoaded',function(){
+    var bar=document.createElement('div');
+    bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#1C1D2B;color:#fff;padding:10px 12px;font:15px/1.4 sans-serif;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
+    bar.innerHTML='카톡에서는 소리가 안 나와요. <a href="'+ext+'" style="background:#FFC531;color:#1C1D2B;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700">크롬으로 열기</a>';
+    document.body.appendChild(bar);document.body.style.paddingTop='56px';
+    var first=true;try{first=!sessionStorage.getItem('kakaoOut');sessionStorage.setItem('kakaoOut','1');}catch(e){}
+    if(first)setTimeout(function(){location.href=ext;},300);
+  });
+})();
+</script>
 </head>
 <body>
 <div id="app">
