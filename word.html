@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>영어 단어 벽돌깨기 | 똑똑게임</title>
-<meta name="description" content="영어·일본어·중국어·베트남어·러시아어·프랑스어·한국어 7개 언어, 단어 3,000개. 벽돌을 깨면 발음과 한글 뜻을 읽어주는 무료 영어 단어 게임. 설치·가입 없이 폰에서 바로 해요.">
+<title>다국어 단어 벽돌깨기 | 똑똑게임</title>
+<meta name="description" content="영어·일본어·중국어·베트남어·러시아어·프랑스어·한국어 7개 언어, 단어 3,000개. 벽돌을 깨면 발음과 한글 뜻을 읽어주는 무료 다국어 단어 게임. 설치·가입 없이 폰에서 바로 해요.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Jua&display=swap">
 <style>
 /* VOICE: 밝고 신나는 오락실 + 공부방
@@ -128,7 +128,7 @@ body.fs .fsExit{display:block;position:absolute;top:calc(env(safe-area-inset-top
 <body>
 <div class="wrap">
 <div class="top"><a href="./">← 똑똑게임 홈</a></div>
-<h1 id="gameTitle">영어 단어 벽돌깨기</h1>
+<h1 id="gameTitle">다국어 단어 벽돌깨기</h1>
 <div class="hud">
 <div><span data-t="hudScore">점수</span><b id="score">0</b></div>
 <div><span data-t="hudLevel">단계</span><b id="level">1</b></div>
@@ -136,7 +136,7 @@ body.fs .fsExit{display:block;position:absolute;top:calc(env(safe-area-inset-top
 </div>
 <p class="online" data-online hidden><span class="dot"></span> <span id="onlineText">지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p>
 <div class="cab"><button class="fsExit" id="fsExit" aria-label="전체화면 끄기">✕</button><div class="screen">
-<canvas id="cv" aria-label="영어 단어 벽돌깨기 게임 화면"></canvas>
+<canvas id="cv" aria-label="다국어 단어 벽돌깨기 게임 화면"></canvas>
 <div class="ov" id="ov"></div>
 </div></div>
 <div class="tools">
@@ -161,41 +161,36 @@ body.fs .fsExit{display:block;position:absolute;top:calc(env(safe-area-inset-top
 <p class="rnote" data-t="rankNote">별명은 자동으로 만들어져요. 이 기기에서 낸 최고 점수만 올라가요.</p>
 </section>
 
-<section class="guide">
+<section class="guide" id="guide">
 <h2>게임 방법</h2>
-<p>받침대로 공을 튕겨서 영어 단어가 적힌 벽돌을 깨요. 벽돌이 깨지면 영어 발음을 먼저 들려주고, 이어서 한글 뜻을 읽어줘요. 단어는 모두 3,000개로, 초등 → 중학 → 고등 순서로 10단계에 300개씩 들어 있어요. 한 판에 단어 12개가 나오고, 다음 판에는 아직 안 배운 단어가 먼저 나와요.</p>
+<p>받침대로 공을 튕겨서 단어가 적힌 벽돌을 깨요. 벽돌이 깨지면 그 단어의 발음을 먼저 들려주고, 이어서 뜻을 읽어줘요. 단어는 모두 3,000개로, 쉬운 단어부터 어려운 단어까지 10단계에 300개씩 들어 있어요. 한 판에 단어 12개가 나오고, 다음 판에는 아직 안 배운 단어가 먼저 나와요.</p>
 <h4>조작법</h4>
-<ul>
-<li>폰: 화면을 끌어서 받침대를 움직이고, 탭하면 공이 나가요.</li>
-<li>PC: ← → 키로 움직이고, 스페이스바로 공을 발사해요.</li>
-</ul>
+<ul><li>폰: 화면을 끌어서 받침대를 움직이고, 탭하면 공이 나가요.</li><li>PC: ← → 키로 움직이고, 스페이스바로 공을 발사해요.</li></ul>
+<h4>7개 언어로 공부해요</h4>
+<p>처음 화면의 🌐 버튼에서 <b>배울 언어</b>와 <b>뜻 언어</b>를 따로 고를 수 있어요. 영어, 한국어, 일본어, 중국어, 베트남어, 러시아어, 프랑스어를 지원해요. 예를 들어 배울 언어를 일본어, 뜻 언어를 한국어로 하면 일본어 단어가 벽돌에 나오고 일본어 발음과 한국어 뜻을 읽어줘요. 게임 화면과 이 설명글도 뜻 언어로 바뀌어요. 진행 기록은 배울 언어마다 따로 저장돼요.</p>
 <h4>단계를 골라서 시작할 수 있어요</h4>
-<p>1단계를 꼭 깨지 않아도 원하는 단계부터 바로 할 수 있어요. 아는 단어는 건너뛰고, 모르는 주제만 골라서 연습하세요. 단계마다 몇 개를 배웠는지 기록되고, 300개를 다 배우면 별(★)이 붙어요. 기록은 이 기기에 저장돼요.</p>
+<p>1단계를 꼭 깨지 않아도 원하는 단계부터 바로 할 수 있어요. 단계마다 몇 개를 배웠는지 기록되고, 300개를 다 배우면 별(★)이 붙어요. 기록은 이 기기에 저장돼요.</p>
 <h4>재미 요소</h4>
 <ul>
 <li><b>❓ 퀴즈 벽돌</b>: 깨면 뜻 네 개 중 정답을 골라요. 맞히면 보너스 점수, 틀리면 '틀린 단어 복습'에 모아둬요.</li>
 <li><b>⚪ 공 추가 벽돌</b>: 깨면 공이 세 개로 늘어나요.</li>
 <li><b>↔ 받침대 벽돌</b>: 깨면 10초 동안 받침대가 길어져요.</li>
-<li><b>단단한 벽돌</b>: 테두리가 은색인 벽돌은 두 번 맞혀야 깨져요. 판과 단계가 올라갈수록 많아지고, 공도 점점 빨라지고 받침대는 짧아져요.</li>
+<li><b>단단한 벽돌</b>: 테두리가 은색인 벽돌은 두 번 맞혀야 깨져요. 단계가 올라갈수록 많아지고, 공은 빨라지고 받침대는 짧아져요.</li>
 <li><b>콤보</b>: 공을 놓치지 않고 계속 깨면 5개마다 점수가 2배, 3배로 올라가요.</li>
-<li><b>📅 오늘의 도전</b>: 3,000개 중에서 매일 새 단어 12개가 골라져요. 하루 한 판으로 꾸준히 해 보세요.</li>
-<li><b>📝 틀린 단어 복습</b>: 퀴즈에서 틀린 단어만 모아서 다시 나와요. 모든 벽돌이 퀴즈라서, 맞히면 목록에서 빠져요.</li>
+<li><b>📅 오늘의 도전</b>: 매일 새 단어 12개가 골라져요. 하루 한 판으로 꾸준히 해 보세요.</li>
+<li><b>📝 틀린 단어 복습</b>: 퀴즈에서 틀린 단어만 모아서 다시 나와요. 맞히면 목록에서 빠져요.</li>
+<li><b>🏆 순위표</b>: 오늘의 도전과 단계별로 다른 사람과 점수를 겨뤄요.</li>
 </ul>
 <h4>이렇게 하면 더 잘 외워져요</h4>
-<ul>
-<li>소리를 따라 소리 내어 말해 보세요. 듣고 말하면 기억에 오래 남아요.</li>
-<li>게임이 끝나면 '오늘 배운 단어'를 하나씩 눌러 다시 들어 보세요.</li>
-<li>하루 5분씩 매일 하는 게 한 번에 오래 하는 것보다 효과가 좋아요.</li>
-</ul>
-<h4>7개 언어로 공부해요</h4>
-<p>처음 화면의 🌐 버튼에서 <b>배울 언어</b>와 <b>뜻 언어</b>를 따로 고를 수 있어요. 영어, 한국어, 일본어, 중국어, 베트남어, 러시아어, 프랑스어를 지원해요. 예를 들어 배울 언어를 일본어, 뜻 언어를 한국어로 하면 일본어 단어가 벽돌에 나오고 일본어 발음과 한국어 뜻을 읽어줘요. 게임 화면의 글자도 뜻 언어로 바뀌어요. 진행 기록은 배울 언어마다 따로 저장돼요.</p>
+<ul><li>소리를 따라 소리 내어 말해 보세요. 듣고 말하면 기억에 오래 남아요.</li><li>게임이 끝나면 '오늘 배운 단어'를 하나씩 눌러 다시 들어 보세요.</li><li>하루 5분씩 매일 하는 게 한 번에 오래 하는 것보다 효과가 좋아요.</li></ul>
 <h4>단계 구성</h4>
 <p id="themeList"></p>
 </section>
 
-<span class="foot">발음은 기기에 들어 있는 음성으로 읽어줘요. 기기마다 목소리가 조금 다를 수 있어요.</span>
+<span class="foot" id="foot1">발음은 기기에 들어 있는 음성으로 읽어줘요. 기기마다 목소리가 조금 다를 수 있어요.</span>
 <span class="foot">개발 김성훈 · © 2026 김성훈. All rights reserved.</span>
 </div>
+
 <div class="cp-ad" style="padding:0 12px 16px;max-width:680px;margin:16px auto 0;overflow:hidden;text-align:center">
 <p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 <script src="https://ads-partners.coupang.com/g.js"></script>
@@ -207,6 +202,7 @@ body.fs .fsExit{display:block;position:absolute;top:calc(env(safe-area-inset-top
 <script src="words.js"></script>
 <script src="words-i18n.js"></script>
 <script src="lang.js"></script>
+<script src="guide-i18n.js"></script>
 <script src="online.js" data-page="word"></script>
 <script>
 {
@@ -420,7 +416,7 @@ function quiz(b){
 }
 
 /* ===== 친구에게 공유 (폰: 카톡 등 공유창 / PC: 링크 복사) ===== */
-function gameTitle(){return T('title',{L:LN(TGT)});}
+function gameTitle(){const G=(window.TTK_GUIDE||{})[MEAN]||(window.TTK_GUIDE||{}).ko;return G?G.h1:T('title',{L:LN(TGT)});}
 function shareGame(){
   const url='https://ttokttokgame.com/word.html';
   const text=score>0?T('shareText',{L:LN(TGT),s:score}):T('shareText0',{L:LN(TGT)});
@@ -628,7 +624,7 @@ function rankInit(){
   $('rankBox').hidden=false;rankShow();
 }
 if(window.TTK&&TTK.watch)rankInit();else document.addEventListener('ttk-api',rankInit);
-$('themeList').textContent=WORDS.map((s,i)=>`${i+1}단계 ${s.name}`).join(' · ')+' (단계마다 300개)';
+
 window.addEventListener('error',e=>{const s=document.querySelector('.foot');if(s)s.textContent='오류: '+e.message;});
 
 /* ===== 화면 글자를 뜻 언어로 바꾸기 ===== */
@@ -639,6 +635,9 @@ function applyUI(){
   $('fx').textContent=fx?T('fxOn'):T('fxOff');
   const ot=$('onlineText');if(ot){const cnt=ot.querySelector('[data-online-count]');const n=cnt?cnt.textContent:'-';ot.innerHTML=esc(T('online',{n:'§'})).replace('§','<b data-online-count>'+esc(n)+'</b>');}
   document.documentElement.lang=MEAN;
+  const GD=window.TTK_GUIDE||{},G=GD[MEAN]||GD.ko;
+  if(G){$('guide').innerHTML=G.html;document.title=G.doc;if($('foot1'))$('foot1').textContent=G.foot1;
+    $('themeList').textContent=WORDS.map((s,i)=>G.levels.replace('{n}',i+1).replace('{s}',stageName(i))).join(' · ')+' '+G.per;}
   renderLearned();voiceNote();
   if($('rankBox')&&!$('rankBox').hidden)rankInit();
   if(state!=='play')hud();
