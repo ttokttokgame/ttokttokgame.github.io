@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>영어 단어 벽돌깨기 | 똑똑게임</title>
+<meta name="description" content="초등부터 고등까지 영어 단어 3,000개. 벽돌을 깨면 발음과 한글 뜻을 읽어주는 무료 영어 단어 게임. 설치·가입 없이 폰에서 바로 해요.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Jua&display=swap">
+<style>
+/* VOICE: 밝고 신나는 오락실 + 공부방
+   IDEA: 벽돌 속에 영어 단어가 숨어 있고, 깨면 발음과 뜻이 튀어나옴
+   PICTURE: 게임 화면 자체, 아래에 방금 배운 단어 카드
+   COLOUR and TYPE: 깊은 남색 화면, 사탕색 벽돌, 노란 공 / Fredoka(영어·숫자) + Jua(한글)
+   LAYOUT: 한 열, 폰 우선. 점수줄 → 게임판 → 단어카드 → 배운 단어 → 게임 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#12131C);--ink:light-dark(#1C1D2B,#F2EFE8);--soft:light-dark(#5B5E72,#A9ACBE);--card:light-dark(#FFFFFF,#1D1F2C);--line:light-dark(#E2DACB,#2C2F40);--acc:#FFC531}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--ink:#1C1D2B;--soft:#5B5E72;--card:#FFFFFF;--line:#E2DACB}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Jua','Fredoka',sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:14px 12px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top a{color:var(--soft);font-size:15px;text-decoration:none;padding:8px 0}
+h1{font-size:32px;line-height:1.05;margin:4px 0 10px;text-wrap:balance}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px;color:var(--soft)}
+.hud b{display:block;font:700 20px 'Fredoka',sans-serif;color:var(--ink)}
+.cab{width:100%;max-width:max(240px,calc((100svh - 150px) * 2 / 3 + 20px));margin:0 auto;position:relative;border-radius:22px;padding:10px;background:linear-gradient(#2B2F55,#1A1C33);box-shadow:0 10px 0 #0E0F1F,0 18px 30px rgba(0,0,0,.25)}
+.screen{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#141633}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:rgba(14,15,35,.9);color:#F2EFE8;overflow:auto}
+.ov[hidden]{display:none}
+.ov h2{font-size:36px;margin:0;line-height:1.1}
+.ov p{white-space:pre-line;margin:0;font-size:17px;color:#C9CCE0;max-width:320px}
+.ov .chips{max-height:140px;overflow:auto;justify-content:center}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}
+.stages button{font-size:16px;min-height:52px;padding:6px 8px;border-radius:14px;line-height:1.2;background:#24274A;color:#F2EFE8;box-shadow:0 3px 0 #0E0F1F;border:1px solid #3A3E6B}
+.stages button small{display:block;margin:2px 0 0;font-size:13px;color:#FFC531}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;font-size:20px;min-height:48px;padding:8px 26px;border:0;border-radius:999px;background:var(--acc);color:#1C1D2B;cursor:pointer;box-shadow:0 4px 0 #C48F00}
+button.sub{background:#24274A;color:#F2EFE8;box-shadow:0 4px 0 #0E0F1F;border:1px solid #3A3E6B}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #C48F00}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.tools button{font-size:15px;min-height:44px;padding:6px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px}
+.card .en{font:700 34px/1.1 'Fredoka',sans-serif}
+.card .ko{font-size:22px;line-height:1.4;color:var(--soft)}
+.card .hint{color:var(--soft);font-size:16px}
+.card button{margin-top:6px;font-size:15px;min-height:40px;padding:4px 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+h3{font-size:20px;margin:20px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;cursor:pointer;color:var(--ink);min-height:0;box-shadow:none}
+.chip i{font-style:normal;font-family:'Fredoka',sans-serif}
+.ov .chip{background:#24274A;border-color:#3A3E6B;color:#F2EFE8}
+.empty{color:var(--soft);font-size:15px}
+.guide{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.guide h2{font-size:22px;margin:0 0 8px}
+.guide h4{font-size:18px;margin:16px 0 4px}
+.guide p,.guide li{font-family:system-ui,sans-serif;font-size:15px;line-height:1.7;color:var(--ink);margin:0}
+.guide ul{margin:4px 0 0;padding-left:20px}
+.foot{display:block;color:var(--soft);margin-top:16px;font-size:13px}
+.modes{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px}
+.modes button{font-size:17px;min-height:46px;padding:6px 12px;border-radius:14px}
+.modes button:disabled{opacity:.45;cursor:default}
+.qtag{color:#FFC531!important;font-size:16px!important}
+.ov h2.qword{font:700 40px/1.1 'Fredoka',sans-serif;word-break:break-word}
+.quiz{display:grid;gap:8px;width:100%;max-width:320px}
+.quiz button{font-size:19px;min-height:52px;border-radius:14px;background:#F2EFE8;color:#1C1D2B;box-shadow:0 4px 0 #9A97A8}
+.quiz button.ok{background:#69DB7C}
+.quiz button.no{background:#FF6B6B;color:#fff}
+.quiz button:disabled{cursor:default}
+.ov{justify-content:flex-start}.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+.ov h2.mt{font-size:28px}
+.modes{display:grid;grid-template-columns:1fr 1fr}
+.modes button{font-size:15px;min-height:44px;padding:4px 8px;line-height:1.2}
+.stages button{min-height:46px;font-size:15px}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="./">← 똑똑게임 홈</a></div>
+<h1>영어 단어 벽돌깨기</h1>
+<div class="hud">
+<div>점수<b id="score">0</b></div>
+<div>단계<b id="level">1</b></div>
+<div>목숨<b id="lives">♥♥♥</b></div>
+</div>
+<div class="cab"><div class="screen">
+<canvas id="cv" aria-label="영어 단어 벽돌깨기 게임 화면"></canvas>
+<div class="ov" id="ov"></div>
+</div></div>
+<div class="tools">
+<button id="sound" aria-pressed="true">🔊 발음 켜짐</button>
+<button id="fx" aria-pressed="true">🎵 효과음 켜짐</button>
+<button id="pause">일시정지</button>
+</div>
+<p id="voiceNote" hidden style="margin:12px 0 0;font-size:14px;color:var(--soft)">이 폰에는 영어 음성이 없어서 영어를 한국어 음성으로 읽어요. 설정 → 텍스트 음성 변환에서 기본 엔진을 Google로 바꾸고 영어 음성을 받으면 원어민 발음으로 들려요.</p>
+<div class="card" id="card"><span class="hint">벽돌을 깨면 여기에 단어와 뜻이 크게 나와요.</span></div>
+<h3>오늘 배운 단어 <span id="cnt" class="empty">0개</span></h3>
+<div class="chips" id="learned"><span class="empty">아직 없어요. 단어를 누르면 다시 들려줘요.</span></div>
+
+<section class="guide">
+<h2>게임 방법</h2>
+<p>받침대로 공을 튕겨서 영어 단어가 적힌 벽돌을 깨요. 벽돌이 깨지면 영어 발음을 먼저 들려주고, 이어서 한글 뜻을 읽어줘요. 단어는 모두 3,000개로, 초등 → 중학 → 고등 순서로 10단계에 300개씩 들어 있어요. 한 판에 단어 12개가 나오고, 다음 판에는 아직 안 배운 단어가 먼저 나와요.</p>
+<h4>조작법</h4>
+<ul>
+<li>폰: 화면을 끌어서 받침대를 움직이고, 탭하면 공이 나가요.</li>
+<li>PC: ← → 키로 움직이고, 스페이스바로 공을 발사해요.</li>
+</ul>
+<h4>단계를 골라서 시작할 수 있어요</h4>
+<p>1단계를 꼭 깨지 않아도 원하는 단계부터 바로 할 수 있어요. 아는 단어는 건너뛰고, 모르는 주제만 골라서 연습하세요. 단계마다 몇 개를 배웠는지 기록되고, 300개를 다 배우면 별(★)이 붙어요. 기록은 이 기기에 저장돼요.</p>
+<h4>재미 요소</h4>
+<ul>
+<li><b>❓ 퀴즈 벽돌</b>: 깨면 뜻 네 개 중 정답을 골라요. 맞히면 보너스 점수, 틀리면 '틀린 단어 복습'에 모아둬요.</li>
+<li><b>⚪ 공 추가 벽돌</b>: 깨면 공이 세 개로 늘어나요.</li>
+<li><b>↔ 받침대 벽돌</b>: 깨면 10초 동안 받침대가 길어져요.</li>
+<li><b>콤보</b>: 공을 놓치지 않고 계속 깨면 5개마다 점수가 2배, 3배로 올라가요.</li>
+<li><b>📅 오늘의 도전</b>: 3,000개 중에서 매일 새 단어 12개가 골라져요. 하루 한 판으로 꾸준히 해 보세요.</li>
+<li><b>📝 틀린 단어 복습</b>: 퀴즈에서 틀린 단어만 모아서 다시 나와요. 모든 벽돌이 퀴즈라서, 맞히면 목록에서 빠져요.</li>
+</ul>
+<h4>이렇게 하면 더 잘 외워져요</h4>
+<ul>
+<li>소리를 따라 소리 내어 말해 보세요. 듣고 말하면 기억에 오래 남아요.</li>
+<li>게임이 끝나면 '오늘 배운 단어'를 하나씩 눌러 다시 들어 보세요.</li>
+<li>하루 5분씩 매일 하는 게 한 번에 오래 하는 것보다 효과가 좋아요.</li>
+</ul>
+<h4>단계 구성</h4>
+<p id="themeList"></p>
+</section>
+
+<span class="foot">발음은 기기에 들어 있는 음성으로 읽어줘요. 기기마다 목소리가 조금 다를 수 있어요.</span>
+<span class="foot">개발 김성훈 · © 2026 김성훈. All rights reserved.</span>
+</div>
+<div class="cp-ad" style="padding:0 12px 16px;max-width:680px;margin:16px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+<script src="words.js"></script>
+<script>
+{
+const WORDS=window.WORD_STAGES||[];
+const COLORS=["#FF6B6B","#FFA94D","#FFD43B","#69DB7C","#4DABF7","#B197FC"];
+const W=480,H=720,COLS=4,ROWS=3,BW=106,BH=36,GAP=8,TOP=70,PADW=96,WIDEW=150;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let bricks=[],ball,balls=[],pad,pops=[],parts=[],score=0,level=1,round=1,lives=3,state='menu',learned=[],sound=true,last=0,keys={};
+let mode='stage',combo=0,comboT=0,bannerT=0,bannerText='',wideT=0,bestCombo=0,quizRight=0,quizTotal=0;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+
+/* ===== 저장 (이 기기에만) ===== */
+const mem={};
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return k in mem?mem[k]:d;}}
+function store(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function seenOf(n){const a=load('wordSeen',{})[n];return Array.isArray(a)?a:[];}
+function markSeen(n,en){const all=load('wordSeen',{});const a=Array.isArray(all[n])?all[n]:[];if(!a.includes(en)){a.push(en);all[n]=a;store('wordSeen',all);}}
+function wrongList(){const a=load('wordWrong',[]);return Array.isArray(a)?a:[];}
+function addWrong(w){const a=wrongList();if(!a.some(x=>x[0]===w[0])){a.push([w[0],w[1]]);store('wordWrong',a);}}
+function removeWrong(en){store('wordWrong',wrongList().filter(x=>x[0]!==en));}
+function todayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function dailyDone(){return load('dailyDone',0)===todayKey();}
+
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);if(!r.width||!r.height)return;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
+if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(cv);}else{addEventListener('resize',fit);}setTimeout(fit,100);
+
+/* ===== 판 만들기 ===== */
+function seeded(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function dailyWords(){
+  const rnd=seeded(todayKey()),all=WORDS.flatMap(s=>s.items),out=[],used=new Set();
+  while(out.length<COLS*ROWS&&used.size<all.length){const i=Math.floor(rnd()*all.length);if(!used.has(i)){used.add(i);out.push(all[i]);}}
+  return out;
+}
+function pickWords(){
+  if(mode==='review')return shuf(wrongList()).slice(0,COLS*ROWS);
+  if(mode==='daily')return dailyWords();
+  const items=WORDS[level-1].items,seen=seenOf(level);
+  return shuf(items.filter(w=>!seen.includes(w[0]))).concat(shuf(items.filter(w=>seen.includes(w[0])))).slice(0,COLS*ROWS);
+}
+function buildLevel(){
+  const set=pickWords();
+  bricks=[];const x0=(W-(COLS*BW+(COLS-1)*GAP))/2;
+  set.forEach((w,i)=>{const r=Math.floor(i/COLS),c=i%COLS;bricks.push({x:x0+c*(BW+GAP),y:TOP+r*(BH+GAP),en:w[0],ko:w[1],col:COLORS[(r+c)%COLORS.length],alive:true});});
+  if(mode==='review'){bricks.forEach(b=>b.quiz=true);return;}
+  const idx=shuf(bricks.map((_,i)=>i));
+  if(idx[0]!==undefined)bricks[idx[0]].item='multi';
+  if(idx[1]!==undefined)bricks[idx[1]].item='wide';
+  if(idx[2]!==undefined)bricks[idx[2]].quiz=true;
+  if(idx[3]!==undefined)bricks[idx[3]].quiz=true;
+}
+function effLevel(){return mode==='stage'?level:mode==='daily'?5:3;}
+function resetBall(){pad.w=PADW;wideT=0;ball={x:pad.x,y:pad.y-12,r:9,vx:0,vy:0,stuck:true};balls=[ball];combo=0;}
+function speed(){return Math.min(4.6+effLevel()*0.25+Math.min(round-1,6)*0.12,8.2);}
+function launch(){if(!ball.stuck)return;const a=(-Math.PI/2)+(Math.random()-.5)*0.8,s=speed();ball.vx=Math.cos(a)*s;ball.vy=Math.sin(a)*s;ball.stuck=false;}
+function newRun(m,n){mode=m;level=n||1;round=1;score=0;lives=3;bestCombo=0;quizRight=0;quizTotal=0;pad={x:W/2,y:H-48,w:PADW,h:16};buildLevel();resetBall();hud();}
+
+/* ===== 효과음 ===== */
+let actx=null,fx=true;
+function initAudio(){try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C();}if(actx&&actx.state==='suspended')actx.resume();}catch(e){}}
+function tone(f,d,type,vol,f2,delay){if(!actx||!fx)return;try{const t=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+function sfx(k){
+  if(k==='pad')tone(520,.08,'square',.07);
+  else if(k==='wall')tone(300,.05,'square',.04);
+  else if(k==='brick'){tone(780,.12,'square',.07,1200);tone(1560,.08,'triangle',.04,null,.05);}
+  else if(k==='lose')tone(440,.5,'sawtooth',.07,110);
+  else if(k==='level'){[523,659,784,1047].forEach((f,i)=>tone(f,.14,'square',.07,null,i*.11));}
+  else if(k==='over'){[392,330,262].forEach((f,i)=>tone(f,.22,'triangle',.08,null,i*.18));}
+  else if(k==='bonus'){[784,988,1175,1568].forEach((f,i)=>tone(f,.1,'triangle',.08,null,i*.07));}
+  else if(k==='wrong'){tone(220,.25,'sawtooth',.06,160);}
+  else if(k==='start'){tone(660,.08,'square',.06);tone(990,.12,'square',.06,null,.08);}
+}
+
+/* ===== 발음 읽어주기: 영어 → 한글 ===== */
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[];}catch(e){voices=[];}}
+function voiceNote(){const n=document.getElementById('voiceNote');if(!n)return;n.hidden=!(voices.length&&!hasEn());}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=()=>{loadVoices();voiceNote();};}catch(e){}setTimeout(()=>{loadVoices();voiceNote();},1500);}
+function pickVoice(lang){const L=lang.toLowerCase();return voices.find(v=>v.lang&&v.lang.toLowerCase()===L)||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(L.slice(0,2)))||null;}
+function utter(text,lang,rate){const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;const v=pickVoice(lang);if(v)u.voice=v;return u;}
+function hasEn(){return voices.some(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));}
+let speakId=0;
+function speakList(list,force){
+  if((!sound&&!force)||!('speechSynthesis' in window))return;
+  loadVoices();
+  const id=++speakId;
+  const next=i=>{
+    if(id!==speakId||i>=list.length)return;
+    let [text,lang,rate]=list[i];
+    /* 영어 음성이 없는 폰: 한국어 음성으로라도 영어 단어를 읽게 함 */
+    if(lang.startsWith('en')&&voices.length&&!hasEn()){lang='ko-KR';rate=.9;}
+    const u=utter(text,lang,rate);let done=false;
+    const go=()=>{if(done)return;done=true;setTimeout(()=>next(i+1),120);};
+    u.onend=go;u.onerror=go;
+    setTimeout(go,Math.max(2500,text.length*260));
+    try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){go();}
+  };
+  try{
+    if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>next(0),120);}else next(0);
+  }catch(e){}
+}
+function speakWord(en,ko,force){speakList([[en,'en-US',.85],[ko,'ko-KR',1]],force);}
+function speakEn(en){speakList([[en,'en-US',.85]]);}
+function sayKo(t){if(!sound||!('speechSynthesis' in window))return;try{loadVoices();speechSynthesis.cancel();speechSynthesis.speak(utter(t,'ko-KR',1));}catch(e){}}
+
+function hud(){
+  $('score').textContent=score;
+  $('level').textContent=mode==='review'?'복습':mode==='daily'?'도전':level+'-'+round;
+  $('lives').textContent='♥'.repeat(Math.max(lives,0))||'-';
+}
+
+function chipHtml(list){return list.map((w,i)=>`<button class="chip" data-i="${i}" title="${esc(w[1])}"><i>${esc(w[0])}</i> · ${esc(w[1])}</button>`).join('');}
+function renderLearned(){
+  $('cnt').textContent=learned.length+'개';
+  $('learned').innerHTML=learned.length?chipHtml(learned):'<span class="empty">아직 없어요. 단어를 누르면 다시 들려줘요.</span>';
+}
+function chipClick(e){const b=e.target.closest('.chip');if(!b)return;const w=learned[+b.dataset.i];if(w)speakWord(w[0],w[1],true);}
+$('learned').addEventListener('click',chipClick);
+$('ov').addEventListener('click',chipClick);
+function showCard(en,ko){
+  $('card').innerHTML=`<span class="en">${esc(en)}</span><span class="ko">${esc(ko)}</span><button id="again">🔁 다시 듣기</button>`;
+  $('again').onclick=()=>speakWord(en,ko,true);
+}
+function banner(t,ms){bannerText=t;bannerT=ms||1400;}
+function burst(x,y,col,n,p){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*p,vy:(Math.random()-.75)*p,t:0,col});}
+
+/* ===== 벽돌 맞힘 ===== */
+function addPoints(base){const mult=Math.min(3,1+Math.floor(combo/5));score+=base*mult;hud();return mult;}
+function hit(b){
+  b.alive=false;sfx('brick');
+  combo++;comboT=1500;if(combo>bestCombo)bestCombo=combo;
+  const mult=addPoints(10*effLevel());
+  if(combo>0&&combo%5===0)banner(`콤보 ${combo}! 점수 ×${mult}`);
+  burst(b.x+BW/2,b.y+BH/2,b.col,14,6);
+  if(mode==='stage')markSeen(level,b.en);
+  if(!learned.some(w=>w[0]===b.en)){learned.push([b.en,b.ko]);renderLearned();}
+  if(!b.quiz)showCard(b.en,b.ko);
+  if(b.item==='multi'){
+    const s=speed();[-.6,.6].forEach(o=>{const a=-Math.PI/2+o;balls.push({x:b.x+BW/2,y:b.y+BH+12,r:9,vx:Math.cos(a)*s,vy:Math.abs(Math.sin(a)*s),stuck:false});});
+    banner('공이 세 개!');setTimeout(()=>sfx('bonus'),120);burst(b.x+BW/2,b.y+BH/2,'#FFC531',24,8);
+  }
+  if(b.item==='wide'){pad.w=WIDEW;wideT=10000;banner('받침대가 길어졌어요!');setTimeout(()=>sfx('bonus'),120);}
+  if(b.quiz){quiz(b);return;}
+  pops=[{en:b.en,ko:b.ko,y:b.y+BH/2,t:0,col:b.col}];
+  speakWord(b.en,b.ko);
+  afterHit();
+}
+function afterHit(){if(bricks.length&&bricks.every(x=>!x.alive))roundClear();}
+
+/* ===== 퀴즈 벽돌 ===== */
+function quizChoices(b){
+  const pool=(mode==='stage'?WORDS[level-1].items:WORDS.flatMap(s=>s.items)).filter(w=>w[1]!==b.ko);
+  const wrong=[];const used=new Set([b.ko]);
+  for(const w of shuf(pool)){if(!used.has(w[1])){used.add(w[1]);wrong.push(w[1]);}if(wrong.length>=3)break;}
+  return shuf([b.ko].concat(wrong));
+}
+function quiz(b){
+  state='quiz';quizTotal++;
+  const ch=quizChoices(b);
+  showOv(`<p class="qtag">❓ 퀴즈 벽돌</p><h2 class="qword">${esc(b.en)}</h2><p>뜻이 뭘까요?</p><div class="quiz">${ch.map((c,i)=>`<button data-q="${i}">${esc(c)}</button>`).join('')}</div><button class="sub" id="qlisten">🔁 발음 듣기</button>`);
+  speakEn(b.en);
+  $('qlisten').onclick=()=>speakList([[b.en,'en-US',.85]],true);
+  document.querySelectorAll('[data-q]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(state!=='quiz')return;state='quizdone';
+    const ok=ch[+btn.dataset.q]===b.ko;
+    document.querySelectorAll('[data-q]').forEach(x=>{if(ch[+x.dataset.q]===b.ko)x.classList.add('ok');else if(x===btn)x.classList.add('no');x.disabled=true;});
+    if(ok){quizRight++;const m=addPoints(50*effLevel());sfx('bonus');banner(`정답! +${50*effLevel()*m}점`);if(mode==='review')removeWrong(b.en);}
+    else{sfx('wrong');addWrong([b.en,b.ko]);combo=0;banner('틀린 단어는 복습 판에 모아둘게요',1800);}
+    showCard(b.en,b.ko);speakWord(b.en,b.ko,false);
+    setTimeout(()=>{hideOv();state='play';last=0;afterHit();},ok?900:1700);
+  }));
+}
+
+/* ===== 화면(오버레이) ===== */
+function showOv(html){const o=$('ov');o.innerHTML=html;o.hidden=false;o.style.display='';}
+function hideOv(){const o=$('ov');o.hidden=true;o.style.display='none';}
+function stageButtons(){
+  return '<div class="stages">'+WORDS.map((s,i)=>{const n=seenOf(i+1).length,t=s.items.length;return `<button data-stage="${i+1}">${i+1}단계 · ${esc(s.name)}<small>${n>=t?'★ 다 배웠어요':n+' / '+t+'개'}</small></button>`;}).join('')+'</div>';
+}
+function menu(){
+  state='menu';
+  const wn=wrongList().length,dd=dailyDone();
+  showOv(`<h2 class="mt">영어 단어 벽돌깨기</h2><p>단어 3,000개 · 10단계 · 원하는 단계부터!</p>
+  <div class="modes"><button id="mDaily">📅 오늘의 도전${dd?' ✓':''}</button><button id="mReview" ${wn?'':'disabled'}>📝 틀린 단어 (${wn}개)</button></div>
+  ${stageButtons()}`);
+  document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{newRun('stage',+b.dataset.stage);go();}));
+  $('mDaily').onclick=()=>{newRun('daily');go();};
+  if(wn)$('mReview').onclick=()=>{newRun('review');go();};
+}
+function summary(){return `점수 ${score}점 · 최고 콤보 ${bestCombo}${quizTotal?` · 퀴즈 ${quizRight}/${quizTotal}`:''}`;}
+function roundClear(){
+  state='between';sfx('level');score+=50;hud();
+  if(mode==='daily'){
+    store('dailyDone',todayKey());
+    showOv(`<h2>오늘의 도전 성공! 📅</h2><p>${summary()}\n내일 새 단어 12개가 열려요.</p><div class="chips">${chipHtml(learned)}</div><div class="btns"><button id="toMenu">처음으로</button></div>`);
+    $('toMenu').onclick=menu;return;
+  }
+  if(mode==='review'){
+    const left=wrongList().length;
+    const more=left?`<button id="next">남은 ${left}개 다시</button>`:'';
+    showOv(`<h2>복습 끝! 📝</h2><p>${summary()}\n${left?`아직 헷갈리는 단어 ${left}개`:'틀린 단어를 모두 맞혔어요!'}</p><div class="btns">${more}<button class="sub" id="toMenu">처음으로</button></div>`);
+    if(left)$('next').onclick=()=>{round++;buildLevel();resetBall();hud();go();};
+    $('toMenu').onclick=menu;return;
+  }
+  const lv=level,n=seenOf(lv).length,t=WORDS[lv-1].items.length;
+  if(n>=t){
+    const nextBtn=lv<WORDS.length?`<button id="nextStage">${lv+1}단계로</button>`:'';
+    showOv(`<h2>${lv}단계 단어 완료! ★</h2><p>${esc(WORDS[lv-1].name)} ${t}개를 다 배웠어요.\n${summary()}</p><div class="btns">${nextBtn}<button class="sub" id="more">이 단계 복습</button><button class="sub" id="toMenu">처음으로</button></div>`);
+    if(lv<WORDS.length)$('nextStage').onclick=()=>{const s=score;newRun('stage',lv+1);score=s;hud();go();};
+    $('more').onclick=()=>{round++;buildLevel();resetBall();hud();go();};
+    $('toMenu').onclick=menu;return;
+  }
+  showOv(`<h2>${round}판 성공! 🎉</h2><p>${lv}단계 · ${esc(WORDS[lv-1].name)}\n배운 단어 ${n} / ${t}개 · ${summary()}\n다음 판은 새 단어 12개가 나와요.</p><div class="btns"><button id="next">다음 판</button><button class="sub" id="toMenu">처음으로</button></div>`);
+  $('next').onclick=()=>{round++;buildLevel();resetBall();hud();go();};
+  $('toMenu').onclick=menu;
+}
+function gameOver(){
+  state='over';
+  const m=mode,lv=level;
+  const title=m==='stage'?`${lv}단계 · ${esc(WORDS[lv-1].name)}`:m==='daily'?'오늘의 도전':'틀린 단어 복습';
+  showOv(`<h2>아쉬워요!</h2><p>${title}\n${summary()}\n단어를 누르면 다시 들려줘요.</p><div class="chips">${chipHtml(learned)}</div><div class="btns"><button id="retry">다시 하기</button><button class="sub" id="toMenu">처음으로</button></div>`);
+  $('retry').onclick=()=>{newRun(m,lv);go();};
+  $('toMenu').onclick=menu;
+}
+function go(){
+  initAudio();sfx('start');hideOv();state='play';last=0;fit();
+  try{document.querySelector('.cab').scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
+  sayKo(mode==='daily'?'오늘의 도전':mode==='review'?'틀린 단어 복습':level+'단계, '+round+'판');
+}
+
+/* ===== 움직임 ===== */
+function step(dt){
+  const k=dt/16.67;
+  if(keys.ArrowLeft)pad.x-=9*k;if(keys.ArrowRight)pad.x+=9*k;
+  if(wideT>0){wideT-=dt;if(wideT<=0)pad.w=PADW;}
+  pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,pad.x));
+  if(balls[0]&&balls[0].stuck){const b0=balls[0];b0.x=pad.x;b0.y=pad.y-pad.h/2-b0.r;return;}
+  for(const bl of balls.slice()){if(!stepBall(bl,k))return;}
+  balls=balls.filter(b=>!b.dead);
+  if(!balls.length){lives--;combo=0;hud();sfx(lives>0?'lose':'over');if(lives<=0){gameOver();return;}resetBall();}
+}
+function stepBall(ball,k){
+  const n=Math.ceil(Math.hypot(ball.vx,ball.vy)*k/4);
+  for(let i=0;i<n;i++){
+    ball.x+=ball.vx*k/n;ball.y+=ball.vy*k/n;
+    if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);sfx('wall');}
+    if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx);sfx('wall');}
+    if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy);sfx('wall');}
+    if(ball.vy>0&&ball.y+ball.r>=pad.y-pad.h/2&&ball.y<pad.y+pad.h/2&&Math.abs(ball.x-pad.x)<pad.w/2+ball.r){
+      const off=(ball.x-pad.x)/(pad.w/2),a=-Math.PI/2+off*1.05,s=speed();
+      ball.vx=Math.cos(a)*s;ball.vy=Math.sin(a)*s;ball.y=pad.y-pad.h/2-ball.r;sfx('pad');
+    }
+    for(const b of bricks){
+      if(!b.alive)continue;
+      const nx=Math.max(b.x,Math.min(ball.x,b.x+BW)),ny=Math.max(b.y,Math.min(ball.y,b.y+BH));
+      const dx=ball.x-nx,dy=ball.y-ny;
+      if(dx*dx+dy*dy<=ball.r*ball.r){
+        if(Math.abs(dx)>Math.abs(dy))ball.vx=dx>0?Math.abs(ball.vx):-Math.abs(ball.vx);else ball.vy=dy>0?Math.abs(ball.vy):-Math.abs(ball.vy);
+        hit(b);if(state!=='play')return false;break;
+      }
+    }
+    if(ball.y>H+ball.r){ball.dead=true;return true;}
+  }
+  return true;
+}
+
+/* ===== 그리기 ===== */
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function fitFont(t,max,min,w,family){let f=max;cx.font=`${family.replace('#',f)}`;while(cx.measureText(t).width>w&&f>min){f--;cx.font=`${family.replace('#',f)}`;}}
+function draw(dt){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1B1E45');g.addColorStop(1,'#0F1029');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<40;i++){cx.fillRect((i*97)%W,(i*53)%H,2,2);}
+  cx.textAlign='center';cx.textBaseline='middle';
+  const pulse=.5+.5*Math.sin(performance.now()/200);
+  for(const b of bricks){if(!b.alive)continue;
+    cx.fillStyle='rgba(0,0,0,.35)';rr(b.x,b.y+4,BW,BH,9);cx.fill();
+    cx.fillStyle=b.col;rr(b.x,b.y,BW,BH,9);cx.fill();
+    cx.fillStyle='rgba(255,255,255,.35)';rr(b.x+4,b.y+3,BW-8,8,4);cx.fill();
+    if(b.quiz||b.item){cx.strokeStyle=b.quiz?`rgba(255,255,255,${.5+.5*pulse})`:`rgba(255,197,49,${.5+.5*pulse})`;cx.lineWidth=3;rr(b.x+1.5,b.y+1.5,BW-3,BH-3,8);cx.stroke();}
+    const tag=b.quiz?'❓':b.item==='multi'?'⚪':b.item==='wide'?'↔':'';
+    cx.fillStyle='#1C1D2B';fitFont(b.en,19,10,BW-(tag?28:8),'700 #px Fredoka, sans-serif');
+    cx.fillText(b.en,b.x+BW/2+(tag?8:0),b.y+BH/2+1);
+    if(tag){cx.font='14px sans-serif';cx.fillText(tag,b.x+13,b.y+BH/2+1);}
+  }
+  for(const p of parts){p.t+=dt;p.x+=p.vx;p.y+=p.vy;p.vy+=.25;cx.globalAlpha=Math.max(0,1-p.t/700);cx.fillStyle=p.col;cx.fillRect(p.x,p.y,5,5);}
+  cx.globalAlpha=1;parts=parts.filter(p=>p.t<700);
+  cx.fillStyle='rgba(0,0,0,.35)';rr(pad.x-pad.w/2,pad.y-pad.h/2+4,pad.w,pad.h,8);cx.fill();
+  cx.fillStyle=wideT>0?'#FFE08A':'#F2EFE8';rr(pad.x-pad.w/2,pad.y-pad.h/2,pad.w,pad.h,8);cx.fill();
+  cx.fillStyle='#4DABF7';rr(pad.x-pad.w/2+8,pad.y-3,pad.w-16,6,3);cx.fill();
+  for(const bl of balls){cx.fillStyle='#FFC531';cx.beginPath();cx.arc(bl.x,bl.y,bl.r,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.7)';cx.beginPath();cx.arc(bl.x-3,bl.y-3,3,0,7);cx.fill();}
+  if(state==='play'||state==='between'){
+    if(comboT>0)comboT-=dt;
+    if(combo>=2&&comboT>0){const m=Math.min(3,1+Math.floor(combo/5));cx.globalAlpha=Math.min(1,comboT/300);cx.fillStyle='#FFC531';cx.font='700 22px Fredoka, sans-serif';cx.textAlign='right';cx.fillText(`COMBO ${combo}${m>1?' ×'+m:''}`,W-16,30);cx.textAlign='center';cx.globalAlpha=1;}
+    if(wideT>0){cx.fillStyle='rgba(255,224,138,.9)';cx.font='16px Jua, sans-serif';cx.textAlign='left';cx.fillText(`↔ ${Math.ceil(wideT/1000)}초`,16,30);cx.textAlign='center';}
+  }
+  if(bannerT>0){bannerT-=dt;cx.globalAlpha=Math.min(1,bannerT/400);cx.fillStyle='#FFC531';fitFont(bannerText,34,16,W-40,'#px Jua, sans-serif');cx.fillText(bannerText,W/2,H/2+70);cx.globalAlpha=1;}
+  for(const p of pops){p.t+=dt;const a=Math.min(1,p.t/150)*Math.max(0,1-(p.t-2300)/400),y=p.y-p.t*0.03,h=84;
+    cx.globalAlpha=Math.max(0,a);cx.save();cx.translate(W/2,Math.max(h/2+8,Math.min(H-200,y)));
+    cx.fillStyle='#FFFDF6';rr(-140,-h/2,280,h,14);cx.fill();cx.fillStyle=p.col;rr(-140,-h/2,10,h,5);cx.fill();
+    cx.fillStyle='#1C1D2B';fitFont(p.en,30,16,250,'700 #px Fredoka, sans-serif');cx.fillText(p.en,5,-12);
+    cx.fillStyle='#4A4D60';fitFont(p.ko,22,13,250,'#px Jua, sans-serif');cx.fillText(p.ko,5,22);cx.restore();}
+  cx.globalAlpha=1;pops=pops.filter(p=>p.t<2700);
+  if(state==='play'&&balls[0]&&balls[0].stuck){cx.fillStyle='rgba(242,239,232,.85)';cx.font='22px Jua, sans-serif';cx.fillText('화면을 탭하면 공이 나가요',W/2,H-110);}
+}
+function loop(t){
+  const dt=Math.min(40,t-(last||t));last=t;
+  {const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);if(r.width&&(Math.abs(cv.width-r.width*d)>2||Math.abs(cv.height-r.height*d)>2))fit();}
+  if(state==='play')step(dt);if(pad)draw(dt);requestAnimationFrame(loop);
+}
+
+/* ===== 조작 ===== */
+function toX(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W;}
+cv.addEventListener('pointermove',e=>{if(pad&&state==='play')pad.x=toX(e);});
+cv.addEventListener('pointerdown',e=>{initAudio();if(state!=='play')return;pad.x=toX(e);launch();});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='play')launch();}});
+addEventListener('keyup',e=>{keys[e.key]=false;});
+$('sound').addEventListener('click',()=>{sound=!sound;if(!sound){try{speechSynthesis.cancel();}catch(e){}}$('sound').textContent=sound?'🔊 발음 켜짐':'🔇 발음 꺼짐';$('sound').setAttribute('aria-pressed',sound);});
+$('fx').addEventListener('click',()=>{fx=!fx;initAudio();$('fx').textContent=fx?'🎵 효과음 켜짐':'🎵 효과음 꺼짐';$('fx').setAttribute('aria-pressed',fx);if(fx)sfx('pad');});
+$('pause').addEventListener('click',()=>{
+  if(state==='play'){state='paused';showOv(`<h2>잠깐 쉬어요</h2><p>지금까지 ${learned.length}개 배웠어요.</p><div class="btns"><button id="resume">계속하기</button><button class="sub" id="toMenu">처음으로</button></div>`);$('resume').onclick=()=>{hideOv();state='play';last=0;};$('toMenu').onclick=menu;}
+  else if(state==='paused'){hideOv();state='play';last=0;}
+});
+$('themeList').textContent=WORDS.map((s,i)=>`${i+1}단계 ${s.name}`).join(' · ')+' (단계마다 300개)';
+window.addEventListener('error',e=>{const s=document.querySelector('.foot');if(s)s.textContent='오류: '+e.message;});
+
+pad={x:W/2,y:H-48,w:PADW,h:16};buildLevel();resetBall();menu();
+requestAnimationFrame(loop);
+}
+</script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
