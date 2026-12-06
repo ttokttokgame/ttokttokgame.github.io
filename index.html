@@ -98,6 +98,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   });
 })();
 </script>
+<style>[data-online][hidden],.rank[hidden]{display:none!important}</style>
 </head>
 <body>
 <nav>
@@ -115,6 +116,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
       <p>설치도, 가입도 없이 바로 하는 두뇌·상식 미니게임 모음이에요. 쉬는 시간 5분이면 충분해요.</p>
       <a class="cta" href="#games">게임 고르기 →</a>
       <div class="chips"><span>무료</span><span>가입 없음</span><span>폰에서 바로</span></div>
+      <p data-online hidden style="display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:15px"><span style="width:9px;height:9px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25)"></span> 지금 <b data-online-count>-</b>명이 접속해 있어요</p>
     </div>
     <div class="art">
       <svg viewBox="0 0 440 380" role="img" aria-label="똑똑 말풍선과 게임기 그림">
@@ -300,5 +302,6 @@ renderQ();
 }
 </script>
 <script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="online.js" data-page="home"></script>
 </body>
 </html>
