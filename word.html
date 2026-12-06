@@ -94,7 +94,7 @@ h3{font-size:20px;margin:20px 0 8px}
 .rnote{margin:6px 0 0;font-size:13px;color:var(--soft)}
 body.fs{overflow:hidden}
 body.fs .cab{position:fixed;inset:0;z-index:50;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);display:flex;align-items:center;justify-content:center;background:#0F1029}
-body.fs .screen{height:100%;width:auto;max-width:100%;aspect-ratio:2/3;border-radius:0}
+body.fs .screen{width:min(100vw,calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*2/3));width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*2/3));height:auto;max-width:none;aspect-ratio:2/3;flex:none;border-radius:0}
 .fsExit{display:none}
 body.fs .fsExit{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:60;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:20px;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
 .cp-ad.inov{width:100%;max-width:100%!important;margin:6px 0 0!important;padding:0!important}
