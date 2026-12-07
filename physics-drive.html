@@ -186,6 +186,7 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
     <div class="qa" id="qA"></div>
     <p class="qe" id="qE" hidden></p>
     <button class="main" id="qGo" hidden>계속 달리기</button>
+    <div class="endad" id="qAdWrap"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="qAd"></div></div>
   </div>
 </div>
 <div class="ov" id="end" hidden>
@@ -193,8 +194,8 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
     <h2>운전 끝!</h2>
     <div class="big" id="eScore">0점</div>
     <p class="note" id="eInfo" style="margin-top:6px"></p>
-    <ul class="tips" id="eTips"></ul>
     <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+    <ul class="tips" id="eTips"></ul>
     <button class="main" id="bAgain">다시 달리기</button>
     <div class="row"><button class="sub" id="bShare">친구에게 자랑하기</button><button class="sub" id="bHome">학년 바꾸기</button></div>
     <p class="note"><a href="#guide">게임 설명 보기 ↓</a> · <a href="./">다른 게임 하기</a></p>
@@ -522,10 +523,11 @@ function gameOver(){
  $('eInfo').textContent+=` · 최종 차량 ${CARS[S.car].name}`;
  openQuiz();
 }
+function adFrame(box){const W=Math.max(280,Math.min(680,Math.round(box.clientWidth||320))),H=W<500?150:140;
+ box.innerHTML=`<iframe src="cp-banner.html?w=${W}&h=${H}&r=${Date.now()}" width="${W}" height="${H}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${W}px;height:${H}px;max-width:100%"></iframe>`}
 function showEnd(){
  $('quiz').hidden=true;$('end').hidden=false;
- {const box=$('endAd'),W=Math.max(280,Math.min(680,Math.round(box.clientWidth||320))),H=W<500?160:140;
-  box.innerHTML=`<iframe src="https://ads-partners.coupang.com/widgets.html?id=1062471&template=carousel&trackingCode=AF5872840&subId=&width=${W}&height=${H}&tsource=" width="${W}" height="${H}" frameborder="0" scrolling="no" referrerpolicy="no-referrer-when-downgrade" title="쿠팡 추천 상품" style="width:${W}px;height:${H}px;max-width:100%"></iframe>`}
+ adFrame($('endAd'));
  $('quiz').hidden=true;paused=false;panel('',[]);ghost.visible=false;
 }
 
@@ -668,7 +670,7 @@ function openQuiz(){
  $('qQ').textContent=q.q;$('qE').hidden=true;$('qGo').hidden=true;$('qGo').textContent='결과 보기';
  $('qA').innerHTML=idx.map(i=>`<button data-i="${i}">${q.a[i]}</button>`).join('');
  for(const b of $('qA').querySelectorAll('button'))b.addEventListener('click',()=>answer(q,+b.dataset.i));
- $('quiz').hidden=false;
+ $('quiz').hidden=false;adFrame($('qAd'));
 }
 function answer(q,i){
  const ok=i===0,old=S.car;S.qt++;if(ok)S.qr++;
