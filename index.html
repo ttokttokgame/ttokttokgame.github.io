@@ -176,6 +176,7 @@ const GAMES = [
   { t:'물리 드라이빙 3D', d:'운전하며 속력·마찰·가속도·관성을 직접 재요. 초등·중등·고등 학년별 퀴즈.', tag:'물리 · 3D 레이싱', url:'physics-drive.html', art:'drive' },
   { t:'다국어 단어 벽돌깨기', sub:'English · 日本語 · 中文 · Tiếng Việt · Русский · Français', d:'7개 언어, 단어 3,000개. 깰 때마다 발음과 뜻을 읽어줘요.', tag:'7개 언어 · 10단계', url:'word.html', art:'abc' },
   { t:'스타 스웜 한국사', d:'한국사 문제를 맞히면 출격! 정답은 무기 강화, 오답은 약화.', tag:'한국사 · 236문제 · 3단계', url:'starswarm-history.html', art:'star' },
+  { t:'인간 vs 로봇 전쟁', d:'3D 격투 게임. 생물 퀴즈를 맞히면 무기와 필살기가 강해져요.', tag:'생물 · 3D 격투', url:'human-vs-robot.html', art:'robot' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -214,7 +215,7 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 /* 게임 카드 그림 */
 function art(k) {
-  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f' }[k];
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)' }[k];
   let g = '';
   if (k === 'marble') {
     const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
@@ -237,6 +238,14 @@ function art(k) {
     g += `<g transform="translate(212 22)"><rect width="96" height="32" rx="16" fill="#fff"/><path d="M20 30 l-8 12 l18 -11z" fill="#fff"/><text x="48" y="21" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#1d2340">v = d ÷ t</text></g>`;
   } else if (k === 'num') {
     g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">7×8</text>`;
+  } else if (k === 'robot') {
+    g += `<circle cx="160" cy="118" r="46" fill="#ffc46b"/>` + [0,1,2,3].map(i => `<rect x="110" y="${126 + i * 9}" width="100" height="${2 + i}" fill="#c8566a"/>`).join('');
+    g += [[0,60],[40,80],[250,70],[290,90]].map(([x,h]) => `<rect x="${x}" y="${160 - h}" width="34" height="${h}" fill="#1a1530"/>`).join('');
+    g += `<rect y="160" width="320" height="40" fill="#262a35"/>`;
+    g += `<g stroke-linecap="round" fill="none"><path d="M78 160 L86 132 L98 160" stroke="#f4f1e8" stroke-width="7"/><path d="M88 132 L90 104" stroke="#f4f1e8" stroke-width="11"/><path d="M90 110 L112 112 L130 112" stroke="#f4f1e8" stroke-width="6"/></g><circle cx="91" cy="94" r="9" fill="#efbf98"/><path d="M82 92 h18" stroke="#e23b3b" stroke-width="3"/>`;
+    g += `<circle cx="156" cy="112" r="15" fill="#4a9cff" opacity=".35"/><circle cx="156" cy="112" r="10" fill="#bfe6ff"/>`;
+    g += `<g stroke-linecap="round" fill="none"><path d="M226 160 L232 130 L244 160" stroke="#3d4f78" stroke-width="10"/><path d="M234 130 L234 98" stroke="#3d4f78" stroke-width="16"/><path d="M230 104 L212 108 L196 108" stroke="#3d4f78" stroke-width="8"/></g><rect x="224" y="78" width="22" height="18" rx="4" fill="#3d4f78"/><rect x="224" y="84" width="10" height="5" fill="#ff4040"/><rect x="186" y="104" width="14" height="6" fill="#111"/>`;
+    g += `<g transform="translate(18 18)"><rect width="92" height="30" rx="15" fill="#fff"/><text x="46" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">정답 = 강화!</text></g>`;
   } else if (k === 'star') {
     for (let i = 0; i < 40; i++) g += `<rect x="${(i * 73) % 320}" y="${(i * 37) % 200}" width="2" height="2" fill="${['#fff','#5bf0ff','#ffd23b','#ff3b5c'][i % 4]}" opacity=".8"/>`;
     const bug = (x, y, c) => `<g fill="${c}"><rect x="${x - 12}" y="${y - 6}" width="24" height="12" rx="4"/><rect x="${x - 16}" y="${y + 4}" width="4" height="8"/><rect x="${x + 12}" y="${y + 4}" width="4" height="8"/><rect x="${x - 8}" y="${y - 14}" width="3" height="8"/><rect x="${x + 5}" y="${y - 14}" width="3" height="8"/></g><rect x="${x - 6}" y="${y - 2}" width="4" height="4" fill="#fff"/><rect x="${x + 2}" y="${y - 2}" width="4" height="4" fill="#fff"/>`;
@@ -256,7 +265,7 @@ function art(k) {
     g += `<g transform="translate(228 108)"><rect width="80" height="30" rx="15" fill="#fff"/><path d="M14 28 l-6 10 l14 -9z" fill="#fff"/><text x="40" y="20" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#1d2340">🔊 7개 언어</text></g>`;
     g += `<rect x="132" y="168" width="72" height="10" rx="5" fill="#F2EFE8"/>`;
   }
-  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
+  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150f33"/><stop offset=".6" stop-color="#5a2a62"/><stop offset="1" stop-color="#f08a52"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
 }
 $('grid').innerHTML = GAMES.map(g => g.soon
   ? `<div class="game soon">${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
