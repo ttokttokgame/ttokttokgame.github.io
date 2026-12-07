@@ -177,6 +177,7 @@ const GAMES = [
   { t:'안개 벽돌깨기', d:'흐린 화면에서 해를 받아 안개를 걷어요.', tag:'아케이드 · 무한 단계', url:'fog.html', art:'fog' },
   { t:'구구단 게임', d:'떨어지는 답을 골라 구구단을 익혀요.', tag:'준비 중', soon:true, art:'num' },
   { t:'다국어 단어 벽돌깨기', sub:'English · 日本語 · 中文 · Tiếng Việt · Русский · Français', d:'7개 언어, 단어 3,000개. 깰 때마다 발음과 뜻을 읽어줘요.', tag:'7개 언어 · 10단계', url:'word.html', art:'abc' },
+  { t:'스타 스웜 한국사', d:'한국사 문제를 맞히면 출격! 정답은 무기 강화, 오답은 약화.', tag:'한국사 · 236문제 · 3단계', url:'starswarm-history.html', art:'star' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -215,7 +216,7 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 /* 게임 카드 그림 */
 function art(k) {
-  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', abc:'url(#abg)' }[k];
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', abc:'url(#abg)', star:'#07060f' }[k];
   let g = '';
   if (k === 'marble') {
     const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
@@ -231,6 +232,13 @@ function art(k) {
     g += `<rect x="112" y="142" width="64" height="9" rx="4" fill="#f4fafb"/>`;
   } else if (k === 'num') {
     g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">7×8</text>`;
+  } else if (k === 'star') {
+    for (let i = 0; i < 40; i++) g += `<rect x="${(i * 73) % 320}" y="${(i * 37) % 200}" width="2" height="2" fill="${['#fff','#5bf0ff','#ffd23b','#ff3b5c'][i % 4]}" opacity=".8"/>`;
+    const bug = (x, y, c) => `<g fill="${c}"><rect x="${x - 12}" y="${y - 6}" width="24" height="12" rx="4"/><rect x="${x - 16}" y="${y + 4}" width="4" height="8"/><rect x="${x + 12}" y="${y + 4}" width="4" height="8"/><rect x="${x - 8}" y="${y - 14}" width="3" height="8"/><rect x="${x + 5}" y="${y - 14}" width="3" height="8"/></g><rect x="${x - 6}" y="${y - 2}" width="4" height="4" fill="#fff"/><rect x="${x + 2}" y="${y - 2}" width="4" height="4" fill="#fff"/>`;
+    [70, 130, 190, 250].forEach((x, i) => g += bug(x, 52 + (i % 2) * 14, ['#3bdc6e','#ff3b5c','#3b8bff','#ff9a3b'][i]));
+    g += `<rect x="146" y="96" width="4" height="12" fill="#5bf0ff"/><rect x="170" y="110" width="4" height="12" fill="#5bf0ff"/>`;
+    g += `<g fill="#f4f4f4"><rect x="156" y="140" width="8" height="10"/><rect x="148" y="150" width="24" height="12"/><rect x="140" y="156" width="40" height="8"/></g><rect x="158" y="150" width="4" height="4" fill="#ff3b5c"/>`;
+    g += `<g transform="translate(222 120)"><rect width="78" height="30" rx="15" fill="#fff"/><path d="M14 28 l-6 10 l14 -9z" fill="#fff"/><text x="39" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">정답 출격!</text></g>`;
   } else {
     const W = [['Hello','#FF6B6B'],['안녕','#FFA94D'],['こんにちは','#FFD43B'],['你好','#69DB7C'],['Bonjour','#4DABF7'],['Привет','#9775FA'],['Xin chào','#F783AC']];
     const pos = [[20,22,88],[116,22,88],[212,22,88],[20,52,88],[116,52,88],[212,52,88]];
