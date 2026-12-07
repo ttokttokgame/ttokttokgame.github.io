@@ -59,19 +59,22 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 #banner span{font-size:15px}
 #tip{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 172px);transform:translateX(-50%);width:min(92vw,460px);background:rgba(25,195,230,.96);color:#03222a;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
 #tip.on{opacity:1}
-#spd{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 98px);text-align:center;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:4px 14px;pointer-events:none;white-space:nowrap}
-#spd b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+#spd{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));max-width:100px;padding:4px 8px!important;text-align:center;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:4px 14px;pointer-events:none;white-space:nowrap}
+#spd b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:26px;line-height:1.1}
 #spd span{font-size:13px;margin-left:3px}
-#spd small{display:block;font-size:12px;color:#bfc7d4}
-#ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
+#spd small{display:block;font-size:11px;color:#bfc7d4;white-space:pre-line;line-height:1.3}
+#ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
 .grp{display:flex;gap:8px;pointer-events:auto}
 .pad{width:66px;height:66px;min-height:0;padding:0;border-radius:18px;background:rgba(10,12,16,.72);border:2px solid rgba(255,255,255,.28);font-size:24px;touch-action:none;transition:transform .08s}
 .pad.on{transform:scale(.92);border-color:#fff}
 .brk{background:rgba(220,50,60,.88);font-size:14px}
 .gas{background:rgba(35,180,105,.9);font-size:15px;line-height:1.15}.gas small{display:block;font-size:12px;font-weight:700}.gas.man{background:rgba(70,80,95,.92)}
 .pad[hidden]{display:none}
-.grid2{display:grid;grid-template-columns:repeat(2,66px);gap:8px;align-items:end}
-.jump{width:86px;height:86px;border-radius:50%;background:rgba(255,190,40,.94);color:#1a1400;font-size:18px;border-color:rgba(255,255,255,.6)}
+.pads{display:grid;grid-template-columns:repeat(6,32px);gap:8px;pointer-events:auto}
+.pads .pad{width:auto}
+.pads .steer{grid-column:span 3;height:56px}
+.pads .jump,.pads .brk,.pads .gas{grid-column:span 2;height:68px}
+.jump{background:rgba(255,190,40,.94);color:#1a1400;font-size:16px;border-color:rgba(255,255,255,.6)}
 </style>
 <div id="game">
   <canvas id="cv"></canvas>
@@ -85,8 +88,7 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
   <div id="tip"></div>
   <div id="spd"><small id="carN"></small><b id="kmh">0</b><span>km/h</span><small id="ms">0.0 m/s</small></div>
   <div id="ctl">
-    <div class="grp" id="gL"><button class="pad jump" id="bJump">점프</button></div>
-    <div class="grp grid2" id="gR"><button class="pad" id="bLeft" aria-label="왼쪽">◀</button><button class="pad" id="bRight" aria-label="오른쪽">▶</button><button class="pad brk" id="bBrake">브레이크</button><button class="pad gas" id="bGas">가속<small id="gMode">오토</small></button></div>
+    <div class="pads" id="pads"><button class="pad steer" id="bLeft" aria-label="왼쪽">◀</button><button class="pad steer" id="bRight" aria-label="오른쪽">▶</button><button class="pad jump" id="bJump">점프</button><button class="pad brk" id="bBrake">브레이크</button><button class="pad gas" id="bGas">가속<small id="gMode">오토</small></button></div>
   </div>
 
 <style>
@@ -100,6 +102,7 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
 .lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lv button{background:#2e333d;font-size:16px}
 .lv button.sel{background:var(--c);color:#03222a}
+.lv.two{grid-template-columns:repeat(2,minmax(0,1fr))}.lv button small{display:block;font-size:12px;font-weight:700;opacity:.8}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .miss span{background:#262a33;border-radius:999px;padding:4px 10px;font-size:13px}
 .main{background:var(--y);color:#1a1400;width:100%;font-size:18px;margin-top:6px}
@@ -110,6 +113,9 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
 .tips{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
 .tips li{background:#262a33;border-radius:12px;padding:10px 12px;font-size:14px}
 .tips li b{color:var(--c)}
+.phone .ph{transform-origin:60px 60px;animation:rot 1.8s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.ready .phone .ph{animation:none;transform:rotate(-90deg)}
 .qq{font-size:19px;font-weight:900;line-height:1.4;margin:8px 0 12px}
 .qa{display:grid;gap:8px}
 .qa button{background:#2e333d;text-align:left;font-size:16px;font-weight:700}
@@ -127,11 +133,23 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
     <div class="miss"><span>속력 미션</span><span>신호등 정지(마찰)</span><span>가속도 측정</span><span>커브(관성·원운동)</span><span>피트 스톱 퀴즈</span></div>
     <div class="lbl">학년 선택</div>
     <div class="lv" id="lvBox"><button data-lv="0">초등</button><button data-lv="1" class="sel">중등</button><button data-lv="2">고등</button></div>
-    <button class="main" id="bTilt">휴대폰 운전대로 시작</button>
-    <div class="row"><button class="sub" id="bTouch">버튼으로 시작</button><button class="sub" id="bInv">좌우 정상</button></div>
-    <p class="note">운전대 모드: 휴대폰을 가로로 잡고 돌려서 조향, 왼손 엄지 점프, 오른손 엄지 브레이크. 가속은 자동(오토)이고, 가속 버튼을 한 번 누르면 수동, 한 번 더 누르면 오토. 버튼 모드: 화면 버튼. PC: 방향키(↑가속 ↓브레이크).</p>
+    <div class="lbl">조작 방법 (하나 고르기)</div>
+    <div class="lv two" id="ctlBox"><button data-m="tilt" class="sel">휴대폰 운전대<small>기울여서 조향</small></button><button data-m="touch">화면 버튼<small>◀ ▶ 버튼으로 조향</small></button></div>
+    <button class="sub" id="bInv" style="width:100%;margin-top:8px">좌우 방향: 정상</button>
+    <button class="main" id="bStart">시작</button>
+    <p class="note">휴대폰 운전대: 시작을 누르면 휴대폰을 옆으로 눕히라는 안내가 나오고, 눕히면 게임 시작 버튼이 떠요. 화면 버튼: 오른쪽 아래 ◀ ▶로 조향. 두 방식 모두 점프·브레이크·가속 버튼은 오른쪽 아래, 가속은 자동(한 번 누르면 수동, 다시 누르면 오토). PC: 방향키, ↓ 브레이크, J 점프.</p>
     <p class="note" id="best"></p>
     <p class="note"><a href="#guide">게임 설명 보기 ↓</a> · <a href="./">← 똑똑게임 홈</a></p>
+  </div>
+</div>
+<div class="ov" id="rot" hidden>
+  <div class="card" style="text-align:center">
+    <svg class="phone" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g class="ph"><rect x="38" y="14" width="44" height="92" rx="8" fill="#2e333d" stroke="#ffd23f" stroke-width="4"/><rect x="44" y="24" width="32" height="68" rx="3" fill="#19c3e6"/><circle cx="60" cy="99" r="3" fill="#ffd23f"/></g></svg>
+    <h2 id="rotT">휴대폰을 옆으로 눕혀 주세요</h2>
+    <p id="rotP">운전대처럼 가로로 잡으면 게임 시작 버튼이 나타나요.</p>
+    <button class="main" id="bGo" hidden>게임 시작</button>
+    <div class="row"><button class="sub" id="rotTouch">버튼으로 하기</button><button class="sub" id="rotBack">뒤로</button></div>
+    <p class="note">화면 자동 회전을 켜 두면 더 크게 보여요.</p>
   </div>
 </div>
 <div class="ov" id="quiz" hidden>
@@ -182,8 +200,8 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
 <p>물리 드라이빙 3D는 자동차를 직접 운전하면서 속력, 마찰력, 가속도, 관성을 재보는 교육용 레이싱 게임이에요. 교과서에서 공식으로만 보던 내용을 화면 속 숫자와 움직임으로 확인할 수 있어요. 설치 없이 휴대폰과 PC 브라우저에서 바로 할 수 있어요.</p>
 <h3>조작법</h3>
 <ul>
-<li><b>운전대 모드(휴대폰)</b>: 휴대폰을 가로로 잡고 운전대처럼 좌우로 돌리면 차가 움직여요. 왼손 엄지로 점프, 오른손 엄지로 브레이크를 눌러요. 가속은 처음에 오토라 저절로 빨라지고, 가속 버튼을 한 번 누르면 수동(누르고 있는 동안만 가속), 한 번 더 누르면 다시 오토가 돼요. 아이폰은 처음에 센서 사용을 허용해야 해요. 방향이 반대로 움직이면 시작 화면의 ‘좌우 정상’ 버튼을 눌러 바꿔요.</li>
-<li><b>점프</b>: 왼쪽 아래 노란 점프 버튼을 누르면 차가 튀어 올라 앞차와 고깔을 넘어가요. 공중에서는 바닥과의 마찰이 없어서 브레이크가 듣지 않아요. 고등은 포물선 운동과 체공 시간 계산이 나와요. PC는 J 키.</li>
+<li><b>운전대 모드(휴대폰)</b>: 시작 화면에서 ‘휴대폰 운전대’를 고르고 시작을 누르면 휴대폰을 옆으로 눕히라는 안내가 나와요. 가로로 눕히면 ‘게임 시작’ 버튼이 나타나고, 누르는 순간의 자세가 가운데로 맞춰져요. 휴대폰을 가로로 잡고 운전대처럼 좌우로 돌리면 차가 움직여요. 왼손 엄지로 점프, 오른손 엄지로 브레이크를 눌러요. 가속은 처음에 오토라 저절로 빨라지고, 가속 버튼을 한 번 누르면 수동(누르고 있는 동안만 가속), 한 번 더 누르면 다시 오토가 돼요. 아이폰은 처음에 센서 사용을 허용해야 해요. 방향이 반대로 움직이면 시작 화면의 ‘좌우 정상’ 버튼을 눌러 바꿔요.</li>
+<li><b>점프</b>: 오른쪽 아래 노란 점프 버튼을 누르면 차가 튀어 올라 앞차와 고깔을 넘어가요. 공중에서는 바닥과의 마찰이 없어서 브레이크가 듣지 않아요. 고등은 포물선 운동과 체공 시간 계산이 나와요. PC는 J 키.</li>
 <li><b>버튼 모드</b>: 오른쪽 아래 가속·브레이크 바로 위의 ◀ ▶ 버튼으로 방향을 바꾸고, 브레이크로 속력을 조절해요. 가속 버튼은 오토/수동 전환이에요.</li>
 <li><b>PC</b>: ← → 키로 방향, ↑ 키로 가속, ↓ 키나 스페이스바로 브레이크.</li>
 <li><b>소리</b>: 엔진, 브레이크, 충돌, 정답 효과음이 나와요. 오른쪽 위 ‘소리 켬/끔’ 버튼으로 끌 수 있어요. 아이폰은 무음 모드를 풀어야 소리가 나요.</li>
@@ -355,8 +373,11 @@ newGame();
 
 /* ---------- 입력 ---------- */
 let autoGas=true,mode='touch',keyDir=0,keyGas=false,keyBrk=false,padL=false,padR=false,gasDown=false,brkDown=false,tilt=0,g0=null,gNow=0,invert=false,gotMotion=false;
-function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;gotMotion=true;
- const ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+let rawX=0,rawY=0,motionOn=false;
+const sideways=()=>Math.abs(rawX)>5.5&&Math.abs(rawX)>Math.abs(rawY);
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;gotMotion=true;rawX=isIOS?-a.x:a.x;rawY=isIOS?-a.y:a.y;
+ let ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+ if(ang===0&&sideways())ang=rawX>0?90:270;
  let g;if(ang===90)g=a.y;else if(ang===270||ang===-90)g=-a.y;else if(ang===180)g=a.x;else g=-a.x;
  if(isIOS)g=-g;if(invert)g=-g;gNow=g;if(g0===null)g0=g;let v=(g-g0)/4.2;if(Math.abs(v)<.06)v=0;tilt=Math.max(-1,Math.min(1,v))}
 function pad(id,set){const b=$(id);const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true);b.classList.add('on')};const off=()=>{set(false);b.classList.remove('on')};
@@ -372,7 +393,7 @@ pad('bLeft',v=>padL=v);$('bJump').addEventListener('pointerdown',e=>{e.preventDe
 addEventListener('keydown',e=>{const k=e.key;if(k==='j'||k==='x'||k==='Shift')jump();if(k==='ArrowLeft'||k==='a')keyDir=-1;if(k==='ArrowRight'||k==='d')keyDir=1;if(k==='ArrowUp'||k==='w')keyGas=true;if(k==='ArrowDown'||k==='s'||k===' ')keyBrk=true});
 addEventListener('keyup',e=>{const k=e.key;if((k==='ArrowLeft'||k==='a')&&keyDir<0)keyDir=0;if((k==='ArrowRight'||k==='d')&&keyDir>0)keyDir=0;if(k==='ArrowUp'||k==='w')keyGas=false;if(k==='ArrowDown'||k==='s'||k===' ')keyBrk=false});
 $('center').addEventListener('click',()=>{g0=gNow;tilt=0});
-$('bInv').addEventListener('click',()=>{invert=!invert;$('bInv').textContent=invert?'좌우 반대':'좌우 정상';g0=null});
+$('bInv').addEventListener('click',()=>{invert=!invert;$('bInv').textContent=invert?'좌우 방향: 반대':'좌우 방향: 정상';g0=null});
 for(const b of document.querySelectorAll('#lvBox button'))b.addEventListener('click',()=>{LV=+b.dataset.lv;document.querySelectorAll('#lvBox button').forEach(x=>x.classList.toggle('sel',x===b));showBest()});
 function layout(){const tiltMode=mode==='tilt';$('bLeft').hidden=tiltMode;$('bRight').hidden=tiltMode;$('center').hidden=!tiltMode||!running}
 
@@ -386,19 +407,35 @@ const f1=n=>n.toFixed(1),f0=n=>Math.round(n).toLocaleString('ko-KR');
 /* ---------- 시작/종료 ---------- */
 const bestKey=()=>'pd3Best'+LV;let best=0;
 function showBest(){try{best=+localStorage.getItem(bestKey())||0}catch(_){best=0}if(renderer)$('best').textContent=best?`${['초등','중등','고등'][LV]} 최고 기록 ${f0(best)}점`:''}showBest();
-async function start(m){
- audioInit();mode=m;
- if(m==='tilt'){
-  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted')throw 0}
-   addEventListener('devicemotion',onMotion)}catch(_){mode='touch';showTip('센서 허용이 안 돼서 버튼으로 진행해요.',4000)}
-  g0=null;setTimeout(()=>{if(mode==='tilt'&&!gotMotion){mode='touch';layout();showTip('이 화면에서는 기울기 센서를 쓸 수 없어요. 화면 버튼으로 운전하세요.',5000)}},1500);
- }
- autoGas=true;gasDown=false;window.syncGas&&window.syncGas(); newGame();$('start').hidden=true;$('end').hidden=true;running=true;layout();last=performance.now();
+let ctlMode='tilt',rotT0=0;
+for(const b of document.querySelectorAll('#ctlBox button'))b.addEventListener('click',()=>{ctlMode=b.dataset.m;document.querySelectorAll('#ctlBox button').forEach(x=>x.classList.toggle('sel',x===b));$('bInv').hidden=ctlMode!=='tilt'});
+function start(m){
+ audioInit();mode=m;g0=null;tilt=0;
+ if(m==='tilt')setTimeout(()=>{if(mode==='tilt'&&!gotMotion){mode='touch';layout();showTip('이 화면에서는 기울기 센서를 쓸 수 없어요. 화면 버튼으로 운전하세요.',5000)}},1500);
+ autoGas=true;gasDown=false;window.syncGas&&window.syncGas(); newGame();$('start').hidden=true;$('end').hidden=true;$('rot').hidden=true;running=true;layout();last=performance.now();
  banner(['초등','중등','고등'][LV]+' 물리 드라이빙','자동으로 출발해요. 브레이크로 속력을 조절하세요!');
 }
-$('bTilt').addEventListener('click',()=>start('tilt'));
-$('bTouch').addEventListener('click',()=>start('touch'));
-$('bAgain').addEventListener('click',()=>start(gotMotion?'tilt':'touch'));
+async function askTilt(){
+ audioInit();
+ let denied=false;
+ try{if(isIOS&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();denied=r!=='granted'}}catch(_){denied=isIOS}
+ if(denied){start('touch');showTip('센서 사용이 허용되지 않아 버튼으로 진행해요.',4000);return}
+ if(!motionOn){try{addEventListener('devicemotion',onMotion);motionOn=true}catch(_){}}
+ $('start').hidden=true;$('end').hidden=true;$('rot').hidden=false;$('bGo').hidden=true;$('rotP').textContent='운전대처럼 가로로 잡으면 게임 시작 버튼이 나타나요.';rotT0=performance.now();checkRot();
+}
+function checkRot(){
+ if($('rot').hidden)return;
+ const land=innerWidth>innerHeight||sideways();
+ $('rot').classList.toggle('ready',land);$('bGo').hidden=!land;$('rotT').textContent=land?'좋아요! 이대로 잡고 시작하세요':'휴대폰을 옆으로 눕혀 주세요';
+ if(land)$('rotP').textContent='운전대를 똑바로 잡은 상태에서 게임 시작을 누르세요. 그 자세가 가운데가 돼요.';
+ else if(!gotMotion&&performance.now()-rotT0>2500)$('rotP').textContent='기울기 센서가 응답하지 않아요. 크롬에서 열거나 ‘버튼으로 하기’를 누르세요.';
+ setTimeout(checkRot,200);
+}
+$('bStart').addEventListener('click',()=>{if(ctlMode==='tilt')askTilt();else start('touch')});
+$('bGo').addEventListener('click',()=>start('tilt'));
+$('rotTouch').addEventListener('click',()=>start('touch'));
+$('rotBack').addEventListener('click',()=>{$('rot').hidden=true;$('start').hidden=false});
+$('bAgain').addEventListener('click',()=>{if(mode==='tilt')askTilt();else start('touch')});
 $('bHome').addEventListener('click',()=>{$('end').hidden=true;$('start').hidden=false});
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2200)}
 $('bShare').addEventListener('click',async()=>{const url='https://ttokttokgame.com/physics-drive.html';const text=`물리 드라이빙 3D ${['초등','중등','고등'][LV]} ${f0(Math.floor(S.score))}점! 나보다 잘할 수 있어? 🚗\n${url}`;
@@ -506,28 +543,28 @@ $('bSnd').addEventListener('click',()=>{SND.on=!SND.on;try{localStorage.setItem(
 function audioInit(){
  try{
   if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=SND.ctx=new AC();
-   SND.master=c.createGain();SND.master.gain.value=.55;SND.master.connect(c.destination);
+   SND.master=c.createGain();SND.master.gain.value=1;const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=4;SND.master.connect(comp);comp.connect(c.destination);
    SND.lp=c.createBiquadFilter();SND.lp.type='lowpass';SND.lp.frequency.value=500;SND.eng=c.createGain();SND.eng.gain.value=0;
    SND.o1=c.createOscillator();SND.o1.type='sawtooth';SND.o2=c.createOscillator();SND.o2.type='square';
-   SND.o1.connect(SND.lp);SND.o2.connect(SND.lp);SND.lp.connect(SND.eng);SND.eng.connect(SND.master);SND.o1.start();SND.o2.start();
+   SND.o3=c.createOscillator();SND.o3.type='triangle';SND.o1.connect(SND.lp);SND.o2.connect(SND.lp);SND.o3.connect(SND.lp);SND.lp.connect(SND.eng);SND.eng.connect(SND.master);SND.o1.start();SND.o2.start();SND.o3.start();
    const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;SND.noise=buf;
    const loopN=(type,f,q,gainNode)=>{const n=c.createBufferSource();n.buffer=buf;n.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;n.connect(fl);fl.connect(gainNode);gainNode.connect(SND.master);n.start();return fl};
    SND.sc=c.createGain();SND.sc.gain.value=0;loopN('bandpass',2400,8,SND.sc);
-   SND.rd=c.createGain();SND.rd.gain.value=0;SND.rdF=loopN('lowpass',300,.7,SND.rd);
+   SND.rd=c.createGain();SND.rd.gain.value=0;SND.rdF=loopN('bandpass',700,.8,SND.rd);
   }
   if(SND.ctx.state==='suspended')SND.ctx.resume();
  }catch(_){}
 }
 function sndUpdate(){
  if(!SND.ctx)return;const t=SND.ctx.currentTime,live=running&&!paused&&SND.on,v=S.v;
- const f=38+v*4+(lastGas?10:0);SND.o1.frequency.setTargetAtTime(f,t,.06);SND.o2.frequency.setTargetAtTime(f*.5,t,.06);
- SND.lp.frequency.setTargetAtTime(350+v*35+(lastGas?450:0),t,.08);
- SND.eng.gain.setTargetAtTime(live?.045+(lastGas?.05:0)+v*.0012:0,t,.12);
- SND.sc.gain.setTargetAtTime(live&&((lastBrk&&v>4)||S.sliding)?.16:0,t,.05);
- SND.rd.gain.setTargetAtTime(live?Math.min(.12,v*.003):0,t,.2);SND.rdF.frequency.setTargetAtTime(200+v*15,t,.2);
+ const f=70+v*5.5+(lastGas?15:0);SND.o1.frequency.setTargetAtTime(f,t,.06);SND.o2.frequency.setTargetAtTime(f*.5,t,.06);SND.o3.frequency.setTargetAtTime(f*2,t,.06);
+ SND.lp.frequency.setTargetAtTime(900+v*60+(lastGas?700:0),t,.08);
+ SND.eng.gain.setTargetAtTime(live?.12+(lastGas?.1:0)+v*.002:0,t,.12);
+ SND.sc.gain.setTargetAtTime(live&&((lastBrk&&v>4)||S.sliding)?.3:0,t,.05);
+ SND.rd.gain.setTargetAtTime(live?Math.min(.25,v*.006):0,t,.2);SND.rdF.frequency.setTargetAtTime(400+v*25,t,.2);
 }
 function tone(f,dur,type,vol,when,to){const c=SND.ctx,t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+dur+.05)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(Math.min(.6,(vol||.15)*1.8),t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+dur+.05)}
 function sfx(k){
  if(!SND.ctx||!SND.on)return;const c=SND.ctx;
  try{
@@ -600,7 +637,7 @@ function update(dt){
 function place(m,bx){const z=m.position.z;m.position.x=bx+bend(z);m.rotation.y=Math.atan(S.curve*z*VIS)}
 function hud(){
  $('lives').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives));$('score').textContent=f0(S.score)+'점';
- $('carN').textContent=`${CARS[S.car].name} Lv.${S.car}`;$('kmh').textContent=Math.round(S.v*3.6);$('ms').textContent=`${f1(S.v)} m/s`+(LV>0?` · a ${f1(S.a)} m/s²`:'');
+ $('carN').textContent=`${CARS[S.car].name} Lv.${S.car}`;$('kmh').textContent=Math.round(S.v*3.6);$('ms').textContent=`${f1(S.v)} m/s`+(LV>0?`\na ${f1(S.a)} m/s²`:'');
 }
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
