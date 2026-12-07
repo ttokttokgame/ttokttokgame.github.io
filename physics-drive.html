@@ -333,7 +333,7 @@ addEventListener('resize',resize);resize();
 
 const G={body:new THREE.BoxGeometry(1.7,.55,3.4),cab:new THREE.BoxGeometry(1.4,.5,1.7),wheel:new THREE.CylinderGeometry(.36,.36,.3,14),light:new THREE.BoxGeometry(.42,.14,.06),
  cone:new THREE.ConeGeometry(.4,1,14),band:new THREE.CylinderGeometry(.24,.3,.15,14),base:new THREE.BoxGeometry(.9,.08,.9),
- tile:new THREE.PlaneGeometry(9.4,4.05),dash:new THREE.BoxGeometry(.16,.02,2),edge:new THREE.BoxGeometry(.16,.02,4.05),curb:new THREE.BoxGeometry(.5,.2,2),
+ tile:new THREE.PlaneGeometry(9.4,4.5),dash:new THREE.BoxGeometry(.16,.02,2),edge:new THREE.BoxGeometry(.16,.02,4.05),curb:new THREE.BoxGeometry(.5,.2,2),
  trunk:new THREE.CylinderGeometry(.18,.25,1.4,8),leaf:new THREE.ConeGeometry(1.2,3,9),post:new THREE.BoxGeometry(.25,4.4,.25),board:new THREE.PlaneGeometry(2.5,1.3),ball:new THREE.SphereGeometry(.2,12,10)};
 const cache={};const mat=c=>cache[c]||(cache[c]=new THREE.MeshLambertMaterial({color:c}));
 const roadMat=new THREE.MeshLambertMaterial({color:0x2e3138});
@@ -341,10 +341,11 @@ const M={glass:mat(0x1b2430),wheel:mat(0x111111),white:mat(0xeeeeee),red:mat(0xd
  tail:new THREE.MeshLambertMaterial({color:0xff2030,emissive:0xff1020,emissiveIntensity:.9}),
  head:new THREE.MeshLambertMaterial({color:0xfff3c0,emissive:0xfff0b0,emissiveIntensity:.9})};
 
-const grass=new THREE.Mesh(new THREE.PlaneGeometry(500,600),mat(0x3f8a44));grass.rotation.x=-Math.PI/2;grass.position.set(0,-.03,-220);scene.add(grass);
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(500,600),mat(0x3f8a44));grass.rotation.x=-Math.PI/2;grass.position.set(0,-30,-220);scene.add(grass);
+const grassStrip=new THREE.PlaneGeometry(220,5),grassM=mat(0x3f8a44);
 const movers=[];
 function addMover(m,span,bx,onWrap){m.userData.bx=bx;scene.add(m);movers.push({m,span,onWrap})}
-for(let i=0;i<50;i++){const t=new THREE.Group();const p=new THREE.Mesh(G.tile,roadMat);p.rotation.x=-Math.PI/2;t.add(p);
+for(let i=0;i<50;i++){const t=new THREE.Group();t.userData.roll=true;const p=new THREE.Mesh(G.tile,roadMat);p.rotation.x=-Math.PI/2;t.add(p);const gs=new THREE.Mesh(grassStrip,grassM);gs.rotation.x=-Math.PI/2;gs.position.y=-.05;t.add(gs);
  for(const sx of[-1,1]){const d=new THREE.Mesh(G.dash,M.white);d.position.set(sx*1.3,.015,-1);const e=new THREE.Mesh(G.edge,M.white);e.position.set(sx*4.35,.012,0);
   const c1=new THREE.Mesh(G.curb,M.red);c1.position.set(sx*4.95,.1,-1);const c2=new THREE.Mesh(G.curb,M.white);c2.position.set(sx*4.95,.1,1);t.add(d,e,c1,c2)}
  t.position.z=8-i*4;addMover(t,200,0)}
@@ -437,7 +438,7 @@ let carryCar=1,paused=false,S,running=false,last=performance.now(),qOrder=[];
 const bend=z=>S.curve*z*z*.5*VIS;
 function removeObj(o){scene.remove(o.m);(o.m.userData.tex||[]).forEach(t=>t.dispose())}
 function newGame(){if(S)S.objs.forEach(removeObj);
- S={t:0,dist:0,v:15,a:0,x:0,steer:0,curve:0,curveT:0,mu:.7,lives:3,score:0,objs:[],si:-1,st:null,hurt:0,cleared:0,qr:0,qt:0,learned:new Set(),sliding:false,car:carryCar,energy:0,boost:0,auto:false,take:null,autoNext:0,autoTarget:0,autoBrake:false,qn:0,mq:null,jy:0,jv:0,jumps:0,jumpTip:false};setCar(carryCar,true);paused=false;$('quiz').hidden=true;
+ S={t:0,dist:0,v:15,a:0,x:0,steer:0,curve:0,curveT:0,mu:.7,lives:3,score:0,objs:[],si:-1,st:null,hurt:0,cleared:0,qr:0,qt:0,learned:new Set(),sliding:false,car:carryCar,grade:0,vcurve:0,bank:0,bankT:0,ter:null,terNext:120,tipSeen:new Set(),energy:0,boost:0,auto:false,take:null,autoNext:0,autoTarget:0,autoBrake:false,qn:0,mq:null,jy:0,jv:0,jumps:0,jumpTip:false};setCar(carryCar,true);paused=false;$('quiz').hidden=true;
  setSurface(0);qOrder=QUIZ[LV].map((_,i)=>i).sort(()=>Math.random()-.5);S.st={type:'free',t0:0,dur:3,nextObs:1}}
 function setSurface(i){const s=SURF[i];S&&(S.mu=s.mu);roadMat.color.setHex(s.col)}
 newGame();
@@ -579,7 +580,7 @@ function updateStage(dt,gas,brk){
  if(st.type==='brake'){
   const remain=-st.obj.m.position.z-1.7,dp=S.v*S.v/(2*S.mu*GRAV);
   if(st.phase==='approach'){
-   ghost.visible=true;ghost.position.z=-1.7-dp;ghost.position.x=bend(ghost.position.z);const okD=dp<=remain;ghostMat.color.setHex(okD?0x2bd17e:0xff4d5e);
+   ghost.visible=true;ghost.position.z=-1.7-dp;ghost.position.x=bend(ghost.position.z);ghost.position.y=hgt(ghost.position.z)+.03;ghost.rotation.z=S.bank;const okD=dp<=remain;ghostMat.color.setHex(okD?0x2bd17e:0xff4d5e);
    if(brk&&!st.wasBrk){st.vb=S.v;st.zb=S.dist}st.wasBrk=brk;
    panel(`${st.s.n} 신호등 미션`,[LV>0?`노면: ${st.s.n} · 마찰 계수 μ = ${st.s.mu}`:`노면: ${st.s.n} (${st.s.mu<.3?'아주 미끄러워요':st.s.mu<.6?'조금 미끄러워요':'잘 멈춰요'})`,
     `정지선까지 <b>${f0(Math.max(0,remain))} m</b>`,
@@ -602,7 +603,7 @@ function updateStage(dt,gas,brk){
   return}
  if(st.type==='curve'){
   const d=S.dist-st.d0,safe=Math.sqrt(S.mu*GRAV*st.r),need=S.v*S.v/st.r,lim=S.mu*GRAV;
-  if(st.phase==='in'){S.curveT=st.dir/st.r;if(d>st.len){st.phase='out';S.curveT=0}}
+  if(st.phase==='in'){S.curveT=st.dir/st.r;S.bankT=-st.dir*.1;if(d>st.len){st.phase='out';S.curveT=0}}
   panel(st.dir>0?'오른쪽 커브':'왼쪽 커브',[L(`안전 속력 <b>${f0(safe*3.6)} km/h</b> 이하로 달리세요`,`안전 속력 <b>${f0(safe*3.6)} km/h</b> 이하 · 지금 ${f0(S.v*3.6)} km/h`,`필요한 구심 가속도 v²/r = ${f1(S.v)}²/${st.r} = <b>${f1(need)} m/s²</b>`),
    LV===2?`타이어 마찰 한계 μg = ${S.mu}×9.8 = ${f1(lim)} m/s²`:LV===1?'빠를수록 관성 때문에 바깥으로 밀려요':'',
    S.drifting?'<span class="ok">드리프트 중! 방향을 유지하세요</span>':S.sliding?'<span class="bad">미끄러지는 중! 브레이크+방향 = 드리프트</span>':'<span class="ok">안전하게 돌고 있어요</span>',`남은 거리 ${f0(Math.max(0,st.len-d))} m`]);
@@ -759,6 +760,39 @@ function autoCrash(){
  showTip(L('자율주행 중에도 운전자는 항상 앞을 보고 있어야 해요.','경고가 뜨면 바로 운전대를 잡아야 해요. 사고 책임은 운전자에게 있어요.','레벨 2 자율주행은 운전자가 감독 책임을 져요. 반응 시간 동안에도 차는 v×t만큼 나아가요.'),5000);
 }
 
+/* ---------- 지형: 언덕·급경사·기울어진 도로·굽은 길 ---------- */
+function tipOnce(k,txt){if(S.tipSeen.has(k))return;S.tipSeen.add(k);showTip(txt,5500)}
+function newTer(){
+ const r=Math.random,sg=r()<.5?-1:1,T=[
+  {k:'hill',A:10+r()*8,len:240+r()*80},
+  {k:'steep',A:22+r()*8,len:180+r()*40},
+  {k:'valley',A:-(10+r()*10),len:220+r()*80},
+  {k:'curve',curve:sg/(130+r()*80),bank:-sg*.1,len:200+r()*100},
+  {k:'bank',bank:sg*.12,len:160+r()*60},
+  {k:'hillcurve',A:12+r()*6,curve:sg/(150+r()*60),bank:-sg*.08,len:260+r()*60}];
+ const t=T[Math.floor(r()*T.length)];t.s0=S.dist;return t;
+}
+function terrain(dt,air){
+ const st=S.st&&S.st.type,ok=st==='free'||st==='speed';
+ S.bankT=0;let g=0,K=0;
+ if(!S.ter&&ok&&S.dist>S.terNext)S.ter=newTer();
+ const T=S.ter;
+ if(T){const x=S.dist-T.s0,u=x/T.len;
+  if(u>=1){S.ter=null;S.terNext=S.dist+60+Math.random()*120;if(T.curve&&ok)S.curveT=0}
+  else{
+   if(T.A){const w=2*Math.PI/T.len;g=T.A*w/2*Math.sin(w*x);K=T.A*w*w/2*Math.cos(w*x)}
+   if(T.curve){if(ok)S.curveT=u>.08&&u<.85?T.curve:0;else if(st!=='curve')S.curveT=0}
+   if(T.bank)S.bankT=T.bank*Math.sin(Math.PI*u);
+   const deg=Math.round(Math.atan(Math.abs(g))*180/Math.PI),sn=(9.8*Math.abs(g)/Math.sqrt(1+g*g)).toFixed(1);
+   if(g>.08)tipOnce('up',L('오르막! 중력이 뒤로 당겨서 속력이 줄어요.','오르막에서는 중력의 일부가 차를 뒤로 당겨요. 경사가 급할수록 더 세게 당겨요.',`빗면에서는 중력의 빗면 성분 g·sinθ가 운동 반대로 작용해요. 지금 θ≈${deg}° → ${sn} m/s²`));
+   if(g<-.08)tipOnce('down',L('내리막! 중력 때문에 저절로 빨라져요. 브레이크를 미리 준비해요.','내리막에서는 중력의 일부가 차를 앞으로 당겨 속력이 늘어요.',`내리막에서는 g·sinθ가 운동 방향으로 작용해 가속돼요. θ≈${deg}° → ${sn} m/s²`));
+   if(Math.abs(S.bank)>.07&&!T.curve)tipOnce('bank',L('도로가 기울어서 차가 낮은 쪽으로 밀려요.','기울어진 도로에서는 중력 때문에 차가 낮은 쪽으로 밀려요.','기울어진 노면에서는 중력의 옆 성분 g·sinθ가 낮은 쪽으로 작용해요.'));
+   if(T.curve&&Math.abs(S.bank)>.05)tipOnce('bankc',L('커브 길은 바깥쪽이 높게 만들어져 있어요.','커브 바깥쪽을 높이면 차가 바깥으로 덜 밀려요.','커브 바깥을 높인 경사(뱅크)는 중력의 옆 성분이 구심력을 도와줘요.'));
+   if(K<0&&!air&&!T.flew&&S.v*S.v*(-K)*3>GRAV){T.flew=true;S.jv=Math.min(5,1.5+S.v*.08);tipOnce('fly',L('언덕 꼭대기에서 너무 빨라서 차가 붕 떴어요!','언덕 꼭대기에서 빠르면 관성 때문에 차가 떠올라요.','언덕 꼭대기에서 v²/r > g가 되면 바닥이 받쳐주는 힘이 0이 되어 차가 떠요.'))}
+  }}
+ S.grade+=(g-S.grade)*Math.min(1,dt*6);S.vcurve+=(K-S.vcurve)*Math.min(1,dt*6);
+}
+
 /* ---------- 물리 ---------- */
 function hit(){sfx('crash');S.lives--;S.hurt=1.4;const v0=S.v;S.v*=.4;hitEl.style.opacity='1';setTimeout(()=>hitEl.style.opacity='0',250);try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
  showTip(L('충돌! 빠를수록 멈추기 어렵고 더 세게 부딪혀요.','충돌! 관성 때문에 몸이 앞으로 쏠려요. 그래서 안전벨트를 매요.',`충돌! 운동량 p = mv = 1000 kg × ${f1(v0)} m/s = ${f0(1000*v0)} kg·m/s. 에어백은 충돌 시간을 늘려 힘을 줄여요.`),4500);
@@ -775,18 +809,22 @@ function update(dt){
  else if(S.driftT){if(S.driftT>.5){const pts=Math.round(S.driftT*150);S.score+=pts;banner(`드리프트 ${f1(S.driftT)}초`,`+${pts}점`,1500)}S.driftT=0}
  S.drifting=drifting;
  let a=stopping?-10:air?-.2:drifting?-1.8:brk?-S.mu*GRAV:gas?C.acc*(1-S.v/(C.top+4)):-.5;const v0=S.v;
+ const sinT=S.grade/Math.sqrt(1+S.grade*S.grade),topE=C.top+Math.max(0,-S.grade)*30;
+ if(!air&&S.boost<=0)a-=GRAV*sinT;
  if(S.boost>0){S.boost-=dt;S.v=Math.min(C.top+20,S.v+14*dt);if(S.boost<=0){S.boost=0;$('game').classList.remove('boosting')}}
- else if(S.v>C.top)S.v=Math.max(C.top,S.v-8*dt+(brk?a*dt:0));
- else S.v=Math.max(0,Math.min(C.top,S.v+a*dt));
+ else if(S.v>topE)S.v=Math.max(topE,S.v-8*dt+(brk?a*dt:0));
+ else S.v=Math.max(0,Math.min(topE,S.v+a*dt));
  if(S.boost<=0)S.energy=Math.min(100,S.energy+dt*(S.v>15?2.2:.8)+(drifting?dt*10:0));
  lastGas=gas||S.boost>0;lastBrk=brk&&!drifting;S.a+=((S.v-v0)/dt-S.a)*Math.min(1,dt*4);
  S.dist+=S.v*dt;S.score+=S.v*dt*.1;
+ terrain(dt,air);
  S.curve+=(S.curveT-S.curve)*Math.min(1,dt*.9);
  const target=S.auto?S.autoTarget:(keyDir||(padL?-1:padR?1:0)||(mode==='tilt'?tilt:0));S.steer+=(target-S.steer)*Math.min(1,dt*9);
  let steerK=Math.min(1,S.v/5)*(air?.6:1)*(drifting?1.1:1);S.sliding=false;
  if(Math.abs(S.curve)>.0005){const need=S.v*S.v*Math.abs(S.curve),lim=S.mu*GRAV,out=-Math.sign(S.curve);
   if(need>lim){if(drifting){S.x+=out*(need-lim)*.25*dt}else{S.sliding=true;steerK*=.4;S.x+=out*(need-lim)*1.1*dt;if(!S.slideTip){S.slideTip=true;showTip('미끄러져요! 브레이크를 누른 채 방향을 꺾으면 드리프트로 돌 수 있어요.',4500)}}}else S.x+=out*need*.04*dt}
  S.x+=S.steer*7.5*steerK*dt;
+ if(!air)S.x-=Math.sin(S.bank)*GRAV*.5*dt;
  if(S.boost>0){S.jy+=(.75-S.jy)*Math.min(1,dt*5);S.jv=0}
  else if(air||S.jv>0){S.jv-=GRAV*dt;S.jy+=S.jv*dt;if(S.jy<=0){S.jy=0;S.jv=0;sfx('land')}}
  if(Math.abs(S.x)>4.7){const sg=Math.sign(S.x);S.x=sg*3;if(S.hurt<=0&&S.boost<=0){if(S.st.type==='curve')S.st.off=true;hit();if(!running)return}}
@@ -794,10 +832,13 @@ function update(dt){
  for(const o of S.objs){const p=o.m.position;p.z+=(S.v-o.v)*dt;
   if((o.k==='car'||o.k==='cone')&&S.hurt<=0&&S.jy<(o.k==='car'?1.3:.8)){const dx=Math.abs(o.x-S.x),dz=Math.abs(p.z),cs=CARS[S.car].s,hx=(o.k==='car'?.7:.25)+.85*cs,hz=(o.k==='car'?1.5:.55)+1.7*cs*.5;if(dx<hx&&dz<hz){o.dead=true;if(S.boost>0){S.score+=50;sfx('crash');showTip('부스터로 장애물을 튕겨냈어요! +50',1200)}else{const wasAuto=S.take;hit();if(wasAuto)autoCrash();if(!running)return}}}}
  updateStage(dt,gas,brk);
+ S.bank+=(S.bankT-S.bank)*Math.min(1,dt*1.5);
  if(!S.mq&&S.t>3)mqNext();else if(S.mq&&S.mq.state==='done'&&S.t>=S.mq.next)mqNext();
  S.objs=S.objs.filter(o=>{const z=o.m.position.z;if(o.dead||z>16||z<-460){removeObj(o);return false}return true});
 }
-function place(m,bx){const z=m.position.z;m.position.x=bx+bend(z);m.rotation.y=Math.atan(S.curve*z*VIS)}
+const hgt=z=>S.grade*(-z)+.5*S.vcurve*z*z;
+function place(m,bx,roll){const z=m.position.z;m.position.x=bx+bend(z);m.position.y=(m.userData.y0||0)+hgt(z)+bx*Math.sin(S.bank);
+ m.rotation.y=Math.atan(S.curve*z*VIS);m.rotation.x=Math.atan(S.grade-S.vcurve*z);m.rotation.z=roll?S.bank:0}
 function hud(){
  $('lives').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives));$('score').textContent=f0(S.score)+'점';
  $('carN').textContent=`${CARS[S.car].name} Lv.${S.car}`;syncBoost();$('kmh').textContent=Math.round(S.v*3.6);$('ms').textContent=`${f1(S.v)} m/s`+(LV>0?`\na ${f1(S.a)} m/s²`:'');
@@ -806,16 +847,17 @@ function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(running&&!paused)update(dt);else S.t+=dt;
  const sp=running?(paused?0:S.v):12;
- for(const mv of movers){const p=mv.m.position;p.z+=sp*dt;if(p.z>10){p.z-=mv.span;if(mv.onWrap)mv.onWrap(mv.m)}place(mv.m,mv.m.userData.bx)}
- for(const o of S.objs)place(o.m,o.x);
+ for(const mv of movers){const p=mv.m.position;p.z+=sp*dt;if(p.z>10){p.z-=mv.span;if(mv.onWrap)mv.onWrap(mv.m)}place(mv.m,mv.m.userData.bx,mv.m.userData.roll)}
+ for(const o of S.objs)place(o.m,o.x,true);
  {const sc=player.scale.x,ts=player.userData.base;player.scale.setScalar(sc+(ts-sc)*Math.min(1,dt*3))}
  S.yaw=(S.yaw||0)+(((S.drifting?-S.driftDir*.5:0))-(S.yaw||0))*Math.min(1,dt*6);
- player.position.x=S.x;player.position.y=S.jy;player.rotation.x=S.jv*.025;
- smoke(dt);player.rotation.y=-S.steer*.18+(S.yaw||0)+(S.sliding?Math.sin(S.t*20)*.05:0);player.rotation.z=S.steer*.04;
+ player.position.x=S.x;player.position.y=S.jy+S.x*Math.sin(S.bank);player.rotation.x=S.jv*.025+Math.atan(S.grade);
+ smoke(dt);player.rotation.y=-S.steer*.18+(S.yaw||0)+(S.sliding?Math.sin(S.t*20)*.05:0);player.rotation.z=S.steer*.04+S.bank;
  player.visible=!(S.hurt>0&&Math.floor(S.hurt*10)%2);
  const shake=S.hurt>1.1?(Math.random()-.5)*.4:0;
  camera.position.x+=(S.x*.6-camera.position.x)*Math.min(1,dt*5);camera.position.x+=shake;
- camera.lookAt(S.x*.4+bend(-14),1,-14);
+ camera.position.y=3.4+hgt(7.5)*.9;
+ camera.lookAt(S.x*.4+bend(-14),1+hgt(-14),-14);camera.rotateZ(S.bank*.5);
  {const base=innerWidth<innerHeight?78:60,tf=base+(S.boost>0?16:0);if(Math.abs(camera.fov-tf)>.1){camera.fov+=(tf-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
  flames(dt);
  if(running)hud();
