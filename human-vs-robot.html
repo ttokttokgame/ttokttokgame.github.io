@@ -184,8 +184,9 @@ button.sub{font:700 15px "Noto Sans KR",sans-serif;background:transparent;color:
 <li><strong>폰:</strong> 왼쪽 조이스틱을 엄지로 밀어 8방향으로 움직여요. 위는 점프, 대각선 위는 앞·뒤로 점프, 아래는 앉기예요. 오른쪽 주먹·기술·필살 버튼으로 공격해요.</li>
 <li><strong>하단 공격:</strong> 앉은 채로 주먹을 누르면 하단 찌르기, 기술을 누르면 다리 걸기예요. 다리 걸기에 맞은 로봇은 넘어져요. 앉아 있으면 총알과 레이저 같은 높은 공격을 피할 수 있어요.</li>
 <li><strong>막기와 대시:</strong> 상대 반대쪽으로 당기고 있으면 막아서 데미지가 4분의 1로 줄어요. 같은 방향을 빠르게 두 번 밀면 대시(앞)나 백스텝(뒤)을 해요.</li>
-<li><strong>주먹 4연타:</strong> 주먹을 빠르게 누르면 잽 → 스트레이트 → 훅 → 어퍼컷 순서로 이어져요. 몸통을 비틀며 체중을 실어 칠수록 힘이 세요. 점프 중 주먹은 날아차기, 앉아서 주먹은 하단 찌르기예요.</li>
-<li><strong>발차기 버튼:</strong> 그냥 누르면 앞차기, 한 번 더 누르면 돌려차기로 이어져요. 앞으로 밀면서 누르면 멀리 닿는 옆차기, 뒤로 당기며 누르면 몸을 한 바퀴 돌리는 뒤돌려차기(가장 셈), 점프 중에는 공중 옆차기, 앉아서는 다리 걸기가 나가요.</li>
+<li><strong>주먹 4연타:</strong> 주먹을 빠르게 누르면 잽 → 스트레이트 → 훅 → 어퍼컷 순서로 이어져요. 몸통을 비틀며 체중을 실어 칠수록 힘이 세요. 점프 중 주먹은 날아 주먹, 앉아서 주먹은 하단 찌르기예요.</li>
+<li><strong>조이스틱 커맨드:</strong> 조이스틱을 한 바퀴 빙 돌린 다음 발차기를 누르면 <strong>회오리 뒤돌려차기</strong>, 주먹을 누르면 <strong>회오리 어퍼컷</strong>이 나가요. 둘 다 가장 센 기술이에요. 앞으로 밀면서 주먹을 누르면 바로 스트레이트가 나가요. ‘회전!’ 글자가 뜨면 0.6초 안에 버튼을 누르세요.</li>
+<li><strong>발차기 버튼:</strong> 그냥 누르면 앞차기, 한 번 더 누르면 돌려차기로 이어져요. 앞으로 밀면서 누르면 멀리 닿는 옆차기, 뒤로 당기며 누르면 몸을 한 바퀴 돌리는 뒤돌려차기(가장 셈), 점프 중에는 공중 옆차기, 앞으로 점프하면서(↗) 누르면 앞으로 날아가며 두 번 차는 <strong>이단 옆차기</strong>, 앉아서는 다리 걸기가 나가요.</li>
 <li><strong>컴퓨터:</strong> A·D 이동, W 점프, S 앉기, J 주먹, U 발차기, K 기술, L 필살기. 퀴즈는 왼쪽이 숫자 1·2, 오른쪽이 9·0이에요.</li>
 <li><strong>승리 조건:</strong> 90초 안에 상대 체력을 0으로 만들거나, 시간이 끝났을 때 체력이 더 많으면 이겨요.</li>
 <li><strong>피하기:</strong> 로봇의 레이저 필살기와 총알은 점프로 피할 수 있어요.</li>
@@ -274,7 +275,8 @@ const BOT={
 const EXTRA={
  lowA:{n:'하단 찌르기',pose:'lowpunch',dmg:6,range:84,cd:.3,dur:.22,opt:{low:true}},
  sweep:{n:'다리 걸기',pose:'sweep',dmg:9,range:104,cd:1.1,dur:.42,opt:{low:true,down:true}},
- airA:{n:'날아차기',pose:'airkick',dmg:9,range:96,cd:.4,dur:.32,vr:120,opt:{air:true}},
+ airA:{n:'날아 주먹',pose:'airpunch',dmg:9,range:92,cd:.4,dur:.3,vr:125,opt:{air:true}},
+ dkick:{n:'이단 옆차기!',pose:'airkick',pose2:'airside',multi:true,dmg:8,range:112,cd:.65,dur:.52,vr:135,opt:{air:true,push:true}},
  A2:{n:'2연타',pose:'kick',dmg:7,range:90,cd:.32,dur:.24},
  A3:{n:'3연타 어퍼!',pose:'upper',dmg:12,range:82,cd:.62,dur:.34,opt:{launch:true}},
  jab:{n:'잽',pose:'jab',dmg:5,range:80,cd:.2,dur:.17},
@@ -285,6 +287,8 @@ const EXTRA={
  rkick:{n:'돌려차기',pose:'round',dmg:11,range:100,cd:.5,dur:.34},
  skick:{n:'옆차기',pose:'side',dmg:11,range:116,cd:.55,dur:.36,opt:{push:true}},
  spin:{n:'뒤돌려차기!',pose:'spin',dmg:15,range:108,cd:.95,dur:.52,opt:{push:true,launch:true}},
+ tornado:{n:'회오리 어퍼컷!',pose:'upper',dmg:15,range:82,cd:.8,dur:.42,opt:{launch:true}},
+ spin2:{n:'회오리 뒤돌려차기!',pose:'spin',dmg:18,range:112,cd:1.1,dur:.55,opt:{push:true,launch:true}},
  airK:{n:'공중 옆차기',pose:'airside',dmg:11,range:106,cd:.45,dur:.34,vr:125,opt:{air:true,push:true}}};
 const AD=(f,k)=>f.def[k]||EXTRA[k];
 const LVC=['#ffffff','#7fe3ff','#ffe14d','#ff6bd6','#7dff8a'];
@@ -326,7 +330,7 @@ const QZ=[
 /* ---------- state ---------- */
 let st='sel',pk='monk',ek='cop',P,E,shots=[],pops=[],sparks=[],time=90,shake=0,flashAll=0,readyT=0,learned=[];
 const keys={},pressed=new Set();
-function mk(def,x,face){return {def,bot:!!def.bot,x,y:GY,vy:0,face,mv:0,hp:100,cdA:0,cdB:0,sp:0,stun:0,atk:0,atkDur:1,atkKey:'',hit:true,flash:0,kb:0,dash:0,t:Math.random()*9,wl:1,sl:1,boost:1,crouch:false,guard:false,guardT:0,run:0,runDir:0,down:0,combo:0,comboT:0,cdK:0,kc:0,kcT:0}}
+function mk(def,x,face){return {def,bot:!!def.bot,x,y:GY,vy:0,face,mv:0,hp:100,cdA:0,cdB:0,sp:0,stun:0,atk:0,atkDur:1,atkKey:'',hit:true,flash:0,kb:0,dash:0,t:Math.random()*9,wl:1,sl:1,boost:1,crouch:false,guard:false,guardT:0,run:0,runDir:0,down:0,combo:0,comboT:0,cdK:0,kc:0,kcT:0,circleT:0}}
 const factEl=$('fact');
 function show(m){$('pSel').hidden=m!=='sel';$('pPlay').hidden=m!=='play';$('pRes').hidden=m!=='res';$('pad').hidden=m!=='play';$('fsres').hidden=!(m==='res'&&FS.on)}
 function teach(n,f){const b=document.createElement('b');b.textContent=n;factEl.replaceChildren(b,document.createTextNode(f))}
@@ -399,6 +403,7 @@ const POSE={
  round:{l:-.35,sF:.9,eF:1.9,sB:.2,eB:1.6,hF:-.12,kF:-.05,hB:1.6,kB:-.25,tw:.95,sw:.22},
  side:{l:-.6,sF:.7,eF:2,sB:-.2,eB:1.4,hF:1.8,kF:0,hB:-.25,kB:-.05,tw:-1.15,sw:.1},
  spin:{l:-.45,sF:1.2,eF:.6,sB:-.6,eB:.8,hF:-.15,kF:-.05,hB:1.65,kB:-.05,tw:.4,sw:.15},
+ airpunch:{l:.32,sF:1.57,eF:0,sB:.5,eB:2.2,hF:1.15,kF:-1.8,hB:.45,kB:-1.6,tw:.35,sw:-.08},
  airside:{l:-.4,sF:.6,eF:1.8,sB:-.4,eB:1.4,hF:1.7,kF:0,hB:.6,kB:-1.9,tw:-1.05,sw:.1}};
 for(const k in POSE){POSE[k].tw=POSE[k].tw||0;POSE[k].sw=POSE[k].sw||0}
 const PK=Object.keys(POSE.idle);
@@ -711,7 +716,7 @@ function poseOf(f){
  else if(!air&&!f.crouch){const s=(Math.sin(f.t*4)+1)*.06;b.kF-=s;b.kB-=s;b.hF+=s*.5;b.hB+=s*.3;if(!f.bot){b.sw=Math.sin(f.t*2.6)*.13;b.tw=Math.sin(f.t*1.3)*.18;b.sF=.85;b.eF=2.35;b.sB=.65;b.eB=2.4}}
  if(f.stun>0)return lerpP(b,POSE.hurt,.9);
  if(f.dash>0)return POSE.slash;
- if(f.atk>0){const s=AD(f,f.atkKey);const pr=1-f.atk/f.atkDur,p=pr<.4?pr/.4:1-(pr-.4)/.6;return lerpP(b,POSE[s.pose],Math.min(1,p*1.2))}
+ if(f.atk>0){const s=AD(f,f.atkKey);let pr=1-f.atk/f.atkDur,ps=POSE[s.pose];if(s.pose2){if(pr>.5){ps=POSE[s.pose2];pr=(pr-.5)*2}else pr*=2}const p=pr<.4?pr/.4:1-(pr-.4)/.6;return lerpP(b,ps,Math.min(1,p*1.2))}
  if(f.guard){b.sF=1.05;b.eF=2.05;b.sB=1.3;b.eB=1.95;b.l-=.08}
  return b;
 }
@@ -763,7 +768,7 @@ function start(){
  teach('작전','위 문제를 맞히면 무기와 필살기가 강해져요. 틀리면 로봇이 학습해요!');
 }
 function jump(f){if(f.y>=GY&&f.stun<=0&&f.hp>0){f.vy=-650;if(f===P)sfx('jump')}}
-function melee(f,k,d){f.atk=d;f.atkDur=d;f.atkKey=k;f.hit=false}
+function melee(f,k,d){f.atk=d;f.atkDur=d;f.atkKey=k;f.hit=false;f.hit2=false}
 function inRange(f,o,r,vr){const dx=o.x-f.x;return dx*f.face>-12&&Math.abs(dx)<r&&Math.abs(o.y-f.y)<(vr||85)}
 const hurtTop=f=>f.crouch&&f.down<=0?52:108;
 function hit(a,d,dmg,o){
@@ -793,12 +798,14 @@ function act(f,o,w){
   if(!f.bot){
    if(f.y<GY-2)k='airA';
    else if(f.crouch)k='lowA';
+   else if(f.circleT>0){k='tornado';f.circleT=0;f.combo=0}
+   else if((f.face>0?keys.R:keys.L)&&!(f.comboT>0)){k='straight';f.combo=2;f.comboT=.55}
    else{if(f.comboT>0&&f.combo<4)f.combo++;else f.combo=1;f.comboT=.55;k=['jab','straight','hook','upperc'][f.combo-1];if(f.combo>1)pop(f.x,f.y-150,f.combo+' HIT'+(f.combo===4?'!':''),'#ffd24a')}
   }
   const d=AD(f,k);f.cdA=d.cd;melee(f,k,d.dur);sfx('swing');if(k!=='A'&&k!=='jab')pop(f.x,f.y-160,d.n,'#ffd9a0');return}
  if(w==='K'){if(f.bot||f.cdK>0||f.atk>0)return;
   const fwd=f.face>0?keys.R:keys.L,back=f.face>0?keys.L:keys.R;let k;
-  if(f.y<GY-2)k='airK';else if(f.crouch)k='sweep';else if(back)k='spin';else if(fwd)k='skick';
+  if(f.circleT>0){k='spin2';f.circleT=0}else if(f.y<GY-2)k=fwd?'dkick':'airK';else if(f.crouch)k='sweep';else if(back)k='spin';else if(fwd)k='skick';
   else{if(f.kcT>0&&f.kc<2)f.kc++;else f.kc=1;f.kcT=.6;k=f.kc===1?'fkick':'rkick'}
   const d=AD(f,k);f.cdK=d.cd;f.guard=false;melee(f,k,d.dur);sfx(k==='spin'||k==='sweep'?'dash':'swing');pop(f.x,f.y-160,d.n,'#e0c4ff');return}
  if(w==='B'){
@@ -833,18 +840,28 @@ function act(f,o,w){
  pop(f.x,f.y-160,s.n+'!','#ffd24a',1);
 }
 function phys(f,o,dt){
- f.t+=dt;f.cdA-=dt;f.cdB-=dt;f.stun-=dt;f.flash-=dt;f.comboT-=dt;f.run-=dt;f.down-=dt;f.cdK-=dt;f.kcT-=dt;
+ f.t+=dt;f.cdA-=dt;f.cdB-=dt;f.stun-=dt;f.flash-=dt;f.comboT-=dt;f.run-=dt;f.down-=dt;f.cdK-=dt;f.kcT-=dt;f.circleT-=dt;
  const sp=f.def.speed;
  let vx=f.stun>0||f.hp<=0?0:f.mv*sp*(f.crouch?.35:f.guard?.6:1);if(f.atk>0&&f.y>=GY)vx*=.25;
+ if(f.atk>0&&f.atkKey==='dkick'&&f.y<GY-2)vx=f.face*320;
  if(f.run>0&&f.stun<=0&&f.atk<=0)vx=f.runDir*(f.runDir===f.face?520:440);
  if(f.dash>0){f.dash-=dt;vx=f.face*600;if(!f.hit&&Math.abs(o.x-f.x)<62&&Math.abs(o.y-f.y)<85){hit(f,o,f.def.B.dmg);f.hit=true}}
  f.x+=(vx+f.kb)*dt;f.kb*=Math.pow(.02,dt);f.x=Math.max(40,Math.min(W-40,f.x));
  f.vy+=1650*dt;f.y+=f.vy*dt;if(f.y>GY){f.y=GY;f.vy=0}
  if(f.atk<=0&&f.dash<=0)f.face=o.x>f.x?1:-1;
  if(f.atk>0){f.atk-=dt;const el=f.atkDur-f.atk,s=AD(f,f.atkKey);
-  if(!f.hit&&el>f.atkDur*.3){if(inRange(f,o,s.range,s.vr)){hit(f,o,s.dmg,s.opt);f.hit=true}else if(el>f.atkDur*.65)f.hit=true}}
+  if(!f.hit&&el>f.atkDur*.3){if(inRange(f,o,s.range,s.vr)){hit(f,o,s.dmg,s.opt);f.hit=true}else if(el>f.atkDur*.65)f.hit=true}
+  if(s.multi&&!f.hit2&&el>f.atkDur*.62){if(inRange(f,o,s.range,s.vr)){hit(f,o,s.dmg,s.opt);f.hit2=true;pop(o.x,o.y-140,'2 HIT','#ffd24a')}else if(el>f.atkDur*.85)f.hit2=true}}
 }
-const ai={t:0};const tap={k:null,t:0};
+const ai={t:0};const tap={k:null,t:0};const dirH={list:[],last:-1};
+function dirTrack(){
+ if(st!=='play')return;const now=performance.now()/1000;
+ const sec=keys.R&&keys.U?1:keys.L&&keys.U?3:keys.L&&keys.D?5:keys.R&&keys.D?7:keys.R?0:keys.U?2:keys.L?4:keys.D?6:-1;
+ if(sec>=0&&sec!==dirH.last){dirH.list.push({s:sec,t:now});dirH.last=sec}else if(sec<0)dirH.last=-1;
+ dirH.list=dirH.list.filter(e=>now-e.t<1);
+ let sum=0;for(let i=1;i<dirH.list.length;i++){let d=(dirH.list[i].s-dirH.list[i-1].s+8)%8;if(d>4)d-=8;if(Math.abs(d)<=3)sum+=d;else sum=0}
+ if(Math.abs(sum)>=6){P.circleT=.7;dirH.list=[];pop(P.x,P.y-150,'회전!','#7fe0ff');sfx('dash')}
+}
 function aiStep(dt){
  ai.t-=dt;E.guardT-=dt;E.guard=E.guardT>0&&E.y>=GY&&E.atk<=0&&E.stun<=0;if(E.stun>0){E.mv=0;return}
  if(P.atk>0&&Math.abs(P.x-E.x)<130&&E.guardT<=0&&E.atk<=0&&Math.random()<.06)E.guardT=.5;
@@ -881,6 +898,7 @@ function step(dt){
  P.guard=!!back&&onG&&P.atk<=0&&P.stun<=0&&P.run<=0;
  const now=performance.now()/1000;
  for(const k of ['L','R'])if(pressed.has(k)){if(tap.k===k&&now-tap.t<.28&&onG&&!P.crouch&&P.stun<=0){P.run=.22;P.runDir=k==='R'?1:-1;P.guard=false;sfx('dash');pop(P.x,P.y-150,P.runDir===P.face?'대시':'백스텝','#ffd9a0');tap.k=null}else{tap.k=k;tap.t=now}}
+ dirTrack();
  if(pressed.has('U')&&!P.crouch)jump(P);
  for(const w of ['A','K','B','S'])if(pressed.has(w))act(P,E,w);
  pressed.clear();
@@ -921,7 +939,7 @@ function syncF(f,r){
  r.root.position.set(X3(f.x),Y3(f.y),0);r.root.scale.setScalar(sc);
  r.root.rotation.y=f.face>0?-.38:Math.PI+.38;
  applyPose(r,poseOf(f),f.t);
- const ko=(f.hp<=0&&st==='res')||f.down>.15;r.inner.rotation.z=ko?1.45:0;r.inner.rotation.y=(!ko&&f.atk>0&&f.atkKey==='spin')?(1-f.atk/f.atkDur)*Math.PI*2:0;r.inner.position.set(ko?-.4:0,ko?.25:0,0);
+ const ko=(f.hp<=0&&st==='res')||f.down>.15;r.inner.rotation.z=ko?1.45:0;r.inner.rotation.y=(!ko&&f.atk>0&&(f.atkKey==='spin'||f.atkKey==='spin2'))?(1-f.atk/f.atkDur)*Math.PI*2:0;r.inner.position.set(ko?-.4:0,ko?.25:0,0);
  r.root.visible=!(f.flash>0&&((f.flash*30)|0)%2);
  const lv=f===P?P.wl:1;for(const g of r.glows){g.visible=lv>1;if(lv>1){g.material.color.set(LVC[lv-1]);const s=.7+Math.sin(f.t*12)*.12;g.scale.set(s,s,1)}}
 }
@@ -1014,7 +1032,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const m=KM[e.key.toLowerCase()];if(m)keys[m]=false});
 /* virtual joystick: 8 directions */
 {const joy=$('joy'),knob=$('knob');let id=null;
- const set=st8=>{for(const k of ['L','R','U','D']){const on=!!st8[k];if(on&&!keys[k])pressed.add(k);keys[k]=on}};
+ const set=st8=>{for(const k of ['L','R','U','D']){const on=!!st8[k];if(on&&!keys[k])pressed.add(k);keys[k]=on}dirTrack()};
  const mv=e=>{const r=joy.getBoundingClientRect(),cx0=r.left+r.width/2,cy0=r.top+r.height/2;let dx=e.clientX-cx0,dy=e.clientY-cy0;const d=Math.hypot(dx,dy),mx=r.width*.34;if(d>mx){dx*=mx/d;dy*=mx/d}
   knob.style.transform=`translate(${dx}px,${dy}px)`;
   if(d<r.width*.12){set({});return}
