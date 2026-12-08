@@ -129,6 +129,25 @@ body.fsOn{overflow:hidden}
 <tr><td>폭탄 운석</td><td>정답 보너스</td><td>톡 치면 터져서 주변을 사방으로 밀어내요. 가까울수록 큰 힘을 받아요.</td></tr>
 </tbody></table></div>
 
+<h3>단계마다 배우는 구조 원리</h3>
+<p>단계가 올라갈수록 기지의 모양과 재료가 달라지고, 단계마다 하나의 과학 원리가 숨어 있어요. 아무 데나 세게 맞히면 잘 안 무너지지만, 원리를 알고 약한 곳을 맞히면 운석 한두 개로도 기지가 통째로 무너져요. 단계를 시작할 때 힌트가, 끝나면 자세한 해설이 나와요.</p>
+<div class="tw"><table>
+<thead><tr><th>단계</th><th>구조</th><th>핵심 원리</th></tr></thead>
+<tbody>
+<tr><td>지구 1-1</td><td>받침 기둥</td><td>기둥 하나만 부러뜨려도 지붕이 떨어져요.</td></tr>
+<tr><td>지구 1-2</td><td>높고 가는 탑</td><td>위쪽을 밀수록 돌리는 힘(토크)이 커서 잘 넘어가요.</td></tr>
+<tr><td>지구 1-3</td><td>도미노</td><td>넘어지는 판이 에너지를 차례로 전달해요.</td></tr>
+<tr><td>화성 2-1</td><td>굴러가는 통나무</td><td>높은 곳의 위치 에너지가 운동 에너지로 바뀌어요.</td></tr>
+<tr><td>화성 2-2</td><td>삼각형 지붕</td><td>삼각형은 튼튼하지만 받치는 다리가 약점이에요.</td></tr>
+<tr><td>화성 2-3</td><td>머리가 무거운 탑</td><td>무게 중심이 높고 바닥이 좁으면 불안정해요.</td></tr>
+<tr><td>달 3-1</td><td>지렛대 시소</td><td>받침점에서 먼 곳을 누를수록 반대쪽이 세게 올라가요.</td></tr>
+<tr><td>달 3-2</td><td>피라미드</td><td>바닥이 넓고 무게 중심이 낮아 아주 안정해요.</td></tr>
+<tr><td>달 3-3</td><td>무너지는 다리</td><td>받침점 하나가 사라지면 다리가 내려앉아요.</td></tr>
+<tr><td>목성 4-1</td><td>높은 성벽</td><td>높이 쏘면 포물선이 가팔라져 벽을 넘어가요.</td></tr>
+<tr><td>목성 4-2</td><td>재료의 세기</td><td>유리 < 나무 < 돌 순서로 튼튼해요.</td></tr>
+<tr><td>목성 4-3</td><td>최후의 요새</td><td>핵심 기둥을 찾아 끊는 것이 힘보다 중요해요.</td></tr>
+</tbody></table></div>
+
 <h3>행성마다 중력이 달라요</h3>
 <p>중력 가속도는 물체가 떨어질 때 1초마다 얼마나 더 빨라지는지를 나타내요. 지구에서는 1초마다 약 9.8 m/s씩 빨라져요. 중력이 약하면 운석이 천천히 떨어져서 멀리 날아가고, 중력이 세면 금방 떨어져요. 같은 속력과 각도라면 날아가는 거리는 중력에 반비례해요.</p>
 <div class="tw"><table>
@@ -182,14 +201,61 @@ const PL=[
   fact:'목성은 태양계에서 가장 큰 행성이고 중력은 지구의 약 2.5배예요. 단단한 땅이 없는 가스 행성이라, 이 기지는 구름 위에 떠 있는 판 위에 지었어요.',tip:'금방 떨어져요. 세게, 조금 높은 각도로 쏘세요.'}];
 const MAT={wood:{hp:5,d:.0012,c:'#c08a4f',e:'#8c5a2b'},glass:{hp:2.2,d:.0009,c:'rgba(160,220,255,.55)',e:'#d8f3ff'},stone:{hp:11,d:.0026,c:'#9aa0aa',e:'#5f656f'}};
 /* level builders: x is centre of the base */
-const LV=[
- (x,m)=>[['post',x-45,90,m[0]],['post',x+45,90,m[0]],['plank',x,GY-100,130,m[0]],['bot',x,GY-17],['bot',x,GY-128]],
- (x,m)=>[['post',x-90,80,m[1]],['post',x-20,80,m[1]],['plank',x-55,GY-90,110,m[1]],['bot',x-55,GY-17],
-         ['post',x+30,110,m[0]],['post',x+100,110,m[0]],['plank',x+65,GY-120,110,m[0]],['bot',x+65,GY-17],['bot',x+65,GY-148],['block',x-55,GY-125,40,40,m[0]]],
- (x,m)=>[['post',x-50,80,m[2]],['post',x+50,80,m[2]],['plank',x,GY-90,140,m[2]],['bot',x,GY-17],
-         ['post',x-40,80,m[0],GY-100],['post',x+40,80,m[0],GY-100],['plank',x,GY-190,120,m[1]],['bot',x,GY-117],['bot',x,GY-218],
-         ['block',x+105,GY-30,30,60,m[2]],['bot',x+105,GY-77]]];
-const MATS=[['wood','glass','stone'],['glass','wood','stone'],['stone','glass','wood'],['wood','stone','glass']];
+/* 12 levels: each teaches one structure idea. x = planet base x */
+const G=GY;
+const LEVELS=[
+ /* 지구 */
+ {name:'받침 기둥',hint:'지붕은 두 기둥이 받치고 있어요. 기둥 하나만 부러뜨려도 지붕이 떨어져요.',
+  sci:'구조물의 무게는 기둥을 타고 땅으로 전해져요. 받치는 기둥이 사라지면 그 위의 무게를 버틸 곳이 없어 한꺼번에 무너져요.',
+  f:x=>[['post',x-45,90,'wood'],['post',x+45,90,'wood'],['plank',x,G-100,130,'wood'],['bot',x,G-17],['bot',x,G-128]]},
+ {name:'높고 가는 탑',hint:'높고 가는 탑은 아래보다 위쪽을 맞혀야 잘 쓰러져요.',
+  sci:'같은 힘이라도 받침점(바닥)에서 멀리 떨어진 곳을 밀수록 돌리는 힘(토크)이 커져요. 그래서 높은 탑은 꼭대기 근처를 밀면 쉽게 넘어가요.',
+  f:x=>[['post',x-30,90,'wood'],['post',x+30,90,'wood'],['plank',x,G-100,96,'wood'],['bot',x,G-17],
+        ['post',x-30,80,'wood',G-110],['post',x+30,80,'wood',G-110],['plank',x,G-200,96,'glass'],['bot',x,G-127],
+        ['post',x-30,70,'glass',G-210],['post',x+30,70,'glass',G-210],['plank',x,G-290,96,'wood'],['bot',x,G-317],
+        ['block',x+110,G-25,40,50,'stone']]},
+ {name:'도미노',hint:'세워 둔 판을 첫 번째부터 넘어뜨리면 차례로 쓰러져 유리 기둥까지 부숴요.',
+  sci:'넘어지는 판은 위치 에너지가 운동 에너지로 바뀌며 다음 판을 밀어요. 에너지가 차례로 전달돼서 작은 힘으로 멀리 있는 것까지 움직일 수 있어요.',
+  f:x=>[...[0,1,2,3,4,5].map(i=>['block',x-200+i*40,G-45,12,90,'wood']),
+        ['post',x+40,120,'glass'],['post',x+150,120,'wood'],['plank',x+95,G-130,150,'stone'],['bot',x+95,G-17],['bot',x+95,G-157]]},
+ /* 화성 */
+ {name:'굴러가는 통나무',hint:'높은 곳의 돌 통나무를 오른쪽으로 밀어 떨어뜨리면 아래 로봇을 덮쳐요.',
+  sci:'높은 곳에 있는 물체는 위치 에너지를 가지고 있어요. 떨어지고 굴러가면서 그 에너지가 운동 에너지로 바뀌어 큰 충격을 줘요. 둥근 물체는 마찰이 적어 잘 굴러가요.',
+  f:x=>[['post',x-170,150,'wood'],['post',x-90,150,'wood'],['plank',x-130,G-160,120,'wood'],['log',x-130,G-170-26,26,'stone'],['block',x-78,G-182,10,24,'glass'],['bot',x-130,G-17],
+        ['tri',x-30,G-30,90,90,'wood'],['bot',x+40,G-17],['bot',x+90,G-17]]},
+ {name:'삼각형 지붕',hint:'삼각형 구조는 튼튼해요. 대신 그 아래 유리 다리가 약점이에요.',
+  sci:'삼각형은 세 변의 길이가 정해지면 모양이 바뀌지 않아서 다리와 지붕에 많이 써요(트러스 구조). 하지만 튼튼한 구조도 받치는 다리가 약하면 통째로 무너져요.',
+  f:x=>[['post',x-60,90,'glass'],['post',x+60,90,'glass'],['plank',x,G-100,160,'stone'],['tri',x-38,G-110-26,70,78,'wood'],['tri',x+38,G-110-26,70,78,'wood'],['plank',x,G-198,150,'wood'],['bot',x,G-226],['bot',x,G-17],['bot',x+130,G-17]]},
+ {name:'머리가 무거운 탑',hint:'무거운 돌이 위에 올라가 있어 불안정해요. 가는 유리 다리를 노려요.',
+  sci:'무게 중심이 높고 바닥이 좁으면 조금만 기울어도 넘어져요. 반대로 무게 중심이 낮고 바닥이 넓을수록 안정해요. 그래서 짐은 아래에 무거운 것부터 싣는 거예요.',
+  f:x=>[['post',x-34,130,'glass'],['post',x+34,130,'glass'],['block',x,G-160,120,60,'stone'],['bot',x,G-207],['bot',x,G-17],
+        ['block',x+120,G-40,60,80,'wood'],['bot',x+120,G-97]]},
+ /* 달 */
+ {name:'지렛대 시소',hint:'시소의 높이 뜬 왼쪽 끝을 세게 내려치면 오른쪽 로봇이 하늘로 튕겨 나가요.',
+  sci:'시소는 지렛대예요. 받침점에서 먼 곳을 누를수록 반대쪽을 세게 들어 올려요. 달은 중력이 약해서 튕겨 나간 로봇이 아주 높이, 멀리 날아가요.',
+  f:x=>[['tri',x-20,G-14,56,42,'stone'],['plank',x-20,G-52,260,'wood'],['bot',x+90,G-90],
+        ['post',x+190,80,'glass'],['post',x+250,80,'glass'],['plank',x+220,G-90,90,'wood'],['bot',x+220,G-17]]},
+ {name:'피라미드',hint:'아래가 넓은 피라미드는 잘 안 무너져요. 꼭대기부터 깎거나 폭탄을 써 보세요.',
+  sci:'피라미드는 바닥이 넓고 위로 갈수록 좁아서 무게 중심이 아주 낮아요. 그래서 수천 년을 버틸 만큼 안정적이에요. 이런 구조는 한 번에 무너뜨리기보다 위에서부터 하나씩 떼어 내야 해요.',
+  f:x=>[...[0,1,2,3].map(i=>['block',x-75+i*50,G-22,46,44,'wood']),...[0,1,2].map(i=>['block',x-50+i*50,G-66,46,44,i===1?'glass':'wood']),
+        ...[0,1].map(i=>['block',x-25+i*50,G-110,46,44,'wood']),['bot',x,G-149],['bot',x-140,G-17],['bot',x+140,G-17]]},
+ {name:'무너지는 다리',hint:'다리는 양쪽 기둥이 받쳐요. 오른쪽 유리 기둥 하나만 깨면 무거운 다리가 내려앉아요.',
+  sci:'다리 위의 무게는 양 끝 받침점으로 나뉘어 전해져요. 받침점 하나가 사라지면 그쪽 무게를 버틸 곳이 없어 다리가 기울며 무너져요. 그래서 실제 다리는 기둥을 아주 튼튼하게 만들어요.',
+  f:x=>[['post',x-110,100,'stone'],['post',x+110,100,'glass'],['plank',x,G-110,260,'wood'],['block',x-50,G-140,40,40,'stone'],['block',x+50,G-140,40,40,'stone'],['bot',x,G-137],['bot',x-40,G-17],['bot',x+40,G-17]]},
+ /* 목성 */
+ {name:'높은 성벽',hint:'돌 성벽은 맞혀도 끄떡없어요. 높게 쏘아 벽 너머로 떨어뜨려요.',
+  sci:'포물선은 높이 쏠수록 꼭대기가 높아지고 더 가파르게 떨어져요. 그래서 벽 너머를 맞히려면 각도를 높여야 해요. 목성은 중력이 세서 금방 떨어지니 세게 쏴야 해요.',
+  f:x=>[['block',x-70,G-75,30,150,'stone'],['block',x-70,G-165,40,30,'glass'],['post',x-10,70,'wood'],['post',x+60,70,'wood'],['plank',x+25,G-80,100,'glass'],['bot',x+25,G-17],['bot',x+25,G-107]]},
+ {name:'재료의 세기',hint:'유리 < 나무 < 돌 순서로 튼튼해요. 약한 재료부터 노려 보세요.',
+  sci:'같은 크기라도 재료마다 부서지는 힘이 달라요. 유리는 단단하지만 잘 깨지고(취성), 나무는 휘면서 버티고, 돌은 무겁고 단단해요. 건물은 쓰임에 맞는 재료를 골라 지어요.',
+  f:x=>[['post',x-90,90,'glass'],['post',x-40,90,'glass'],['plank',x-65,G-100,80,'glass'],['bot',x-65,G-17],
+        ['post',x+10,90,'wood'],['post',x+60,90,'wood'],['plank',x+35,G-100,80,'wood'],['bot',x+35,G-127],
+        ['block',x+120,G-40,50,80,'stone'],['bot',x+120,G-97]]},
+ {name:'최후의 요새',hint:'지금까지 배운 걸 모두 써 보세요. 약한 받침을 찾고, 무거운 것을 떨어뜨리고, 높으면 위를 노려요.',
+  sci:'실제 건물을 무너뜨리는 철거 전문가도 같은 원리를 써요. 무게를 받치는 핵심 기둥만 골라 끊으면 건물이 제자리에 주저앉아요. 어디를 맞혀야 하는지 아는 것이 힘보다 중요해요.',
+  f:x=>[['post',x-60,80,'stone'],['post',x+60,80,'glass'],['plank',x,G-90,150,'stone'],['bot',x,G-17],
+        ['post',x-40,70,'wood',G-100],['post',x+40,70,'wood',G-100],['plank',x,G-180,110,'wood'],['bot',x,G-117],
+        ['log',x,G-190-20,20,'stone'],['tri',x-110,G-25,60,75,'wood'],['bot',x+120,G-17]]}];
 
 /* ---------- quiz ---------- */
 const QZ=[
@@ -273,22 +339,28 @@ function newWorld(){
  Composite.add(world,Bodies.rectangle(W/2+400,GY+40,W*2.4,80,{isStatic:true,friction:.9,label:'ground'}));
  Events.on(engine,'collisionStart',onHit);
 }
-function mk(kind,x,y,w,h,mat,opt){
+function mk(kind,x,y,w,h,mat,shape){
  let b;
  if(kind==='bot'){b=Bodies.rectangle(x,y,34,34,{chamfer:{radius:8},density:.0015,friction:.8,restitution:.1});b.plugin={k:'bot',hp:3.2,max:3.2,w:34,h:34}}
- else{const M_=MAT[mat];b=Bodies.rectangle(x,y,w,h,Object.assign({density:M_.d,friction:.85,restitution:.05},opt||{}));b.plugin={k:'block',mat,hp:M_.hp*(w*h/1800)**.35,max:0,w,h};b.plugin.max=b.plugin.hp}
+ else{const M_=MAT[mat],o={density:M_.d,friction:.85,restitution:.05};let area=w*h;
+  if(shape==='tri'){b=Bodies.trapezoid(x,y,w,h,1,o);area/=2}
+  else if(shape==='log'){b=Bodies.circle(x,y,w,Object.assign(o,{friction:.4}));area=Math.PI*w*w}
+  else b=Bodies.rectangle(x,y,w,h,o);
+  b.plugin={k:'block',mat,shape:shape||'rect',hp:M_.hp*(area/1800)**.35,max:0,w,h};b.plugin.max=b.plugin.hp}
  b.sleepThreshold=40;return b;
 }
 function build(i){
  newWorld();
- const p=PL[Math.floor(i/3)],t=i%3,m=MATS[Math.floor(i/3)].map(k=>k);
+ const p=PL[Math.floor(i/3)];
  engine.gravity.y=p.g/9.8;
- const items=LV[t](p.x0,m);bots=0;
+ const items=LEVELS[i].f(p.x0);bots=0;
  for(const it of items){
   const [k]=it;let b;
   if(k==='post'){const base=it[4]||GY;b=mk('block',it[1],base-it[2]/2,22,it[2],it[3])}
   else if(k==='plank')b=mk('block',it[1],it[2],it[3],20,it[4]);
   else if(k==='block')b=mk('block',it[1],it[2],it[3],it[4],it[5]);
+  else if(k==='tri')b=mk('block',it[1],it[2],it[3],it[4],it[5],'tri');
+  else if(k==='log')b=mk('block',it[1],it[2],it[3],it[3],it[4],'log');
   else{b=mk('bot',it[1],it[2]);bots++}
   Composite.add(world,b);
  }
@@ -377,7 +449,7 @@ function fitCard(){let k=1;card.style.setProperty('--k',k);let n=0;const pad=ov.
 function startLevel(i){
  lvIdx=i;build(i);state='quiz';
  const p=PL[Math.floor(i/3)],q=nextQ(),opts=shuffle(q[1].map((t,j)=>({t,ok:j===0})));
- show(`<h2>${p.name} ${Math.floor(i/3)+1}-${i%3+1} <span style="font-size:.6em;color:var(--mut)">로봇 ${bots}대 · 중력 ${p.g} m/s²</span></h2><p>${esc(p.tip)} 맞히면 운석 <b style="color:var(--ok)">5개</b>(특수 2개), 틀리면 <b style="color:var(--no)">3개</b>!</p><p class="q">${esc(q[0])}</p><div class="opts">${opts.map((o,j)=>`<button data-i="${j}">${esc(o.t)}</button>`).join('')}</div><div id="qres"></div>`);
+ show(`<h2>${p.name} ${Math.floor(i/3)+1}-${i%3+1} <span style="font-size:.6em;color:var(--mut)">로봇 ${bots}대 · 중력 ${p.g} m/s²</span></h2><p><b style="color:var(--gold)">🔍 ${esc(LEVELS[i].name)}</b> ${esc(LEVELS[i].hint)} 맞히면 운석 <b style="color:var(--ok)">5개</b>(특수 2개), 틀리면 <b style="color:var(--no)">3개</b>!</p><p class="q">${esc(q[0])}</p><div class="opts">${opts.map((o,j)=>`<button data-i="${j}">${esc(o.t)}</button>`).join('')}</div><div id="qres"></div>`);
  fitCard();
  card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
   const right=opts[+b.dataset.i].ok;
@@ -398,6 +470,7 @@ function finish(win){
  if(win){score+=keep*2000;if(!stars[lvIdx]||stars[lvIdx]<st){stars[lvIdx]=st;store.set('stars',stars)}sfx('win')}else sfx('lose');
  const shots=shotLog.filter(s=>s.dist!=null),best=shots.slice().sort((a,b)=>b.dist-a.dist)[0];
  const L=[];
+ L.push(`<li><b>구조 원리: ${esc(LEVELS[lvIdx].name)}</b> ${esc(LEVELS[lvIdx].sci)}</li>`);
  L.push(`<li><b>${p.name}의 중력</b> ${esc(p.fact)}</li>`);
  if(shots.length){
   L.push(`<li><b>내가 쏜 운석</b> ${shots.map(s=>`${s.ang}° → ${s.dist.toFixed(1)}m`).join(', ')}</li>`);
@@ -500,6 +573,15 @@ function drawShotIcon(g,x,y,r,type,ang){
 }
 function drawBlock(b){
  const d=b.plugin,M_=MAT[d.mat],w=d.w,h=d.h;
+ if(d.shape!=='rect'){
+  cx.fillStyle=M_.c;cx.strokeStyle=M_.e;cx.lineWidth=2;cx.beginPath();
+  if(d.shape==='log'){cx.arc(b.position.x,b.position.y,w,0,7)}else{b.vertices.forEach((v,i)=>i?cx.lineTo(v.x,v.y):cx.moveTo(v.x,v.y));cx.closePath()}
+  cx.fill();cx.stroke();
+  cx.save();cx.translate(b.position.x,b.position.y);cx.rotate(b.angle);
+  if(d.shape==='log'){cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1.5;for(const k of [.35,.65]){cx.beginPath();cx.arc(0,0,w*k,0,7);cx.stroke()}cx.beginPath();cx.moveTo(0,0);cx.lineTo(w*.9,0);cx.stroke()}
+  else{cx.strokeStyle=d.mat==='wood'?'rgba(90,50,20,.4)':'rgba(255,255,255,.35)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-w*.2,h*.25);cx.lineTo(0,-h*.25);cx.lineTo(w*.2,h*.25);cx.stroke()}
+  const dm=1-d.hp/d.max;if(dm>.35){cx.strokeStyle='rgba(20,20,20,.6)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-w*.15,-h*.1);cx.lineTo(w*.05,h*.05);cx.lineTo(-w*.05,h*.2);cx.stroke()}
+  cx.restore();return}
  cx.save();cx.translate(b.position.x,b.position.y);cx.rotate(b.angle);
  cx.fillStyle=M_.c;cx.strokeStyle=M_.e;cx.lineWidth=2;rr(cx,-w/2,-h/2,w,h,3);cx.fill();cx.stroke();
  if(d.mat==='wood'){cx.strokeStyle='rgba(90,50,20,.45)';cx.lineWidth=1;const long=w>h;for(let i=1;i<4;i++){cx.beginPath();if(long){cx.moveTo(-w/2+3,-h/2+i*h/4);cx.lineTo(w/2-3,-h/2+i*h/4+(i%2?1.5:-1.5))}else{cx.moveTo(-w/2+i*w/4,-h/2+3);cx.lineTo(-w/2+i*w/4+(i%2?1.5:-1.5),h/2-3)}cx.stroke()}}
