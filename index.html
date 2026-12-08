@@ -178,6 +178,7 @@ const GAMES = [
   { t:'다국어 단어 벽돌깨기', sub:'English · 日本語 · 中文 · Tiếng Việt · Русский · Français', d:'7개 언어, 단어 3,000개. 깰 때마다 발음과 뜻을 읽어줘요.', tag:'7개 언어 · 10단계', url:'word.html', art:'abc' },
   { t:'스타 스웜 한국사', d:'한국사 문제를 맞히면 출격! 정답은 무기 강화, 오답은 약화.', tag:'한국사 · 236문제 · 3단계', url:'starswarm-history.html', art:'star' },
   { t:'인간 vs 로봇 전쟁', d:'3D 격투 게임. 생물 퀴즈를 맞히면 무기와 필살기가 강해져요.', tag:'생물 · 3D 격투', url:'human-vs-robot.html', art:'robot' },
+  { t:'행성 새총 대작전', d:'새총으로 운석을 날려 로봇 기지를 무너뜨려요. 지구·화성·달·목성마다 중력이 달라요!', tag:'물리 · 우주 · 12단계', url:'sling.html', art:'sling' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -216,7 +217,7 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 /* 게임 카드 그림 */
 function art(k) {
-  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)' }[k];
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024' }[k];
   let g = '';
   if (k === 'marble') {
     const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
@@ -247,6 +248,17 @@ function art(k) {
     g += `<circle cx="156" cy="112" r="15" fill="#4a9cff" opacity=".35"/><circle cx="156" cy="112" r="10" fill="#bfe6ff"/>`;
     g += `<g stroke-linecap="round" fill="none"><path d="M226 160 L232 130 L244 160" stroke="#3d4f78" stroke-width="10"/><path d="M234 130 L234 98" stroke="#3d4f78" stroke-width="16"/><path d="M230 104 L212 108 L196 108" stroke="#3d4f78" stroke-width="8"/></g><rect x="224" y="78" width="22" height="18" rx="4" fill="#3d4f78"/><rect x="224" y="84" width="10" height="5" fill="#ff4040"/><rect x="186" y="104" width="14" height="6" fill="#111"/>`;
     g += `<g transform="translate(18 18)"><rect width="92" height="30" rx="15" fill="#fff"/><text x="46" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">정답 = 강화!</text></g>`;
+  } else if (k === 'sling') {
+    for (let i = 0; i < 30; i++) g += `<rect x="${(i * 71) % 320}" y="${(i * 29) % 120}" width="2" height="2" fill="#fff" opacity=".7"/>`;
+    g += `<circle cx="268" cy="40" r="20" fill="#3d8be0"/><ellipse cx="262" cy="44" rx="6" ry="9" fill="#4fa35a"/>`;
+    g += `<rect y="160" width="320" height="40" fill="#9a9ea8"/><ellipse cx="80" cy="180" rx="16" ry="4" fill="#5d616b"/><ellipse cx="220" cy="186" rx="12" ry="3" fill="#5d616b"/>`;
+    g += `<path d="M40 70 Q120 10 205 92" stroke="#fff" stroke-width="3" stroke-dasharray="4 7" fill="none" opacity=".85"/>`;
+    g += `<rect x="38" y="122" width="8" height="38" rx="3" fill="#6b4423"/><path d="M42 126 L32 108 M42 126 L52 108" stroke="#7a4e28" stroke-width="6" stroke-linecap="round"/>`;
+    g += `<rect x="198" y="118" width="10" height="42" fill="#9aa0aa"/><rect x="250" y="118" width="10" height="42" fill="#9aa0aa"/><rect x="192" y="108" width="74" height="10" rx="2" fill="#9aa0aa"/>`;
+    g += `<rect x="218" y="138" width="22" height="22" rx="5" fill="#8fb0b8"/><rect x="222" y="144" width="14" height="6" rx="3" fill="#1d2a33"/><circle cx="226" cy="147" r="2" fill="#ff3b4e"/><circle cx="232" cy="147" r="2" fill="#ff3b4e"/>`;
+    g += `<rect x="218" y="86" width="22" height="22" rx="5" fill="#8fb0b8"/><rect x="222" y="92" width="14" height="6" rx="3" fill="#1d2a33"/><circle cx="226" cy="95" r="2" fill="#ff3b4e"/><circle cx="232" cy="95" r="2" fill="#ff3b4e"/>`;
+    g += `<circle cx="205" cy="92" r="10" fill="#ff9a4a"/><circle cx="208" cy="89" r="3" fill="#fff"/>`;
+    g += `<g transform="translate(16 18)"><rect width="104" height="30" rx="15" fill="#fff"/><text x="52" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">달 중력 1/6</text></g>`;
   } else if (k === 'star') {
     for (let i = 0; i < 40; i++) g += `<rect x="${(i * 73) % 320}" y="${(i * 37) % 200}" width="2" height="2" fill="${['#fff','#5bf0ff','#ffd23b','#ff3b5c'][i % 4]}" opacity=".8"/>`;
     const bug = (x, y, c) => `<g fill="${c}"><rect x="${x - 12}" y="${y - 6}" width="24" height="12" rx="4"/><rect x="${x - 16}" y="${y + 4}" width="4" height="8"/><rect x="${x + 12}" y="${y + 4}" width="4" height="8"/><rect x="${x - 8}" y="${y - 14}" width="3" height="8"/><rect x="${x + 5}" y="${y - 14}" width="3" height="8"/></g><rect x="${x - 6}" y="${y - 2}" width="4" height="4" fill="#fff"/><rect x="${x + 2}" y="${y - 2}" width="4" height="4" fill="#fff"/>`;

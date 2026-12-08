@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>행성 새총 대작전</title>
+<meta name="description" content="새총으로 운석을 날려 로봇 기지를 무너뜨리는 물리 게임. 지구·화성·달·목성마다 중력이 달라서 날아가는 길이 바뀌어요. 문제를 맞히면 특수 운석을 받고, 각도·속력·비거리를 직접 재며 포물선 운동을 배워요.">
+<meta property="og:title" content="행성 새총 대작전">
+<meta property="og:description" content="행성마다 중력이 다른 새총 물리 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 우주 과학 시간
+   IDEA: 행성 여행 — 같은 새총인데 행성마다 날아가는 길이 바뀐다
+   PICTURE: 게임 화면, 포물선 자국이 남는 하늘
+   COLOUR and TYPE: 밤하늘 남색 바탕, 운석 주황 포인트 #ff8a3d, 정답 초록 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(16:9) → 설명글, 전체 화면 지원 */
+:root{color-scheme:dark;--bg:#0b1024;--panel:#141b38;--line:#2a3566;--ink:#eef1ff;--mut:#a7b0d6;--acc:#ff8a3d;--ok:#4fd88a;--no:#ff5a6a;--gold:#ffd24a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:16/9;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,12,30,.7);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:48px 12px 12px;background:rgba(5,8,22,.55);z-index:5}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card h2{font:400 26px/1.15 Jua,sans-serif;margin:0 0 6px}
+.card p{margin:0 0 8px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.4;margin:6px 0 10px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#1d2650;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#123a28;border-color:var(--ok)}
+.opts button.no{background:#3d1520;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:10px 0 0;font-size:15px;line-height:1.5}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.ammo{display:flex;align-items:center;gap:10px;margin-top:10px;background:#0f1530;border-radius:12px;padding:8px 10px;font-size:14px;color:var(--mut)}
+.ammo strong{color:var(--ink);display:block;font-size:15px}
+.go{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 20px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a8501a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a8501a}
+.sec{margin-top:8px;width:100%;min-height:44px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.planets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.pl{background:#0f1530;border:2px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.pl .dot{width:44px;height:44px;border-radius:50%;margin:0 auto 4px}
+.pl strong{display:block;font:400 18px Jua,sans-serif}
+.pl small{display:block;color:var(--mut);font-size:12px;margin-bottom:6px}
+.pl button{display:block;width:100%;margin-top:4px;min-height:34px;border-radius:9px;border:1px solid var(--line);background:#1d2650;color:var(--ink);font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+.pl button:disabled{opacity:.35;cursor:default}
+.pl button .st{color:var(--gold)}
+.learn{margin:8px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--ok)}.learn b.no{color:var(--no)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{width:auto;aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px 2px 0;color:var(--mut);font-size:14px}
+@media(max-width:600px){.planets{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px 14px}.card h2{font-size:22px}.tb button{padding:5px 7px;font-size:12px}}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#d7dcf5}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.guide strong{color:#fff}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;color:#d7dcf5;vertical-align:top}
+.guide th{color:#fff}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>행성 <b>새총</b> 대작전</h1><a href="./">← 똑똑게임</a></header>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bMenu">☰ 단계</button><button id="bRe">↻ 다시</button><button id="bSnd">🔊</button><button id="bFs">⛶ 전체 화면</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">새총 근처를 손가락(마우스)으로 잡고 뒤로 당겼다 놓으세요. 날아가는 중에 화면을 톡 치면 특수 운석의 기술이 나가요. 폰은 가로로 돌리고 ⛶ 전체 화면이 편해요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>행성 새총 대작전, 이렇게 놀고 이렇게 배워요</h2>
+<p>우주 해적 깡통 로봇들이 지구, 화성, 달, 목성에 기지를 세웠어요. 새총으로 운석 친구들을 날려 기지를 무너뜨리고 로봇을 모두 물리치면 단계 통과예요. 그런데 행성마다 <strong>중력</strong>이 달라서, 지구에서 딱 맞던 힘으로 달에서 쏘면 운석이 하늘 끝까지 날아가 버려요. 이 게임은 새총 놀이를 하면서 중력과 포물선 운동을 몸으로 익히도록 만들었어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>문제 풀기:</strong> 한 발을 쏘기 전마다 과학 문제가 하나 나와요. 맞히면 특수 운석을, 틀리면 기본 돌멩이를 받아요. 틀려도 설명을 읽고 바로 쏠 수 있어요.</li>
+<li><strong>조준과 발사:</strong> 새총 근처를 잡고 뒤로 당기면 각도와 속력이 숫자로 나와요. 놓으면 발사! 처음 몇 칸은 점선으로 날아갈 길을 미리 보여 줘요.</li>
+<li><strong>특수 기술:</strong> 날아가는 중에 화면을 톡 치면 세 갈래 운석은 셋으로 갈라지고, 폭탄 운석은 터져요.</li>
+<li><strong>단계 통과:</strong> 정해진 발 수 안에 로봇을 모두 물리치면 통과. 남은 발이 많을수록 별을 많이 받아요.</li>
+<li><strong>자국 비교:</strong> 쏜 운석이 지나간 길이 하늘에 남고, 떨어진 곳에는 각도와 비거리(미터)가 표시돼요. 각도를 바꿔 가며 비교해 보세요.</li>
+</ul>
+
+<h3>운석 친구들</h3>
+<div class="tw"><table>
+<thead><tr><th>운석</th><th>받는 방법</th><th>특징과 과학 원리</th></tr></thead>
+<tbody>
+<tr><td>돌멩이</td><td>문제를 틀렸을 때</td><td>가장 기본. 가볍고 작아요.</td></tr>
+<tr><td>쇳덩이</td><td>정답</td><td>밀도가 높아 같은 크기라도 질량이 커요. 질량이 클수록 부딪힐 때 운동량이 커서 더 세게 밀어내요.</td></tr>
+<tr><td>세 갈래 운석</td><td>정답</td><td>톡 치면 셋으로 갈라져요. 갈라진 조각도 같은 속도로 날아가며 각자 포물선을 그려요.</td></tr>
+<tr><td>폭탄 운석</td><td>정답</td><td>톡 치면 터져서 주변을 사방으로 밀어내요. 가까울수록 큰 힘을 받아요.</td></tr>
+</tbody></table></div>
+
+<h3>행성마다 중력이 달라요</h3>
+<p>중력 가속도는 물체가 떨어질 때 1초마다 얼마나 더 빨라지는지를 나타내요. 지구에서는 1초마다 약 9.8 m/s씩 빨라져요. 중력이 약하면 운석이 천천히 떨어져서 멀리 날아가고, 중력이 세면 금방 떨어져요. 같은 속력과 각도라면 날아가는 거리는 중력에 반비례해요.</p>
+<div class="tw"><table>
+<thead><tr><th>행성</th><th>중력 가속도</th><th>지구와 비교</th><th>같은 힘으로 쏘면</th></tr></thead>
+<tbody>
+<tr><td>지구</td><td>9.8 m/s²</td><td>1배</td><td>기준</td></tr>
+<tr><td>화성</td><td>3.7 m/s²</td><td>약 0.38배</td><td>약 2.6배 멀리</td></tr>
+<tr><td>달</td><td>1.6 m/s²</td><td>약 6분의 1</td><td>약 6배 멀리</td></tr>
+<tr><td>목성</td><td>24.8 m/s²</td><td>약 2.5배</td><td>약 0.4배 거리</td></tr>
+</tbody></table></div>
+<p>참고로 <strong>질량</strong>은 어디서나 같지만 <strong>무게</strong>는 행성마다 달라요. 지구에서 30kg인 어린이는 달에서도 질량이 30kg이지만, 몸무게 저울에는 약 5kg처럼 나와요.</p>
+
+<h3>포물선 운동의 비밀</h3>
+<ul>
+<li><strong>45도가 가장 멀리:</strong> 공기 저항이 없고 같은 높이에 떨어진다면, 같은 속력일 때 45도로 쏜 것이 가장 멀리 가요.</li>
+<li><strong>짝꿍 각도:</strong> 30도와 60도처럼 더해서 90도가 되는 두 각도는 같은 곳에 떨어져요. 다만 60도는 더 높이, 더 오래 날아요.</li>
+<li><strong>가로와 세로는 따로:</strong> 날아가는 동안 가로 방향 속력은 그대로이고, 세로 방향만 중력 때문에 바뀌어요. 그래서 길이 위로 볼록한 곡선(포물선)이 돼요.</li>
+<li><strong>속력이 2배면 거리는 4배:</strong> 날아가는 거리는 속력의 제곱에 비례해요. 살짝 더 세게 당기면 생각보다 훨씬 멀리 가요.</li>
+</ul>
+
+<h3>집에서 해 볼 실험</h3>
+<p>종이를 구겨 공을 만들고 같은 힘으로 30도, 45도, 60도로 던져 보세요. 어느 각도가 가장 멀리 가는지, 30도와 60도가 비슷한 곳에 떨어지는지 줄자로 재 보면 게임에서 본 것과 같은 결과를 확인할 수 있어요. 실제로는 공기 저항 때문에 45도보다 조금 낮은 각도가 더 멀리 가기도 해요.</p>
+
+<h3>자주 묻는 질문</h3>
+<p><strong>설치해야 하나요?</strong> 아니요. 브라우저에서 바로 돼요. 폰과 컴퓨터 모두 됩니다.</p>
+<p><strong>진행 상황이 저장되나요?</strong> 단계별 별 기록은 쓰고 있는 기기의 브라우저에 저장돼요.</p>
+<p><strong>화면이 작아요.</strong> 폰을 가로로 돌리고 오른쪽 위 ‘⛶ 전체 화면’을 누르면 화면에 꽉 차요. 비율은 그대로라 찌그러지지 않아요.</p>
+<p><strong>몇 살부터 할 수 있나요?</strong> 조작은 유치원생도 할 수 있고, 문제와 설명은 초등 고학년부터 중학생의 과학 시간 내용(힘과 운동, 태양계)에 맞췄어요.</p>
+</article>
+<p style="text-align:center;color:var(--mut);font-size:13px;margin-top:20px">© 2026 똑똑게임 · 개발 김성훈 · <a href="about.html" style="color:inherit">소개</a> · <a href="privacy.html" style="color:inherit">개인정보처리방침</a></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=960,H=540,GY=470,SX=150,SY=388,MAXPULL=110,VF=.16,PXM=102;
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage'),fit=$('fit');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('sling-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sling-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- planets & levels ---------- */
+const PL=[
+ {key:'earth',name:'지구',g:9.8,x0:700,c:'#3d8be0',sky:['#4a9be6','#bfe6ff'],gr:'#5aa04a',dirt:'#7a5634',
+  fact:'지구의 중력 가속도는 약 9.8 m/s²예요. 떨어지는 물체는 1초마다 9.8 m/s씩 더 빨라져요.',tip:'45° 가까이 쏘면 가장 멀리 날아가요.'},
+ {key:'mars',name:'화성',g:3.7,x0:720,c:'#d9603b',sky:['#c9784e','#f2c49a'],gr:'#b5502e',dirt:'#7c3018',
+  fact:'화성의 중력은 지구의 약 38%예요. 지구에서 30kg인 친구는 화성 저울에서 약 11kg으로 나와요. 질량은 그대로지만 무게가 줄어요.',tip:'같은 힘이면 지구보다 약 2.6배 멀리 가요. 살살 당겨 보세요.'},
+ {key:'moon',name:'달',g:1.62,x0:690,c:'#b8bcc6',sky:['#05060f','#1a1d33'],gr:'#9a9ea8',dirt:'#5d616b',
+  fact:'달의 중력은 지구의 약 6분의 1이에요. 그래서 아폴로 우주비행사들은 달에서 껑충껑충 뛰어다녔어요. 공기도 없어서 날아가는 길을 막는 것이 없어요.',tip:'조금만 당겨도 아주 멀리 가요. 낮은 각도도 써 보세요.'},
+ {key:'jupiter',name:'목성',g:24.8,x0:470,c:'#d9a066',sky:['#3a2a3d','#c98d5c'],gr:'#c7935f',dirt:'#8a5a34',
+  fact:'목성은 태양계에서 가장 큰 행성이고 중력은 지구의 약 2.5배예요. 단단한 땅이 없는 가스 행성이라, 이 기지는 구름 위에 떠 있는 판 위에 지었어요.',tip:'금방 떨어져요. 세게, 조금 높은 각도로 쏘세요.'}];
+const MAT={wood:{hp:5,d:.0012,c:'#c08a4f',e:'#8c5a2b'},glass:{hp:2.2,d:.0009,c:'rgba(160,220,255,.55)',e:'#d8f3ff'},stone:{hp:11,d:.0026,c:'#9aa0aa',e:'#5f656f'}};
+/* level builders: x is centre of the base */
+const LV=[
+ (x,m)=>[['post',x-45,90,m[0]],['post',x+45,90,m[0]],['plank',x,GY-100,130,m[0]],['bot',x,GY-17],['bot',x,GY-128]],
+ (x,m)=>[['post',x-90,80,m[1]],['post',x-20,80,m[1]],['plank',x-55,GY-90,110,m[1]],['bot',x-55,GY-17],
+         ['post',x+30,110,m[0]],['post',x+100,110,m[0]],['plank',x+65,GY-120,110,m[0]],['bot',x+65,GY-17],['bot',x+65,GY-148],['block',x-55,GY-125,40,40,m[0]]],
+ (x,m)=>[['post',x-50,80,m[2]],['post',x+50,80,m[2]],['plank',x,GY-90,140,m[2]],['bot',x,GY-17],
+         ['post',x-40,80,m[0],GY-100],['post',x+40,80,m[0],GY-100],['plank',x,GY-190,120,m[1]],['bot',x,GY-117],['bot',x,GY-218],
+         ['block',x+105,GY-30,30,60,m[2]],['bot',x+105,GY-77]]];
+const MATS=[['wood','glass','stone'],['glass','wood','stone'],['stone','glass','wood'],['wood','stone','glass']];
+const SHOTS=[4,4,5];
+
+/* ---------- quiz ---------- */
+const QZ=[
+['물체를 땅으로 끌어당기는 힘은?',['중력','마찰력','자석의 힘'],'지구가 모든 물체를 끌어당기는 힘이 중력이에요.'],
+['같은 속력으로 쏠 때 가장 멀리 날아가는 각도는? (공기 저항 없음)',['45°','30°','80°'],'45°가 가로로 가는 힘과 높이 올라가는 시간을 가장 알맞게 나눠 가져요.'],
+['30°로 쏜 것과 같은 거리에 떨어지는 각도는?',['60°','45°','15°'],'더해서 90°가 되는 짝꿍 각도는 같은 곳에 떨어져요. 60°는 더 높이 날아요.'],
+['날아가는 공의 가로 방향 속력은? (공기 저항 없음)',['그대로 유지된다','점점 빨라진다','점점 느려진다'],'가로로는 힘이 작용하지 않아서 속력이 그대로예요. 세로만 중력 때문에 바뀌어요.'],
+['던진 공이 그리는 곡선의 이름은?',['포물선','직선','원'],'위로 볼록한 곡선, 포물선이에요. 분수 물줄기도 포물선을 그려요.'],
+['중력이 가장 약한 곳은?',['달','지구','목성'],'달의 중력은 지구의 약 6분의 1이에요.'],
+['태양계에서 가장 큰 행성은?',['목성','토성','지구'],'목성은 지구가 1,300개 넘게 들어갈 만큼 커요.'],
+['붉은 행성이라고 불리는 행성은?',['화성','금성','수성'],'화성 흙에 녹슨 철 성분이 많아서 붉게 보여요.'],
+['달에서 몸무게를 재면?',['지구보다 가볍게 나온다','지구와 같다','지구보다 무겁게 나온다'],'중력이 약해서 무게가 약 6분의 1로 나와요. 질량은 그대로예요.'],
+['장소가 바뀌어도 변하지 않는 것은?',['질량','무게','둘 다 변한다'],'질량은 물체에 들어 있는 물질의 양이라 어디서나 같아요. 무게는 중력에 따라 달라져요.'],
+['무게를 나타내는 단위로 알맞은 것은?',['N(뉴턴)','kg(킬로그램)','m(미터)'],'무게는 힘이라 뉴턴(N)을 써요. kg은 질량의 단위예요.'],
+['지구의 중력 가속도는 약 얼마?',['9.8 m/s²','1.6 m/s²','100 m/s²'],'1초마다 떨어지는 속력이 9.8 m/s씩 빨라져요.'],
+['공기가 없는 곳에서 깃털과 쇠공을 동시에 떨어뜨리면?',['동시에 떨어진다','쇠공이 먼저','깃털이 먼저'],'공기 저항이 없으면 무게와 상관없이 같이 떨어져요. 달에서 실제로 실험했어요.'],
+['같은 힘으로 쏘면 어디서 가장 멀리 날아갈까?',['달','지구','목성'],'중력이 약할수록 천천히 떨어져서 멀리 가요.'],
+['속력이 2배가 되면 날아가는 거리는? (같은 각도)',['약 4배','2배','그대로'],'날아가는 거리는 속력의 제곱에 비례해요.'],
+['새총 고무줄을 당기면 쌓이는 에너지는?',['탄성 에너지','빛 에너지','소리 에너지'],'늘어난 고무줄에 탄성 에너지가 쌓였다가 운동 에너지로 바뀌어요.'],
+['움직이는 물체가 가진 에너지는?',['운동 에너지','화학 에너지','열에너지만'],'빠를수록, 무거울수록 운동 에너지가 커요.'],
+['높은 곳에 있는 물체가 가진 에너지는?',['위치 에너지','전기 에너지','소리 에너지'],'떨어지면서 위치 에너지가 운동 에너지로 바뀌어요.'],
+['같은 속력이면 더 세게 부딪히는 것은?',['무거운 쇳덩이','가벼운 스티로폼','둘이 같다'],'질량이 클수록 운동량이 커서 부딪히는 힘이 커요.'],
+['밀거나 당기지 않으면 움직이던 물체는 계속 움직이려 한다. 이것은?',['관성','중력','마찰'],'뉴턴의 제1법칙, 관성의 법칙이에요. 버스가 갑자기 서면 몸이 앞으로 쏠리죠.'],
+['로켓이 가스를 뒤로 뿜으면 앞으로 나아가는 원리는?',['작용 반작용','관성','중력'],'가스를 미는 힘(작용)만큼 가스가 로켓을 밀어요(반작용).'],
+['움직임을 방해하는 바닥과의 힘은?',['마찰력','중력','부력'],'마찰력이 있어서 걷거나 멈출 수 있어요.'],
+['태양에서 가장 가까운 행성은?',['수성','금성','화성'],'수성은 태양에서 가장 가깝고 1년이 88일이에요.'],
+['지구의 위성은?',['달','화성','태양'],'달은 지구 둘레를 약 한 달에 한 바퀴 돌아요.'],
+['목성 같은 행성을 무엇이라 부를까?',['가스 행성','암석 행성','얼음 위성'],'목성과 토성은 주로 수소와 헬륨으로 된 가스 행성이에요.'],
+['빗면에 놓인 공이 굴러 내려가는 까닭은?',['중력 때문','바람 때문','빛 때문'],'중력이 공을 아래로 끌어당겨서 굴러가요.'],
+['같은 높이에서 수평으로 던진 공과 그냥 놓은 공 중 먼저 땅에 닿는 것은?',['동시에 닿는다','던진 공','놓은 공'],'세로 방향 움직임은 둘이 똑같아서 동시에 떨어져요. 던진 공만 옆으로 더 가요.'],
+['국제우주정거장의 우주인이 둥둥 떠 보이는 까닭은?',['계속 떨어지며 지구를 돌기 때문','중력이 전혀 없어서','공기가 가벼워서'],'우주정거장도 중력을 받지만, 아주 빠르게 옆으로 날며 계속 떨어지고 있어서 떠 보여요.'],
+['힘의 크기를 재는 도구는?',['용수철저울','온도계','나침반'],'용수철이 늘어난 길이로 힘(무게)을 재요.'],
+['공기 저항을 줄이려면 물체 모양을?',['뾰족하고 매끈하게','넓고 평평하게','울퉁불퉁하게'],'유선형이면 공기를 잘 가르고 나가요. 비행기와 고속 열차가 그런 모양이에요.'],
+['화성의 하늘 색은 낮에 대체로?',['누런 주황빛','파란색','초록색'],'공기 중 붉은 먼지 때문에 주황빛이에요. 해 질 녘엔 오히려 푸르게 보여요.'],
+['달에 소리가 전해지지 않는 까닭은?',['공기가 없어서','너무 추워서','너무 어두워서'],'소리는 공기를 떨리게 해서 전해지는데, 달에는 공기가 거의 없어요.'],
+['물체를 높이 던질수록 공중에 머무는 시간은?',['길어진다','짧아진다','항상 같다'],'높이 올라갈수록 내려오는 데도 시간이 더 걸려요.'],
+['운동장에서 굴린 공이 결국 멈추는 까닭은?',['마찰력 때문','관성 때문','중력이 사라져서'],'바닥과 공기의 마찰이 운동을 방해해서 멈춰요.'],
+['지구가 태양 둘레를 한 바퀴 도는 데 걸리는 시간은?',['약 1년','약 하루','약 한 달'],'공전 주기는 약 365일이에요. 하루는 지구가 스스로 한 바퀴 도는 시간이에요.'],
+['쌓은 블록이 잘 무너지지 않게 하려면?',['아래를 넓고 무겁게','위를 무겁게','가늘고 높게'],'무게 중심이 낮고 바닥이 넓을수록 안정해요.']];
+let qOrder=[],qPos=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nextQ(){if(qPos>=qOrder.length){qOrder=shuffle(QZ.map((_,i)=>i));qPos=0}return QZ[qOrder[qPos++]]}
+
+/* ---------- ammo ---------- */
+const AM={
+ rock:{n:'돌멩이',r:15,d:.004,c:'#9b8a78',c2:'#5e5145',note:'가장 기본 운석이에요.'},
+ iron:{n:'쇳덩이',r:17,d:.012,c:'#6f7a88',c2:'#2e3540',note:'질량이 커서 부딪히는 힘이 세요. 운동량 = 질량 × 속력.'},
+ split:{n:'세 갈래 운석',r:15,d:.004,c:'#ff9a4a',c2:'#b4501c',note:'날아가는 중에 톡! 셋으로 갈라져 각자 포물선을 그려요.'},
+ bomb:{n:'폭탄 운석',r:16,d:.005,c:'#3a3d4a',c2:'#14151c',note:'날아가는 중에 톡! 터지면서 주변을 밀어내요.'}};
+let specialCycle=0;
+
+/* ---------- sound ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}
+let NB=null;
+function nz(d,v,fc,t0){const c=AU.c;if(!c||!AU.on)return;if(!NB){NB=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=c.currentTime+(t0||0),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=NB;f.type='bandpass';f.frequency.value=fc;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
+const SFX={
+ pull:()=>tn(300,420,.08,'triangle',.05),
+ shoot:()=>{tn(500,1200,.18,'triangle',.12);nz(.15,.2,2500)},
+ hit:v=>{nz(.12,Math.min(.4,.08+v*.02),600)},
+ wood:()=>{nz(.18,.35,900);tn(220,90,.15,'square',.06)},
+ glass:()=>{for(let i=0;i<4;i++)tn(1800+Math.random()*1500,900,.12,'triangle',.06,i*.03)},
+ stone:()=>{nz(.3,.45,350);tn(120,50,.25,'sine',.15)},
+ bot:()=>{tn(900,200,.3,'square',.1);tn(600,120,.35,'sawtooth',.06,.05)},
+ boom:()=>{nz(.6,.7,180);tn(160,40,.5,'sine',.3)},
+ split:()=>[0,1,2].forEach(i=>tn(900+i*200,1400,.08,'square',.06,i*.04)),
+ ok:()=>[660,880,1320].forEach((f,i)=>tn(f,f,.12,'triangle',.14,i*.07)),
+ no:()=>{tn(260,160,.25,'square',.08)},
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tn(f,f,i===5?.5:.14,'triangle',.16,i*.12)),
+ lose:()=>[392,349,311,262].forEach((f,i)=>tn(f,f*.97,.3,'triangle',.14,i*.22))};
+const sfx=(n,a)=>{try{SFX[n](a)}catch(e){}};
+
+/* ---------- physics ---------- */
+const {Engine,Bodies,Body,Composite,Events,Sleeping}=Matter;
+let engine,world,P,lvIdx=0,state='menu',shotsLeft=0,score=0,bots=0,ammo='rock',shot=null,extra=[],trails=[],trail=null,parts=[],pops=[],levelT=0,flyT=0,calmT=0,learned=[],shotLog=[],landed=false,clock=0,shake=0;
+const stars=store.get('stars',{});
+function newWorld(){
+ engine=Engine.create({enableSleeping:true});engine.positionIterations=10;engine.velocityIterations=8;
+ world=engine.world;
+ Composite.add(world,Bodies.rectangle(W/2+400,GY+40,W*2.4,80,{isStatic:true,friction:.9,label:'ground'}));
+ Events.on(engine,'collisionStart',onHit);
+}
+function mk(kind,x,y,w,h,mat,opt){
+ let b;
+ if(kind==='bot'){b=Bodies.rectangle(x,y,34,34,{chamfer:{radius:8},density:.0015,friction:.8,restitution:.1});b.plugin={k:'bot',hp:3.2,max:3.2,w:34,h:34}}
+ else{const M_=MAT[mat];b=Bodies.rectangle(x,y,w,h,Object.assign({density:M_.d,friction:.85,restitution:.05},opt||{}));b.plugin={k:'block',mat,hp:M_.hp*(w*h/1800)**.35,max:0,w,h};b.plugin.max=b.plugin.hp}
+ b.sleepThreshold=40;return b;
+}
+function build(i){
+ newWorld();
+ const p=PL[Math.floor(i/3)],t=i%3,m=MATS[Math.floor(i/3)].map(k=>k);
+ engine.gravity.y=p.g/9.8;
+ const items=LV[t](p.x0,m);bots=0;
+ for(const it of items){
+  const [k]=it;let b;
+  if(k==='post'){const base=it[4]||GY;b=mk('block',it[1],base-it[2]/2,22,it[2],it[3])}
+  else if(k==='plank')b=mk('block',it[1],it[2],it[3],20,it[4]);
+  else if(k==='block')b=mk('block',it[1],it[2],it[3],it[4],it[5]);
+  else{b=mk('bot',it[1],it[2]);bots++}
+  Composite.add(world,b);
+ }
+ P=p;shotsLeft=SHOTS[t];score=0;shot=null;extra=[];trails=[];trail=null;parts=[];pops=[];learned=[];shotLog=[];levelT=clock;
+ learned.push({k:'fact',t:p.name+': '+p.fact});
+}
+function wakeAll(){for(const b of Composite.allBodies(world))if(!b.isStatic)Sleeping.set(b,false)}
+function onHit(e){
+ if(clock-levelT<1.3)return;
+ for(const pr of e.pairs){
+  const a=pr.bodyA,b=pr.bodyB,rv=Math.hypot(a.velocity.x-b.velocity.x,a.velocity.y-b.velocity.y);
+  if(rv<1.4)continue;
+  dmg(a,b,rv);dmg(b,a,rv);
+  const sh=(a.plugin&&a.plugin.k==='shot')?a:(b.plugin&&b.plugin.k==='shot')?b:null;
+  if(sh&&sh===shot&&!landed){if((a.label==='ground'||b.label==='ground')||true){landed=true;markLanding(sh)}}
+  if(rv>3)sfx('hit',rv);
+ }
+}
+function dmg(t,o,rv){
+ const d=t.plugin;if(!d||!d.hp||d.dead)return;
+ const f=o.isStatic?1:o.mass/(o.mass+t.mass);
+ const boost=o.plugin&&o.plugin.k==='shot'?1.35:1;
+ d.hp-=Math.max(0,rv-1.4)*f*2.2*boost;
+ if(d.hp<=0)kill(t);
+}
+function kill(b){
+ const d=b.plugin;if(d.dead)return;d.dead=true;
+ Composite.remove(world,b);wakeAll();
+ const n=d.k==='bot'?14:10,col=d.k==='bot'?'#7fd0c8':MAT[d.mat].c;
+ for(let i=0;i<n;i++)parts.push({x:b.position.x,y:b.position.y,vx:(Math.random()-.5)*7,vy:-Math.random()*6,r:3+Math.random()*4,c:col,t:1});
+ if(d.k==='bot'){bots--;score+=1000;pops.push({x:b.position.x,y:b.position.y-20,s:'+1000',c:'#ffd24a',t:1.2});sfx('bot')}
+ else{score+=100;pops.push({x:b.position.x,y:b.position.y,s:'+100',c:'#fff',t:.9});sfx(d.mat)}
+}
+function markLanding(b){
+ const dx=(b.position.x-SX)/PXM;
+ const L=shotLog[shotLog.length-1];if(L){L.dist=dx;pops.push({x:b.position.x,y:b.position.y-34,s:`비거리 ${dx.toFixed(1)}m · ${L.ang}°`,c:'#bfe6ff',t:2.2,big:1})}
+}
+
+/* ---------- aiming ---------- */
+let aim=null;
+function toW(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{
+ au();const p=toW(e);
+ if(state==='aim'){if(p.x<W*.5){aim={x:p.x,y:p.y,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}sfx('pull')}}
+ else if(state==='fly')special();
+});
+cv.addEventListener('pointermove',e=>{if(aim&&e.pointerId===aim.id){const p=toW(e);aim.x=p.x;aim.y=p.y}});
+const endAim=e=>{if(!aim||e.pointerId!==aim.id)return;const v=pullVec();aim=null;if(v.len>14)fire(v)};
+cv.addEventListener('pointerup',endAim);cv.addEventListener('pointercancel',e=>{aim=null});
+function pullVec(){let dx=SX-aim.x,dy=SY-aim.y;const l=Math.hypot(dx,dy);if(l>MAXPULL){dx*=MAXPULL/l;dy*=MAXPULL/l}return {dx,dy,len:Math.min(l,MAXPULL)}}
+const angOf=v=>Math.round(Math.atan2(-v.dy,v.dx)*180/Math.PI);
+const mps=v=>(Math.hypot(v.dx,v.dy)*VF*60/PXM);
+function fire(v){
+ const a=AM[ammo],b=Bodies.circle(SX-v.dx*.0,SY,a.r,{density:a.d,frictionAir:0,friction:.5,restitution:.35});
+ b.plugin={k:'shot',type:ammo};b.sleepThreshold=60;
+ Composite.add(world,b);Body.setVelocity(b,{x:v.dx*VF,y:v.dy*VF});
+ shot=b;extra=[];landed=false;flyT=0;calmT=0;trail={pts:[],type:ammo};state='fly';shotsLeft--;
+ shotLog.push({ang:angOf(v),spd:mps(v),dist:null});sfx('shoot');
+}
+function special(){
+ if(!shot||shot.plugin.used)return;const t=shot.plugin.type;
+ if(t==='split'){shot.plugin.used=true;const v=shot.velocity;
+  for(const r of [-.22,.22]){const c=Bodies.circle(shot.position.x,shot.position.y,12,{density:.004,frictionAir:0,restitution:.35});c.plugin={k:'shot',type:'split',used:true};const s=Math.cos(r),n=Math.sin(r);Body.setVelocity(c,{x:v.x*s-v.y*n,y:v.x*n+v.y*s});Composite.add(world,c);extra.push(c)}
+  sfx('split');pops.push({x:shot.position.x,y:shot.position.y-24,s:'세 갈래!',c:'#ffb27a',t:.9})}
+ if(t==='bomb'){shot.plugin.used=true;const bx=shot.position.x,by=shot.position.y,R=140;
+  for(const b of Composite.allBodies(world)){if(b.isStatic||b===shot)continue;const dx=b.position.x-bx,dy=b.position.y-by,d=Math.hypot(dx,dy);if(d>R)continue;const s=(1-d/R);Body.setVelocity(b,{x:b.velocity.x+dx/(d||1)*s*13,y:b.velocity.y+dy/(d||1)*s*13-2*s});if(b.plugin&&b.plugin.hp){b.plugin.hp-=s*9;if(b.plugin.hp<=0)kill(b)}}
+  wakeAll();Composite.remove(world,shot);for(let i=0;i<26;i++)parts.push({x:bx,y:by,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,r:4+Math.random()*6,c:i%2?'#ffb03a':'#ff5a2a',t:1});
+  shake=.35;sfx('boom');if(!landed){landed=true;markLanding(shot)}}
+}
+
+/* ---------- flow & overlays ---------- */
+const ov=$('ov'),card=$('card');
+function show(html){card.innerHTML=html;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function menu(){
+ state='menu';
+ let h=`<h2>단계 고르기</h2><p>행성마다 중력이 달라요. 지구부터 차례로 열려요.</p><div class="planets">`;
+ PL.forEach((p,pi)=>{h+=`<div class="pl"><div class="dot" style="background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%,#0006)"></div><strong>${p.name}</strong><small>중력 ${p.g} m/s²</small>`;
+  for(let t=0;t<3;t++){const i=pi*3+t,open=i===0||stars[i-1]>0,s=stars[i]||0;h+=`<button data-lv="${i}" ${open?'':'disabled'}>${pi+1}-${t+1} <span class="st">${open?starStr(s):'🔒'}</span></button>`}
+  h+=`</div>`});
+ show(h+`</div>`);
+ card.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{au();startLevel(+b.dataset.lv)});
+}
+function startLevel(i){
+ lvIdx=i;build(i);state='intro';
+ const p=PL[Math.floor(i/3)];
+ show(`<h2>${p.name} ${Math.floor(i/3)+1}-${i%3+1}</h2><p class="q" style="font-weight:400">${esc(p.fact)}</p><div class="ammo"><div>💡</div><div><strong>작전 힌트</strong>${esc(p.tip)}</div></div><p style="margin-top:8px">로봇 ${bots}대 · 운석 ${shotsLeft}발</p><button class="go" id="goQ">시작!</button>`);
+ $('goQ').onclick=quiz;
+}
+function quiz(){
+ state='quiz';const q=nextQ(),opts=shuffle(q[1].map((t,i)=>({t,ok:i===0})));
+ show(`<p>문제를 맞히면 특수 운석! 남은 운석 ${shotsLeft}발</p><p class="q">${esc(q[0])}</p><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="qres"></div>`);
+ card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+  const o=opts[+b.dataset.i],right=o.ok;
+  card.querySelectorAll('.opts button').forEach((x,j)=>{x.disabled=true;if(opts[j].ok)x.className='ok';else if(x===b)x.className='no'});
+  ammo=right?['iron','split','bomb'][specialCycle++%3]:'rock';
+  const a=AM[ammo];sfx(right?'ok':'no');
+  learned.push({k:'q',q:q[0],a:q[1][0],ok:right,exp:q[2]});
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><div class="ammo"><canvas width="44" height="44" id="aPrev"></canvas><div><strong>${a.n}</strong>${esc(a.note)}</div></div><button class="go" id="goAim">새총에 올리기</button>`;
+  drawShotIcon($('aPrev').getContext('2d'),22,22,a.r*1.1,ammo,0);
+  $('goAim').onclick=()=>{hide();state='aim'};
+ });
+}
+function finish(win){
+ state='end';
+ const keep=shotsLeft,st=win?(keep>=2?3:keep===1?2:1):0;
+ if(win){score+=keep*2000;if(!stars[lvIdx]||stars[lvIdx]<st){stars[lvIdx]=st;store.set('stars',stars)}sfx('win')}else sfx('lose');
+ const best=shotLog.filter(s=>s.dist!=null).sort((a,b)=>b.dist-a.dist)[0];
+ const L=[];
+ L.push(`<li>${esc(learned[0].t)}</li>`);
+ if(best)L.push(`<li>가장 멀리 간 운석: <b>${best.dist.toFixed(1)}m</b> (각도 ${best.ang}°, 속력 ${best.spd.toFixed(1)} m/s)</li>`);
+ learned.filter(l=>l.k==='q').forEach(l=>L.push(`<li><b class="${l.ok?'':'no'}">${l.ok?'정답':'오답'}</b> ${esc(l.q)} → ${esc(l.a)}. ${esc(l.exp)}</li>`));
+ const next=lvIdx+1<12&&win;
+ show(`<h2>${win?'기지 파괴 성공!':'로봇이 남았어요'}</h2><p style="font-size:26px;color:var(--gold);margin:0">${win?starStr(st):''}</p><p>점수 ${score.toLocaleString()}${win&&keep?` (남은 운석 보너스 +${(keep*2000).toLocaleString()})`:''}</p>
+ <p style="color:var(--ink);font-weight:700;margin-top:10px">이번 판에서 배운 것</p><ul class="learn">${L.join('')}</ul>
+ ${next?'<button class="go" id="eNext">다음 단계 →</button>':''}<button class="${next?'sec':'go'}" id="eRe">${win?'다시 하기':'다시 도전'}</button><button class="sec" id="eMenu">단계 고르기</button><button class="sec" id="eShare">카톡으로 자랑하기</button>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ if(next)$('eNext').onclick=()=>startLevel(lvIdx+1);
+ $('eRe').onclick=()=>startLevel(lvIdx);$('eMenu').onclick=menu;
+ $('eShare').onclick=()=>share(win,st);
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(win,st){
+ const p=PL[Math.floor(lvIdx/3)],url=location.href.split('#')[0].split('?')[0];
+ const text=win?`행성 새총 대작전 ${p.name} ${Math.floor(lvIdx/3)+1}-${lvIdx%3+1} 단계 ${starStr(st)} 통과! 점수 ${score.toLocaleString()}점. 너도 해 봐!`:'행성 새총 대작전, 행성마다 중력이 달라서 날아가는 길이 바뀌어요. 한 판 해 봐!';
+ try{if(navigator.share){await navigator.share({title:'행성 새총 대작전',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- loop ---------- */
+let last=0,acc=0;
+function speedOf(b){return Math.hypot(b.velocity.x,b.velocity.y)}
+function step(){
+ clock+=1/60;
+ if(engine&&state!=='menu')Engine.update(engine,1000/60);
+ if(!engine)return;
+ for(const b of Composite.allBodies(world)){if(b.isStatic)continue;if(b.position.y>H+150||b.position.x>W+260||b.position.x<-200){if(b.plugin&&b.plugin.k==='bot'||b.plugin&&b.plugin.k==='block')kill(b);else Composite.remove(world,b)}}
+ if(state==='fly'){
+  flyT+=1/60;
+  if(trail&&shot&&Composite.get(world,shot.id,'body')){if((flyT*60|0)%2===0)trail.pts.push([shot.position.x,shot.position.y])}
+  const alive=[shot,...extra].filter(b=>b&&Composite.get(world,b.id,'body'));
+  const moving=alive.some(b=>speedOf(b)>.35&&!b.isSleeping);
+  if(!moving||flyT>7){state='settle';calmT=0;if(trail&&trail.pts.length>3){trails.push(trail);if(trails.length>3)trails.shift()}trail=null}
+ }
+ if(state==='settle'){
+  calmT+=1/60;
+  const busy=Composite.allBodies(world).some(b=>!b.isStatic&&!b.isSleeping&&speedOf(b)>.2);
+  if((!busy&&calmT>.6)||calmT>4.5){
+   for(const b of [shot,...extra])if(b&&Composite.get(world,b.id,'body'))Composite.remove(world,b);shot=null;extra=[];
+   if(bots<=0)finish(true);else if(shotsLeft<=0)finish(false);else quiz();
+  }
+ }
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.3*engine.gravity.y;p.t-=1/45}parts=parts.filter(p=>p.t>0);
+ for(const p of pops){p.y-=.5;p.t-=1/60}pops=pops.filter(p=>p.t>0);
+ shake=Math.max(0,shake-1/60);
+}
+function loop(ts){
+ const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
+ let n=0;while(acc>=1/60&&n<5){step();acc-=1/60;n++}if(n===5)acc=0;
+ draw();requestAnimationFrame(loop);
+}
+
+/* ---------- drawing ---------- */
+let bgCache={};
+function bg(p){
+ if(bgCache[p.key])return bgCache[p.key];
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,GY);gr.addColorStop(0,p.sky[0]);gr.addColorStop(1,p.sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ if(p.key==='moon'||p.key==='jupiter'){for(let i=0;i<160;i++){g.fillStyle=`rgba(255,255,255,${.3+r()*.7})`;const s=r()<.1?2:1;g.fillRect(r()*W,r()*GY*.9,s,s)}}
+ if(p.key==='moon'){const ex=800,ey=90;const eg=g.createRadialGradient(ex-10,ey-10,4,ex,ey,34);eg.addColorStop(0,'#bfe6ff');eg.addColorStop(.5,'#3d8be0');eg.addColorStop(1,'#13305e');g.fillStyle=eg;g.beginPath();g.arc(ex,ey,32,0,7);g.fill();g.fillStyle='#4fa35a';g.beginPath();g.ellipse(ex-8,ey+4,10,14,.4,0,7);g.fill()}
+ if(p.key==='earth'){g.fillStyle='rgba(255,255,255,.85)';[[180,90,1],[520,60,1.3],[800,120,.9]].forEach(([x,y,s])=>{for(const [dx,dy,rr] of [[0,0,26],[28,6,20],[-26,8,18],[10,-14,20]]){g.beginPath();g.arc(x+dx*s,y+dy*s,rr*s,0,7);g.fill()}});
+  g.fillStyle='#7cc06a';g.beginPath();g.moveTo(0,GY);for(let x=0;x<=W;x+=20)g.lineTo(x,GY-40-Math.sin(x/90)*24-Math.sin(x/37)*8);g.lineTo(W,GY);g.fill()}
+ if(p.key==='mars'){g.fillStyle='#e8a070';g.beginPath();g.arc(760,90,22,0,7);g.fill();g.fillStyle='#a8492a';g.beginPath();g.moveTo(0,GY);for(let x=0;x<=W;x+=24)g.lineTo(x,GY-30-Math.abs(Math.sin(x/120))*70);g.lineTo(W,GY);g.fill()}
+ if(p.key==='jupiter'){for(let i=0;i<9;i++){g.fillStyle=['#c98d5c','#e4c09a','#a86a45','#f0dcc0'][i%4];g.globalAlpha=.55;g.fillRect(0,GY-20+i*14,W,10)}g.globalAlpha=1;
+  g.fillStyle='#b5523a';g.beginPath();g.ellipse(250,GY+40,60,20,0,0,7);g.fill();g.fillStyle='#f0dcc0';g.beginPath();g.arc(820,110,40,0,7);g.fill();g.fillStyle='#c9a87a';g.fillRect(780,104,80,6);g.fillRect(782,120,76,5)}
+ /* ground */
+ if(p.key==='jupiter'){g.fillStyle='#d8c9b0';g.fillRect(0,GY,W,10);g.fillStyle='rgba(240,220,190,.55)';g.fillRect(0,GY+10,W,H-GY-10);for(let x=0;x<W;x+=48){g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x+r()*30,GY+28+r()*30,40,12,0,0,7);g.fill()}}
+ else{g.fillStyle=p.gr;g.fillRect(0,GY,W,14);g.fillStyle=p.dirt;g.fillRect(0,GY+14,W,H-GY-14);
+  for(let i=0;i<70;i++){g.fillStyle='rgba(0,0,0,.15)';g.beginPath();g.arc(r()*W,GY+20+r()*(H-GY-20),2+r()*4,0,7);g.fill()}
+  if(p.key==='moon')for(let i=0;i<8;i++){const x=r()*W,y=GY+20+r()*40;g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.beginPath();g.ellipse(x,y,16+r()*10,5,0,0,7);g.stroke()}}
+ bgCache[p.key]=c;return c;
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function drawShotIcon(g,x,y,r,type,ang){
+ const a=AM[type];g.save();g.translate(x,y);g.rotate(ang||0);
+ const gr=g.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);gr.addColorStop(0,'#fff');gr.addColorStop(.25,a.c);gr.addColorStop(1,a.c2);
+ g.fillStyle=gr;g.beginPath();
+ if(type==='rock'||type==='split'){for(let i=0;i<9;i++){const t=i/9*Math.PI*2,k=r*(.9+((i*37)%5)/40);g.lineTo(Math.cos(t)*k,Math.sin(t)*k)}g.closePath()}else g.arc(0,0,r,0,7);
+ g.fill();
+ if(type==='iron'){g.fillStyle='#aab4c2';for(const t of [0,2.1,4.2]){g.beginPath();g.arc(Math.cos(t)*r*.65,Math.sin(t)*r*.65,r*.11,0,7);g.fill()}}
+ if(type==='split'){g.fillStyle='#ffe0b0';for(const t of [-.6,.6,Math.PI]){g.beginPath();g.arc(Math.cos(t)*r*.55,Math.sin(t)*r*.55,r*.12,0,7);g.fill()}}
+ if(type==='bomb'){g.strokeStyle='#c9a46a';g.lineWidth=2.5;g.beginPath();g.moveTo(0,-r);g.quadraticCurveTo(r*.4,-r*1.5,r*.2,-r*1.7);g.stroke();g.fillStyle=(clock*8|0)%2?'#ffdd55':'#ff7a2a';g.beginPath();g.arc(r*.2,-r*1.75,r*.18,0,7);g.fill()}
+ /* face */
+ g.fillStyle='#fff';g.beginPath();g.arc(r*.18,-r*.12,r*.24,0,7);g.arc(r*.62,-r*.1,r*.2,0,7);g.fill();
+ g.fillStyle='#141414';g.beginPath();g.arc(r*.26,-r*.1,r*.11,0,7);g.arc(r*.66,-r*.08,r*.1,0,7);g.fill();
+ g.strokeStyle='#141414';g.lineWidth=Math.max(1.5,r*.11);g.beginPath();g.moveTo(r*-.02,-r*.42);g.lineTo(r*.38,-r*.32);g.moveTo(r*.48,-r*.32);g.lineTo(r*.82,-r*.4);g.stroke();
+ g.beginPath();g.arc(r*.42,r*.28,r*.18,.15*Math.PI,.85*Math.PI);g.stroke();
+ g.restore();
+}
+function drawBlock(b){
+ const d=b.plugin,M_=MAT[d.mat],w=d.w,h=d.h;
+ cx.save();cx.translate(b.position.x,b.position.y);cx.rotate(b.angle);
+ cx.fillStyle=M_.c;cx.strokeStyle=M_.e;cx.lineWidth=2;rr(cx,-w/2,-h/2,w,h,3);cx.fill();cx.stroke();
+ if(d.mat==='wood'){cx.strokeStyle='rgba(90,50,20,.45)';cx.lineWidth=1;const long=w>h;for(let i=1;i<4;i++){cx.beginPath();if(long){cx.moveTo(-w/2+3,-h/2+i*h/4);cx.lineTo(w/2-3,-h/2+i*h/4+(i%2?1.5:-1.5))}else{cx.moveTo(-w/2+i*w/4,-h/2+3);cx.lineTo(-w/2+i*w/4+(i%2?1.5:-1.5),h/2-3)}cx.stroke()}}
+ if(d.mat==='glass'){cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(-w/2+3,-h/2+3,Math.max(3,w*.18),h-6)}
+ if(d.mat==='stone'){cx.fillStyle='rgba(0,0,0,.15)';for(let i=0;i<5;i++){cx.beginPath();cx.arc(((i*29)%w)-w/2+4,((i*17)%h)-h/2+4,2,0,7);cx.fill()}}
+ const dm=1-d.hp/d.max;if(dm>.35){cx.strokeStyle='rgba(20,20,20,.6)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-w*.2,-h*.3);cx.lineTo(w*.05,0);cx.lineTo(-w*.1,h*.25);if(dm>.65){cx.moveTo(w*.05,0);cx.lineTo(w*.3,h*.1)}cx.stroke()}
+ cx.restore();
+}
+function drawBot(b){
+ const d=b.plugin;cx.save();cx.translate(b.position.x,b.position.y);cx.rotate(b.angle);
+ const hurt=d.hp<d.max*.6;
+ cx.strokeStyle='#2c3a44';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-17);cx.lineTo(4,-27);cx.stroke();cx.fillStyle=(clock*3|0)%2?'#ff4d5e':'#ffb0b8';cx.beginPath();cx.arc(4,-28,3.5,0,7);cx.fill();
+ const gr=cx.createLinearGradient(-17,-17,17,17);gr.addColorStop(0,'#bcd2d8');gr.addColorStop(1,'#5f7c86');cx.fillStyle=gr;rr(cx,-17,-17,34,34,8);cx.fill();cx.strokeStyle='#2c3a44';cx.stroke();
+ cx.fillStyle='#1d2a33';rr(cx,-12,-9,24,11,5);cx.fill();
+ cx.fillStyle='#ff3b4e';cx.beginPath();cx.arc(-4,-3.5,3.4,0,7);cx.arc(5,-3.5,3.4,0,7);cx.fill();
+ cx.fillStyle='#2c3a44';for(let i=-8;i<=8;i+=4)cx.fillRect(i-1,7,2,5);
+ if(hurt){cx.strokeStyle='#1d2a33';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(8,-15);cx.lineTo(3,-7);cx.lineTo(9,-3);cx.stroke()}
+ cx.restore();
+}
+function drawSling(front){
+ cx.save();
+ if(!front){cx.fillStyle='#6b4423';cx.strokeStyle='#3d2510';cx.lineWidth=2;rr(cx,SX-7,SY+8,14,GY-SY-8,4);cx.fill();cx.stroke();
+  cx.lineWidth=9;cx.lineCap='round';cx.strokeStyle='#7a4e28';cx.beginPath();cx.moveTo(SX,SY+14);cx.lineTo(SX-16,SY-14);cx.moveTo(SX,SY+14);cx.lineTo(SX+16,SY-14);cx.stroke()}
+ cx.restore();
+}
+function band(px,py,front){cx.strokeStyle=front?'#5a2a12':'#3d1a0a';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(front?SX+16:SX-16,SY-12);cx.lineTo(px,py);cx.stroke()}
+function txt(s,x,y,size,col,al,lw){cx.font=`${size}px Jua,"Noto Sans KR",sans-serif`;cx.textAlign=al||'center';cx.lineJoin='round';cx.lineWidth=lw||4;cx.strokeStyle='rgba(5,8,22,.85)';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y)}
+function draw(){
+ const dpr=Math.min(window.devicePixelRatio||1,2),r=fit.getBoundingClientRect(),sc=r.width/W*dpr;
+ if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+ const sk=shake>0?(Math.random()-.5)*10*shake:0;
+ cx.setTransform(sc,0,0,sc,sk*sc,sk*sc*.6);
+ const p=P||PL[0];cx.drawImage(bg(p),0,0);
+ if(!engine){return}
+ /* old trails */
+ trails.forEach((t,i)=>{const a=.25+.2*(i/Math.max(1,trails.length-1));cx.fillStyle=`rgba(255,255,255,${a})`;t.pts.forEach((q,j)=>{if(j%2)return;cx.beginPath();cx.arc(q[0],q[1],2.2,0,7);cx.fill()})});
+ if(trail){cx.fillStyle='rgba(255,240,200,.9)';trail.pts.forEach(q=>{cx.beginPath();cx.arc(q[0],q[1],2.6,0,7);cx.fill()})}
+ drawSling(false);
+ /* aiming */
+ let px=SX,py=SY;
+ if(state==='aim'){
+  if(aim){const v=pullVec();px=SX-v.dx;py=SY-v.dy;
+   /* predicted path (first part only) */
+   let x=SX,y=SY,vx=v.dx*VF,vy=v.dy*VF;const gs=engine.gravity.y*engine.gravity.scale*(1000/60)**2;
+   cx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<34;i++){vy+=gs;x+=vx;y+=vy;if(i%3===0){cx.beginPath();cx.arc(x,y,3-i/20,0,7);cx.fill()}}
+   const ang=angOf(v);
+   cx.strokeStyle='rgba(255,210,74,.9)';cx.lineWidth=2;cx.beginPath();cx.moveTo(SX,SY);cx.lineTo(SX+60,SY);cx.stroke();cx.beginPath();cx.arc(SX,SY,44,0,-ang*Math.PI/180,ang>0);cx.stroke();
+   txt(`각도 ${ang}°`,SX+70,SY-62,22,'#ffd24a','left');txt(`속력 ${mps(v).toFixed(1)} m/s`,SX+70,SY-36,20,'#fff','left');
+   band(px,py,false);
+  }else{band(px,py,false)}
+ }
+ /* bodies */
+ for(const b of Composite.allBodies(world)){if(b.isStatic||!b.plugin)continue;if(b.plugin.k==='block')drawBlock(b)}
+ for(const b of Composite.allBodies(world)){if(b.plugin&&b.plugin.k==='bot')drawBot(b)}
+ for(const b of Composite.allBodies(world)){if(b.plugin&&b.plugin.k==='shot')drawShotIcon(cx,b.position.x,b.position.y,b.circleRadius,b.plugin.type,b.angle)}
+ if(state==='aim'){drawShotIcon(cx,px,py,AM[ammo].r,ammo,0);band(px,py,true);if(!aim){const t=(Math.sin(clock*5)+1)/2;txt('← 잡고 당겨요',SX+48,SY-40,18,`rgba(255,255,255,${.5+t*.5})`,'left')}}
+ else drawSling(true);
+ if(state==='fly'&&shot&&!shot.plugin.used&&(shot.plugin.type==='split'||shot.plugin.type==='bomb'))txt('톡! 치면 기술',W/2,120,24,'#ffd24a');
+ for(const q of parts){cx.globalAlpha=Math.max(0,q.t);cx.fillStyle=q.c;cx.fillRect(q.x-q.r/2,q.y-q.r/2,q.r,q.r)}cx.globalAlpha=1;
+ for(const q of pops){cx.globalAlpha=Math.min(1,q.t*2);txt(q.s,q.x,q.y,q.big?18:22,q.c);cx.globalAlpha=1}
+ /* HUD */
+ txt(`${p.name} ${Math.floor(lvIdx/3)+1}-${lvIdx%3+1}`,16,34,26,'#fff','left');
+ txt(`중력 ${p.g} m/s² (지구의 ${(p.g/9.8).toFixed(2)}배)`,16,60,16,'#bfe6ff','left',3);
+ txt(`로봇 ${Math.max(0,bots)}`,16,86,18,'#ff9aa5','left',3);
+ for(let i=0;i<shotsLeft;i++)drawShotIcon(cx,30+i*30,112,10,'rock',0);
+ txt(score.toLocaleString(),W/2,38,28,'#ffd24a');
+}
+
+/* ---------- fit & fullscreen ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const aw=innerWidth,ah=innerHeight,w=Math.floor(Math.min(aw,ah*16/9));fit.style.width=w+'px';fit.style.height=Math.round(w*9/16)+'px'}
+ else{fit.style.width='';fit.style.height=''}
+}
+addEventListener('resize',resize);
+const FS={on:false};
+function fsSet(on){
+ FS.on=on;stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 나가기':'⛶ 전체 화면';
+ const fe=document.fullscreenElement||document.webkitFullscreenElement;
+ if(on&&!fe){const rq=stage.requestFullscreen||stage.webkitRequestFullscreen;if(rq)try{const pr=rq.call(stage);if(pr&&pr.then)pr.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+ if(!on&&fe)try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+ resize();setTimeout(resize,300);
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(!fe&&FS.on)fsSet(false);else resize()}));
+$('bFs').onclick=()=>{au();fsSet(!FS.on)};
+$('bMenu').onclick=()=>{au();menu()};
+$('bRe').onclick=()=>{au();if(engine)startLevel(lvIdx);else menu()};
+const sndL=()=>$('bSnd').textContent=AU.on?'🔊':'🔇';sndL();
+$('bSnd').onclick=()=>{au();AU.on=!AU.on;store.set('snd',AU.on);sndL()};
+
+/* boot */
+P=PL[0];newWorld();build(0);menu();requestAnimationFrame(loop);
+}
+</script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
