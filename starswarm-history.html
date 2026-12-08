@@ -107,10 +107,10 @@ canvas{display:block;width:100%;height:100%;border-radius:9px;background:#000;im
   <button id="pz" aria-label="일시정지">⏸ 일시정지</button>
   <button id="sd" aria-label="소리 켜기/끄기">🔊 소리</button>
 </div>
-<p class="hint">게임 중간에 문제가 나오면 맞혀야 계속! 정답은 무기 강화, 오답은 무기 약화 (Lv1~5)<br>폰: 화면을 누른 채 좌우로 끌면 이동 + 자동 발사 · PC: ← → 이동, 스페이스 발사</p>
+<p class="hint">출격 전 한국사 문제를 맞히면 무기 강화로 출발! 게임 중엔 문제 없이 슈팅만, 스테이지를 깰 때마다 무기 강화 (Lv1~5). 게임이 끝나면 보너스 문제 3개와 해설이 나와요.<br>폰: 화면을 누른 채 좌우로 끌면 이동 + 자동 발사 · PC: ← → 이동, 스페이스 발사</p>
 <article class="guide">
 <h2>스타 스웜 한국사, 이렇게 즐기고 이렇게 배워요</h2>
-<p>스타 스웜 한국사는 옛날 오락실 우주 슈팅 게임에 한국사 퀴즈를 합친 게임이에요. 외계 벌레 떼가 대열을 지어 날아오고, 내 전투기로 모두 물리치면 다음 스테이지로 넘어가요. 그런데 출격하려면 먼저 한국사 문제를 맞혀야 해요. 맞힐수록 무기가 강해지고, 틀리면 약해져요. 역사를 알수록 우주 전쟁에서 이기는 게임이에요.</p>
+<p>스타 스웜 한국사는 옛날 오락실 우주 슈팅 게임에 한국사 퀴즈를 합친 게임이에요. 외계 벌레 떼가 대열을 지어 날아오고, 내 전투기로 모두 물리치면 다음 스테이지로 넘어가요. 출격 전에 한국사 문제를 하나 맞히면 무기를 강화한 채로 출발해요. 전투 중에는 문제 없이 슈팅에만 집중하고, 게임이 끝나면 보너스 한국사 문제 3개와 해설이 나와요.</p>
 
 <h3>하는 방법</h3>
 <ul>
@@ -125,11 +125,11 @@ canvas{display:block;width:100%;height:100%;border-radius:9px;background:#000;im
 <div class="tw"><table>
 <thead><tr><th>상황</th><th>나오는 문제</th></tr></thead>
 <tbody>
-<tr><td>스테이지 시작</td><td>출격 문제. 맞혀야 전투가 시작돼요.</td></tr>
-<tr><td>전투 중 약 18초마다</td><td>긴급 작전 문제. 게임이 멈추고 문제가 나와요.</td></tr>
-<tr><td>전투기가 격추됐을 때</td><td>재출격 문제. 맞혀야 다음 기체가 출격해요.</td></tr>
+<tr><td>게임 시작 (출격 전)</td><td>출격 문제 1개. 맞히면 무기 2단계로 출발하고 500점을 받아요. 틀려도 정답과 설명을 보고 기본 무기로 출격해요.</td></tr>
+<tr><td>전투 중</td><td>문제가 나오지 않아요. 스테이지를 깰 때마다 무기가 한 단계씩 강해져요(최대 5단계).</td></tr>
+<tr><td>게임이 끝났을 때</td><td>보너스 문제 3개. 맞힐 때마다 1,000점을 더하고, 문제마다 짧은 해설이 나와요. 마지막 화면에 오늘 푼 문제와 해설을 모아 보여 줘요.</td></tr>
 </tbody></table></div>
-<p>정답이면 무기가 한 단계 올라가고(최대 5단계), 처음에 바로 맞히면 보너스 500점도 받아요. 틀리면 무기가 한 단계 내려가지만, 정답과 짧은 설명을 보여 주니 다음에는 맞힐 수 있어요. 무기 단계가 올라갈수록 총알 수가 늘고 퍼지면서 벌레 떼를 훨씬 쉽게 물리칠 수 있어요.</p>
+<p>게임 흐름이 끊기지 않게 문제는 처음과 끝에만 나와요. 끝난 뒤 해설을 읽으면 방금 푼 역사를 한 번 더 정리할 수 있어요. 무기 단계가 올라갈수록 총알 수가 늘고 더 넓게 퍼져요.</p>
 
 <h3>어떤 한국사를 배우나요?</h3>
 <p>문제는 모두 236개로, 선사 시대부터 현대까지 우리 역사 전체를 다뤄요.</p>
@@ -461,7 +461,7 @@ function startGame(l){initAudio();lv=l;qpool=shuffle(l===3?BANK.flat():BANK[l]);
 let qMode='stage';
 function showQuiz(m){if(m)qMode=m;st='quiz';if(!qpool.length)qpool=shuffle(lv===3?BANK.flat():BANK[lv]);cur=qpool.pop();firstTry=true;qTotal++;renderQ();$('ovQ').hidden=false}
 function renderQ(){
-  $('qh').textContent=`[${cur[4]}] ${qMode==='stage'?'스테이지 '+stage+' 출격 문제':qMode==='mid'?'⚡ 긴급 작전 문제 · 스테이지 '+stage:'재출격 문제 · 남은 기체 '+lives} · ${LVN[lv]}`;$('qq').textContent=cur[0];$('qx').hidden=true;
+  $('qh').textContent=`[${cur[4]}] 출격 문제 · 맞히면 무기 강화로 출발 · ${LVN[lv]}`;$('qq').textContent=cur[0];$('qx').hidden=true;
   const box=$('qo');box.innerHTML='';
   shuffle([cur[1],...cur[2].split('|')]).forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(o,b);box.appendChild(b)});
   $('ovQ').scrollTop=0;
@@ -471,11 +471,9 @@ function answer(o,btn){
   if(o===cur[1]){btn.classList.add('ok');const up=pow<5;if(up)pow++;if(firstTry){qRight++;addScore(500)}
     qx.innerHTML=`<b style="color:#3bdc6e">정답!${firstTry?' +500':''}</b><span class="pw up">${up?'무기 강화! ':'무기 최대! '}${powBar()}</span><p>${esc(cur[3])}</p><button class="btn" id="fly">출격!</button>`;
     [523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.12,'square',.035),i*90));qx.hidden=false;$('fly').onclick=launch;$('fly').focus()}
-  else{firstTry=false;const dn=pow>1;if(dn)pow--;btn.classList.add('no');all.find(b=>b.textContent===cur[1]).classList.add('ok');
-    let n=4;qx.innerHTML=`<b style="color:#ff3b5c">땡! 정답은 ${esc(cur[1])}</b><span class="pw dn">${dn?'벌칙! 무기 약화 ':'무기 최저 '}${powBar()}</span><p>${esc(cur[3])}</p><button class="btn s" id="re">다음 문제 (${n})</button>`;
-    snd(160,.4,'square',.05,90);qx.hidden=false;
-    const go=()=>{clearInterval(nt);showQuiz()},nt=setInterval(()=>{if(paused)return;n--;if(n<=0)go();else $('re').textContent=`다음 문제 (${n})`},1000);
-    $('re').onclick=go;$('re').focus()}
+  else{firstTry=false;btn.classList.add('no');all.find(b=>b.textContent===cur[1]).classList.add('ok');
+    qx.innerHTML=`<b style="color:#ff3b5c">땡! 정답은 ${esc(cur[1])}</b><span class="pw dn">기본 무기로 출격 ${powBar()}</span><p>${esc(cur[3])}</p><button class="btn" id="fly">출격!</button>`;
+    snd(160,.4,'square',.05,90);qx.hidden=false;$('fly').onclick=launch;$('fly').focus()}
   qx.scrollIntoView({block:'nearest'});
 }
 function launch(){$('ovQ').hidden=true;bullets=[];ebul=[];if(qMode==='stage')buildStage();else if(qMode==='respawn'){P={x:W/2,y:H-30,alive:true};inv=2.5}else{inv=1.2}midT=MID;st='play';jingle()}
@@ -507,14 +505,13 @@ function update(dt){
   pops.forEach(p=>p.l-=dt);pops=pops.filter(p=>p.l>0);
   if(st!=='play')return;
   if(banner>0)banner-=dt;
-  if(P.alive&&en.length>3&&en.every(e=>e.state!=='wait')){midT-=dt;if(midT<=0){touching=false;snd(880,.15,'square',.04);setTimeout(()=>snd(660,.2,'square',.04),150);showQuiz('mid');return}}
   // 플레이어
   if(P.alive){
     if(keys.ArrowLeft||keys.a)P.x-=120*dt;if(keys.ArrowRight||keys.d)P.x+=120*dt;
     P.x=Math.max(10,Math.min(W-10,P.x));
     fireCd-=dt;if((keys[' ']||touching)&&fireCd<=0&&bullets.length<=WMAX[pow-1]-WPAT[pow-1].length){WPAT[pow-1].forEach(([dx,vx])=>bullets.push({x:P.x+dx,y:P.y-10,vx}));fireCd=WCD[pow-1];snd(1400-pow*80,.08,'square',.025,500)}
     if(inv>0)inv-=dt;
-  }else if(respawn>0){respawn-=dt;if(respawn<=0){if(lives<=0){gameOver();return}showQuiz('respawn');return}}
+  }else if(respawn>0){respawn-=dt;if(respawn<=0){if(lives<=0){gameOver();return}P={x:W/2,y:H-30,alive:true};inv=2.5;bullets=[];ebul=[];snd(660,.15,'triangle',.05,990)}}
   bullets.forEach(b=>{b.y-=280*dt;b.x+=b.vx*dt});bullets=bullets.filter(b=>b.y>-8&&b.x>-4&&b.x<W+4);
   ebul.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt});ebul=ebul.filter(b=>b.y<H+8&&b.x>-8&&b.x<W+8);
   // 적
@@ -542,15 +539,37 @@ function update(dt){
   en=en.filter(e=>!e.dead);
   if(P.alive&&inv<=0)for(const b of ebul){if(Math.abs(b.x-P.x)<6&&Math.abs(b.y-P.y)<7){b.y=H+99;hitPlayer();break}}
   if(allIn&&P.alive){diveT-=dt;if(diveT<=0){pickDive();diveT=Math.max(.55,2.3-stage*.17)*(.6+Math.random()*.8)}}
-  if(!en.length&&banner<=0&&P.alive){stage++;snd(660,.2,'triangle',.05,1320);showQuiz('stage')}
+  if(!en.length&&banner<=0&&P.alive){stage++;snd(660,.2,'triangle',.05,1320);const up=pow<5;if(up)pow++;pops.push({x:W/2,y:H/2+16,v:up?'무기 강화! Lv'+pow:'클리어!',l:2.2});bullets=[];ebul=[];buildStage();jingle()}
 }
 
-function gameOver(){st='over';if(score>=hi){hi=score;saveHi()}
-  const pct=qTotal?Math.round(qRight/qTotal*100):0,grade=pct>=90?'역사 박사':pct>=70?'역사 우등생':pct>=40?'역사 탐험가':'역사 새싹';
+let endQ=[],endI=0,endRight=0,endLog=[];
+function gameOver(){st='over';
+  if(!qpool.length||qpool.length<3)qpool=shuffle(lv===3?BANK.flat():BANK[lv]);
+  endQ=[qpool.pop(),qpool.pop(),qpool.pop()];endI=0;endRight=0;endLog=[];endAsk();}
+function endAsk(){
+  const q=endQ[endI],opts=shuffle([q[1],...q[2].split('|')]);
+  $('ovO').innerHTML=`<h2>GAME OVER</h2><p>점수 ${score.toLocaleString()} · 스테이지 ${stage}</p><p class="sm" style="color:#ffd23b">보너스 한국사 문제 ${endI+1} / 3 · 맞히면 +1,000점</p><p style="font-size:16px;font-weight:700;color:#fff;margin:8px 0">[${esc(q[4])}] ${esc(q[0])}</p><div class="eo" style="display:grid;gap:8px"></div><div id="ex"></div>`;
+  const box=$('ovO').querySelector('.eo');
+  opts.forEach(o=>{const b=document.createElement('button');b.className='btn s';b.style.width='100%';b.textContent=o;b.onclick=()=>{
+    [...box.children].forEach(x=>{x.disabled=true;if(x.textContent===q[1])x.style.background='#1f5c35'});
+    const ok=o===q[1];if(ok){endRight++;addScore(1000);[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.12,'square',.035),i*90))}else{b.style.background='#6b1d2a';snd(160,.3,'square',.05,90)}
+    endLog.push({q,ok});
+    $('ex').innerHTML=`<p style="margin:10px 0 4px"><b style="color:${ok?'#3bdc6e':'#ff3b5c'}">${ok?'정답! +1,000':'정답은 '+esc(q[1])}</b></p><p style="text-align:left;line-height:1.5;font-size:14px;color:#dfe6ff;margin:4px 0">📘 ${esc(q[3])}</p><button class="btn" id="enx">${endI<2?'다음 문제':'결과 보기'}</button>`;
+    $('enx').onclick=()=>{endI++;if(endI<3)endAsk();else endResult()};$('enx').focus({preventScroll:true})};box.appendChild(b)});
+  $('ovO').hidden=false;$('ovO').scrollTop=0;
+}
+function endResult(){
+  if(score>=hi){hi=score;saveHi()}
+  const tot=qTotal+3,right=qRight+endRight,pct=Math.round(right/tot*100),grade=pct>=90?'역사 박사':pct>=70?'역사 우등생':pct>=40?'역사 탐험가':'역사 새싹';
+  const L=endLog.map(e=>`<li style="margin-bottom:6px"><b style="color:${e.ok?'#3bdc6e':'#ff3b5c'}">${e.ok?'정답':'오답'}</b> ${esc(e.q[0])} → <b>${esc(e.q[1])}</b><br><span style="font-size:13px;color:#c9d2f0">${esc(e.q[3])}</span></li>`).join('');
   $('ovO').innerHTML=`<h2>GAME OVER</h2><div class="big">${score.toLocaleString()}</div><p>스테이지 ${stage} · ${LVN[lv]} · ${grade}</p>
-  <p>출격 문제 정답 ${qRight} / ${qTotal} (${pct}%)</p><p class="sm">HI-SCORE ${hi}</p>
-  <div class="row"><button class="btn" id="again">다시 하기</button><button class="btn s" id="chg">단계 바꾸기</button></div>`;
-  $('ovO').hidden=false;$('again').onclick=()=>startGame(lv);$('chg').onclick=()=>{$('ovO').hidden=true;$('ovL').hidden=false;st='title'};$('again').focus()}
+  <p>한국사 문제 ${right} / ${tot} 정답 (${pct}%)</p><p class="sm">HI-SCORE ${hi}</p>
+  <div class="row"><button class="btn" id="again">다시 하기</button><button class="btn s" id="chg">단계 바꾸기</button></div>
+  <p style="text-align:left;font-weight:700;margin:12px 0 4px;color:#fff">📘 오늘의 한국사 해설</p><ul style="text-align:left;padding-left:18px;margin:0">${L}</ul>
+  <div style="margin-top:12px"><p class="sm" style="font-size:12px">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`;
+  $('ovO').hidden=false;$('ovO').scrollTop=0;$('again').onclick=()=>startGame(lv);$('chg').onclick=()=>{$('ovO').hidden=true;$('ovL').hidden=false;st='title'};$('again').focus({preventScroll:true});$('ovO').scrollTop=0;
+  const box=$('endAd'),w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;height:${h}px;max-width:100%;border-radius:8px"></iframe>`;
+}
 
 function txt(s,x,y,c,al='left'){ctx.fillStyle=c;ctx.textAlign=al;ctx.fillText(s,x,y)}
 function spr(img,x,y,a=0){const w=img.width,h=img.height;if(!a){ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h/2));return}ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(img,-w/2,-h/2);ctx.restore()}
