@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>구슬 블록</title>
-<meta name="description" content="떨어지는 구슬을 돌리고 옮겨 가로줄을 채워 지우는 무료 블록 퍼즐 게임. 조작법, 점수 계산, 잘하는 요령까지.">
+<meta name="description" content="떨어지는 구슬을 돌리고 옮겨 가로줄을 채워 지우는 무료 블록 퍼즐 게임. 이웃한 숫자 구슬의 합을 10으로 맞춰 터뜨리는 숫자 모드로 초등 연산 연습도 돼요.">
 <meta property="og:title" content="구슬 블록">
 <meta property="og:description" content="구슬을 가로로 꽉 채워 지우는 블록 게임">
 <link rel="artifact-thumbnail" href="marble-thumb.png">
@@ -44,7 +44,7 @@ h1 span{color:var(--gold)}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ov{position:fixed;inset:0;background:rgba(5,12,18,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
 .ov.on{display:flex}
-.box{width:min(380px,100%);background:var(--panel);color:var(--ink);border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.box{max-height:calc(100vh - 36px);overflow-y:auto;width:min(380px,100%);background:var(--panel);color:var(--ink);border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .box h2{font:400 34px/1.1 "Do Hyeon",sans-serif;margin:0 0 6px}
 .box p{margin:6px 0;color:var(--sub);font-size:15px}
 .box .big{font:400 44px/1 "Do Hyeon",sans-serif;color:var(--ink);margin:10px 0}
@@ -56,6 +56,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--sub)}
 .share{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#fee500;color:#191919;font:700 15px "Noto Sans KR",sans-serif}
 .stxt{width:100%;min-height:96px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",sans-serif;resize:none;-webkit-user-select:text;user-select:text}
+.mtag{font:400 18px/1.2 "Do Hyeon",sans-serif;color:var(--gold);text-align:right}
+.mtag b{font-weight:400;color:var(--acc)}
+.endad{margin-top:14px}
+.endad p{font-size:12px;line-height:1.4;color:var(--sub);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
 @media(max-width:380px){.game{grid-template-columns:auto 84px}.card b{font-size:20px}h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -89,7 +94,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>구슬 <span>블록</span></h1></header>
+  <header><h1>구슬 <span>블록</span></h1><div class="mtag" id="modeTag"></div></header>
   <div class="game">
     <div class="well"><canvas id="bd"></canvas><div class="toast" id="toast"></div></div>
     <div class="side">
@@ -145,6 +150,22 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <tr><td>4줄</td><td>800 × 레벨</td></tr>
 </tbody></table></div>
 <p>한 줄씩 네 번 지우면 400점이지만, 네 줄을 한 번에 지우면 800점이에요. 그래서 고수들은 한쪽 세로 한 칸을 비워 두고 쌓다가 긴 모양이 나오면 한 번에 네 줄을 지워요. ▼로 내리면 한 칸에 1점, ⤓로 한 번에 내리면 한 칸에 2점이 더해져요. 10줄을 지울 때마다 레벨이 1씩 올라가고 구슬이 점점 빨리 떨어져요.</p>
+
+<h3>숫자 모드: 합 10 만들기</h3>
+<p>시작 화면에서 <strong>숫자 모드</strong>를 고르면 구슬마다 1부터 9까지 숫자가 적혀 나와요. 기본 규칙(가로 한 줄을 채우면 지워짐)은 그대로이고, 여기에 덧셈 규칙이 하나 더 붙어요.</p>
+<ul>
+<li>내려놓은 구슬과 이미 쌓여 있던 구슬이 <strong>2개 또는 3개 붙어 있고 그 합이 10</strong>이면 그 구슬들이 바로 터져요. 예: 3과 7, 2와 5와 3.</li>
+<li>터진 자리 위에 있던 구슬은 한 칸씩 내려와요.</li>
+<li>줄을 못 채워도 계산만 잘하면 판을 낮게 유지할 수 있어요.</li>
+<li><strong>레벨 5부터는 목표 합이 15</strong>로 바뀌어요. 예: 7과 8, 4와 5와 6.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>숫자 모드 보너스</th><th>얻는 점수</th></tr></thead>
+<tbody>
+<tr><td>2개로 합 만들기</td><td>60 × 레벨</td></tr>
+<tr><td>3개로 합 만들기</td><td>100 × 레벨</td></tr>
+</tbody></table></div>
+<p>10이 되는 짝(1과 9, 2와 8, 3과 7, 4와 6, 5와 5)을 빨리 떠올리는 건 초등 저학년 덧셈·뺄셈의 기본이에요. 게임을 하다 보면 ‘7이 왔네, 3 옆에 놓자’ 하고 저절로 계산하게 돼서, 문제집보다 재미있게 연습할 수 있어요. 숫자 모드 최고 기록은 기본 모드와 따로 저장돼요.</p>
 
 <h3>잘하는 요령</h3>
 <ul>
@@ -210,6 +231,7 @@ const SFX = {
   level: () => [67, 72, 76, 84].forEach((m, i) => fx(mtof(m), .14, 'square', .07, i * .08)),
     over: () => [72, 67, 63, 60].forEach((m, i) => fx(mtof(m), .32, 'triangle', .12, i * .18)),
   start: () => [60, 67, 72].forEach((m, i) => fx(mtof(m), .15, 'triangle', .1, i * .07)),
+  pop: n => { [84, 88, 91].slice(0, n).forEach((m, i) => fx(mtof(m), .12, 'sine', .14, i * .05)); fx(1600, .05, 'triangle', .05, 0, 2600); },
 };
 // 배경음악: 직접 만든 밝은 8마디 루프
 const MEL = [72,0,76,79, 77,0,76,74, 72,0,74,76, 79,0,0,0, 81,0,79,77, 76,0,74,72, 74,0,76,74, 72,0,0,0];
@@ -250,9 +272,19 @@ const $ = id => document.getElementById(id);
 const bd = $('bd'), ctx = bd.getContext('2d'), nx = $('nx'), nctx = nx.getContext('2d');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let board, cur, next, bag, score, lines, level, best = 0, msgI = 0;
+let board, nb, cur, next, nextN, bag, score, lines, level, best = 0, msgI = 0;
 let running = false, paused = false, clearing = null, last = 0, cell = 28;
-try { best = +localStorage.getItem('marbleblock-best') || 0; } catch (e) {}
+let numMode = false, pops = 0;
+try { numMode = localStorage.getItem('marbleblock-mode') === 'num'; } catch (e) {}
+const bestKey = () => numMode ? 'marbleblock-best-num' : 'marbleblock-best';
+function loadBest() { best = 0; try { best = +localStorage.getItem(bestKey()) || 0; } catch (e) {} }
+loadBest();
+const target = () => level >= 5 ? 15 : 10;
+const emptyGrid = () => Array.from({ length: H }, () => Array(W).fill(0));
+const makeN = t => SHAPES[t].map(r => r.map(v => v ? 1 + Math.floor(Math.random() * 9) : 0));
+function modeTag() {
+  $('modeTag').innerHTML = numMode ? `숫자 모드 · 합 <b>${target()}</b>` : '';
+}
 
 const rot = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
 function pick() {
@@ -269,10 +301,11 @@ function collide(m, x, y) {
   return false;
 }
 function spawn() {
-  const t = next || pick(); next = pick();
+  const t = next || pick(), n = nextN || makeN(t);
+  next = pick(); nextN = makeN(next);
   const m = SHAPES[t].map(r => r.slice());
   const top = m.findIndex(r => r.some(v => v));
-  cur = { t, m, x: Math.floor((W - m[0].length) / 2), y: -top };
+  cur = { t, m, n, x: Math.floor((W - m[0].length) / 2), y: -top };
   if (collide(cur.m, cur.x, cur.y)) { gameOver(); return; }
   drawNext();
 }
@@ -282,7 +315,7 @@ function move(dx) { if (!live()) return; if (!collide(cur.m, cur.x + dx, cur.y))
 function rotate() {
   if (!live()) return;
   const m = rot(cur.m);
-  for (const k of [0, -1, 1, -2, 2]) if (!collide(m, cur.x + k, cur.y)) { cur.m = m; cur.x += k; SFX.rotate(); draw(); return; }
+  for (const k of [0, -1, 1, -2, 2]) if (!collide(m, cur.x + k, cur.y)) { cur.m = m; cur.n = rot(cur.n); cur.x += k; SFX.rotate(); draw(); return; }
 }
 function soft() { if (!live()) return; if (!collide(cur.m, cur.x, cur.y + 1)) { cur.y++; score += 1; ui(); last = performance.now(); } else lock(); draw(); }
 function hard() {
@@ -293,26 +326,92 @@ function hard() {
 function live() { return running && !paused && !clearing && cur && !$('ov').classList.contains('on'); }
 
 function lock() {
+  const placed = [];
   for (let r = 0; r < cur.m.length; r++) for (let c = 0; c < cur.m[r].length; c++) {
     if (!cur.m[r][c]) continue;
     const Y = cur.y + r; if (Y < 0) { gameOver(); return; }
-    board[Y][cur.x + c] = cur.t;
+    board[Y][cur.x + c] = cur.t; nb[Y][cur.x + c] = cur.n[r][c];
+    placed.push([cur.x + c, Y]);
   }
   cur = null;
-  const full = []; board.forEach((row, i) => { if (row.every(v => v)) full.push(i); });
-  if (full.length) { clearing = { rows: full, t: performance.now() }; }
-  else { SFX.lock(); spawn(); }
+  if (numMode) {
+    const p = findSums(placed);
+    if (p) { clearing = { cells: p.cells, eqs: p.eqs, groups: p.groups, t: performance.now() }; SFX.lock(); ui(); return; }
+  }
+  checkRows(true);
   ui();
 }
+function checkRows(lockSnd) {
+  const full = []; board.forEach((row, i) => { if (row.every(v => v)) full.push(i); });
+  if (full.length) { clearing = { rows: full, t: performance.now() }; return true; }
+  if (lockSnd) SFX.lock();
+  spawn(); return false;
+}
+
+/* 숫자 모드: 새로 놓은 구슬 + 원래 있던 구슬이 2~3개 붙어 있고 합이 목표(10/15)면 터짐 */
+function findSums(placed) {
+  const T = target(), key = (c, r) => c + ',' + r;
+  const isNew = new Set(placed.map(([c, r]) => key(c, r)));
+  const nbr = (c, r) => [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]].filter(([x, y]) => x >= 0 && x < W && y >= 0 && y < H && board[y][x]);
+  const seen = new Set(), cand = [];
+  const add = g => {
+    const k = g.map(([c, r]) => key(c, r)).sort().join('|');
+    if (seen.has(k)) return; seen.add(k);
+    if (!g.some(([c, r]) => !isNew.has(key(c, r)))) return; // 원래 있던 구슬이 꼭 하나는 껴야 함
+    if (g.reduce((s, [c, r]) => s + nb[r][c], 0) === T) cand.push(g);
+  };
+  for (const a of placed) for (const b of nbr(...a)) {
+    add([a, b]);
+    for (const c of [...nbr(...a), ...nbr(...b)]) {
+      if ((c[0] === a[0] && c[1] === a[1]) || (c[0] === b[0] && c[1] === b[1])) continue;
+      add([a, b, c]);
+    }
+  }
+  if (!cand.length) return null;
+  cand.sort((x, y) => y.length - x.length); // 3개짜리 먼저
+  const used = new Set(), groups = [];
+  for (const g of cand) {
+    if (g.some(([c, r]) => used.has(key(c, r)))) continue;
+    g.forEach(([c, r]) => used.add(key(c, r))); groups.push(g);
+  }
+  const eqs = groups.map(g => g.map(([c, r]) => nb[r][c]).join('+') + '=' + T);
+  return { cells: groups.flat(), eqs, groups };
+}
+function finishPop() {
+  const { cells, eqs, groups } = clearing;
+  cells.forEach(([c, r]) => { board[r][c] = 0; nb[r][c] = 0; });
+  // 터진 자리 위 구슬을 한 칸씩 내림 (위쪽 칸부터 처리)
+  for (let c = 0; c < W; c++) {
+    const rs = cells.filter(p => p[0] === c).map(p => p[1]).sort((a, b) => a - b);
+    for (const r of rs) {
+      for (let y = r; y > 0; y--) { board[y][c] = board[y - 1][c]; nb[y][c] = nb[y - 1][c]; }
+      board[0][c] = 0; nb[0][c] = 0;
+    }
+  }
+  clearing = null;
+  let pts = 0; groups.forEach(g => { pts += (g.length === 3 ? 100 : 60) * level; });
+  score += pts; pops += groups.length;
+  SFX.pop(Math.min(3, groups.length + 1));
+  try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
+  toast(eqs.join(',  ') + '  +' + pts);
+  ui();
+  checkRows(false);
+}
 function finishClear() {
+  if (clearing.cells) { finishPop(); return; }
   const n = clearing.rows.length;
+  nb = nb.filter((_, i) => !clearing.rows.includes(i));
   board = board.filter((_, i) => !clearing.rows.includes(i));
-  while (board.length < H) board.unshift(Array(W).fill(0));
+  while (board.length < H) { board.unshift(Array(W).fill(0)); nb.unshift(Array(W).fill(0)); }
   clearing = null;
   lines += n; score += [0, 100, 300, 500, 800][n] * level;
   const pl = level; level = Math.floor(lines / 10) + 1;
   if (n >= 4) SFX.focus(); else SFX.clear(n);
-  if (level > pl) { setTimeout(SFX.level, 350); setTimeout(() => toast('레벨 ' + level + '! 속도가 빨라져요'), 2500); }
+  if (level > pl) {
+    setTimeout(SFX.level, 350);
+    const msg = numMode && level === 5 ? '레벨 5! 이제 합 15를 만들어요' : '레벨 ' + level + '! 속도가 빨라져요';
+    setTimeout(() => toast(msg), 2500); modeTag();
+  }
   try { navigator.vibrate && navigator.vibrate(n >= 4 ? [30, 40, 30] : 25); } catch (e) {}
   toast(n >= 4 ? '4줄 한 번에! 대단해요!' : CFG.msgs[msgI++ % CFG.msgs.length]);
   ui();
@@ -324,12 +423,12 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 function ui() {
   $('sc').textContent = score.toLocaleString(); $('lv').textContent = level; $('ln').textContent = lines;
-  if (score > best) { best = score; try { localStorage.setItem('marbleblock-best', best); } catch (e) {} }
+  if (score > best) { best = score; try { localStorage.setItem(bestKey(), best); } catch (e) {} }
   $('hi').textContent = best.toLocaleString();
 }
 
 /* ---- 그리기 ---- */
-function marble(g, x, y, s, t, a) {
+function marble(g, x, y, s, t, a, num) {
   const r = s * 0.44, cx = x + s / 2, cy = y + s / 2, [c1, c2] = TINT[t];
   g.globalAlpha = a;
   g.beginPath(); g.arc(cx + s * .04, cy + s * .06, r, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.fill();
@@ -339,6 +438,12 @@ function marble(g, x, y, s, t, a) {
   g.beginPath(); g.ellipse(cx - r * .35, cy - r * .42, r * .28, r * .16, -.6, 0, Math.PI * 2);
   g.fillStyle = 'rgba(255,255,255,.75)'; g.fill();
   g.beginPath(); g.arc(cx + r * .3, cy + r * .38, r * .12, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.25)'; g.fill();
+  if (num && numMode) {
+    g.font = `700 ${Math.round(s * .56)}px "Noto Sans KR",sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = Math.max(2, s * .12); g.strokeStyle = 'rgba(8,18,25,.85)';
+    g.strokeText(num, cx, cy + s * .03); g.fillStyle = '#ffffff'; g.fillText(num, cx, cy + s * .03);
+  }
   g.globalAlpha = 1;
 }
 function bridges(g, cells, s) {
@@ -359,7 +464,7 @@ function draw() {
     const cs = []; board.forEach((row, r) => row.forEach((v, c) => { if (v === t) cs.push([c, r]); }));
     if (cs.length) bridges(ctx, cs, s);
   }
-  board.forEach((row, r) => row.forEach((v, c) => { if (v) marble(ctx, c * s, r * s, s, v, 1); }));
+  board.forEach((row, r) => row.forEach((v, c) => { if (v) marble(ctx, c * s, r * s, s, v, 1, nb[r][c]); }));
   if (cur) {
     let gy = cur.y; while (!collide(cur.m, cur.x, gy + 1)) gy++;
     const pc = [], gc = [];
@@ -367,12 +472,20 @@ function draw() {
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5;
     for (const [c, r] of gc) if (r >= 0) { ctx.beginPath(); ctx.arc(c * s + s / 2, r * s + s / 2, s * .4, 0, 7); ctx.stroke(); }
     bridges(ctx, pc.filter(([, r]) => r >= 0), s);
-    for (const [c, r] of pc) if (r >= 0) marble(ctx, c * s, r * s, s, cur.t, 1);
+    cur.m.forEach((row, r) => row.forEach((v, c) => { if (v && cur.y + r >= 0) marble(ctx, (cur.x + c) * s, (cur.y + r) * s, s, cur.t, 1, cur.n[r][c]); }));
   }
   if (clearing) {
     const p = Math.min(1, (performance.now() - clearing.t) / 260);
     ctx.fillStyle = `rgba(255,255,255,${.8 * (1 - p)})`;
-    for (const r of clearing.rows) ctx.fillRect(0, r * s, W * s, s);
+    if (clearing.rows) for (const r of clearing.rows) ctx.fillRect(0, r * s, W * s, s);
+    else {
+      const q = Math.min(1, (performance.now() - clearing.t) / 420);
+      for (const [c, r] of clearing.cells) {
+        ctx.beginPath(); ctx.arc(c * s + s / 2, r * s + s / 2, s * (.3 + .45 * q), 0, 7); ctx.fill();
+        ctx.strokeStyle = `rgba(215,180,106,${1 - q})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(c * s + s / 2, r * s + s / 2, s * (.45 + .5 * q), 0, 7); ctx.stroke();
+      }
+    }
   }
 }
 function drawNext() {
@@ -383,7 +496,7 @@ function drawNext() {
   const ox = (4 - cols.length) / 2 * s - cols[0] * s, oy = (4 - rows.length) / 2 * s - rows[0] * s;
   const cs = []; m.forEach((row, r) => row.forEach((v, c) => { if (v) cs.push([c, r]); }));
   nctx.save(); nctx.translate(ox, oy); bridges(nctx, cs, s);
-  for (const [c, r] of cs) marble(nctx, c * s, r * s, s, next, 1);
+  for (const [c, r] of cs) marble(nctx, c * s, r * s, s, next, 1, nextN && nextN[r][c]);
   nctx.restore();
 }
 function fit() {
@@ -411,17 +524,29 @@ function startScreen() {
   overlay(`<h2>구슬 <span style="color:var(--gold)">블록</span></h2>
     <p>구슬을 가로로 꽉 채우면 사라져요</p>
     <ul class="how"><li>◀ ▶ 이동 · ⟳ 회전</li><li>▼ 천천히 · ⤓ 바로 내리기</li><li>판을 밀어서 이동, 톡 치면 회전</li></ul>
-    <button class="go">시작하기</button>`, start);
+    <p style="margin-top:12px"><b style="color:var(--ink)">숫자 모드</b>: 붙어 있는 구슬 2~3개의 합이 <b style="color:var(--acc)">10</b>이면 펑! (레벨 5부터 15)</p>
+    <button class="go">숫자 모드 (합 10)</button><button class="sec">기본 모드</button>`,
+    () => start(true), () => start(false));
+}
+function adFrame(box) {
+  const W = Math.max(280, Math.min(680, Math.round(box.clientWidth || 320))), H = W < 500 ? 150 : 140;
+  box.innerHTML = `<iframe src="cp-banner.html?w=${W}&h=${H}&r=${Date.now()}" width="${W}" height="${H}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${W}px;height:${H}px;max-width:100%"></iframe>`;
 }
 function gameOver() {
   running = false; cur = null; draw(); SFX.over();
+  const extra = numMode ? `<p>만든 합 ${pops}번 · 지운 줄 ${lines}줄</p>` : '';
   overlay(`<h2>게임 끝</h2><div class="big">${score.toLocaleString()}</div>
-    <p>최고 기록 ${best.toLocaleString()}점</p>
-    <button class="go">다시 하기</button><button class="sec" id="brag">카톡으로 점수 자랑하기</button>`, start);
+    <p>${numMode ? '숫자 모드 ' : ''}최고 기록 ${best.toLocaleString()}점</p>${extra}
+    <button class="go">다시 하기</button><button class="sec" id="brag">카톡으로 점수 자랑하기</button>
+    <button class="sec" id="chg">${numMode ? '기본 모드로 하기' : '숫자 모드로 하기'}</button>
+    <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`, () => start(numMode));
   $('brag').onclick = e => { e.stopPropagation(); shareScreen(score); };
+  $('chg').onclick = () => { $('ov').classList.remove('on'); start(!numMode); };
+  adFrame($('endAd'));
 }
 function shareScreen(sc) {
-  const msg = (sc ? `구슬 블록에서 ${sc.toLocaleString()}점 나왔어요! 이길 수 있어요?` : '구슬 블록 게임, 한 판 해보세요!')
+  const nm = numMode ? ' 숫자 모드' : '';
+  const msg = (sc ? `구슬 블록${nm}에서 ${sc.toLocaleString()}점 나왔어요! 이길 수 있어요?` : '구슬 블록 게임, 한 판 해보세요! 숫자 모드는 합 10 만들기예요.')
     + `\n${CFG.url}`;
   const back = running ? null : (score > 0 ? gameOver : startScreen);
   overlay(`<h2>카톡 공유</h2><p>복사해서 카톡 대화방에 붙여넣으세요</p>
@@ -432,16 +557,19 @@ function shareScreen(sc) {
     catch (e) { const t = $('stxt'); t.focus(); t.select(); go.textContent = '글자를 길게 눌러 복사하세요'; }
   };
 }
-function start() {
-  board = Array.from({ length: H }, () => Array(W).fill(0));
-  score = 0; lines = 0; level = 1; bag = null; next = null; clearing = null; paused = false;
+function start(mode) {
+  if (typeof mode === 'boolean' && mode !== numMode) { numMode = mode; loadBest(); }
+  try { localStorage.setItem('marbleblock-mode', numMode ? 'num' : 'basic'); } catch (e) {}
+  board = emptyGrid(); nb = emptyGrid();
+  score = 0; lines = 0; level = 1; pops = 0; bag = null; next = null; nextN = null; clearing = null; paused = false;
+  modeTag();
   audio(); SFX.start(); bStep = 0;
   running = true; $('pause').textContent = '일시정지'; spawn(); ui(); draw(); last = performance.now();
 }
 
 /* ---- 루프 ---- */
 function loop(t) {
-  if (clearing && t - clearing.t > 260) finishClear();
+  if (clearing && t - clearing.t > (clearing.cells ? 420 : 260)) finishClear();
   if (live() && t - last > speed()) { last = t; if (!collide(cur.m, cur.x, cur.y + 1)) cur.y++; else lock(); }
   draw();
   requestAnimationFrame(loop);
@@ -493,7 +621,7 @@ $('snd').onclick = () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && running && !paused) $('pause').click(); });
 const ro = new ResizeObserver(fit); ro.observe(document.body);
 
-board = Array.from({ length: H }, () => Array(W).fill(0)); score = 0; lines = 0; level = 1;
+board = emptyGrid(); nb = emptyGrid(); score = 0; lines = 0; level = 1;
 fit(); ui(); startScreen(); requestAnimationFrame(loop);
 }
 </script>
