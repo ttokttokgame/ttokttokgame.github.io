@@ -88,6 +88,7 @@ body.fsOn{overflow:hidden}
 <body>
 <div class="wrap">
 <header><h1>행성 <b>새총</b> 대작전</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
 
 <div class="stage" id="stage">
  <div class="fit" id="fit"><canvas id="cv"></canvas></div>
@@ -676,5 +677,6 @@ P=PL[0];newWorld();build(0);menu();requestAnimationFrame(loop);
 }
 </script>
 <script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="online.js" data-page="sling"></script>
 </body>
 </html>

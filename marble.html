@@ -95,6 +95,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <body>
 <div class="wrap">
   <header><h1>구슬 <span>블록</span></h1><div class="mtag" id="modeTag"></div></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:0 0 2px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
   <div class="game">
     <div class="well"><canvas id="bd"></canvas><div class="toast" id="toast"></div></div>
     <div class="side">
@@ -503,7 +504,7 @@ function fit() {
   const dpr = window.devicePixelRatio || 1;
   const sideW = window.innerWidth <= 380 ? 84 : 100;
   const availW = Math.min(window.innerWidth, 560) - 28 - sideW - 10 - 12;
-  const availH = window.innerHeight - 56 - 66 - 52;
+  const availH = window.innerHeight - 56 - 66 - 52 - 24;
   cell = Math.max(16, Math.min(40, Math.floor(Math.min(availW / W, availH / H))));
   bd.width = W * cell * dpr; bd.height = H * cell * dpr;
   bd.style.width = W * cell + 'px'; bd.style.height = H * cell + 'px';
@@ -626,5 +627,6 @@ fit(); ui(); startScreen(); requestAnimationFrame(loop);
 }
 </script>
 <script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="online.js" data-page="marble"></script>
 </body>
 </html>
