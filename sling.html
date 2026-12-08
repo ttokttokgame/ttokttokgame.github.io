@@ -29,24 +29,25 @@ header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 .tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
 .tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,12,30,.7);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
-.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:48px 12px 12px;background:rgba(5,8,22,.55);z-index:5}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(5,8,22,.55);z-index:5}
 .ov[hidden]{display:none}
-.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.card h2{font:400 26px/1.15 Jua,sans-serif;margin:0 0 6px}
-.card p{margin:0 0 8px;color:var(--mut);font-size:15px}
-.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.4;margin:6px 0 10px}
-.opts{display:grid;gap:8px}
-.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#1d2650;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.ov.pop{position:fixed;z-index:60;padding:12px;background:rgba(5,8,22,.78)}
+.card{--k:1;width:min(640px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:calc(var(--k)*18px);padding:calc(var(--k)*14px) calc(var(--k)*18px);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card h2{font:400 calc(var(--k)*26px)/1.15 Jua,sans-serif;margin:0 0 calc(var(--k)*4px)}
+.card p{margin:0 0 calc(var(--k)*6px);color:var(--mut);font-size:calc(var(--k)*15px)}
+.card .q{color:var(--ink);font-weight:700;font-size:calc(var(--k)*17px);line-height:1.35;margin:calc(var(--k)*4px) 0 calc(var(--k)*8px)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:calc(var(--k)*8px)}
+.opts button{min-height:calc(var(--k)*44px);font:700 calc(var(--k)*15px)/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#1d2650;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
 .opts button.ok{background:#123a28;border-color:var(--ok)}
 .opts button.no{background:#3d1520;border-color:var(--no)}
 .opts button:disabled{cursor:default}
-.res{margin:10px 0 0;font-size:15px;line-height:1.5}
+.res{margin:calc(var(--k)*8px) 0 0;font-size:calc(var(--k)*15px);line-height:1.45;color:var(--ink)}
 .res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
-.ammo{display:flex;align-items:center;gap:10px;margin-top:10px;background:#0f1530;border-radius:12px;padding:8px 10px;font-size:14px;color:var(--mut)}
-.ammo strong{color:var(--ink);display:block;font-size:15px}
-.go{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 20px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a8501a}
+.ammo{display:flex;align-items:center;gap:10px;margin-top:calc(var(--k)*8px);background:#0f1530;border-radius:12px;padding:calc(var(--k)*7px) 10px;font-size:calc(var(--k)*14px);color:var(--mut)}
+.ammo strong{color:var(--ink);display:block;font-size:calc(var(--k)*15px)}
+.go{margin-top:calc(var(--k)*10px);width:100%;min-height:calc(var(--k)*48px);border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 calc(var(--k)*20px) Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a8501a}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 #a8501a}
-.sec{margin-top:8px;width:100%;min-height:44px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.sec{margin-top:calc(var(--k)*7px);width:100%;min-height:calc(var(--k)*42px);border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
 .planets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 .pl{background:#0f1530;border:2px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
 .pl .dot{width:44px;height:44px;border-radius:50%;margin:0 auto 4px}
@@ -55,7 +56,9 @@ header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
 .pl button{display:block;width:100%;margin-top:4px;min-height:34px;border-radius:9px;border:1px solid var(--line);background:#1d2650;color:var(--ink);font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
 .pl button:disabled{opacity:.35;cursor:default}
 .pl button .st{color:var(--gold)}
-.learn{margin:8px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:calc(var(--k)*14px)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:calc(var(--k)*8px)}
+.ammolist{display:flex;gap:4px;align-items:center}
 .learn li{margin-bottom:5px}
 .learn b{color:var(--ok)}.learn b.no{color:var(--no)}
 .endad{margin-top:12px}
@@ -108,10 +111,11 @@ body.fsOn{overflow:hidden}
 
 <h3>하는 방법</h3>
 <ul>
-<li><strong>문제 풀기:</strong> 한 발을 쏘기 전마다 과학 문제가 하나 나와요. 맞히면 특수 운석을, 틀리면 기본 돌멩이를 받아요. 틀려도 설명을 읽고 바로 쏠 수 있어요.</li>
+<li><strong>문제 풀기:</strong> 단계를 시작할 때 과학 문제가 하나 나와요. 맞히면 운석 5개(특수 운석 2개 포함), 틀리면 기본 돌멩이 3개를 받아요. 그다음부터는 끊김 없이 연달아 쏴요.</li>
 <li><strong>조준과 발사:</strong> 새총 근처를 잡고 뒤로 당기면 각도와 속력이 숫자로 나와요. 놓으면 발사! 처음 몇 칸은 점선으로 날아갈 길을 미리 보여 줘요.</li>
 <li><strong>특수 기술:</strong> 날아가는 중에 화면을 톡 치면 세 갈래 운석은 셋으로 갈라지고, 폭탄 운석은 터져요.</li>
 <li><strong>단계 통과:</strong> 정해진 발 수 안에 로봇을 모두 물리치면 통과. 남은 발이 많을수록 별을 많이 받아요.</li>
+<li><strong>판 끝 해설:</strong> 단계가 끝나면 행성의 중력, 내가 쏜 각도별 비거리, 포물선 원리, 지구와 비교한 거리, 오늘의 문제 풀이를 정리해 보여 줘요.</li>
 <li><strong>자국 비교:</strong> 쏜 운석이 지나간 길이 하늘에 남고, 떨어진 곳에는 각도와 비거리(미터)가 표시돼요. 각도를 바꿔 가며 비교해 보세요.</li>
 </ul>
 
@@ -119,10 +123,10 @@ body.fsOn{overflow:hidden}
 <div class="tw"><table>
 <thead><tr><th>운석</th><th>받는 방법</th><th>특징과 과학 원리</th></tr></thead>
 <tbody>
-<tr><td>돌멩이</td><td>문제를 틀렸을 때</td><td>가장 기본. 가볍고 작아요.</td></tr>
-<tr><td>쇳덩이</td><td>정답</td><td>밀도가 높아 같은 크기라도 질량이 커요. 질량이 클수록 부딪힐 때 운동량이 커서 더 세게 밀어내요.</td></tr>
-<tr><td>세 갈래 운석</td><td>정답</td><td>톡 치면 셋으로 갈라져요. 갈라진 조각도 같은 속도로 날아가며 각자 포물선을 그려요.</td></tr>
-<tr><td>폭탄 운석</td><td>정답</td><td>톡 치면 터져서 주변을 사방으로 밀어내요. 가까울수록 큰 힘을 받아요.</td></tr>
+<tr><td>돌멩이</td><td>기본 (틀리면 3개)</td><td>가장 기본. 가볍고 작아요.</td></tr>
+<tr><td>쇳덩이</td><td>정답 보너스</td><td>밀도가 높아 같은 크기라도 질량이 커요. 질량이 클수록 부딪힐 때 운동량이 커서 더 세게 밀어내요.</td></tr>
+<tr><td>세 갈래 운석</td><td>정답 보너스</td><td>톡 치면 셋으로 갈라져요. 갈라진 조각도 같은 속도로 날아가며 각자 포물선을 그려요.</td></tr>
+<tr><td>폭탄 운석</td><td>정답 보너스</td><td>톡 치면 터져서 주변을 사방으로 밀어내요. 가까울수록 큰 힘을 받아요.</td></tr>
 </tbody></table></div>
 
 <h3>행성마다 중력이 달라요</h3>
@@ -186,7 +190,6 @@ const LV=[
          ['post',x-40,80,m[0],GY-100],['post',x+40,80,m[0],GY-100],['plank',x,GY-190,120,m[1]],['bot',x,GY-117],['bot',x,GY-218],
          ['block',x+105,GY-30,30,60,m[2]],['bot',x+105,GY-77]]];
 const MATS=[['wood','glass','stone'],['glass','wood','stone'],['stone','glass','wood'],['wood','stone','glass']];
-const SHOTS=[4,4,5];
 
 /* ---------- quiz ---------- */
 const QZ=[
@@ -262,7 +265,7 @@ const sfx=(n,a)=>{try{SFX[n](a)}catch(e){}};
 
 /* ---------- physics ---------- */
 const {Engine,Bodies,Body,Composite,Events,Sleeping}=Matter;
-let engine,world,P,lvIdx=0,state='menu',shotsLeft=0,score=0,bots=0,ammo='rock',shot=null,extra=[],trails=[],trail=null,parts=[],pops=[],levelT=0,flyT=0,calmT=0,learned=[],shotLog=[],landed=false,clock=0,shake=0;
+let ammoQ=[],quizRes=null,engine,world,P,lvIdx=0,state='menu',shotsLeft=0,score=0,bots=0,ammo='rock',shot=null,extra=[],trails=[],trail=null,parts=[],pops=[],levelT=0,flyT=0,calmT=0,learned=[],shotLog=[],landed=false,clock=0,shake=0;
 const stars=store.get('stars',{});
 function newWorld(){
  engine=Engine.create({enableSleeping:true});engine.positionIterations=10;engine.velocityIterations=8;
@@ -289,7 +292,7 @@ function build(i){
   else{b=mk('bot',it[1],it[2]);bots++}
   Composite.add(world,b);
  }
- P=p;shotsLeft=SHOTS[t];score=0;shot=null;extra=[];trails=[];trail=null;parts=[];pops=[];learned=[];shotLog=[];levelT=clock;
+ P=p;shotsLeft=0;ammoQ=[];score=0;shot=null;extra=[];trails=[];trail=null;parts=[];pops=[];learned=[];shotLog=[];levelT=clock;
  learned.push({k:'fact',t:p.name+': '+p.fact});
 }
 function wakeAll(){for(const b of Composite.allBodies(world))if(!b.isStatic)Sleeping.set(b,false)}
@@ -342,7 +345,7 @@ function fire(v){
  const a=AM[ammo],b=Bodies.circle(SX-v.dx*.0,SY,a.r,{density:a.d,frictionAir:0,friction:.5,restitution:.35});
  b.plugin={k:'shot',type:ammo};b.sleepThreshold=60;
  Composite.add(world,b);Body.setVelocity(b,{x:v.dx*VF,y:v.dy*VF});
- shot=b;extra=[];landed=false;flyT=0;calmT=0;trail={pts:[],type:ammo};state='fly';shotsLeft--;
+ shot=b;extra=[];landed=false;flyT=0;calmT=0;trail={pts:[],type:ammo};state='fly';ammoQ.shift();shotsLeft=ammoQ.length;
  shotLog.push({ang:angOf(v),spd:mps(v),dist:null});sfx('shoot');
 }
 function special(){
@@ -358,7 +361,7 @@ function special(){
 
 /* ---------- flow & overlays ---------- */
 const ov=$('ov'),card=$('card');
-function show(html){card.innerHTML=html;ov.hidden=false;card.scrollTop=0}
+function show(html){card.innerHTML=html;ov.classList.toggle('pop',fit.getBoundingClientRect().height<330);ov.hidden=false;card.scrollTop=0}
 function hide(){ov.hidden=true}
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function menu(){
@@ -367,43 +370,50 @@ function menu(){
  PL.forEach((p,pi)=>{h+=`<div class="pl"><div class="dot" style="background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%,#0006)"></div><strong>${p.name}</strong><small>중력 ${p.g} m/s²</small>`;
   for(let t=0;t<3;t++){const i=pi*3+t,open=i===0||stars[i-1]>0,s=stars[i]||0;h+=`<button data-lv="${i}" ${open?'':'disabled'}>${pi+1}-${t+1} <span class="st">${open?starStr(s):'🔒'}</span></button>`}
   h+=`</div>`});
- show(h+`</div>`);
+ show(h+`</div>`);fitCard();
  card.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{au();startLevel(+b.dataset.lv)});
 }
+function fitCard(){let k=1;card.style.setProperty('--k',k);let n=0;const pad=ov.classList.contains('pop')?24:50;while(card.scrollHeight>ov.clientHeight-pad&&k>.56&&n<12){k-=.06;card.style.setProperty('--k',k.toFixed(2));n++}}
 function startLevel(i){
- lvIdx=i;build(i);state='intro';
- const p=PL[Math.floor(i/3)];
- show(`<h2>${p.name} ${Math.floor(i/3)+1}-${i%3+1}</h2><p class="q" style="font-weight:400">${esc(p.fact)}</p><div class="ammo"><div>💡</div><div><strong>작전 힌트</strong>${esc(p.tip)}</div></div><p style="margin-top:8px">로봇 ${bots}대 · 운석 ${shotsLeft}발</p><button class="go" id="goQ">시작!</button>`);
- $('goQ').onclick=quiz;
-}
-function quiz(){
- state='quiz';const q=nextQ(),opts=shuffle(q[1].map((t,i)=>({t,ok:i===0})));
- show(`<p>문제를 맞히면 특수 운석! 남은 운석 ${shotsLeft}발</p><p class="q">${esc(q[0])}</p><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="qres"></div>`);
+ lvIdx=i;build(i);state='quiz';
+ const p=PL[Math.floor(i/3)],q=nextQ(),opts=shuffle(q[1].map((t,j)=>({t,ok:j===0})));
+ show(`<h2>${p.name} ${Math.floor(i/3)+1}-${i%3+1} <span style="font-size:.6em;color:var(--mut)">로봇 ${bots}대 · 중력 ${p.g} m/s²</span></h2><p>${esc(p.tip)} 맞히면 운석 <b style="color:var(--ok)">5개</b>(특수 2개), 틀리면 <b style="color:var(--no)">3개</b>!</p><p class="q">${esc(q[0])}</p><div class="opts">${opts.map((o,j)=>`<button data-i="${j}">${esc(o.t)}</button>`).join('')}</div><div id="qres"></div>`);
+ fitCard();
  card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-  const o=opts[+b.dataset.i],right=o.ok;
+  const right=opts[+b.dataset.i].ok;
   card.querySelectorAll('.opts button').forEach((x,j)=>{x.disabled=true;if(opts[j].ok)x.className='ok';else if(x===b)x.className='no'});
-  ammo=right?['iron','split','bomb'][specialCycle++%3]:'rock';
-  const a=AM[ammo];sfx(right?'ok':'no');
-  learned.push({k:'q',q:q[0],a:q[1][0],ok:right,exp:q[2]});
-  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><div class="ammo"><canvas width="44" height="44" id="aPrev"></canvas><div><strong>${a.n}</strong>${esc(a.note)}</div></div><button class="go" id="goAim">새총에 올리기</button>`;
-  drawShotIcon($('aPrev').getContext('2d'),22,22,a.r*1.1,ammo,0);
+  if(right){const a=['iron','split','bomb'][specialCycle++%3],c=['iron','split','bomb'][specialCycle++%3];ammoQ=[a,'rock',c,'rock','rock']}else ammoQ=['rock','rock','rock'];
+  shotsLeft=ammoQ.length;ammo=ammoQ[0];sfx(right?'ok':'no');
+  quizRes={q:q[0],a:q[1][0],ok:right,exp:q[2]};
+  const sp=[...new Set(ammoQ.filter(t=>t!=='rock'))];
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><div class="ammo"><div class="ammolist" id="aList"></div><div><strong>운석 ${ammoQ.length}개 받았어요</strong>${sp.length?sp.map(t=>esc(AM[t].n)+': '+esc(AM[t].note)).join(' '):'문제를 맞히면 특수 운석을 받을 수 있어요.'}</div></div><button class="go" id="goAim">시작!</button>`;
+  const L=$('aList');ammoQ.forEach(t=>{const c=document.createElement('canvas');c.width=30;c.height=30;c.style.width='22px';c.style.height='22px';drawShotIcon(c.getContext('2d'),15,15,12,t,0);L.appendChild(c)});
+  fitCard();
   $('goAim').onclick=()=>{hide();state='aim'};
  });
 }
 function finish(win){
  state='end';
- const keep=shotsLeft,st=win?(keep>=2?3:keep===1?2:1):0;
+ const keep=shotsLeft,st=win?(keep>=2?3:keep===1?2:1):0,p=PL[Math.floor(lvIdx/3)];
  if(win){score+=keep*2000;if(!stars[lvIdx]||stars[lvIdx]<st){stars[lvIdx]=st;store.set('stars',stars)}sfx('win')}else sfx('lose');
- const best=shotLog.filter(s=>s.dist!=null).sort((a,b)=>b.dist-a.dist)[0];
+ const shots=shotLog.filter(s=>s.dist!=null),best=shots.slice().sort((a,b)=>b.dist-a.dist)[0];
  const L=[];
- L.push(`<li>${esc(learned[0].t)}</li>`);
- if(best)L.push(`<li>가장 멀리 간 운석: <b>${best.dist.toFixed(1)}m</b> (각도 ${best.ang}°, 속력 ${best.spd.toFixed(1)} m/s)</li>`);
- learned.filter(l=>l.k==='q').forEach(l=>L.push(`<li><b class="${l.ok?'':'no'}">${l.ok?'정답':'오답'}</b> ${esc(l.q)} → ${esc(l.a)}. ${esc(l.exp)}</li>`));
+ L.push(`<li><b>${p.name}의 중력</b> ${esc(p.fact)}</li>`);
+ if(shots.length){
+  L.push(`<li><b>내가 쏜 운석</b> ${shots.map(s=>`${s.ang}° → ${s.dist.toFixed(1)}m`).join(', ')}</li>`);
+  const near45=best&&Math.abs(best.ang-45)<=8;
+  L.push(`<li><b>포물선 해설</b> ${best?`가장 멀리 간 건 ${best.ang}°로 쏜 ${best.dist.toFixed(1)}m예요. `:''}${near45?'45°에 가까워서 멀리 갔어요. 같은 속력이면 45°가 가장 멀리 가요.':'같은 속력이라면 45°가 가장 멀리 가고, 30°와 60°처럼 더해서 90°가 되는 각도는 같은 곳에 떨어져요.'}</li>`);
+ }
+ const g=p.g/9.8;
+ if(p.key!=='earth')L.push(`<li><b>지구와 비교</b> 같은 속력·각도로 쏘면 ${p.name}에서는 지구보다 ${g<1?`약 ${(1/g).toFixed(1)}배 멀리`:g>1?`약 ${(1/g).toFixed(1)}배 거리밖에`:'똑같이'} 날아가요. 날아가는 거리는 중력에 반비례하기 때문이에요.</li>`);
+ if(quizRes)L.push(`<li><b>오늘의 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
  const next=lvIdx+1<12&&win;
- show(`<h2>${win?'기지 파괴 성공!':'로봇이 남았어요'}</h2><p style="font-size:26px;color:var(--gold);margin:0">${win?starStr(st):''}</p><p>점수 ${score.toLocaleString()}${win&&keep?` (남은 운석 보너스 +${(keep*2000).toLocaleString()})`:''}</p>
- <p style="color:var(--ink);font-weight:700;margin-top:10px">이번 판에서 배운 것</p><ul class="learn">${L.join('')}</ul>
- ${next?'<button class="go" id="eNext">다음 단계 →</button>':''}<button class="${next?'sec':'go'}" id="eRe">${win?'다시 하기':'다시 도전'}</button><button class="sec" id="eMenu">단계 고르기</button><button class="sec" id="eShare">카톡으로 자랑하기</button>
+ show(`<h2>${win?'기지 파괴 성공!':'로봇이 남았어요'} <span style="color:var(--gold)">${win?starStr(st):''}</span></h2><p>점수 ${score.toLocaleString()}${win&&keep?` (남은 운석 보너스 +${(keep*2000).toLocaleString()})`:''}</p>
+ <div class="btnrow">${next?'<button class="go" id="eNext">다음 단계 →</button>':''}<button class="${next?'sec':'go'}" id="eRe">${win?'다시 하기':'다시 도전'}</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판 해설</p><ul class="learn">${L.join('')}</ul>
+ <div class="btnrow"><button class="sec" id="eMenu">단계 고르기</button><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ card.style.setProperty('--k',ov.clientHeight<420?.8:1);
  if(next)$('eNext').onclick=()=>startLevel(lvIdx+1);
  $('eRe').onclick=()=>startLevel(lvIdx);$('eMenu').onclick=menu;
  $('eShare').onclick=()=>share(win,st);
@@ -437,7 +447,7 @@ function step(){
   const busy=Composite.allBodies(world).some(b=>!b.isStatic&&!b.isSleeping&&speedOf(b)>.2);
   if((!busy&&calmT>.6)||calmT>4.5){
    for(const b of [shot,...extra])if(b&&Composite.get(world,b.id,'body'))Composite.remove(world,b);shot=null;extra=[];
-   if(bots<=0)finish(true);else if(shotsLeft<=0)finish(false);else quiz();
+   if(bots<=0)finish(true);else if(!ammoQ.length)finish(false);else{ammo=ammoQ[0];state='aim';pops.push({x:SX+10,y:SY-70,s:'다음: '+AM[ammo].n,c:'#ffd24a',t:1.6,big:1})}
   }
  }
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.3*engine.gravity.y;p.t-=1/45}parts=parts.filter(p=>p.t>0);
@@ -554,7 +564,7 @@ function draw(){
  txt(`${p.name} ${Math.floor(lvIdx/3)+1}-${lvIdx%3+1}`,16,34,26,'#fff','left');
  txt(`중력 ${p.g} m/s² (지구의 ${(p.g/9.8).toFixed(2)}배)`,16,60,16,'#bfe6ff','left',3);
  txt(`로봇 ${Math.max(0,bots)}`,16,86,18,'#ff9aa5','left',3);
- for(let i=0;i<shotsLeft;i++)drawShotIcon(cx,30+i*30,112,10,'rock',0);
+ ammoQ.forEach((t,i)=>{if(i===0&&state==='aim')return;drawShotIcon(cx,30+i*30,112,10,t,0)});
  txt(score.toLocaleString(),W/2,38,28,'#ffd24a');
 }
 
