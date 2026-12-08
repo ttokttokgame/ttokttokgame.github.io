@@ -142,9 +142,9 @@ button.sub{font:700 15px "Noto Sans KR",sans-serif;background:transparent;color:
 <div class="stage"><div class="fit" id="fit"><canvas id="cv"></canvas><canvas id="hud"></canvas></div><button class="fsb" id="fsb">⛶ 전체 화면</button><div class="fsres" id="fsres" hidden><button class="main" id="fsAgain">한 판 더</button><button class="sub" id="fsExit" style="background:rgba(10,12,18,.8)">나가기</button></div></div>
 <div class="pad" id="pad" hidden>
 <div><div class="joy" id="joy" aria-label="조이스틱"><i style="top:4px;left:50%;transform:translateX(-50%)">점프</i><i style="bottom:4px;left:50%;transform:translateX(-50%)">앉기</i><div class="knob" id="knob"></div></div></div>
-<div class="btns"><button class="a" data-k="A">주먹</button><button class="k" data-k="K">발차기</button><button class="b" data-k="B">기술</button><button class="s" data-k="S">필살</button></div>
+<div class="btns"><button class="a" data-k="A">공격</button><button class="k" data-k="K">회피</button><button class="b" data-k="B">기술</button><button class="s" data-k="S">필살</button></div>
 </div>
-<p class="cmds" id="cmds" hidden>⟳ 조이스틱 돌리기 + 발차기 = <b>회오리 뒤돌려차기</b> · ⟳ + 주먹 = <b>회오리 어퍼컷</b> · → + 발차기 = <b>옆차기</b> · ↗ 점프 + 발차기 = <b>이단 옆차기</b> · ← + 발차기 = <b>뒤돌려차기</b></p>
+<p class="cmds" id="cmds" hidden>🤖 조이스틱을 안 만지면 <b>자동으로 움직이고 막아요</b> · <b>공격</b> 연타 = 거리에 맞춘 연속기 · <b>회피</b> 타이밍을 맞추면 슬로모션 반격 · 조이스틱을 밀면 직접 조종: ⟳ 돌리기+공격 = 회오리 뒤돌려차기 · →+공격 = 옆차기 · ↗점프+공격 = 이단 옆차기</p>
 </div>
 
 <div class="panel">
@@ -153,7 +153,7 @@ button.sub{font:700 15px "Noto Sans KR",sans-serif;background:transparent;color:
 <div><h2>인간 전사</h2><div class="picks" id="humPicks"></div></div>
 <div><h2>로봇 군단</h2><div class="picks" id="botPicks"></div></div>
 </div>
-<div class="go"><button class="main" id="go">전투 시작</button><p class="keys">키보드: A·D 이동 · W 점프 · S 앉기 · J 주먹 · U 발차기 · K 기술 · L 필살기 · 뒤로 누르면 막기 · 같은 방향 두 번 대시 · 퀴즈 1·2(왼쪽) 9·0(오른쪽)<br>폰: 왼쪽 조이스틱으로 8방향 이동, 오른쪽 주먹·발차기·기술·필살 버튼으로 공격 · ⛶ 전체 화면으로 크게 할 수 있어요</p></div>
+<div class="go"><button class="main" id="go">전투 시작</button><p class="keys">키보드: J 공격 · U 회피 · K 기술 · L 필살기 · (A·D·W·S로 직접 조종) · 뒤로 누르면 막기 · 같은 방향 두 번 대시 · 퀴즈 1·2(왼쪽) 9·0(오른쪽)<br>폰: 오른쪽 공격·회피·기술·필살 버튼만 눌러도 돼요. 왼쪽 조이스틱은 직접 움직이고 싶을 때만 · ⛶ 전체 화면으로 크게 할 수 있어요</p></div>
 </section>
 
 <section id="pPlay" hidden>
@@ -184,12 +184,13 @@ button.sub{font:700 15px "Noto Sans KR",sans-serif;background:transparent;color:
 <ul>
 <li><strong>캐릭터 고르기:</strong> 인간 전사 한 명과 상대할 로봇 한 대를 고른 뒤 ‘전투 시작’을 누르세요.</li>
 <li><strong>폰:</strong> 왼쪽 조이스틱을 엄지로 밀어 8방향으로 움직여요. 위는 점프, 대각선 위는 앞·뒤로 점프, 아래는 앉기예요. 오른쪽 주먹·기술·필살 버튼으로 공격해요.</li>
+<li><strong>자동 움직임:</strong> 조이스틱을 안 만지면 캐릭터가 알아서 거리를 재며 다가가고, 상대와 링을 빙글빙글 돌고, 상대가 치면 절반쯤은 스스로 막아요. 버튼만 눌러도 멋진 싸움이 펼쳐져요.</li>
+<li><strong>공격 버튼:</strong> 누를 때마다 거리에 맞춰 기술이 바뀌어요. 멀면 달려가서 돌진 옆차기, 중간 거리는 앞차기·돌려차기·옆차기, 가까우면 잽 → 스트레이트 → 훅 → 어퍼컷 → 뒤돌려차기 5연타로 이어져요.</li>
+<li><strong>회피 버튼:</strong> 옆으로 휙 비켜서며 링을 돌아요. 상대 공격이 들어오는 순간에 맞춰 누르면 ‘완벽한 회피!’와 함께 슬로모션이 걸리고, 바로 다음 공격이 1.6배 세지는 반격이 돼요.</li>
+<li><strong>직접 조종:</strong> 조이스틱을 밀면 그동안은 내가 움직여요. 앞+공격은 옆차기, 뒤+공격은 뒤돌려차기, 앞으로 점프하며 공격은 이단 옆차기, 점프 중 공격은 날아 주먹, 조이스틱을 한 바퀴 돌리고 공격하면 회오리 뒤돌려차기예요.</li>
 <li><strong>하단 공격:</strong> 앉은 채로 주먹을 누르면 하단 찌르기, 기술을 누르면 다리 걸기예요. 다리 걸기에 맞은 로봇은 넘어져요. 앉아 있으면 총알과 레이저 같은 높은 공격을 피할 수 있어요.</li>
 <li><strong>막기와 대시:</strong> 상대 반대쪽으로 당기고 있으면 막아서 데미지가 4분의 1로 줄어요. 같은 방향을 빠르게 두 번 밀면 대시(앞)나 백스텝(뒤)을 해요.</li>
-<li><strong>주먹 4연타:</strong> 주먹을 빠르게 누르면 잽 → 스트레이트 → 훅 → 어퍼컷 순서로 이어져요. 몸통을 비틀며 체중을 실어 칠수록 힘이 세요. 점프 중 주먹은 날아 주먹, 앉아서 주먹은 하단 찌르기예요.</li>
-<li><strong>조이스틱 커맨드:</strong> 조이스틱을 한 바퀴 빙 돌린 다음 발차기를 누르면 <strong>회오리 뒤돌려차기</strong>, 주먹을 누르면 <strong>회오리 어퍼컷</strong>이 나가요. 둘 다 가장 센 기술이에요. 앞으로 밀면서 주먹을 누르면 바로 스트레이트가 나가요. ‘회전!’ 글자가 뜨면 0.6초 안에 버튼을 누르세요.</li>
-<li><strong>발차기 버튼:</strong> 그냥 누르면 앞차기, 한 번 더 누르면 돌려차기로 이어져요. 앞으로 밀면서 누르면 멀리 닿는 옆차기, 뒤로 당기며 누르면 몸을 한 바퀴 돌리는 뒤돌려차기(가장 셈), 점프 중에는 공중 옆차기, 앞으로 점프하면서(↗) 누르면 앞으로 날아가며 두 번 차는 <strong>이단 옆차기</strong>, 앉아서는 다리 걸기가 나가요.</li>
-<li><strong>컴퓨터:</strong> A·D 이동, W 점프, S 앉기, J 주먹, U 발차기, K 기술, L 필살기. 퀴즈는 왼쪽이 숫자 1·2, 오른쪽이 9·0이에요.</li>
+<li><strong>컴퓨터:</strong> J 공격, U 회피, K 기술, L 필살기. 직접 움직이고 싶을 때만 A·D 이동, W 점프, S 앉기. 퀴즈는 왼쪽이 숫자 1·2, 오른쪽이 9·0이에요.</li>
 <li><strong>승리 조건:</strong> 90초 안에 상대 체력을 0으로 만들거나, 시간이 끝났을 때 체력이 더 많으면 이겨요.</li>
 <li><strong>피하기:</strong> 로봇의 레이저 필살기와 총알은 점프로 피할 수 있어요.</li>
 </ul>
@@ -332,7 +333,7 @@ const QZ=[
 /* ---------- state ---------- */
 let st='sel',pk='monk',ek='cop',P,E,shots=[],pops=[],sparks=[],time=90,shake=0,flashAll=0,readyT=0,learned=[];
 const keys={},pressed=new Set();
-function mk(def,x,face){return {def,bot:!!def.bot,x,y:GY,vy:0,face,mv:0,hp:100,cdA:0,cdB:0,sp:0,stun:0,atk:0,atkDur:1,atkKey:'',hit:true,flash:0,kb:0,dash:0,t:Math.random()*9,wl:1,sl:1,boost:1,crouch:false,guard:false,guardT:0,run:0,runDir:0,down:0,combo:0,comboT:0,cdK:0,kc:0,kcT:0,circleT:0}}
+function mk(def,x,face){return {def,bot:!!def.bot,x,y:GY,vy:0,face,mv:0,hp:100,cdA:0,cdB:0,sp:0,stun:0,atk:0,atkDur:1,atkKey:'',hit:true,flash:0,kb:0,dash:0,t:Math.random()*9,wl:1,sl:1,boost:1,crouch:false,guard:false,guardT:0,run:0,runDir:0,down:0,combo:0,comboT:0,cdK:0,kc:0,kcT:0,circleT:0,evade:0,evCd:0,evDir:1,counter:0,queueA:0,gOn:false,gSeen:false,lastMan:-9}}
 const factEl=$('fact');
 function show(m){$('pSel').hidden=m!=='sel';$('pPlay').hidden=m!=='play';$('pRes').hidden=m!=='res';$('pad').hidden=m!=='play';$('cmds').hidden=m!=='play';$('fsres').hidden=!(m==='res'&&FS.on)}
 function teach(n,f){const b=document.createElement('b');b.textContent=n;factEl.replaceChildren(b,document.createTextNode(f))}
@@ -451,6 +452,8 @@ function exitFS(){
 }
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(!fe&&FS.on&&FS.api)exitFS();else resize()}));
 const X3=x=>(x-360)/40,Y3=y=>(GY-y)/40;
+let ringMid=0;const LX=x=>X3(x)-ringMid;
+const ring={th:0,v:0,dir:1};let timeScale=1,hitStop=0,slowT=0;
 function ctex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);return t}
 const glowTex=ctex(64,64,(g,w)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)});
 function glow(col,s){const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));m.scale.set(s,s,1);return m}
@@ -476,6 +479,7 @@ const rim=new T.DirectionalLight('#4fd8ff',.55);rim.position.set(6,4,-6);scene.a
 const fill=new T.DirectionalLight('#ffe6d2',.45);fill.position.set(0,3,12);scene.add(fill);
 const floorTex=ctex(256,256,(g,w)=>{g.fillStyle='#2a2e3a';g.fillRect(0,0,w,w);g.strokeStyle='#1d2029';g.lineWidth=4;g.strokeRect(0,0,w,w);g.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<40;i++)g.fillRect(Math.random()*w,Math.random()*w,6,6)});
 floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.repeat.set(24,16);
+const fightG=new T.Group();scene.add(fightG);
 const floor=new T.Mesh(new T.PlaneGeometry(70,40),M('#ffffff',{map:floorTex,roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.z=8;floor.receiveShadow=true;scene.add(floor);
 for(let x=-22;x<22;x+=1.6){const d=box(.8,.02,.14,new T.MeshBasicMaterial({color:'#ffd24a'}));d.castShadow=false;d.position.set(x,.011,2.3);scene.add(d)}
 const ledge=box(48,.35,.5,M('#3a3f4e',{roughness:.8}));ledge.position.set(0,.17,5.6);ledge.receiveShadow=true;scene.add(ledge);
@@ -722,6 +726,7 @@ function poseOf(f){
   let p;if(pr<.38){const u=(pr-.12)/.26;p=1-Math.pow(1-u,3)}else if(pr<.58)p=1;else{const u=(pr-.58)/.42;p=1-u*u*(3-2*u)}
   return lerpP(b,ps,p)}
  if(f.guard){b.sF=1.05;b.eF=2.05;b.sB=1.3;b.eB=1.95;b.l-=.08}
+ if(f.evade>0){const q=Math.sin((1-f.evade/.32)*Math.PI);b.sw=(f.evDir||1)*.45*q;b.l-=.15*q;b.tw=(f.evDir||1)*.4*q;b.kF-=.5*q;b.kB-=.5*q}
  return b;
 }
 function headPos(f){const p=pts(poseOf(f)),sc=f.def.key==='tank'?1.15:1;return [f.x+f.face*p.hd[0]*sc,f.y+p.hd[1]*sc]}
@@ -772,11 +777,19 @@ function start(){
  teach('작전','위 문제를 맞히면 무기와 필살기가 강해져요. 틀리면 로봇이 학습해요!');
 }
 function jump(f){if(f.y>=GY&&f.stun<=0&&f.hp>0){f.vy=-650;f.jumpFwd=(f.mv*f.face>0)||f.run>0&&f.runDir===f.face;if(f===P)sfx('jump')}}
+function evade(f,dir){
+ const o=f===P?E:P;if(f.evCd>0||f.stun>0||f.hp<=0||f.down>0||f.atk>0)return;
+ f.evCd=.55;f.evade=.32;f.evDir=dir;f.guard=false;ring.v+=dir*(f===P?2.2:-2.2);sfx('dash');
+ const d=Math.abs(o.x-f.x),threat=(o.atk>0&&d<(AD(o,o.atkKey).range||90)+30)||shots.some(s=>s.o===o&&s.k!=='team'&&Math.abs(s.x-f.x)<170);
+ if(f===P&&threat){slowT=.6;f.counter=1.6;pop(f.x,f.y-160,'완벽한 회피!','#7fe0ff',1)}else pop(f.x,f.y-150,'회피','#9fdcff');
+}
 function melee(f,k,d){f.atk=d;f.atkDur=d;f.atkKey=k;f.hit=false;f.hit2=false}
 function inRange(f,o,r,vr){const dx=o.x-f.x;return dx*f.face>-12&&Math.abs(dx)<r&&Math.abs(o.y-f.y)<(vr||85)}
 const hurtTop=f=>f.crouch&&f.down<=0?52:108;
 function hit(a,d,dmg,o){
  o=o||{};if(d.hp<=0)return;
+ if(d.evade>.04){pop(d.x,d.y-120,'MISS','#9fdcff');return}
+ if(a.counter>0){dmg*=1.6;a.counter=0;pop(a.x,a.y-170,'반격!','#ffd24a',1)}
  const front=Math.abs(a.x-d.x)<4||Math.sign(a.x-d.x)===d.face;
  const blocked=d.guard&&front&&!(o.low&&!d.crouch)&&!(o.air&&d.crouch);
  dmg*=(a===P?1+.25*(P.wl-1):a.boost)*d.def.def;if(blocked)dmg*=.25;dmg=Math.max(1,Math.round(dmg));
@@ -793,21 +806,28 @@ function hit(a,d,dmg,o){
  pop(d.x,d.y-110,blocked?'막기 '+dmg:dmg,blocked?'#9fdcff':a===P?'#ffb347':'#4fd8ff');
  if(o.down&&!blocked)pop(d.x,d.y-135,'다운!','#ffd24a',1);
  sparks.push({x:d.x-dir*16,y:d.y-(o.low?24:62),t:.25,c:blocked?'#9fdcff':a===P&&P.wl>=3?'#ffe14d':'#fff'});
- shake=blocked?.04:.1;sfx(blocked?'block':'hit',a===P,d.bot);
+ shake=blocked?.04:.1;if(!blocked)hitStop=dmg>=12?.11:.055;sfx(blocked?'block':'hit',a===P,d.bot);
 }
 function act(f,o,w){
  if(f.stun>0||f.hp<=0)return;const s=f.def[w];
  if(w==='A'){if(f.cdA>0||f.atk>0)return;
   let k='A';
   if(!f.bot){
-   if(f.y<GY-2)k='airA';
-   else if(f.crouch)k='lowA';
-   else if(f.circleT>0){k='tornado';f.circleT=0;f.combo=0}
-   else if((f.face>0?keys.R:keys.L)&&!(f.comboT>0)){k='straight';f.combo=2;f.comboT=.55}
-   else{if(f.comboT>0&&f.combo<4)f.combo++;else f.combo=1;f.comboT=.55;k=['jab','straight','hook','upperc'][f.combo-1];if(f.combo>1)pop(f.x,f.y-150,f.combo+' HIT'+(f.combo===4?'!':''),'#ffd24a')}
+   const fwd=f.face>0?keys.R:keys.L,back=f.face>0?keys.L:keys.R,dist=Math.abs(o.x-f.x),manual=keys.L||keys.R||keys.U||keys.D;
+   if(f.circleT>0){k='spin2';f.circleT=0}
+   else if(f.y<GY-2)k=(fwd||f.jumpFwd)?'dkick':'airA';
+   else if(manual&&f.crouch)k='lowA';
+   else if(manual&&fwd)k='skick';
+   else if(manual&&back)k='spin';
+   else if(!manual&&dist>135){f.run=.28;f.runDir=f.face;f.queueA=.5;sfx('dash');return}
+   else if(!manual&&dist>92){f.kc=(f.kcT>0?f.kc+1:0)%3;f.kcT=.8;k=['fkick','rkick','skick'][f.kc]}
+   else{if(f.comboT>0&&f.combo<5)f.combo++;else f.combo=1;f.comboT=.6;k=['jab','straight','hook','upperc','spin'][f.combo-1];if(f.combo>1)pop(f.x,f.y-150,f.combo+' HIT'+(f.combo>=4?'!':''),'#ffd24a')}
   }
-  const d=AD(f,k);f.cdA=d.cd;melee(f,k,d.dur);sfx('swing');if(k!=='A'&&k!=='jab')pop(f.x,f.y-160,d.n,'#ffd9a0');return}
- if(w==='K'){if(f.bot||f.cdK>0||f.atk>0)return;
+  const d=AD(f,k);f.cdA=d.cd;f.guard=false;melee(f,k,d.dur);sfx(k==='spin'||k==='spin2'?'dash':'swing');if(k!=='A'&&k!=='jab'&&k!=='straight')pop(f.x,f.y-160,d.n,'#ffd9a0');return}
+ if(w==='K'){const up=keys.U,dn=keys.D,back=f.face>0?keys.L:keys.R;
+  if(back&&!up&&!dn&&f.y>=GY){f.run=.22;f.runDir=-f.face}
+  evade(f,up?-1:dn?1:-(f.evDir||1));return}
+ if(w==='Kold'){if(f.bot||f.cdK>0||f.atk>0)return;
   const fwd=f.face>0?keys.R:keys.L,back=f.face>0?keys.L:keys.R;let k;
   if(f.circleT>0){k='spin2';f.circleT=0}else if(f.y<GY-2)k=(fwd||f.jumpFwd)?'dkick':'airK';else if(fwd)k='skick';else if(f.crouch)k='sweep';else if(back)k='spin';
   else{if(f.kcT>0&&f.kc<2)f.kc++;else f.kc=1;f.kcT=.6;k=f.kc===1?'fkick':'rkick'}
@@ -844,7 +864,7 @@ function act(f,o,w){
  pop(f.x,f.y-160,s.n+'!','#ffd24a',1);
 }
 function phys(f,o,dt){
- f.t+=dt;f.cdA-=dt;f.cdB-=dt;f.stun-=dt;f.flash-=dt;f.comboT-=dt;f.run-=dt;f.down-=dt;f.cdK-=dt;f.kcT-=dt;f.circleT-=dt;
+ f.t+=dt;f.cdA-=dt;f.cdB-=dt;f.stun-=dt;f.flash-=dt;f.comboT-=dt;f.run-=dt;f.down-=dt;f.cdK-=dt;f.kcT-=dt;f.circleT-=dt;f.evade-=dt;f.evCd-=dt;f.counter-=dt;f.queueA-=dt;
  const sp=f.def.speed;
  let vx=f.stun>0||f.hp<=0?0:f.mv*sp*(f.crouch?.35:f.guard?.6:1);if(f.atk>0&&f.y>=GY)vx*=.25;
  if(f.atk>0&&f.atkKey==='dkick'&&f.y<GY-2)vx=f.face*320;
@@ -869,6 +889,7 @@ function dirTrack(){
 function aiStep(dt){
  ai.t-=dt;E.guardT-=dt;E.guard=E.guardT>0&&E.y>=GY&&E.atk<=0&&E.stun<=0;if(E.stun>0){E.mv=0;return}
  if(P.atk>0&&Math.abs(P.x-E.x)<130&&E.guardT<=0&&E.atk<=0&&Math.random()<.06)E.guardT=.5;
+ if(P.atk>0&&Math.abs(P.x-E.x)<130&&E.atk<=0&&Math.random()<.025)evade(E,Math.random()<.5?1:-1);
  for(const sh of shots)if(sh.o===P&&sh.k!=='eye'&&sh.k!=='team'&&(sh.d||0)<=0&&Math.abs(sh.x-E.x)<140&&Math.sign(E.x-sh.x)===Math.sign(sh.vx)&&Math.random()<.035)jump(E);
  if(ai.t>0)return;ai.t=.22+Math.random()*.3;
  const d=P.x-E.x,ad=Math.abs(d),s=Math.sign(d)||1,r=Math.random(),B=E.def.B;E.mv=0;
@@ -901,6 +922,19 @@ function step(dt){
  P.crouch=!!keys.D&&onG&&P.down<=0&&P.hp>0;
  P.guard=!!back&&onG&&P.atk<=0&&P.stun<=0&&P.run<=0;
  const now=performance.now()/1000;
+ const manual=keys.L||keys.R||keys.U||keys.D;if(manual)P.lastMan=now;
+ const dist=Math.abs(E.x-P.x);
+ if(!manual&&now-P.lastMan>.35&&P.stun<=0&&P.atk<=0){
+  const toward=Math.sign(E.x-P.x)||1,ideal=P.def.key==='ninja'?110:92;
+  P.mv=dist>ideal+30?toward:dist<58?-toward:0;
+  if(E.atk>0&&!P.gSeen){P.gSeen=true;P.gOn=Math.random()<.55}if(E.atk<=0)P.gSeen=false;
+  if(E.atk>0&&P.gOn&&dist<150&&onG){P.guard=true;P.mv=0}
+ }
+ if(P.queueA>0&&dist<112&&P.atk<=0){P.queueA=0;P.cdA=0;const d=AD(P,'skick');P.cdA=d.cd;melee(P,'skick',d.dur);sfx('swing');pop(P.x,P.y-160,'돌진 옆차기','#ffd9a0')}
+ /* ring circling */
+ const calm=P.atk<=0&&E.atk<=0&&dist>80&&dist<300;
+ ring.v+=((calm?ring.dir*.28:0)-ring.v)*Math.min(1,dt*(Math.abs(ring.v)>.5?4:1.5));
+ ring.th+=ring.v*dt;if(ring.th>.62)ring.dir=-1;if(ring.th<-.62)ring.dir=1;ring.th=Math.max(-.85,Math.min(.85,ring.th));
  for(const k of ['L','R'])if(pressed.has(k)){if(tap.k===k&&now-tap.t<.28&&onG&&!P.crouch&&P.stun<=0){P.run=.22;P.runDir=k==='R'?1:-1;P.guard=false;sfx('dash');pop(P.x,P.y-150,P.runDir===P.face?'대시':'백스텝','#ffd9a0');tap.k=null}else{tap.k=k;tap.t=now}}
  dirTrack();
  if(pressed.has('U')&&!P.crouch)jump(P);
@@ -926,21 +960,22 @@ function step(dt){
   if(s.k==='team'){if(!s.hit&&Math.abs(s.x-tg.x)<44){hit(s.o,tg,s.dmg,{launch:true});s.hit=true}continue}
   if(Math.abs(s.x-tg.x)<28&&s.y>tg.y-hurtTop(tg)&&s.y<tg.y-4){hit(s.o,tg,s.dmg,{push:s.k==='orb'||s.k==='fist'});s.life=0}
  }
- shots=shots.filter(s=>{const ok=s.life>0&&(s.k==='laser'||s.k==='eye'||(s.x>-100&&s.x<W+100));if(!ok&&s.mesh)scene.remove(s.mesh);return ok});
+ shots=shots.filter(s=>{const ok=s.life>0&&(s.k==='laser'||s.k==='eye'||(s.x>-100&&s.x<W+100));if(!ok&&s.mesh&&s.mesh.parent)s.mesh.parent.remove(s.mesh);return ok});
  if(P.hp<=0||E.hp<=0||time<=0)end();
 }
 
 /* ---------- drawing ---------- */
 function txt(s,x,y,size,col,al){cx.font=`${size}px ${FD}`;cx.textAlign=al||'center';cx.lineWidth=5;cx.strokeStyle='#0a0c12';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y)}
 const _v=new T.Vector3();
-function scr(x,y){_v.set(X3(x),Y3(y),0).project(camera);return [(_v.x+1)/2*W,(1-_v.y)/2*H]}
+function scr(x,y){_v.set(LX(x),Y3(y),0);fightG.localToWorld(_v);_v.project(camera);return [(_v.x+1)/2*W,(1-_v.y)/2*H]}
 function scrV(v){_v.copy(v).project(camera);return [(_v.x+1)/2*W,(1-_v.y)/2*H]}
 let rigP=null,rigE=null;
-function setRigs(){if(rigP)scene.remove(rigP.root);if(rigE)scene.remove(rigE.root);rigP=buildRig(P.def);rigE=buildRig(E.def);scene.add(rigP.root);scene.add(rigE.root)}
-function clearShots(){for(const s of shots)if(s.mesh)scene.remove(s.mesh);shots=[]}
+function setRigs(){if(rigP)fightG.remove(rigP.root);if(rigE)fightG.remove(rigE.root);rigP=buildRig(P.def);rigE=buildRig(E.def);fightG.add(rigP.root);fightG.add(rigE.root)}
+function clearShots(){for(const s of shots)if(s.mesh&&s.mesh.parent)s.mesh.parent.remove(s.mesh);shots=[]}
 function syncF(f,r){
  const sc=f.def.key==='tank'?1.15:f.def.key==='blade'?.97:1;
- r.root.position.set(X3(f.x),Y3(f.y),0);r.root.scale.setScalar(sc);
+ const evz=f.evade>0?Math.sin((1-f.evade/.32)*Math.PI)*.9*(f.evDir||1):0;
+ r.root.position.set(LX(f.x),Y3(f.y),evz);r.root.scale.setScalar(sc);
  r.root.rotation.y=f.face>0?-.38:Math.PI+.38;
  {const tgt=poseOf(f),now=performance.now(),dt=Math.min(.05,(now-(f.pt||now))/1000);f.pt=now;
   const fast=f.atk>0||f.stun>0||f.down>0,k=1-Math.exp(-dt*(fast?34:16));
@@ -962,18 +997,18 @@ function shotMesh(s){
 }
 const _w=new T.Vector3();
 function syncShot(s){
- if(!s.mesh){s.mesh=shotMesh(s);scene.add(s.mesh)}
+ if(!s.mesh){s.mesh=shotMesh(s);fightG.add(s.mesh)}
  const m=s.mesh;m.visible=!(s.d>0);
- if(s.k==='team'){const dir=Math.sign(s.vx);m.position.set(X3(s.x),0,.9);m.rotation.y=dir>0?-.3:Math.PI+.3;m.scale.setScalar(.95);const b=Object.assign({},POSE.idle),sw=Math.sin(s.t*16);b.hF+=sw*.6;b.hB-=sw*.6;b.kF-=Math.max(0,-sw)*.7;b.kB-=Math.max(0,sw)*.7;const ps=lerpP(b,s.def.key==='ninja'?POSE.kick:POSE.punch,Math.max(0,Math.sin(s.t*7)));ps.l+=.2;applyPose(s.rig,ps,s.t);return}
+ if(s.k==='team'){const dir=Math.sign(s.vx);m.position.set(LX(s.x),0,.9);m.rotation.y=dir>0?-.3:Math.PI+.3;m.scale.setScalar(.95);const b=Object.assign({},POSE.idle),sw=Math.sin(s.t*16);b.hF+=sw*.6;b.hB-=sw*.6;b.kF-=Math.max(0,-sw)*.7;b.kB-=Math.max(0,sw)*.7;const ps=lerpP(b,s.def.key==='ninja'?POSE.kick:POSE.punch,Math.max(0,Math.sin(s.t*7)));ps.l+=.2;applyPose(s.rig,ps,s.t);return}
  if(s.k==='eye'||s.k==='laser'){
   const r=s.o===P?rigP:rigE,u=m.userData;
   if(s.k==='eye')r.head.getWorldPosition(_w);else{r.torso.getWorldPosition(_w);_w.y+=.65}
-  const x0=_w.x+s.dir*.3,y0=_w.y,z0=_w.z;
+  fightG.worldToLocal(_w);const x0=_w.x+s.dir*.3,y0=_w.y,z0=_w.z;
   u.ch.position.set(x0,y0,z0);u.ch.visible=!s.fired;const cs=s.k==='eye'?.4:.4+(.6-Math.max(0,s.charge))*2.5;u.ch.scale.set(cs,cs,1);
-  if(s.fired){const x1=s.dir>0?14:-14,len=Math.abs(x1-x0),th=(s.k==='eye'?.07:.16)*Math.min(1,s.life/.2);for(const [mm,k] of [[u.b,1],[u.c,.35]]){mm.visible=true;mm.scale.set(len,th*k,th*k);mm.position.set((x0+x1)/2,y0,z0)}}
+  if(s.fired){const x1=s.dir>0?16:-16,len=Math.abs(x1-x0),th=(s.k==='eye'?.07:.16)*Math.min(1,s.life/.2);for(const [mm,k] of [[u.b,1],[u.c,.35]]){mm.visible=true;mm.scale.set(len,th*k,th*k);mm.position.set((x0+x1)/2,y0,z0)}}
   return;
  }
- m.position.set(X3(s.x),Y3(s.y),.25);
+ m.position.set(LX(s.x),Y3(s.y),.25);
  if(m.userData.spin)m.userData.spin.rotation.z+=.5;
  if(m.userData.fl){const f=.8+Math.random()*.5;m.userData.fl.scale.set(f,f,1)}
 }
@@ -996,10 +1031,13 @@ function draw(dt){
  if(rigP&&rigP.def!==P.def){}
  syncF(P,rigP);syncF(E,rigE);
  for(const s of shots)syncShot(s);
- const mid=X3((P.x+E.x)/2)*.35;camX+=(mid-camX)*Math.min(1,dt*3);
+ ringMid=X3((P.x+E.x)/2);fightG.position.set(ringMid,0,0);fightG.rotation.y=ring.th;
+ const sep=Math.abs(X3(P.x)-X3(E.x));
+ camX+=(ringMid*.75-camX)*Math.min(1,dt*3);
+ const phi=ring.th*.5,D=Math.min(12.4,8.6+sep*.55)-(slowT>0?1.4:0);
  const sk=shake>0?.12:0;
- camera.position.set(camX+(Math.random()-.5)*sk,2.5+(Math.random()-.5)*sk,12.4);
- camera.lookAt(camX,1.45,0);
+ camera.position.set(camX+Math.sin(phi)*D+(Math.random()-.5)*sk,2.3+(Math.random()-.5)*sk+(slowT>0?-.3:0),Math.cos(phi)*D);
+ camera.lookAt(camX,1.4,0);
  renderer.render(scene,camera);
  cx.setTransform(hdpr,0,0,hdpr,0,0);cx.clearRect(0,0,W,H);
  for(const s of sparks){const [sx,sy]=scr(s.x,s.y),r=(.25-s.t)*120+6;cx.strokeStyle=s.c;cx.lineWidth=3;cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;cx.moveTo(sx+Math.cos(a)*r*.4,sy+Math.sin(a)*r*.4);cx.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}cx.stroke()}
@@ -1029,7 +1067,7 @@ $('fsExit').onclick=exitFS;
 $('back').onclick=()=>{st='sel';preview();show('sel');slots.forEach(s=>idleSlot(s,'전투가 시작되면 생물 문제가 나와요.'))};
 
 /* ---------- input ---------- */
-const KM={a:'L',arrowleft:'L',d:'R',arrowright:'R',w:'U',arrowup:'U',' ':'U',s:'D',arrowdown:'D',j:'A',u:'K',k:'B',l:'S',z:'A',v:'K',x:'B',c:'S'};
+const KM={a:'L',arrowleft:'L',d:'R',arrowright:'R',w:'U',arrowup:'U',' ':'U',s:'D',arrowdown:'D',j:'A',u:'K',k:'B',l:'S',z:'A',v:'K',x:'B',c:'S',shift:'K'};
 addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(key==='1'||key==='2'){answer(slots[0],key==='1'?0:1);return}
@@ -1059,7 +1097,7 @@ document.querySelectorAll('.pad button').forEach(b=>{
 
 /* ---------- boot ---------- */
 let last=0;
-function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;step(dt);draw(dt);requestAnimationFrame(loop)}
+function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;slowT-=dt;timeScale=slowT>0?.35:1;let sd=dt*timeScale;if(hitStop>0){hitStop-=dt;sd=0}step(sd);draw(dt);requestAnimationFrame(loop)}
 makeThumbs();preview();renderPicks();show('sel');
 slots.forEach(s=>idleSlot(s,'전투가 시작되면 생물 문제가 나와요.'));
 requestAnimationFrame(loop);
