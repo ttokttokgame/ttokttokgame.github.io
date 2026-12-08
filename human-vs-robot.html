@@ -48,6 +48,7 @@ h1 i{font-style:normal;color:var(--bot)}
 .fsres[hidden]{display:none}
 .pad{margin-top:10px}
 .pad[hidden]{display:none!important}
+.cmds{font-size:12.5px;color:#a9b3c9;margin:8px 2px 0;line-height:1.6}.cmds b{color:#e0c4ff;font-weight:700}.cmds[hidden],.arena.fs .cmds{display:none!important}
 .pad{align-items:center}
 .joy{position:relative;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,#2a3244 0 38%,#1a2030 39% 100%);border:2px solid #3a4560;touch-action:none;flex:none}
 .joy::before{content:"";position:absolute;inset:8px;border-radius:50%;background:conic-gradient(from -22.5deg,rgba(255,255,255,.06) 0 45deg,transparent 45deg 90deg,rgba(255,255,255,.06) 90deg 135deg,transparent 135deg 180deg,rgba(255,255,255,.06) 180deg 225deg,transparent 225deg 270deg,rgba(255,255,255,.06) 270deg 315deg,transparent 315deg)}
@@ -143,6 +144,7 @@ button.sub{font:700 15px "Noto Sans KR",sans-serif;background:transparent;color:
 <div><div class="joy" id="joy" aria-label="조이스틱"><i style="top:4px;left:50%;transform:translateX(-50%)">점프</i><i style="bottom:4px;left:50%;transform:translateX(-50%)">앉기</i><div class="knob" id="knob"></div></div></div>
 <div class="btns"><button class="a" data-k="A">주먹</button><button class="k" data-k="K">발차기</button><button class="b" data-k="B">기술</button><button class="s" data-k="S">필살</button></div>
 </div>
+<p class="cmds" id="cmds" hidden>⟳ 조이스틱 돌리기 + 발차기 = <b>회오리 뒤돌려차기</b> · ⟳ + 주먹 = <b>회오리 어퍼컷</b> · → + 발차기 = <b>옆차기</b> · ↗ 점프 + 발차기 = <b>이단 옆차기</b> · ← + 발차기 = <b>뒤돌려차기</b></p>
 </div>
 
 <div class="panel">
@@ -332,7 +334,7 @@ let st='sel',pk='monk',ek='cop',P,E,shots=[],pops=[],sparks=[],time=90,shake=0,f
 const keys={},pressed=new Set();
 function mk(def,x,face){return {def,bot:!!def.bot,x,y:GY,vy:0,face,mv:0,hp:100,cdA:0,cdB:0,sp:0,stun:0,atk:0,atkDur:1,atkKey:'',hit:true,flash:0,kb:0,dash:0,t:Math.random()*9,wl:1,sl:1,boost:1,crouch:false,guard:false,guardT:0,run:0,runDir:0,down:0,combo:0,comboT:0,cdK:0,kc:0,kcT:0,circleT:0}}
 const factEl=$('fact');
-function show(m){$('pSel').hidden=m!=='sel';$('pPlay').hidden=m!=='play';$('pRes').hidden=m!=='res';$('pad').hidden=m!=='play';$('fsres').hidden=!(m==='res'&&FS.on)}
+function show(m){$('pSel').hidden=m!=='sel';$('pPlay').hidden=m!=='play';$('pRes').hidden=m!=='res';$('pad').hidden=m!=='play';$('cmds').hidden=m!=='play';$('fsres').hidden=!(m==='res'&&FS.on)}
 function teach(n,f){const b=document.createElement('b');b.textContent=n;factEl.replaceChildren(b,document.createTextNode(f))}
 function pop(x,y,s,c,big){pops.push({x,y,s:String(s),c,t:1.1,big})}
 
@@ -712,11 +714,13 @@ function poseOf(f){
  if(f.hp<=0||f.down>0)return POSE.hurt;
  const air=f.y<GY-2;
  let b=Object.assign({},POSE[air?'jump':f.crouch?'crouch':'idle']);
- if(!air&&!f.crouch&&(f.mv||f.run>0)&&f.atk<=0&&f.stun<=0){const fast=f.run>0,s=Math.sin(f.t*(fast?17:11)),k=fast?.75:.45;b.hF+=s*k;b.hB-=s*k;b.kF-=Math.max(0,-s)*(fast?.9:.5);b.kB-=Math.max(0,s)*(fast?.9:.5);b.l+=fast?.3*f.runDir*f.face:.06*f.mv*f.face}
+ if(!air&&!f.crouch&&(f.mv||f.run>0)&&f.atk<=0&&f.stun<=0){const fast=f.run>0,s=Math.sin(f.t*(fast?17:11)),k=fast?.75:.45;b.hF+=s*k;b.hB-=s*k;b.kF-=Math.max(0,-s)*(fast?.9:.5);b.kB-=Math.max(0,s)*(fast?.9:.5);if(!f.bot){b.sF-=s*k*.5;b.sB+=s*k*.5;b.tw=-s*.18;b.sw=Math.cos(f.t*(fast?17:11))*.05}b.l+=fast?.3*f.runDir*f.face:.06*f.mv*f.face}
  else if(!air&&!f.crouch){const s=(Math.sin(f.t*4)+1)*.06;b.kF-=s;b.kB-=s;b.hF+=s*.5;b.hB+=s*.3;if(!f.bot){b.sw=Math.sin(f.t*2.6)*.13;b.tw=Math.sin(f.t*1.3)*.18;b.sF=.85;b.eF=2.35;b.sB=.65;b.eB=2.4}}
  if(f.stun>0)return lerpP(b,POSE.hurt,.9);
  if(f.dash>0)return POSE.slash;
- if(f.atk>0){const s=AD(f,f.atkKey);let pr=1-f.atk/f.atkDur,ps=POSE[s.pose];if(s.pose2){if(pr>.5){ps=POSE[s.pose2];pr=(pr-.5)*2}else pr*=2}const p=pr<.4?pr/.4:1-(pr-.4)/.6;return lerpP(b,ps,Math.min(1,p*1.2))}
+ if(f.atk>0){const s=AD(f,f.atkKey);let pr=1-f.atk/f.atkDur,ps=POSE[s.pose];if(s.pose2){if(pr>.5){ps=POSE[s.pose2];pr=(pr-.5)*2}else pr*=2} if(pr<.12){const a=pr/.12;const w=lerpP(b,ps,-.18*a);w.tw=(b.tw||0)-((ps.tw||0)-(b.tw||0))*.35*a;return w}
+  let p;if(pr<.38){const u=(pr-.12)/.26;p=1-Math.pow(1-u,3)}else if(pr<.58)p=1;else{const u=(pr-.58)/.42;p=1-u*u*(3-2*u)}
+  return lerpP(b,ps,p)}
  if(f.guard){b.sF=1.05;b.eF=2.05;b.sB=1.3;b.eB=1.95;b.l-=.08}
  return b;
 }
@@ -767,7 +771,7 @@ function start(){
  slots.forEach(s=>{s.wait=0;nextQ(s)});
  teach('작전','위 문제를 맞히면 무기와 필살기가 강해져요. 틀리면 로봇이 학습해요!');
 }
-function jump(f){if(f.y>=GY&&f.stun<=0&&f.hp>0){f.vy=-650;if(f===P)sfx('jump')}}
+function jump(f){if(f.y>=GY&&f.stun<=0&&f.hp>0){f.vy=-650;f.jumpFwd=(f.mv*f.face>0)||f.run>0&&f.runDir===f.face;if(f===P)sfx('jump')}}
 function melee(f,k,d){f.atk=d;f.atkDur=d;f.atkKey=k;f.hit=false;f.hit2=false}
 function inRange(f,o,r,vr){const dx=o.x-f.x;return dx*f.face>-12&&Math.abs(dx)<r&&Math.abs(o.y-f.y)<(vr||85)}
 const hurtTop=f=>f.crouch&&f.down<=0?52:108;
@@ -805,7 +809,7 @@ function act(f,o,w){
   const d=AD(f,k);f.cdA=d.cd;melee(f,k,d.dur);sfx('swing');if(k!=='A'&&k!=='jab')pop(f.x,f.y-160,d.n,'#ffd9a0');return}
  if(w==='K'){if(f.bot||f.cdK>0||f.atk>0)return;
   const fwd=f.face>0?keys.R:keys.L,back=f.face>0?keys.L:keys.R;let k;
-  if(f.circleT>0){k='spin2';f.circleT=0}else if(f.y<GY-2)k=fwd?'dkick':'airK';else if(f.crouch)k='sweep';else if(back)k='spin';else if(fwd)k='skick';
+  if(f.circleT>0){k='spin2';f.circleT=0}else if(f.y<GY-2)k=(fwd||f.jumpFwd)?'dkick':'airK';else if(fwd)k='skick';else if(f.crouch)k='sweep';else if(back)k='spin';
   else{if(f.kcT>0&&f.kc<2)f.kc++;else f.kc=1;f.kcT=.6;k=f.kc===1?'fkick':'rkick'}
   const d=AD(f,k);f.cdK=d.cd;f.guard=false;melee(f,k,d.dur);sfx(k==='spin'||k==='sweep'?'dash':'swing');pop(f.x,f.y-160,d.n,'#e0c4ff');return}
  if(w==='B'){
@@ -858,9 +862,9 @@ function dirTrack(){
  if(st!=='play')return;const now=performance.now()/1000;
  const sec=keys.R&&keys.U?1:keys.L&&keys.U?3:keys.L&&keys.D?5:keys.R&&keys.D?7:keys.R?0:keys.U?2:keys.L?4:keys.D?6:-1;
  if(sec>=0&&sec!==dirH.last){dirH.list.push({s:sec,t:now});dirH.last=sec}else if(sec<0)dirH.last=-1;
- dirH.list=dirH.list.filter(e=>now-e.t<1);
+ dirH.list=dirH.list.filter(e=>now-e.t<1.5);
  let sum=0;for(let i=1;i<dirH.list.length;i++){let d=(dirH.list[i].s-dirH.list[i-1].s+8)%8;if(d>4)d-=8;if(Math.abs(d)<=3)sum+=d;else sum=0}
- if(Math.abs(sum)>=6){P.circleT=.7;dirH.list=[];pop(P.x,P.y-150,'회전!','#7fe0ff');sfx('dash')}
+ if(Math.abs(sum)>=5){P.circleT=1;dirH.list=[];pop(P.x,P.y-150,'회전!','#7fe0ff');sfx('dash')}
 }
 function aiStep(dt){
  ai.t-=dt;E.guardT-=dt;E.guard=E.guardT>0&&E.y>=GY&&E.atk<=0&&E.stun<=0;if(E.stun>0){E.mv=0;return}
@@ -938,7 +942,9 @@ function syncF(f,r){
  const sc=f.def.key==='tank'?1.15:f.def.key==='blade'?.97:1;
  r.root.position.set(X3(f.x),Y3(f.y),0);r.root.scale.setScalar(sc);
  r.root.rotation.y=f.face>0?-.38:Math.PI+.38;
- applyPose(r,poseOf(f),f.t);
+ {const tgt=poseOf(f),now=performance.now(),dt=Math.min(.05,(now-(f.pt||now))/1000);f.pt=now;
+  const fast=f.atk>0||f.stun>0||f.down>0,k=1-Math.exp(-dt*(fast?34:16));
+  f.cur=f.cur?lerpP(f.cur,tgt,k):Object.assign({},tgt);applyPose(r,f.cur,f.t);}
  const ko=(f.hp<=0&&st==='res')||f.down>.15;r.inner.rotation.z=ko?1.45:0;r.inner.rotation.y=(!ko&&f.atk>0&&(f.atkKey==='spin'||f.atkKey==='spin2'))?(1-f.atk/f.atkDur)*Math.PI*2:0;r.inner.position.set(ko?-.4:0,ko?.25:0,0);
  r.root.visible=!(f.flash>0&&((f.flash*30)|0)%2);
  const lv=f===P?P.wl:1;for(const g of r.glows){g.visible=lv>1;if(lv>1){g.material.color.set(LVC[lv-1]);const s=.7+Math.sin(f.t*12)*.12;g.scale.set(s,s,1)}}
