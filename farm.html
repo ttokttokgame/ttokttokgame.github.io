@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>햇살 과학 농장</title>
+<meta name="description" content="작물이 저절로 자라는 방치형 농장 게임. 씨앗을 심고 물과 비료를 주고 수확해 농장을 키워요. 낮에는 광합성으로 쑥쑥, 밤에는 천천히. 꿀벌과 꽃가루받이, 물과 빛이 식물에 하는 일을 놀면서 배워요.">
+<meta property="og:title" content="햇살 과학 농장">
+<meta property="og:description" content="광합성을 배우는 방치형 과학 농장">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 느긋하고 다정한 자연 관찰 시간
+   IDEA: 창가 텃밭 — 켜 두면 알아서 자라고, 돌아오면 수확
+   COLOUR and TYPE: 하늘색·풀색·흙색, 수확 노랑 #ffc93c / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(4:5) + 아래 버튼 4개 → 설명글, 전체 화면 지원 */
+:root{--bg:#f3fbef;--panel:#ffffff;--line:#d5e8cc;--ink:#24321f;--mut:#5f7356;--acc:#3f9b3a;--gold:#ffc93c;--ok:#2f9e5b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(74vh,720px)*4/5));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#cdeefd;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:#fff;border-top:3px solid var(--line)}
+.bar button{min-height:50px;border:0;border-radius:14px;font:400 17px/1.1 Jua,sans-serif;cursor:pointer;color:#fff;padding:4px 2px;white-space:nowrap}
+.bar button small{display:block;font:700 11px "Noto Sans KR",sans-serif;opacity:.9;margin-top:2px}
+#bWater{background:#3d9be9;box-shadow:0 4px 0 #24679f}
+#bFert{background:#9b6b3d;box-shadow:0 4px 0 #6b4521}
+#bFert.on{background:var(--no);box-shadow:0 4px 0 #a32533}
+#bShop{background:#ff9f2e;box-shadow:0 4px 0 #b86a0e}
+#bDiary{background:var(--acc);box-shadow:0 4px 0 #276b23}
+.bar button:disabled{opacity:.45;cursor:default}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(36,50,31,.35);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(36,50,31,.25)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f1f9ec;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #276b23}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #276b23}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.list{display:grid;gap:7px;margin-top:8px}
+.item{display:flex;align-items:center;gap:10px;background:#f6fbf2;border:2px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.item:disabled{opacity:.45;cursor:default}
+.item .ic{font-size:28px;width:36px;text-align:center;flex:none}
+.item strong{display:block;font:400 18px Jua,sans-serif}
+.item span{display:block;font-size:13px;color:var(--mut);line-height:1.35}
+.item .pr{margin-left:auto;flex:none;font:400 17px Jua,sans-serif;color:#b8860b;white-space:nowrap}
+.item.own{border-color:var(--ok);background:#e9f7ee}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#eaf6e3;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#cdeefd}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .bar{width:100%;max-width:600px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#34452e}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#34452e}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>햇살 <b>과학</b> 농장</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="bar">
+  <button id="bWater">💧 물주기<small id="wSub">밭 전체</small></button>
+  <button id="bFert">🧪 비료<small id="fSub">0개</small></button>
+  <button id="bShop">🏪 상점<small>씨앗·도구</small></button>
+  <button id="bDiary">📒 일기<small>오늘 정리</small></button>
+ </div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">빈 밭을 누르면 씨앗을 심고, 다 자란 작물을 누르면 수확해요. 작물은 켜 두기만 해도 저절로 자라고, 창을 닫아도 최대 3시간까지 계속 자라요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>햇살 과학 농장, 이렇게 놀고 이렇게 배워요</h2>
+<p>작은 텃밭에 씨앗을 심으면 작물이 저절로 자라요. 하늘에서는 해와 달이 번갈아 뜨고, 낮에는 잎이 햇빛을 받아 쑥쑥 자라고 밤에는 천천히 자라요. 물이 마르면 성장이 거의 멈추고, 비료를 주면 더 빨리 자라요. 다 자란 작물을 수확해 동전을 모으고, 더 비싼 씨앗과 편리한 도구를 사서 농장을 키워 보세요. 화면을 켜 두기만 해도, 창을 닫았다 다시 와도 작물은 계속 자라요(최대 3시간).</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 농장에 들어올 때 식물 문제가 하나 나와요. 맞히면 비료 3개, 틀려도 1개를 받아요. 농사짓는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>심기:</strong> 빈 밭을 누르고 씨앗을 고르면 동전을 내고 심어요.</li>
+<li><strong>물 주기:</strong> 💧 버튼을 누르면 밭 전체에 물을 줘요. 밭 하나만 누르면 그 밭에만 줘요. 물 막대가 비면 거의 자라지 않아요.</li>
+<li><strong>비료:</strong> 🧪 버튼을 누른 뒤 밭을 누르면 그 작물이 수확할 때까지 1.6배 빨리 자라요.</li>
+<li><strong>수확:</strong> 반짝이는 다 자란 작물을 누르면 동전을 받아요.</li>
+<li><strong>상점:</strong> 새 씨앗, 밭 늘리기, 자동 스프링클러, 식물 조명, 꿀벌 통, 자동 씨뿌리개를 살 수 있어요. 도구가 늘수록 손을 덜 대도 농장이 돌아가요.</li>
+<li><strong>일기:</strong> 📒 버튼을 누르면 오늘 수확한 작물과 그 작물의 과학 이야기, 시작 문제 풀이, 순위표가 나와요. 순위는 지금까지 번 동전 합계로 매겨요.</li>
+</ul>
+
+<h3>작물 8가지</h3>
+<div class="tw"><table>
+<thead><tr><th>작물</th><th>먹는 부분</th><th>알아 두면 좋은 이야기</th></tr></thead>
+<tbody>
+<tr><td>상추</td><td>잎</td><td>잎을 먹는 채소예요. 잎은 햇빛을 받아 양분을 만드는 식물의 부엌이에요.</td></tr>
+<tr><td>무</td><td>뿌리</td><td>굵어진 뿌리에 양분을 저장해요. 뿌리는 물과 양분을 빨아들이는 일도 해요.</td></tr>
+<tr><td>당근</td><td>뿌리</td><td>주황색은 카로틴이라는 색소 때문이에요. 몸속에서 비타민 A로 바뀌어요.</td></tr>
+<tr><td>토마토</td><td>열매</td><td>꽃이 꽃가루받이를 해야 열매가 열려요. 처음엔 초록이다가 익으면 빨개져요.</td></tr>
+<tr><td>딸기</td><td>열매</td><td>겉의 작은 점 하나하나가 씨가 든 진짜 열매예요. 빨간 부분은 꽃받기가 부푼 것이에요.</td></tr>
+<tr><td>옥수수</td><td>씨앗</td><td>바람이 꽃가루를 옮겨 주는 풍매화예요. 수염 한 가닥마다 알갱이 하나와 이어져 있어요.</td></tr>
+<tr><td>해바라기</td><td>씨앗</td><td>어린 해바라기는 해를 따라 고개를 돌려요. 큰 꽃 한 송이는 작은 꽃 수백 개가 모인 것이에요.</td></tr>
+<tr><td>수박</td><td>열매</td><td>열매의 90% 넘게가 물이에요. 덩굴이 땅 위를 기어가며 자라요.</td></tr>
+</tbody></table></div>
+
+<h3>식물은 어떻게 자랄까? 광합성</h3>
+<p>식물은 먹이를 먹지 않고 스스로 양분을 만들어요. 잎 속 초록색 엽록체가 <strong>햇빛</strong>의 에너지를 이용해, 뿌리로 빨아올린 <strong>물</strong>과 잎으로 들이마신 <strong>이산화 탄소</strong>로 포도당 같은 양분을 만들고 산소를 내보내요. 이것을 <strong>광합성</strong>이라고 해요. 그래서 이 게임에서도 낮에는 빨리 자라고, 물이 마르면 거의 자라지 않아요. 밤에는 광합성을 못 하지만 낮에 만든 양분을 쓰며 숨을 쉬어요(호흡). 식물 조명을 사면 밤에도 빛을 받아 낮처럼 자라는데, 실제로 식물 공장에서도 LED 조명으로 채소를 길러요.</p>
+
+<h3>꿀벌이 왜 필요할까? 꽃가루받이</h3>
+<p>토마토, 딸기, 수박처럼 열매를 먹는 작물은 꽃의 꽃가루가 암술에 옮겨 붙어야 열매가 맺혀요. 이것을 <strong>꽃가루받이(수분)</strong>라고 해요. 꿀벌은 꿀을 모으며 꽃 사이를 날아다니다가 몸에 묻은 꽃가루를 옮겨 줘요. 게임에서 꿀벌 통을 사면 열매 작물의 수확이 1.5배가 되는 것도 그 때문이에요. 옥수수처럼 바람이 꽃가루를 옮기는 식물도 있어요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>처음에는 빨리 자라는 상추와 무로 동전을 모으세요.</li>
+<li>자동 스프링클러를 사면 물 걱정이 사라져서, 창을 닫아 둬도 잘 자라요.</li>
+<li>비싼 작물에 비료를 주면 아끼는 시간이 더 커요.</li>
+<li>자동 씨뿌리개가 있으면 수확한 자리에 같은 씨앗을 알아서 다시 심어요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 식물의 한살이, 식물의 구조와 기능(뿌리·줄기·잎·꽃·열매), 씨가 퍼지는 방법</li>
+<li><strong>중학교 과학:</strong> 광합성과 호흡, 광합성에 영향을 주는 요인(빛·물·이산화 탄소·온도)</li>
+<li><strong>고등 통합과학·생명과학:</strong> 생태계와 에너지 흐름, 꽃가루 매개 곤충과 생물 다양성</li>
+</ul>
+</article>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='ttok-farm-v1';
+
+/* ---------- 작물 (t: 자라는 초, 해 낮 기준) ---------- */
+const CROPS=[
+ {k:'lettuce',n:'상추',ic:'🥬',t:20, cost:5,  sell:12, unlock:0,   shape:'leaf', col:'#7ccf4f',f:'잎을 먹는 채소예요. 잎은 햇빛으로 양분을 만드는 식물의 부엌이에요.'},
+ {k:'radish', n:'무',  ic:'🤍',t:35, cost:10, sell:26, unlock:40,  shape:'root', col:'#f4f1ea',f:'굵어진 뿌리에 양분을 저장해요. 뿌리는 물과 양분을 빨아들이는 일도 해요.'},
+ {k:'carrot', n:'당근',ic:'🥕',t:50, cost:18, sell:48, unlock:120, shape:'root', col:'#ff8a2b',f:'주황색은 카로틴 색소 때문이에요. 몸속에서 비타민 A로 바뀌어요.'},
+ {k:'tomato', n:'토마토',ic:'🍅',t:80,cost:30,sell:85, unlock:300, shape:'round',col:'#ef4a3c',fruit:1,f:'꽃이 꽃가루받이를 해야 열매가 열려요. 익으면 초록에서 빨강으로 바뀌어요.'},
+ {k:'berry',  n:'딸기',ic:'🍓',t:100,cost:45,sell:130,unlock:700, shape:'berry',col:'#e8304f',fruit:1,f:'겉의 작은 점 하나하나가 씨가 든 진짜 열매예요.'},
+ {k:'corn',   n:'옥수수',ic:'🌽',t:120,cost:60,sell:175,unlock:1400,shape:'corn',col:'#ffd23f',f:'바람이 꽃가루를 옮겨 주는 풍매화예요. 수염 한 가닥이 알갱이 하나와 이어져 있어요.'},
+ {k:'sun',    n:'해바라기',ic:'🌻',t:150,cost:80,sell:240,unlock:2600,shape:'flower',col:'#ffc21a',f:'큰 꽃 한 송이는 작은 꽃 수백 개가 모인 거예요. 어릴 때는 해를 따라 고개를 돌려요.'},
+ {k:'melon',  n:'수박',ic:'🍉',t:240,cost:130,sell:420,unlock:5000,shape:'melon',col:'#3c9a3a',fruit:1,f:'열매의 90% 넘게가 물이에요. 덩굴이 땅 위를 기어가며 자라요.'},
+];
+const CK=Object.fromEntries(CROPS.map(c=>[c.k,c]));
+const TOOLS=[
+ {k:'plot',n:'밭 늘리기',ic:'🟫',d:'밭이 한 칸 늘어나요 (최대 12칸).',price:s=>[0,0,0,0,0,0,0,0,0,150,400,900][s.plots]||0,max:s=>s.plots>=12},
+ {k:'sprinkler',n:'자동 스프링클러',ic:'⛲',d:'물이 줄면 알아서 물을 줘요. 창을 닫아도 마르지 않아요.',price:()=>350},
+ {k:'light',n:'식물 조명',ic:'💡',d:'밤에도 LED 빛으로 광합성! 밤에도 낮처럼 자라요.',price:()=>800},
+ {k:'bee',n:'꿀벌 통',ic:'🐝',d:'꿀벌이 꽃가루받이를 도와 열매 작물(토마토·딸기·수박) 수확이 1.5배.',price:()=>1200},
+ {k:'auto',n:'자동 씨뿌리개',ic:'🤖',d:'수확한 자리에 같은 씨앗을 알아서 다시 심어요(씨앗값은 내요).',price:()=>2000},
+];
+
+/* ---------- 시작 문제 ---------- */
+const QZ=[
+ ['식물이 햇빛을 이용해 스스로 양분을 만드는 것을 무엇이라고 할까?',['광합성','호흡','증산 작용','발아'],'잎의 엽록체에서 빛 에너지로 물과 이산화 탄소를 양분으로 바꿔요.'],
+ ['광합성에 꼭 필요한 것이 아닌 것은?',['흙 속의 소금','햇빛','물','이산화 탄소'],'광합성에는 빛, 물, 이산화 탄소가 필요해요.'],
+ ['광합성을 할 때 식물이 내보내는 기체는?',['산소','이산화 탄소','질소','수소'],'광합성으로 양분을 만들고 산소를 내보내요.'],
+ ['잎에서 광합성이 일어나는 초록색 알갱이는?',['엽록체','세포벽','핵','뿌리털'],'엽록체 속 엽록소가 초록색이고 빛을 흡수해요.'],
+ ['뿌리가 하는 일이 아닌 것은?',['광합성으로 양분 만들기','물 흡수','식물 지탱','양분 저장'],'광합성은 주로 잎에서 일어나요.'],
+ ['뿌리에서 흡수한 물이 이동하는 통로는?',['물관','체관','기공','꽃잎'],'물관은 물이, 체관은 잎에서 만든 양분이 이동하는 통로예요.'],
+ ['잎에서 만든 양분이 이동하는 통로는?',['체관','물관','뿌리털','암술'],'체관을 따라 양분이 줄기와 뿌리, 열매로 옮겨 가요.'],
+ ['잎 뒷면의 작은 구멍으로 기체가 드나드는 곳은?',['기공','물관','씨방','꽃받침'],'기공으로 이산화 탄소가 들어오고 산소와 수증기가 나가요.'],
+ ['잎에서 물이 수증기가 되어 빠져나가는 현상은?',['증산 작용','광합성','호흡','수분'],'증산 작용 덕분에 뿌리의 물이 위로 끌려 올라와요.'],
+ ['꽃가루가 암술머리에 옮겨 붙는 것을 무엇이라고 할까?',['꽃가루받이(수분)','발아','증산','광합성'],'꽃가루받이가 되어야 씨와 열매가 생겨요.'],
+ ['꿀벌이 식물에게 주는 도움은?',['꽃가루를 옮겨 준다','잎을 갉아 먹는다','물을 준다','뿌리를 내린다'],'꿀벌은 꽃 사이를 날며 꽃가루를 옮겨 꽃가루받이를 도와요.'],
+ ['옥수수처럼 바람이 꽃가루를 옮기는 꽃은?',['풍매화','충매화','수매화','조매화'],'바람(風)이 옮기면 풍매화, 곤충이 옮기면 충매화예요.'],
+ ['씨가 싹 트는 것을 무엇이라고 할까?',['발아','수분','증산','광합성'],'씨가 물과 알맞은 온도를 만나면 싹이 터요.'],
+ ['씨가 싹 트는 데 꼭 필요한 것은?',['물과 알맞은 온도','햇빛과 비료','바람','꿀벌'],'대부분의 씨는 빛이 없어도 물과 알맞은 온도만 있으면 싹이 터요.'],
+ ['당근에서 우리가 먹는 부분은?',['뿌리','줄기','잎','열매'],'당근은 양분을 저장해 굵어진 뿌리를 먹어요.'],
+ ['감자에서 우리가 먹는 부분은?',['줄기','뿌리','열매','잎'],'감자는 땅속줄기에 양분이 모인 덩이줄기예요. 고구마는 뿌리예요.'],
+ ['상추에서 우리가 먹는 부분은?',['잎','뿌리','열매','씨'],'상추는 잎채소예요.'],
+ ['딸기 겉에 있는 작은 점들은?',['씨가 든 열매','곰팡이','꽃가루','털'],'딸기 겉의 작은 점 하나하나가 씨가 든 진짜 열매예요.'],
+ ['식물도 밤낮없이 하는 것으로, 양분을 써서 에너지를 얻는 일은?',['호흡','광합성','발아','수분'],'식물도 늘 호흡을 해요. 낮에는 광합성이 더 많아 산소를 내보내요.'],
+ ['식물의 한살이 순서로 알맞은 것은?',['씨 → 싹 → 잎·줄기 → 꽃 → 열매','씨 → 꽃 → 싹 → 열매','싹 → 씨 → 꽃 → 잎','꽃 → 씨 → 잎 → 싹'],'씨가 싹 트고 자라서 꽃이 피고 열매를 맺어 다시 씨를 남겨요.'],
+ ['꽃에서 꽃가루를 만드는 곳은?',['수술','암술','꽃받침','씨방'],'수술의 꽃밥에서 꽃가루가 만들어져요.'],
+ ['꽃가루받이 뒤에 열매로 자라는 곳은?',['씨방','꽃잎','수술','꽃받침'],'암술 아래 씨방이 자라 열매가 되고, 그 속 밑씨가 씨가 돼요.'],
+ ['식물 잎이 초록색으로 보이는 까닭은?',['엽록소가 초록 빛을 반사해서','물이 초록색이라서','흙 색이 비쳐서','햇빛이 초록이라서'],'엽록소는 빨강·파랑 빛을 흡수하고 초록 빛은 반사해요.'],
+ ['식물 공장에서 햇빛 대신 쓰는 것은?',['LED 조명','난로','선풍기','거울'],'LED 조명의 빛으로도 광합성을 할 수 있어요.'],
+ ['햇빛을 많이 받을수록 광합성은 대체로 어떻게 될까?',['많아진다','줄어든다','멈춘다','상관없다'],'빛이 강할수록 광합성이 늘다가, 어느 정도 이상이면 더 늘지 않아요.'],
+ ['해바라기의 큰 꽃 한 송이는 사실 무엇일까?',['작은 꽃 수백 개가 모인 것','잎이 모인 것','열매 한 개','뿌리의 일부'],'가운데 작은 꽃들과 가장자리 꽃잎 같은 꽃들이 모여 한 송이처럼 보여요.'],
+ ['수박 열매에서 가장 많은 성분은?',['물','설탕','기름','단백질'],'수박은 90% 넘게가 물이에요.'],
+ ['식물에게 비료를 주는 까닭은?',['자라는 데 필요한 양분을 보태려고','물을 없애려고','벌레를 부르려고','꽃을 지게 하려고'],'질소·인·칼륨 같은 양분을 보태 주면 더 잘 자라요.'],
+ ['물이 부족하면 식물은 어떻게 될까?',['시들고 잘 자라지 못한다','더 빨리 자란다','색이 진해진다','아무 변화 없다'],'물은 광합성의 재료이고 식물의 몸을 꼿꼿하게 받쳐 줘요.'],
+ ['어린 해바라기가 해를 따라 고개를 돌리는 것처럼, 빛 쪽으로 자라는 성질은?',['굴광성','굴지성','증산','발아'],'식물이 빛 쪽으로 휘어 자라는 성질을 굴광성이라고 해요.'],
+];
+
+/* ---------- 저장 ---------- */
+function fresh(){return{coins:30,earned:0,plots:6,cells:Array.from({length:12},()=>null),unl:['lettuce'],tools:{},fert:0,last:Date.now(),harv:{}}}
+let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!S.cells)S=fresh();
+function save(){S.last=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+setInterval(save,5000);addEventListener('pagehide',save);
+
+/* ---------- 낮과 밤 (실제 시계 기준, 한 바퀴 90초 중 70초 낮) ---------- */
+const DAY=90,LIGHT=70;
+const phaseAt=ms=>((ms/1000)%DAY+DAY)%DAY;
+const isDay=ms=>phaseAt(ms)<LIGHT;
+
+/* ---------- 자라기 ---------- */
+function rateOf(c,ms){const day=isDay(ms)||S.tools.light;return(day?1:.25)*(c.w>0?1:.08)*(c.f?1.6:1)}
+function stepCell(c,dt,ms){
+ if(!c||c.g>=1)return;
+ c.g=Math.min(1,c.g+dt/CK[c.k].t*rateOf(c,ms));
+ c.w=Math.max(0,c.w-dt*1.4);
+ if(S.tools.sprinkler&&c.w<35)c.w=100;
+}
+/* 자리를 비운 동안 (최대 3시간) */
+let away=0;
+(function catchUp(){
+ const nowMs=Date.now();let dt=Math.min(3*3600,Math.max(0,(nowMs-S.last)/1000));away=dt;
+ let t=nowMs-dt*1000;
+ while(dt>0){const s=Math.min(2,dt);for(const c of S.cells)stepCell(c,s,t);t+=s*1000;dt-=s}
+})();
+
+/* ---------- 화면 ---------- */
+const W=400,H=500,SKY=150;
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const barH=72,w=Math.min(innerWidth,(innerHeight-barH)*4/5,600);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+function cols(){return S.plots<=6?3:S.plots<=9?3:4}
+function plotRect(i){const C=cols(),R=Math.ceil(S.plots/C),pw=(W-24)/C,ph=Math.min(112,(H-SKY-34)/R),top=SKY+18+((H-SKY-34)-ph*R)/2;return{x:12+(i%C)*pw+3,y:top+Math.floor(i/C)*ph+3,w:pw-6,h:ph-6}}
+
+/* ---------- 소리 ---------- */
+let snd=(()=>{try{return localStorage.getItem('ttok-farm-snd')!=='0'}catch(e){return true}})(),AC=null;
+function tone(f,d,type='sine',v=.12,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function sfx(k){
+ if(k==='plant')tone(300,.12,'triangle',.1,1.4);
+ else if(k==='water'){for(let i=0;i<5;i++)setTimeout(()=>tone(900+Math.random()*500,.05,'sine',.05,.5),i*40)}
+ else if(k==='harvest'){tone(660,.1,'triangle',.12,1.5);setTimeout(()=>tone(990,.12,'triangle',.1),70)}
+ else if(k==='coin')tone(1300,.08,'square',.05,1.2);
+ else if(k==='buy')[0,4,7].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.15,'triangle',.1),i*70));
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+ else if(k==='fert')tone(220,.2,'sawtooth',.06,2);
+}
+$('bSnd').onclick=()=>{snd=!snd;try{localStorage.setItem('ttok-farm-snd',snd?'1':'0')}catch(e){}$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 상태 ---------- */
+let state='intro',fertMode=false,waterCd=0,parts=[],texts=[],drops=[],quizRes=null,today={harv:{},coins:0},tip='',tipT=0,bees=[];
+const fmt=n=>Math.floor(n).toLocaleString();
+function sync(){
+ $('fSub').textContent=S.fert+'개';$('bFert').classList.toggle('on',fertMode);$('bFert').disabled=S.fert<=0&&!fertMode;
+ $('wSub').textContent=S.tools.sprinkler?'자동 ⛲':waterCd>0?Math.ceil(waterCd)+'초':'밭 전체';$('bWater').disabled=waterCd>0||!!S.tools.sprinkler;
+}
+function say(t,s=2.6){tip=t;tipT=s}
+function float(x,y,t,col='#24321f'){texts.push({x,y,t,col,life:1.2})}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*7,v=40+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:1,c:col,s:2+Math.random()*3})}}
+
+/* ---------- 조작 ---------- */
+function plotAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;for(let i=0;i<S.plots;i++){const p=plotRect(i);if(x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h)return i}return -1}
+cv.addEventListener('pointerdown',e=>{
+ if(state!=='play')return;e.preventDefault();
+ const i=plotAt(e);if(i<0)return;const c=S.cells[i],p=plotRect(i),cx=p.x+p.w/2,cy=p.y+p.h/2;
+ if(fertMode){
+  if(c&&c.g<1&&!c.f){c.f=1;S.fert--;fertMode=false;burst(cx,cy,'#9b6b3d',14);float(cx,cy,'비료! 1.6배 빨리','#6b4521');sfx('fert');say('비료에는 질소·인·칼륨 같은 양분이 들어 있어요.')}
+  else{fertMode=false;say(c?(c.f?'이미 비료를 줬어요.':'다 자란 작물에는 비료가 필요 없어요.'):'먼저 씨앗을 심어 주세요.')}
+  sync();return;
+ }
+ if(!c){seedMenu(i);return}
+ if(c.g>=1){harvest(i);return}
+ if(c.w<70){c.w=100;splash(p);sfx('water');float(cx,cy,'물 듬뿍!','#24679f');return}
+ const cr=CK[c.k];say(`${cr.n}: ${Math.floor(c.g*100)}% 자랐어요 · ${stageName(c.g)} · ${isDay(Date.now())||S.tools.light?'광합성 중 ☀️':'밤이라 천천히 🌙'}`);
+});
+function splash(p){for(let k=0;k<14;k++)drops.push({x:p.x+Math.random()*p.w,y:p.y-10-Math.random()*20,vy:120+Math.random()*80,life:.6})}
+function harvest(i){
+ const c=S.cells[i],cr=CK[c.k],p=plotRect(i),cx=p.x+p.w/2,cy=p.y+p.h/2;
+ let v=cr.sell;if(cr.fruit&&S.tools.bee)v=Math.round(v*1.5);
+ S.coins+=v;S.earned+=v;today.coins+=v;today.harv[c.k]=(today.harv[c.k]||0)+1;S.harv[c.k]=(S.harv[c.k]||0)+1;
+ burst(cx,cy,cr.col,18);float(cx,cy-10,`+${v} 🪙${cr.fruit&&S.tools.bee?' 🐝':''}`,'#b8860b');sfx('harvest');setTimeout(()=>sfx('coin'),120);
+ if((S.harv[c.k]||0)===1)say(`첫 ${cr.n} 수확! ${cr.f}`,4.5);
+ S.cells[i]=null;
+ if(S.tools.auto&&S.coins>=cr.cost){S.coins-=cr.cost;S.cells[i]={k:cr.k,g:0,w:100,f:0}}
+ checkUnlock();save();
+}
+function checkUnlock(){for(const c of CROPS)if(!S.unl.includes(c.k)&&S.earned>=c.unlock){S.unl.push(c.k);say(`새 씨앗이 생겼어요: ${c.ic} ${c.n}!`,3.5);sfx('buy')}}
+$('bWater').onclick=()=>{
+ if(state!=='play'||waterCd>0||S.tools.sprinkler)return;
+ let any=0;for(let i=0;i<S.plots;i++){const c=S.cells[i];if(c&&c.g<1){c.w=100;splash(plotRect(i));any=1}}
+ if(any){sfx('water');waterCd=8;say('뿌리가 물을 빨아들여 물관을 타고 잎까지 올라가요.')}else say('물 줄 작물이 없어요.');sync();
+};
+$('bFert').onclick=()=>{if(state!=='play')return;if(S.fert<=0&&!fertMode){say('비료는 시작 문제를 맞히면 받아요.');return}fertMode=!fertMode;if(fertMode)say('비료를 줄 밭을 누르세요.');sync()};
+$('bShop').onclick=()=>{if(state==='play'||state==='menu')shop()};
+$('bDiary').onclick=()=>{if(state==='play'||state==='menu')diary()};
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function mix(a,b,t){const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));return`rgb(${pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(',')})`}
+const stageName=g=>g<.15?'씨앗':g<.4?'싹':g<.7?'잎과 줄기':g<1?'꽃과 열매':'수확할 때';
+function leaf(x,y,l,w,a,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(l*.5,-w,l,0);ctx.quadraticCurveTo(l*.5,w,0,0);ctx.fill();ctx.restore()}
+function plant(c,x,base,s,tm){
+ const cr=CK[c.k],g=c.g,sw=Math.sin(tm*1.6+x)*.06*(c.w>0?1:.3),droop=c.w>0?0:.35;
+ if(g<.15){ctx.fillStyle='#6b4a2b';ctx.beginPath();ctx.ellipse(x,base-3,6*s,3.5*s,0,0,7);ctx.fill();ctx.fillStyle='#8fd16a';if(g>.08){ctx.beginPath();ctx.ellipse(x,base-7*s,2*s,4*s,0,0,7);ctx.fill()}return}
+ const k=Math.min(1,(g-.15)/.85),green=c.w>0?'#4caf3e':'#9caf55',lg=c.w>0?'#6cc94f':'#b3c46a';
+ ctx.save();ctx.translate(x,base);ctx.rotate(sw);
+ const sh=cr.shape;
+ if(sh==='leaf'){for(let j=0;j<7;j++){const a=-Math.PI/2+(j-3)*.42+droop*(j<3?-1:1);leaf(0,0,(14+22*k)*s,(7+8*k)*s,a,j%2?green:lg)}}
+ else if(sh==='root'){for(let j=0;j<5;j++){const a=-Math.PI/2+(j-2)*.32;leaf(0,-2,(12+30*k)*s,(4+5*k)*s,a+droop*(j-2)*.3,j%2?green:lg)}if(g>=.7){ctx.fillStyle=cr.col;ctx.beginPath();ctx.ellipse(0,2*s,(5+5*k)*s,(4+4*k)*s,0,0,7);ctx.fill()}}
+ else if(sh==='corn'||sh==='flower'){const hgt=(16+38*k)*s;ctx.strokeStyle=green;ctx.lineWidth=(2+2*k)*s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-hgt);ctx.stroke();for(let j=0;j<4;j++){const yy=-hgt*(.25+j*.18);leaf(0,yy,(10+14*k)*s,(4+4*k)*s,(j%2?-.5:-2.6)+droop,lg)}
+  if(sh==='flower'&&g>=.55){const r=(5+9*Math.min(1,(g-.55)/.45))*s;ctx.fillStyle='#ffc21a';for(let j=0;j<12;j++){ctx.beginPath();ctx.ellipse(Math.cos(j*.52)*r,-hgt+Math.sin(j*.52)*r,r*.55,r*.25,j*.52,0,7);ctx.fill()}ctx.fillStyle='#6b3d14';ctx.beginPath();ctx.arc(0,-hgt,r*.7,0,7);ctx.fill()}
+  if(sh==='corn'&&g>=.6){const t=Math.min(1,(g-.6)/.4);ctx.fillStyle=mix('8fd16a','ffd23f',t);ctx.beginPath();ctx.ellipse(5*s,-hgt*.55,4*s,(6+6*t)*s,.25,0,7);ctx.fill();ctx.strokeStyle='#c8a25a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(6*s,-hgt*.55-(6+6*t)*s);ctx.lineTo(9*s,-hgt*.55-(10+7*t)*s);ctx.stroke()}}
+ else if(sh==='melon'){ctx.strokeStyle=green;ctx.lineWidth=2.5*s;ctx.beginPath();ctx.moveTo(-20*s*k,-2);ctx.quadraticCurveTo(0,-10*s,24*s*k,-3);ctx.stroke();for(let j=0;j<5;j++)leaf(-18*s*k+j*10*s*k,-4,(8+6*k)*s,(5+3*k)*s,-1.2-j*.3+droop,j%2?green:lg);
+  if(g>=.6){const t=Math.min(1,(g-.6)/.4),r=(6+15*t)*s;ctx.fillStyle='#3c9a3a';ctx.beginPath();ctx.ellipse(6*s,-r*.8,r*1.15,r*.85,0,0,7);ctx.fill();ctx.strokeStyle='#1f5e22';ctx.lineWidth=1.5;for(let j=-2;j<=2;j++){ctx.beginPath();ctx.ellipse(6*s+j*r*.35,-r*.8,r*.12,r*.8,0,0,7);ctx.stroke()}}}
+ else {/* round, berry */const hgt=(14+30*k)*s;ctx.strokeStyle=green;ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-hgt);ctx.stroke();for(let j=0;j<5;j++)leaf(0,-hgt*(.2+j*.17),(9+10*k)*s,(4+4*k)*s,(j%2?-.5:-2.6)+droop,lg);
+  if(g>=.55&&g<.7){ctx.fillStyle='#fff6a8';for(const[dx,dy]of[[-8,-.6],[8,-.75]]){ctx.beginPath();ctx.arc(dx*s,hgt*dy,3*s,0,7);ctx.fill()}}
+  if(g>=.7){const t=Math.min(1,(g-.7)/.3),col=mix('8fd16a',cr.col.slice(1),t);for(const[dx,dy]of[[-9,-.45],[9,-.6],[0,-.85]]){const r=(3+3*t)*s,yy=hgt*dy;ctx.fillStyle=col;ctx.beginPath();if(sh==='berry'){ctx.moveTo(dx*s-r,yy-r*.3);ctx.quadraticCurveTo(dx*s,yy-r*1.2,dx*s+r,yy-r*.3);ctx.lineTo(dx*s,yy+r*1.3);ctx.closePath()}else ctx.arc(dx*s,yy,r,0,7);ctx.fill();if(sh==='berry'&&t>.5){ctx.fillStyle='#ffe9a8';for(let q=0;q<3;q++)ctx.fillRect(dx*s-r*.5+q*r*.45,yy+r*.1*q,1.4,1.4)}}}}
+ ctx.restore();
+}
+let tm=0;
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const ms=Date.now(),ph=phaseAt(ms),day=ph<LIGHT;
+ /* 하늘 */
+ let dk;if(day){const e=Math.min(ph,LIGHT-ph);dk=e<8?(1-e/8)*.5:0}else dk=.5+.5*Math.min(1,Math.min(ph-LIGHT,DAY-ph)/5);
+ const sky=ctx.createLinearGradient(0,0,0,SKY);sky.addColorStop(0,mix('8fd3ff','10183a',dk));sky.addColorStop(1,mix('d8f2ff','2b3366',dk));ctx.fillStyle=sky;ctx.fillRect(0,0,W,SKY+10);
+ if(dk>.4){for(let i=0;i<30;i++){ctx.fillStyle=`rgba(255,255,255,${(dk-.4)*1.4*(.4+.6*Math.abs(Math.sin(tm+i)))})`;ctx.fillRect((i*67)%W,(i*23)%(SKY-20),1.5,1.5)}}
+ const u=day?ph/LIGHT:(ph-LIGHT)/(DAY-LIGHT),bx=30+u*(W-60),by=SKY-10-Math.sin(u*Math.PI)*(SKY-50);
+ if(day){ctx.fillStyle='rgba(255,220,90,.35)';ctx.beginPath();ctx.arc(bx,by,26,0,7);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(bx,by,17,0,7);ctx.fill()}
+ else{ctx.fillStyle='#f4f1d0';ctx.beginPath();ctx.arc(bx,by,13,0,7);ctx.fill();ctx.fillStyle=mix('8fd3ff','10183a',dk);ctx.beginPath();ctx.arc(bx+6,by-4,11,0,7);ctx.fill()}
+ ctx.fillStyle=mix('7cc96a','2c4a2a',dk);ctx.beginPath();ctx.moveTo(0,SKY);for(let x=0;x<=W;x+=20)ctx.lineTo(x,SKY-12-Math.sin(x*.02)*10);ctx.lineTo(W,SKY+10);ctx.lineTo(0,SKY+10);ctx.fill();
+ /* 땅 */
+ ctx.fillStyle=mix('9ed46f','2f4a26',dk*.7);ctx.fillRect(0,SKY,W,H-SKY);
+ for(let i=0;i<S.plots;i++){
+  const p=plotRect(i),c=S.cells[i];
+  ctx.fillStyle=c&&c.w>0?'#7a5232':'#a77b52';rr(p.x,p.y,p.w,p.h,12);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.08)';ctx.lineWidth=2;for(let r=1;r<4;r++){ctx.beginPath();ctx.moveTo(p.x+8,p.y+p.h*r/4);ctx.lineTo(p.x+p.w-8,p.y+p.h*r/4);ctx.stroke()}
+  if(!c){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='400 15px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+ 심기',p.x+p.w/2,p.y+p.h/2);continue}
+  const s=Math.min(p.w*.8,p.h)/72;plant(c,p.x+p.w/2,p.y+p.h-16,s,tm);
+  if(c.g>=1){ctx.strokeStyle=`rgba(255,201,60,${.6+.4*Math.sin(tm*6)})`;ctx.lineWidth=3;rr(p.x+1,p.y+1,p.w-2,p.h-2,12);ctx.stroke();ctx.font='400 14px Jua, sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('수확!',p.x+p.w/2,p.y+12)}
+  else{const bw=p.w-16;ctx.fillStyle='rgba(0,0,0,.25)';rr(p.x+8,p.y+p.h-10,bw,4,2);ctx.fill();ctx.fillStyle='#ffd23f';rr(p.x+8,p.y+p.h-10,bw*c.g,4,2);ctx.fill();
+   ctx.fillStyle='rgba(0,0,0,.25)';rr(p.x+8,p.y+p.h-5,bw,3,2);ctx.fill();ctx.fillStyle=c.w>25?'#4fb3ff':'#ff6b6b';rr(p.x+8,p.y+p.h-5,bw*c.w/100,3,2);ctx.fill();
+   if(c.w<=0){ctx.font='400 13px Jua, sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('💧목말라요',p.x+p.w/2,p.y+12)}
+   if(c.f){ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('🧪',p.x+5,p.y+12)}}
+  if(fertMode&&c&&c.g<1&&!c.f){ctx.strokeStyle=`rgba(229,72,77,${.5+.4*Math.sin(tm*8)})`;ctx.lineWidth=3;rr(p.x+1,p.y+1,p.w-2,p.h-2,12);ctx.stroke()}
+ }
+ if(!day&&!S.tools.light){ctx.fillStyle=`rgba(16,24,58,${dk*.35})`;ctx.fillRect(0,SKY,W,H-SKY)}
+ if(!day&&S.tools.light){ctx.fillStyle='rgba(200,120,255,.08)';ctx.fillRect(0,SKY,W,H-SKY)}
+ /* 꿀벌 */
+ if(S.tools.bee&&day){for(let j=0;j<3;j++){const a=tm*(.7+j*.2)+j*2,x=W/2+Math.cos(a)*150,y=SKY+80+Math.sin(a*1.7)*60+j*40;ctx.fillStyle='#ffc21a';ctx.beginPath();ctx.ellipse(x,y,5,3.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-1,y-3.5,2,7);ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(x,y-4,3,2,0,0,7);ctx.fill()}}
+ for(const d of drops){ctx.fillStyle=`rgba(79,179,255,${d.life*1.5})`;ctx.fillRect(d.x,d.y,2,6)}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*1.5);ctx.font='400 18px Jua, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.col;ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ /* 위쪽 표시 */
+ ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.9)';rr(10,10,138,36,12);ctx.fill();ctx.fillStyle='#24321f';ctx.font='400 22px Jua, sans-serif';ctx.fillText('🪙 '+fmt(S.coins),20,29);
+ ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.fillStyle=dk>.4?'#fff':'#24321f';
+ ctx.fillText(day?`☀️ 낮 · 광합성 중 (${Math.ceil(LIGHT-ph)}초)`:S.tools.light?`💡 밤 · 조명으로 광합성 (${Math.ceil(DAY-ph)}초)`:`🌙 밤 · 천천히 자라요 (${Math.ceil(DAY-ph)}초)`,14,60);
+ if(tipT>0){ctx.globalAlpha=Math.min(1,tipT*2);ctx.font='700 13px "Noto Sans KR",sans-serif';const lines=wrapLines(tip,W-44);const h=16*lines.length+14;ctx.fillStyle='rgba(255,255,255,.95)';rr(14,SKY-h-6,W-28,h,12);ctx.fill();ctx.fillStyle='#24321f';ctx.textAlign='center';lines.forEach((l,i)=>ctx.fillText(l,W/2,SKY-h-6+14+i*16));ctx.globalAlpha=1}
+}
+function wrapLines(t,mw){const out=[];let line='';for(const ch of t){if(ctx.measureText(line+ch).width>mw){out.push(line);line=ch}else line+=ch}out.push(line);return out.slice(0,3)}
+
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;const dt=Math.min(.1,(ts-last)/1000);last=ts;tm+=dt;
+ const ms=Date.now();
+ if(state!=='intro')for(const c of S.cells)stepCell(c,dt,ms);
+ if(waterCd>0){waterCd=Math.max(0,waterCd-dt);if(Math.random()<.2||waterCd===0)sync()}
+ tipT=Math.max(0,tipT-dt);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.life-=dt*1.4}parts=parts.filter(p=>p.life>0);
+ for(const d of drops){d.y+=d.vy*dt;d.life-=dt}drops=drops.filter(d=>d.life>0);
+ for(const t of texts){t.y-=22*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
+ draw();
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function back(){hide();state='play';sync()}
+function seedMenu(i){
+ state='menu';
+ show(`<h2>무엇을 심을까요?</h2><p>가진 동전 🪙 ${fmt(S.coins)} · 낮 기준 자라는 시간</p><div class="list">${CROPS.map(c=>{const has=S.unl.includes(c.k),can=has&&S.coins>=c.cost;
+  return`<button class="item" data-k="${c.k}" ${can?'':'disabled'}><span class="ic">${has?c.ic:'🔒'}</span><div><strong>${c.n}</strong><span>${has?`${c.t}초 · 팔면 🪙${c.sell}${c.fruit?' · 열매 작물':''}`:`지금까지 🪙${fmt(c.unlock)} 벌면 열려요`}</span></div><span class="pr">${has?'🪙'+c.cost:''}</span></button>`}).join('')}</div><button class="sec" id="mBack" style="margin-top:10px">닫기</button>`);
+ card.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const cr=CK[b.dataset.k];if(S.coins<cr.cost)return;S.coins-=cr.cost;S.cells[i]={k:cr.k,g:0,w:100,f:0};sfx('plant');const p=plotRect(i);burst(p.x+p.w/2,p.y+p.h/2,'#8b5a2b',10);back();save()});
+ $('mBack').onclick=back;
+}
+function shop(){
+ state='menu';
+ const own=k=>!!S.tools[k];
+ show(`<h2>🏪 농장 상점</h2><p>가진 동전 🪙 ${fmt(S.coins)} · 지금까지 번 동전 🪙 ${fmt(S.earned)}</p><div class="list">${TOOLS.map(t=>{const max=t.max?t.max(S):own(t.k),pr=t.price(S);
+  return`<button class="item ${max?'own':''}" data-k="${t.k}" ${max||S.coins<pr?'disabled':''}><span class="ic">${t.ic}</span><div><strong>${t.n}${t.k==='plot'?` (${S.plots}/12)`:''}</strong><span>${t.d}</span></div><span class="pr">${max?'✔':'🪙'+fmt(pr)}</span></button>`}).join('')}</div>
+  <p style="margin-top:10px">새 씨앗은 번 동전이 늘면 저절로 열려요. 다음 씨앗: ${(()=>{const n=CROPS.find(c=>!S.unl.includes(c.k));return n?`${n.ic} ${n.n} (🪙${fmt(n.unlock)})`:'모두 열었어요!'})()}</p>
+  <button class="sec" id="mBack" style="margin-top:4px">닫기</button>`);
+ card.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const t=TOOLS.find(x=>x.k===b.dataset.k),pr=t.price(S);if(S.coins<pr)return;S.coins-=pr;if(t.k==='plot')S.plots++;else S.tools[t.k]=1;sfx('buy');save();shop();say(`${t.ic} ${t.n}을(를) 샀어요!`)});
+ $('mBack').onclick=back;
+}
+function diary(){
+ state='menu';
+ const L=[];const ks=Object.keys(today.harv);
+ for(const k of ks)L.push(`<li><b>${CK[k].ic} ${CK[k].n} ×${today.harv[k]}</b> ${esc(CK[k].f)}</li>`);
+ if(!ks.length)L.push('<li>오늘은 아직 수확하지 않았어요. 반짝이는 작물을 눌러 수확해 보세요.</li>');
+ if(away>60)L.push(`<li><b>자리를 비운 동안</b> ${Math.round(away/60)}분 동안 작물이 자랐어요.${S.tools.sprinkler?'':' 스프링클러가 있으면 그동안 물이 마르지 않아요.'}</li>`);
+ L.push(`<li><b>광합성</b> 잎의 엽록체가 햇빛 에너지로 물과 이산화 탄소를 양분으로 바꾸고 산소를 내보내요.</li>`);
+ if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
+ show(`<h2>📒 오늘의 농사 일기</h2><p>오늘 번 동전 🪙 ${fmt(today.coins)} · 지금까지 🪙 ${fmt(S.earned)}</p>
+ <div class="btnrow"><button class="go" id="dBack">계속 농사짓기</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🌱 오늘 배운 것</p><ul class="learn">${L.join('')}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 농부 순위표 (번 동전 합계 상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="dShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('dBack').onclick=back;$('dShare').onclick=share;
+ if(window.TTK&&TTK.submit){TTK.submit('farm',S.earned).finally(()=>TTK.watch&&TTK.watch('farm',$('rankList')))}else $('rankList').innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(){
+ const url=location.href.split('#')[0].split('?')[0];
+ const best=Object.keys(S.harv).sort((a,b)=>CK[b].sell-CK[a].sell)[0];
+ const text=`햇살 과학 농장에서 지금까지 동전 ${fmt(S.earned)}개를 벌었어요!${best?` ${CK[best].ic} ${CK[best].n}까지 길렀어요.`:''} 너도 농장 키워 볼래?`;
+ try{if(navigator.share){await navigator.share({title:'햇살 과학 농장',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('dShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('dShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+function intro(){
+ state='intro';
+ const q=QZ[Math.floor(Math.random()*QZ.length)],opts=shuffle(q[1]);
+ const ready=S.cells.slice(0,S.plots).filter(c=>c&&c.g>=1).length;
+ const first=S.earned===0&&!S.cells.some(c=>c);
+ show(`<h2>${first?'햇살 과학 농장에 온 걸 환영해요!':'다시 왔군요, 농부님!'}</h2>
+ <p>${first?'씨앗을 심으면 작물이 저절로 자라요. 낮에는 광합성으로 쑥쑥, 밤에는 천천히!':`자리를 비운 ${away>=3600?Math.floor(away/3600)+'시간 '+Math.round(away%3600/60)+'분':Math.max(1,Math.round(away/60))+'분'} 동안 작물이 자랐어요.${ready?` 수확할 작물이 ${ready}개 있어요!`:''}`}</p>
+ <p class="q">🌱 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');const got=right?3:1;S.fert+=got;quizRes={q:q[0],a:q[1][0],exp:q[2]};save();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">🧪 비료 <b>${got}개</b>를 받았어요.</p><button class="go" id="goPlay">농장으로!</button>`;
+  $('goPlay').onclick=()=>{back();if(first)say('빈 밭을 눌러 상추 씨앗을 심어 보세요!',4)};
+ });
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){save();return}
+ /* 다른 탭에 있던 동안 따라잡기 */
+ const dt=Math.min(3*3600,(Date.now()-S.last)/1000);if(dt>3){let t=Date.now()-dt*1000,r=dt;while(r>0){const s=Math.min(2,r);for(const c of S.cells)stepCell(c,s,t);t+=s*1000;r-=s}}
+ last=0;save();
+});
+addEventListener('resize',resize);
+
+checkUnlock();resize();sync();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="farm"></script>
+</body>
+</html>
