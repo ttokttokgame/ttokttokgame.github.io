@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>맞춤법 달리기</title>
+<meta name="description" content="저절로 달리는 캐릭터를 점프로 조종해 바른 맞춤법 낱말만 골라 먹는 러너 게임. 됐다·됬다, 웬일·왠일, 며칠·몇일처럼 자주 틀리는 맞춤법을 달리면서 익혀요.">
+<meta property="og:title" content="맞춤법 달리기">
+<meta property="og:description" content="달리면서 바른 맞춤법을 골라 먹는 러너 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 경쾌한 운동회, 국어 선생님의 다정한 한마디
+   IDEA: 운동장 달리기 — 맞는 낱말 깃발만 낚아채며 질주
+   COLOUR and TYPE: 맑은 하늘·잔디, 맞음 초록 #22b07d 틀림 빨강 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(4:5) → 설명글, 전체 화면 지원 */
+:root{--bg:#f2f8ff;--panel:#fff;--line:#d6e4f5;--ink:#1f2a44;--mut:#5d6b88;--acc:#ff7a45;--ok:#22a06b;--no:#e5484d;--gold:#f5b300}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(80vh,760px)*4/5));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#bfe6ff;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:var(--ink);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(31,42,68,.35);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(31,42,68,.25)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f1f6ff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:center}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c4542a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #c4542a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--ok)}.learn s{color:var(--no)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff1e6;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#33405e}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#33405e}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>맞춤법 <b>달리기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면 아무 곳이나 톡 누르면 점프, 공중에서 한 번 더 누르면 2단 점프예요(컴퓨터는 스페이스바). 위아래로 날아오는 두 낱말 중 맞춤법이 바른 쪽을 지나가세요. 위쪽은 점프, 아래쪽은 그대로 달리기!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>맞춤법 달리기, 이렇게 놀고 이렇게 배워요</h2>
+<p>캐릭터가 운동장을 저절로 달려요. 나는 화면을 톡 눌러 점프만 하면 돼요. 달리다 보면 하늘 위와 땅 가까이에 낱말 깃발 두 개가 함께 날아와요. 하나는 맞춤법이 바르고, 하나는 틀려요. 바른 낱말이 위에 있으면 점프해서 낚아채고, 아래에 있으면 그대로 달려 지나가면 돼요. 화면 위쪽에 다음 낱말 두 개가 미리 떠서 고를 시간이 충분해요. 틀린 낱말을 먹으면 하트가 하나 줄고, 바른 낱말을 연달아 먹으면 콤보 점수가 붙어요. 바위와 웅덩이는 점프로 넘고, 날아오는 새는 피해야 해요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 맞춤법 문제가 하나 나와요. 맞히면 하트 4개, 틀리면 3개로 시작해요. 달리는 동안에는 게임이 멈추지 않아요.</li>
+<li><strong>점프:</strong> 화면 아무 곳이나 누르면 점프, 공중에서 한 번 더 누르면 2단 점프예요. 컴퓨터에서는 스페이스바나 위쪽 방향키를 눌러요.</li>
+<li><strong>낱말 고르기:</strong> 위 깃발은 점프해야 닿고, 아래 깃발은 그냥 달리면 닿아요. 바른 쪽을 지나가세요.</li>
+<li><strong>장애물:</strong> 바위·웅덩이는 점프로 넘고, 새는 너무 높이 뛰지 않게 조심해요. 부딪히면 하트가 줄어요.</li>
+<li><strong>점점 빨라져요:</strong> 오래 달릴수록 속도가 올라가요. 하트를 모두 잃으면 끝나요.</li>
+<li><strong>판 끝 해설:</strong> 끝나면 이번 판에 틀린 낱말과 바른 낱말, 그리고 왜 그렇게 쓰는지 규칙을 하나씩 정리해 보여 줘요.</li>
+</ul>
+
+<h3>자주 틀리는 맞춤법, 이것만은 꼭!</h3>
+<div class="tw"><table>
+<thead><tr><th>바른 말</th><th>틀린 말</th><th>기억하는 방법</th></tr></thead>
+<tbody>
+<tr><td>됐다</td><td>됬다</td><td>'되었다'를 줄이면 '됐다'예요. '되어'가 줄면 '돼'가 돼요.</td></tr>
+<tr><td>안 돼</td><td>안 되</td><td>'돼' 자리에 '해'를 넣어 말이 되면 '돼', '하'가 어울리면 '되'예요. (안 해 → 안 돼)</td></tr>
+<tr><td>웬일</td><td>왠일</td><td>'웬'은 '어찌 된, 어떠한'이라는 뜻이에요. 웬일, 웬만큼, 웬 떡.</td></tr>
+<tr><td>왠지</td><td>웬지</td><td>'왠지'는 '왜인지'가 줄어든 말이에요. 이것만 '왠'을 써요.</td></tr>
+<tr><td>며칠</td><td>몇일</td><td>'몇 일'이었다면 [면닐]로 소리 나야 해요. 실제로는 [며칠]이라 '며칠'로 써요.</td></tr>
+<tr><td>금세</td><td>금새</td><td>'금시에'가 줄어든 말이라 '금세'예요.</td></tr>
+<tr><td>어떡해</td><td>어떻해</td><td>'어떻게 해'가 줄어든 말이에요. '어떻게'는 그대로, 줄일 때는 '어떡해'.</td></tr>
+<tr><td>깨끗이</td><td>깨끗히</td><td>'-하다'가 붙는 말 중 'ㅅ' 받침 뒤에는 '-이'를 써요. (깨끗이, 따뜻이)</td></tr>
+<tr><td>할게</td><td>할께</td><td>소리는 [할께]지만 쓸 때는 '-ㄹ게'예요. (갈게, 먹을게)</td></tr>
+<tr><td>거예요</td><td>거에요</td><td>받침 없는 말 뒤에는 '-예요', 받침 있는 말 뒤에는 '-이에요'. (거예요, 책이에요)</td></tr>
+</tbody></table></div>
+
+<h3>맞춤법을 지키는 까닭</h3>
+<p>맞춤법은 우리말을 글로 적을 때 모두가 같은 방식으로 쓰자는 약속이에요. 약속을 지키면 읽는 사람이 헷갈리지 않고 뜻을 정확하게 알 수 있어요. '안 돼'를 '안 되'로 쓰면 소리는 비슷해도 읽는 사람이 잠깐 멈칫하게 되지요. 특히 '돼/되', '웬/왠', '-이/-히'처럼 소리가 비슷해서 헷갈리는 말은 규칙을 한 번 이해해 두면 다시는 틀리지 않아요. 이 게임은 같은 낱말을 여러 번 만나게 해서, 규칙을 외우지 않아도 바른 모양이 눈에 익도록 도와줘요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>화면 위쪽에 미리 뜨는 다음 낱말을 보고, 바른 말이 위인지 아래인지 먼저 정해 두세요.</li>
+<li>아래 낱말을 고를 때는 점프하지 말고 그대로 달리기만 하면 돼요.</li>
+<li>위 낱말은 한 번 점프로 충분해요. 2단 점프는 높은 장애물을 넘을 때 쓰세요.</li>
+<li>틀린 낱말은 판이 끝날 때 해설에 모아서 보여 줘요. 한 번 더 읽고 다음 판에 도전해 보세요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 국어:</strong> 낱말을 바르게 읽고 쓰기, 소리와 표기가 다른 낱말, 문장 부호와 맞춤법</li>
+<li><strong>중학교 국어:</strong> 한글 맞춤법의 원리, 어문 규범 지키기</li>
+</ul>
+</article>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-run-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-run-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 낱말 [바른 말, 틀린 말, 규칙] ---------- */
+const WORDS=[
+ ['됐다','됬다',"'되었다'가 줄면 '됐다'예요."],
+ ['안 돼','안 되',"'해'를 넣어 보세요. '안 해'가 자연스러우면 '안 돼'예요."],
+ ['돼요','되요',"'되어요'가 줄어 '돼요'가 돼요."],
+ ['웬일','왠일',"'웬'은 '어찌 된'이라는 뜻이에요."],
+ ['왠지','웬지',"'왜인지'가 줄어든 말이라 '왠지'예요."],
+ ['웬만큼','왠만큼',"'왠'은 '왠지'에만 써요. 나머지는 '웬'이에요."],
+ ['어떡해','어떻해',"'어떻게 해'가 줄어든 말이에요."],
+ ['어떻게','어떡게',"'어떠하게'가 줄어든 말이라 '어떻게'예요."],
+ ['금세','금새',"'금시에'가 줄어든 말이에요."],
+ ['며칠','몇일',"소리가 [며칠]이라 '며칠'로 적어요."],
+ ['설거지','설겆이',"'설겆다'라는 말은 없어서 '설거지'로 써요."],
+ ['희한하다','희안하다',"드물 희(稀), 드물 한(罕) — '희한'이에요."],
+ ['역할','역활',"부릴 역(役), 나눌 할(割) — '역할'이에요."],
+ ['베개','배게',"베다 + -개 → '베개'예요."],
+ ['찌개','찌게',"찌다 + -개 → '찌개'예요."],
+ ['육개장','육계장',"소고기(육)로 끓인 개장국이라 '육개장'이에요."],
+ ['떡볶이','떡볶기',"볶다 + -이 → '떡볶이'예요."],
+ ['깨끗이','깨끗히',"'ㅅ' 받침 뒤에는 '-이'를 써요."],
+ ['꼼꼼히','꼼꼼이',"'-하다'가 붙고 [히]로 소리 나면 '-히'예요."],
+ ['일일이','일일히',"겹쳐진 말 뒤에는 '-이'를 써요. (일일이, 틈틈이)"],
+ ['틈틈이','틈틈히',"겹쳐진 말 뒤에는 '-이'예요."],
+ ['곰곰이','곰곰히',"'곰곰이'로 적어요. 겹쳐진 말 뒤의 '-이'예요."],
+ ['솔직히','솔직이',"'솔직하다'처럼 '-하다'가 붙고 [히]로 소리 나면 '-히'예요."],
+ ['오랜만','오랫만',"'오래간만'이 줄어든 말이라 '오랜만'이에요."],
+ ['바람','바램',"'바라다'에서 온 말이라 '바람'이에요."],
+ ['설렘','설레임',"기본형이 '설레다'라 '설렘'이에요."],
+ ['개수','갯수',"한자어끼리는 사이시옷을 쓰지 않아요. (개수, 초점)"],
+ ['초점','촛점',"한자어 사이에는 사이시옷이 없어요."],
+ ['대가','댓가',"한자어 사이에는 사이시옷이 없어요."],
+ ['얘기','예기',"'이야기'가 줄어든 말이라 '얘기'예요."],
+ ['할게','할께',"소리는 [께]여도 '-ㄹ게'로 적어요."],
+ ['할걸','할껄',"소리는 [껄]이어도 '-ㄹ걸'로 적어요."],
+ ['거예요','거에요',"받침 없는 말 뒤에는 '-예요'예요."],
+ ['뭐예요','뭐에요',"받침 없는 말 뒤에는 '-예요'예요."],
+ ['아니에요','아니예요',"'아니다'에 '-에요'가 붙어 '아니에요'예요."],
+ ['굳이','구지',"'굳다'에서 온 말이라 '굳이'로 적어요."],
+ ['어이없다','어의없다',"'어이'는 '엄두나 생각'이라는 뜻이에요."],
+ ['눈곱','눈꼽',"눈 + 곱(끈끈한 것) → '눈곱'이에요."],
+ ['숟가락','숫가락',"'술'이 '숟'으로 바뀐 말이에요."],
+ ['젓가락','젇가락',"저(箸) + ㅅ + 가락 → '젓가락'이에요."],
+ ['웃어른','윗어른',"위아래 짝이 없는 말은 '웃-'을 써요."],
+ ['위층','윗층',"뒷말 첫소리가 된소리·거센소리면 '위-'예요. (위층, 위쪽)"],
+ ['윗니','웃니',"아랫니와 짝이 있으니 '윗-'이에요."],
+ ['덮밥','덥밥',"밥 위에 덮어서 '덮밥'이에요."],
+ ['무릅쓰다','무릎쓰다',"무릎과는 상관없는 말이에요."],
+ ['도대체','도데체',"'도대체'로 적어요."],
+ ['어차피','어짜피',"어차(於此) + 피(彼) → '어차피'예요."],
+ ['요새','요세',"'요사이'가 줄어든 말이에요."],
+ ['게시판','계시판',"걸 게(揭), 보일 시(示) — '게시판'이에요."],
+ ['닦달','닥달',"'닦달하다'로 적어요."],
+ ['설레다','설레이다',"'설레다'가 기본형이에요. '-이-'를 넣지 않아요."],
+ ['되뇌다','되뇌이다',"'되뇌다'가 기본형이에요."],
+ ['삼가다','삼가하다',"'삼가다'가 기본형이라 '삼가 주세요'예요."],
+ ['헤매다','헤메다',"'헤매다'로 적어요."],
+ ['알맞은','알맞는',"'알맞다'는 형용사라 '-은'이 붙어요."],
+ ['걸맞은','걸맞는',"'걸맞다'도 형용사라 '-은'이 붙어요."],
+ ['트림','트름',"'트림'이 표준어예요."],
+ ['짜깁기','짜집기',"짜다 + 깁다 → '짜깁기'예요."],
+ ['가르치다','가르키다',"알려 주는 건 '가르치다', 손가락으로 짚는 건 '가리키다'예요."],
+ ['안절부절못하다','안절부절하다',"'안절부절못하다'가 표준어예요."],
+ ['내로라하는','내노라하는',"'내가 나다' 하는 뜻이라 '내로라'예요."],
+ ['얼마큼','얼만큼',"'얼마만큼'이 줄어든 말이라 '얼마큼'이에요."],
+ ['부스스','부시시',"'부스스'가 표준어예요."],
+ ['오므리다','오무리다',"'오므리다'가 표준어예요."],
+];
+const QZ=[
+ ['다음 중 맞춤법이 바른 것은?',['숙제 다 했어? 응, 다 됐어.','숙제 다 했어? 응, 다 됬어.'],"'되었어'가 줄면 '됐어'예요."],
+ ['빈칸에 알맞은 말은? "그러면 안 ( )"',['돼','되'],"'안 해'처럼 '해'가 어울리면 '돼'예요."],
+ ['다음 중 바른 것은?',['웬일이야?','왠일이야?'],"'웬'은 '어찌 된'이라는 뜻이라 '웬일'이에요."],
+ ['다음 중 바른 것은?',['오늘은 왠지 기분이 좋아.','오늘은 웬지 기분이 좋아.'],"'왜인지'가 줄어 '왠지'예요."],
+ ['다음 중 바른 것은?',['며칠 동안 비가 왔다.','몇일 동안 비가 왔다.'],"소리가 [며칠]이라 '며칠'로 적어요."],
+ ['다음 중 바른 것은?',['소문이 금세 퍼졌다.','소문이 금새 퍼졌다.'],"'금시에'가 줄어 '금세'예요."],
+ ['다음 중 바른 것은?',['방을 깨끗이 치웠다.','방을 깨끗히 치웠다.'],"'ㅅ' 받침 뒤에는 '-이'를 써요."],
+ ['다음 중 바른 것은?',['내일 다시 연락할게.','내일 다시 연락할께.'],"소리는 [께]여도 '-ㄹ게'로 적어요."],
+ ['다음 중 바른 것은?',['이건 내 거예요.','이건 내 거에요.'],"받침 없는 말 뒤에는 '-예요'예요."],
+ ['다음 중 바른 것은?',['저는 학생이 아니에요.','저는 학생이 아니예요.'],"'아니다'에 '-에요'가 붙어 '아니에요'예요."],
+ ['다음 중 바른 것은?',['선생님께서 수학을 가르치신다.','선생님께서 수학을 가르키신다.'],"알려 주는 건 '가르치다'예요."],
+ ['다음 중 바른 것은?',['오랜만에 친구를 만났다.','오랫만에 친구를 만났다.'],"'오래간만'이 줄어 '오랜만'이에요."],
+ ['다음 중 바른 것은?',['저녁 먹고 설거지를 했다.','저녁 먹고 설겆이를 했다.'],"'설거지'가 표준어예요."],
+ ['다음 중 바른 것은?',['김치찌개가 맛있다.','김치찌게가 맛있다.'],"찌다 + -개 → '찌개'예요."],
+ ['다음 중 바른 것은?',['길을 잃어 한참 헤맸다.','길을 잃어 한참 헤멨다.'],"기본형이 '헤매다'예요."],
+ ['다음 중 바른 것은?',['소풍 전날 마음이 설렌다.','소풍 전날 마음이 설레인다.'],"기본형이 '설레다'예요."],
+ ['다음 중 바른 것은?',['알맞은 답을 고르세요.','알맞는 답을 고르세요.'],"'알맞다'는 형용사라 '-은'이 붙어요."],
+ ['다음 중 바른 것은?',['이 일을 어떡해?','이 일을 어떻해?'],"'어떻게 해'가 줄어 '어떡해'예요."],
+ ['다음 중 바른 것은?',['위층에서 소리가 난다.','윗층에서 소리가 난다.'],"뒷말이 거센소리(ㅊ)로 시작하면 '위-'예요."],
+ ['다음 중 바른 것은?',['식사 중에는 큰 소리를 삼가 주세요.','식사 중에는 큰 소리를 삼가해 주세요.'],"기본형이 '삼가다'예요."],
+];
+
+/* ---------- 화면 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+const W=400,H=500,GROUND=400,PX=92,PR=20;
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 소리 ---------- */
+let snd=store.get('snd',true),AC=null;
+function tone(f,d,type='sine',v=.1,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function sfx(k,n=0){
+ if(k==='jump')tone(420,.12,'triangle',.08,1.8);
+ else if(k==='jump2')tone(620,.12,'triangle',.08,1.8);
+ else if(k==='good'){const b=523*Math.pow(1.06,Math.min(n,12));tone(b,.1,'triangle',.12);setTimeout(()=>tone(b*1.5,.14,'triangle',.1),70)}
+ else if(k==='bad')tone(200,.35,'square',.08,.6);
+ else if(k==='hit')tone(150,.3,'sawtooth',.1,.5);
+ else if(k==='coin')tone(1200,.06,'square',.04,1.3);
+ else if(k==='up')[0,4,7].forEach((s,i)=>setTimeout(()=>tone(659*Math.pow(2,s/12),.12,'triangle',.08),i*60));
+ else if(k==='over')tone(300,.7,'triangle',.12,.4);
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+}
+$('bSnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 상태 ---------- */
+let state='intro',py=GROUND-PR,vy=0,jumps=0,speed=230,dist=0,score=0,hearts=3,maxHearts=3,combo=0,bestCombo=0,inv=0,tm=0,countdown=0;
+let objs=[],parts=[],texts=[],toast=null,nextSpawn=0,lastKind='',wordBag=[],missed=[],gotRight=[],level=1,quizRes=null,best=store.get('best',0),flash=0;
+function resetRun(){py=GROUND-PR;vy=0;jumps=0;speed=230;dist=0;score=0;combo=0;bestCombo=0;inv=0;objs=[];parts=[];texts=[];toast=null;nextSpawn=1.2;lastKind='';missed=[];gotRight=[];level=1;flash=0}
+function nextWord(){if(!wordBag.length){wordBag=WORDS.map((_,i)=>i);for(let i=wordBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wordBag[i],wordBag[j]]=[wordBag[j],wordBag[i]]}}return WORDS[wordBag.pop()]}
+
+/* ---------- 조작 ---------- */
+function jump(){
+ if(state!=='play')return;
+ if(jumps===0){vy=-640;jumps=1;sfx('jump');dust()}
+ else if(jumps===1){vy=-560;jumps=2;sfx('jump2');for(let k=0;k<8;k++)parts.push({x:PX,y:py+PR,vx:(Math.random()-.5)*120,vy:Math.random()*80,life:.6,c:'#fff',s:3})}
+}
+function dust(){for(let k=0;k<6;k++)parts.push({x:PX-10,y:GROUND,vx:-60-Math.random()*80,vy:-Math.random()*60,life:.5,c:'#d9c49a',s:3})}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='ArrowUp'||e.key==='w')&&state==='play'){jump();e.preventDefault()}});
+
+/* ---------- 만들기 ---------- */
+const HIGHY=GROUND-170,LOWY=GROUND-34;
+function spawn(){
+ const x=W+60;
+ const want=lastKind==='word'?'obs':Math.random()<.62?'word':'obs';
+ if(want==='word'){
+  const w=nextWord(),up=Math.random()<.5;
+  objs.push({k:'word',x:x+speed*1.1,w,up,done:false,born:tm});
+  lastKind='word';nextSpawn=2.0+Math.random()*.4;
+  /* 사이사이 별 동전 */
+  for(let k=0;k<3;k++)objs.push({k:'coin',x:x+40+k*34,y:GROUND-60-Math.sin(k/2*Math.PI)*40});
+ }else{
+  const r=Math.random();
+  if(r<.45)objs.push({k:'rock',x,w:30,h:28});
+  else if(r<.75)objs.push({k:'puddle',x,w:58,h:10});
+  else objs.push({k:'bird',x,y:GROUND-118-Math.random()*30,w:34,h:22,ph:Math.random()*7});
+  lastKind='obs';nextSpawn=.95+Math.random()*.5;
+ }
+}
+function hit(msg){
+ if(inv>0)return;hearts--;inv=1.3;combo=0;sfx('hit');flash=.25;
+ texts.push({x:PX,y:py-36,t:msg,life:1,bad:1});
+ if(hearts<=0)over();
+}
+
+/* ---------- 루프 ---------- */
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;tm+=dt;
+ if(state==='count'){countdown-=dt;if(countdown<=0){state='play';tone(990,.25,'triangle',.14)}}
+ if(state==='play'){
+  /* 속도 */
+  const lv=1+Math.floor(dist/1500);if(lv>level){level=lv;sfx('up');texts.push({x:W/2,y:150,t:`속도 UP! ${level}단계`,life:1.4,big:1})}
+  speed=230+Math.min(220,dist*.045);
+  dist+=speed*dt/10*10*0.1;score+=speed*dt*.02;
+  /* 점프 물리 */
+  vy+=1900*dt;py+=vy*dt;if(py>=GROUND-PR){if(jumps)dust();py=GROUND-PR;vy=0;jumps=0}
+  inv=Math.max(0,inv-dt);flash=Math.max(0,flash-dt);
+  nextSpawn-=dt;if(nextSpawn<=0)spawn();
+  for(const o of objs){o.x-=speed*dt;
+   if(o.k==='word'&&!o.done&&o.x<PX+36&&py<GROUND-PR-70)o.wasHigh=true;
+   if(o.k==='word'&&!o.done&&o.x<=PX-26){
+    o.done=true;const top=!!o.wasHigh;const pickedRight=top===o.up;const wx=PX,wy=top?HIGHY:LOWY;
+    if(pickedRight){combo++;bestCombo=Math.max(bestCombo,combo);const pts=50*Math.min(5,1+Math.floor(combo/3));score+=pts;gotRight.push(o.w);sfx('good',combo);
+     texts.push({x:wx+30,y:wy-20,t:`⭕ ${o.w[0]} +${pts}${combo>=3?` 콤보 ${combo}`:''}`,life:1.1,ok:1});for(let k=0;k<16;k++)parts.push({x:wx,y:wy,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.8,c:'#22b07d',s:3})}
+    else{missed.push(o.w);toast={a:o.w[1],b:o.w[0],r:o.w[2],life:3.2};hit('❌ '+o.w[1]);sfx('bad')}
+    o.hideT=0;
+   }
+   if(o.k==='coin'&&!o.got&&Math.abs(o.x-PX)<20&&Math.abs(o.y-py)<26){o.got=1;score+=5;sfx('coin')}
+   if((o.k==='rock'||o.k==='puddle')&&!o.hit&&o.x<PX+PR-6&&o.x+o.w>PX-PR+6&&py+PR>GROUND-o.h+4){o.hit=1;hit(o.k==='rock'?'바위에 쿵!':'웅덩이에 첨벙!')}
+   if(o.k==='bird'&&!o.hit&&Math.abs(o.x+o.w/2-PX)<PR+o.w/2-8&&Math.abs(o.y-py)<PR+o.h/2-6){o.hit=1;hit('새와 부딪혔어요!')}
+  }
+  objs=objs.filter(o=>o.x>-120);
+ }
+ if(toast){toast.life-=dt;if(toast.life<=0)toast=null}
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
+ for(const t of texts){t.y-=30*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
+ draw();
+}
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+let scroll=0;
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ if(state==='play')scroll+=speed*(1/60);
+ const sky=ctx.createLinearGradient(0,0,0,GROUND);sky.addColorStop(0,'#8fd3ff');sky.addColorStop(1,'#dff4ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(255,230,120,.9)';ctx.beginPath();ctx.arc(330,110,26,0,7);ctx.fill();
+ /* 구름 */
+ ctx.fillStyle='rgba(255,255,255,.9)';for(let k=0;k<4;k++){const x=((k*170-scroll*.15)%(W+200)+W+200)%(W+200)-100,y=140+k%2*40;ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+20,y-8,22,0,7);ctx.arc(x+44,y,16,0,7);ctx.fill()}
+ /* 언덕 */
+ ctx.fillStyle='#a9e08a';ctx.beginPath();ctx.moveTo(0,GROUND);for(let x=0;x<=W;x+=10)ctx.lineTo(x,GROUND-50-Math.sin((x+scroll*.35)*.012)*24);ctx.lineTo(W,GROUND);ctx.fill();
+ ctx.fillStyle='#86cf6a';ctx.beginPath();ctx.moveTo(0,GROUND);for(let x=0;x<=W;x+=10)ctx.lineTo(x,GROUND-22-Math.sin((x+scroll*.6)*.02+1)*12);ctx.lineTo(W,GROUND);ctx.fill();
+ /* 땅 */
+ ctx.fillStyle='#e8d3a5';ctx.fillRect(0,GROUND,W,H-GROUND);ctx.fillStyle='#6cc24a';ctx.fillRect(0,GROUND,W,8);
+ ctx.fillStyle='#d6bd88';for(let k=0;k<12;k++){const x=((k*46-scroll)%(W+46)+W+46)%(W+46)-23;ctx.fillRect(x,GROUND+22+(k%3)*18,16,4)}
+ /* 높이 안내선 */
+ if(state==='play'||state==='count'){ctx.setLineDash([4,8]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,GROUND-PR-70);ctx.lineTo(W,GROUND-PR-70);ctx.stroke();ctx.setLineDash([])}
+ /* 물체 */
+ for(const o of objs){
+  if(o.k==='rock'){ctx.fillStyle='#8b8f9c';ctx.beginPath();ctx.moveTo(o.x,GROUND);ctx.lineTo(o.x+4,GROUND-o.h+6);ctx.lineTo(o.x+14,GROUND-o.h);ctx.lineTo(o.x+o.w-4,GROUND-o.h+8);ctx.lineTo(o.x+o.w,GROUND);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(o.x+8,GROUND-o.h+6,6,4)}
+  else if(o.k==='puddle'){ctx.fillStyle='#5aa9e6';ctx.beginPath();ctx.ellipse(o.x+o.w/2,GROUND+3,o.w/2,7,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(o.x+12,GROUND,10,2)}
+  else if(o.k==='bird'){const fl=Math.sin(tm*14+o.ph)*7;ctx.fillStyle='#4b4f63';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y,o.w/2-4,o.h/2-3,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(o.x+8,o.y);ctx.lineTo(o.x+18,o.y-10-fl);ctx.lineTo(o.x+26,o.y);ctx.fill();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.moveTo(o.x+2,o.y);ctx.lineTo(o.x-6,o.y+3);ctx.lineTo(o.x+2,o.y+5);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(o.x+8,o.y-3,2.5,0,7);ctx.fill()}
+  else if(o.k==='coin'&&!o.got){const s=Math.abs(Math.cos(tm*5));ctx.fillStyle='#ffc93c';ctx.beginPath();ctx.ellipse(o.x,o.y,8*s+1,8,0,0,7);ctx.fill();ctx.strokeStyle='#d99a00';ctx.lineWidth=2;ctx.stroke()}
+  else if(o.k==='word'){
+   const show=(txt,y,isUp)=>{
+    ctx.font='400 22px Jua, sans-serif';const tw=Math.max(70,ctx.measureText(txt).width+28),bx=o.x-tw/2,by=y-22;
+    /* 깃대 */
+    ctx.strokeStyle='#8a6a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x,by+44);ctx.lineTo(o.x,isUp?by+44:GROUND);ctx.stroke();
+    const a=o.done?Math.max(.15,1-(PX-26-o.x)/60):1;ctx.globalAlpha=a;
+    ctx.fillStyle='rgba(0,0,0,.15)';rr(bx,by+3,tw,44,12);ctx.fill();
+    ctx.fillStyle='#fff';rr(bx,by,tw,44,12);ctx.fill();ctx.strokeStyle='#ffb347';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#1f2a44';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,o.x,by+23);ctx.globalAlpha=1;
+   };
+   show(o.up?o.w[0]:o.w[1],HIGHY,true);show(o.up?o.w[1]:o.w[0],LOWY-6,false);
+  }
+ }
+ /* 주인공 */
+ drawHero();
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*1.5);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*1.6);ctx.font=`400 ${t.big?26:18}px Jua, sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.bad?'#e5484d':t.ok?'#178a5c':'#ff7a45';ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ if(flash>0){ctx.fillStyle=`rgba(229,72,77,${flash})`;ctx.fillRect(0,0,W,H)}
+ /* HUD */
+ ctx.fillStyle='rgba(255,255,255,.88)';rr(8,8,150,52,12);ctx.fill();
+ ctx.textAlign='left';ctx.fillStyle='#1f2a44';ctx.font='400 20px Jua, sans-serif';ctx.fillText(Math.floor(score).toLocaleString()+'점',16,24);
+ ctx.font='400 16px Jua, sans-serif';ctx.fillStyle='#e5484d';ctx.fillText('♥'.repeat(Math.max(0,hearts))+'♡'.repeat(Math.max(0,maxHearts-hearts)),16,46);
+ ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='#5d6b88';ctx.fillText(`${Math.floor(dist)}m · ${level}단계`,86,46);
+ if(combo>=2){ctx.textAlign='center';ctx.font='400 18px Jua, sans-serif';ctx.fillStyle='#ff7a45';ctx.fillText(`🔥 콤보 ${combo}`,W/2+20,24)}
+ /* 다음 낱말 미리보기 */
+ const nw=objs.find(o=>o.k==='word'&&!o.done);
+ if(nw&&(state==='play')){ctx.fillStyle='rgba(255,255,255,.95)';rr(80,68,W-160,58,14);ctx.fill();ctx.strokeStyle='#ffb347';ctx.lineWidth=2;ctx.stroke();
+  ctx.textAlign='center';ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='#5d6b88';ctx.fillText('바른 낱말을 골라요',W/2,80);
+  ctx.font='400 17px Jua, sans-serif';ctx.fillStyle='#1f2a44';ctx.textAlign='left';ctx.fillText(`⬆ ${nw.up?nw.w[0]:nw.w[1]}`,96,104);ctx.textAlign='right';ctx.fillText(`${nw.up?nw.w[1]:nw.w[0]} ⬇`,W-96,104);
+  ctx.textAlign='center';ctx.font='700 9px "Noto Sans KR",sans-serif';ctx.fillStyle='#8a94ad';ctx.fillText('점프',100,118);ctx.fillText('그대로',W-104,118)}
+ /* 틀렸을 때 바른 말 */
+ if(toast){const a=Math.min(1,toast.life*2);ctx.globalAlpha=a;ctx.fillStyle='rgba(255,255,255,.97)';rr(18,GROUND+20,W-36,64,14);ctx.fill();ctx.strokeStyle='#e5484d';ctx.lineWidth=2;ctx.stroke();
+  ctx.textAlign='center';ctx.font='400 19px Jua, sans-serif';ctx.fillStyle='#e5484d';ctx.fillText(`${toast.a} ✗`,W/2-60,GROUND+40);ctx.fillStyle='#178a5c';ctx.fillText(`→ ${toast.b} ⭕`,W/2+50,GROUND+40);
+  ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='#33405e';wrap(toast.r,W/2,GROUND+66,W-60,13);ctx.globalAlpha=1}
+ if(state==='count'){ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.font='400 72px Jua, sans-serif';ctx.fillStyle='#ff7a45';ctx.fillText(Math.ceil(countdown),W/2,H/2-30);ctx.font='400 18px Jua, sans-serif';ctx.fillStyle='#1f2a44';ctx.fillText('톡 누르면 점프! 위 낱말은 점프, 아래는 그대로',W/2,H/2+25)}
+}
+function drawHero(){
+ const x=PX,y=py,run=state==='play'&&jumps===0,leg=run?Math.sin(tm*22)*9:0,blink=inv>0&&Math.floor(tm*16)%2;
+ if(blink)ctx.globalAlpha=.4;
+ ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(x,GROUND+2,16*(1-(GROUND-PR-y)/300),4,0,0,7);ctx.fill();
+ ctx.strokeStyle='#33405e';ctx.lineWidth=5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x-6,y+12);ctx.lineTo(x-6+leg,y+PR+2);ctx.moveTo(x+6,y+12);ctx.lineTo(x+6-leg,y+PR+2);ctx.stroke();
+ ctx.fillStyle='#ff7a45';ctx.beginPath();ctx.arc(x,y,PR-2,0,7);ctx.fill();
+ ctx.fillStyle='#ffd9c4';ctx.beginPath();ctx.arc(x+4,y-2,11,0,7);ctx.fill();
+ ctx.fillStyle='#1f2a44';ctx.beginPath();ctx.arc(x+7,y-4,2.4,0,7);ctx.arc(x+13,y-4,2,0,7);ctx.fill();
+ ctx.strokeStyle='#1f2a44';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x+10,y+2,3,.2,Math.PI-.2);ctx.stroke();
+ ctx.fillStyle='#3d6bf0';ctx.beginPath();ctx.ellipse(x-2,y-PR+4,14,6,-.2,0,7);ctx.fill();ctx.fillRect(x+4,y-PR+2,12,4);
+ ctx.globalAlpha=1;ctx.lineCap='butt';
+}
+function wrap(t,x,y,mw,lh){let line='',out=[];for(const ch of t){if(ctx.measureText(line+ch).width>mw){out.push(line);line=ch}else line+=ch}out.push(line);out=out.slice(0,2);out.forEach((l,i)=>ctx.fillText(l,x,y+(i-(out.length-1)/2)*lh))}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let qBag=[];
+function intro(){
+ state='intro';resetRun();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>맞춤법 달리기</h2><p>저절로 달리는 친구를 톡톡 점프시켜 바른 낱말만 골라 지나가세요! 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">✏️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts" style="grid-template-columns:1fr">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');maxHearts=right?4:3;hearts=maxHearts;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">♥ 하트 <b>${maxHearts}개</b>로 출발해요.</p><button class="go" id="goPlay">달리기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();state='count';countdown=2.5};
+ });
+}
+function over(){
+ state='end';sfx('over');
+ const sc=Math.floor(score),nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('runner',sc);
+ const L=[];
+ const uniq=[];for(const w of missed)if(!uniq.some(u=>u[0]===w[0]))uniq.push(w);
+ for(const w of uniq)L.push(`<li><b>${esc(w[0])}</b> (<s>${esc(w[1])}</s>) — ${esc(w[2])}</li>`);
+ if(!uniq.length)L.push('<li>틀린 낱말이 하나도 없어요. 맞춤법 왕!</li>');
+ const goodList=[...new Set(gotRight.map(w=>w[0]))].slice(0,12);
+ show(`<h2>${nb?'🏆 최고 기록!':'완주!'} ${sc.toLocaleString()}점</h2><p>${Math.floor(dist)}m 달림 · 바른 낱말 ${gotRight.length}개 · 최고 콤보 ${bestCombo} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">한 판 더!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📝 이번 판 틀린 낱말 다시 보기</p><ul class="learn">${L.join('')}</ul>
+ ${goodList.length?`<p style="color:var(--ink);font-weight:700;margin-top:10px">⭕ 잘 고른 낱말</p><p style="color:var(--ink)">${goodList.map(esc).join(' · ')}</p>`:''}
+ ${quizRes?`<ul class="learn"><li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)} ${esc(quizRes.exp)}</li></ul>`:''}
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(sc);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('runner',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(sc){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`맞춤법 달리기에서 ${sc.toLocaleString()}점! 바른 낱말 ${gotRight.length}개를 골랐어요. '됐다'랑 '됬다', 너는 헷갈리지 않아?`;
+ try{if(navigator.share){await navigator.share({title:'맞춤법 달리기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+window.__obs=()=>objs.find(o=>(o.k==='rock'||o.k==='puddle')&&!o.hit&&o.x>PX-10);window.__run={st:()=>({state,score:Math.floor(score),hearts,right:gotRight.length,miss:missed.length,dist:Math.floor(dist)}),next:()=>objs.find(o=>o.k==='word'&&!o.done),kill:()=>{hearts=1;inv=0;hit('test')}};
+</script>
+<script src="online.js" data-page="runner"></script>
+</body>
+</html>
