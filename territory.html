@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>넓이 대작전 땅따먹기</title>
+<meta name="description" content="선을 그어 땅을 넓히는 실시간 땅따먹기 게임. 접속한 친구들과 같은 판에서 겨뤄요. 내 땅이 몇 칸인지, 전체의 몇 %인지 실시간으로 보여 주어 넓이·둘레·백분율을 놀면서 익혀요.">
+<meta property="og:title" content="넓이 대작전 땅따먹기">
+<meta property="og:description" content="여럿이 함께하는 넓이 땅따먹기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 운동장 놀이, 수학 선생님이 옆에서 응원
+   IDEA: 운동장 바닥에 분필로 선 긋고 땅 넓히기
+   COLOUR and TYPE: 연한 운동장 바닥, 플레이어마다 선명한 색 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면 → 설명글, 전체 화면 지원 */
+:root{--bg:#f4f6ff;--panel:#fff;--line:#d9def5;--ink:#22264a;--mut:#636a92;--acc:#5b5bf0;--ok:#22a06b;--no:#e5484d;--gold:#f5b300}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(80vh,760px)*400/500));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:400/500;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:var(--ink);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(34,38,74,.35);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(34,38,74,.25)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f1f3ff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #3a3ab0}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #3a3ab0}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#eceeff;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#363b66}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#363b66}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>넓이 <b>대작전</b> 땅따먹기</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 원하는 방향으로 쓱 밀면 그쪽으로 꺾어요(컴퓨터는 방향키). 내 땅 밖으로 나가면 선이 생기고, 다시 내 땅으로 돌아오면 선 안쪽이 모두 내 땅이 돼요. 내 선을 누가 밟으면 탈락!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>넓이 대작전 땅따먹기, 이렇게 놀고 이렇게 배워요</h2>
+<p>모눈 운동장 위에서 친구들과 땅을 넓히는 게임이에요. 내 캐릭터는 저절로 앞으로 달리고, 나는 방향만 바꿔 주면 돼요. 내 땅 밖으로 나가면 지나간 자리에 선이 생기고, 다시 내 땅으로 돌아오는 순간 선으로 둘러싼 안쪽이 모두 내 땅이 돼요. 하지만 선을 그리는 동안 누가 내 선을 밟으면 탈락이에요. 크게 욕심낼수록 땅도 많이 얻지만 위험도 커져요. 화면 위에는 내 땅이 <strong>몇 칸</strong>이고 운동장 전체의 <strong>몇 %</strong>인지가 늘 보여서, 넓이와 백분율을 몸으로 익히게 돼요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 넓이·둘레 문제가 하나 나와요. 맞히면 5×5=25칸, 틀리면 4×4=16칸 땅에서 시작해요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>방향 바꾸기:</strong> 휴대폰은 화면을 가고 싶은 쪽으로 쓱 밀고, 컴퓨터는 방향키나 W·A·S·D를 눌러요. 달리기는 저절로 해요. 벽에 닿으면 알아서 꺾어요.</li>
+<li><strong>땅 넓히기:</strong> 밖으로 나가 크게 돌아 내 땅으로 돌아오면 둘러싼 칸이 모두 내 땅이 돼요. 다른 사람 땅도 빼앗을 수 있어요.</li>
+<li><strong>탈락:</strong> 내 선을 내가 밟거나 다른 사람이 밟으면 탈락해서 땅을 모두 잃고, 잠깐 뒤 새 자리에서 다시 시작해요. 반대로 다른 사람의 선을 밟으면 그 사람이 탈락해요.</li>
+<li><strong>2분 한 판:</strong> 2분 동안 가장 넓었던 땅의 %가 내 기록이에요. 판이 끝나면 넓이 해설과 순위표가 나와요.</li>
+<li><strong>함께 하기:</strong> 같은 시간에 접속한 사람들이 한 운동장에서 함께 겨뤄요. 사람이 적으면 컴퓨터 친구들이 빈자리를 채워요. 대화 기능은 없어서 안전해요.</li>
+</ul>
+
+<h3>넓이와 둘레, 무엇이 다를까?</h3>
+<p><strong>넓이</strong>는 도형 안쪽을 채운 칸의 수, <strong>둘레</strong>는 바깥 테두리의 길이예요. 이 게임에서 내가 그리는 선은 둘레와 비슷하고, 돌아왔을 때 얻는 칸 수가 넓이예요. 같은 길이의 선으로 둘러싸도 모양에 따라 넓이가 달라져요. 예를 들어 둘레가 16칸인 직사각형을 생각해 보세요.</p>
+<div class="tw"><table>
+<thead><tr><th>모양 (가로×세로)</th><th>둘레</th><th>넓이</th></tr></thead>
+<tbody>
+<tr><td>1×7</td><td>16칸</td><td>7칸</td></tr>
+<tr><td>2×6</td><td>16칸</td><td>12칸</td></tr>
+<tr><td>3×5</td><td>16칸</td><td>15칸</td></tr>
+<tr><td>4×4 (정사각형)</td><td>16칸</td><td><strong>16칸</strong></td></tr>
+</tbody></table></div>
+<p>둘레가 같다면 <strong>정사각형에 가까울수록 넓이가 가장 커요.</strong> 그래서 길쭉하게 나갔다 오기보다 네모반듯하게 크게 돌아오는 게 같은 위험으로 더 많은 땅을 얻는 방법이에요.</p>
+
+<h3>백분율(%)로 보기</h3>
+<p>운동장은 가로 40칸, 세로 40칸이라 모두 40×40=1,600칸이에요. 내 땅이 160칸이면 160÷1,600=0.1, 즉 <strong>10%</strong>예요. %는 전체를 100으로 보았을 때 얼마만큼인지를 나타내는 말이에요. 친구와 땅 크기를 비교할 때 칸 수보다 %가 한눈에 들어오지요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>처음에는 내 땅 가까이에서 작은 네모를 여러 번 그려 안전하게 넓히세요.</li>
+<li>선을 그리는 동안은 위험해요. 다른 사람이 가까이 오면 빨리 내 땅으로 돌아오세요.</li>
+<li>다른 사람이 내 땅 밖에서 길게 선을 그리고 있으면 기회예요. 그 선을 밟으면 그 사람이 탈락해요.</li>
+<li>벽을 따라 돌면 한쪽이 막혀 있어서 공격받을 방향이 줄어요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 수학:</strong> 직사각형과 정사각형의 넓이·둘레, 비와 비율, 백분율</li>
+<li><strong>중학교 수학:</strong> 좌표평면, 도형의 넓이 비교, 최대·최소 생각하기</li>
+</ul>
+</article>
+</div>
+
+<script type="module">
+/* ---------- 기본 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=40,TOTAL=N*N,ROUND=120,SPEED=7,BSPEED=6;
+const DX=[1,0,-1,0],DY=[0,1,0,-1];
+const COLS=[['#5b5bf0','#c9c9ff'],['#ff6b4a','#ffd0c4'],['#22a06b','#bfe8d3'],['#f5a300','#ffe2a6'],['#e2559c','#f7c6de'],['#18a4c9','#bce7f3'],['#8b5cf6','#ddcffd'],['#7a8a1f','#e0e7b0']];
+const BOTN=['네모 로봇','세모 로봇','동글 로봇','별 로봇','하트 로봇'];
+
+const QZ=[
+ ['가로 6칸, 세로 4칸인 직사각형의 넓이는?',['24칸','20칸','10칸','12칸'],'직사각형의 넓이 = 가로 × 세로 = 6 × 4 = 24칸이에요.'],
+ ['한 변이 5칸인 정사각형의 넓이는?',['25칸','20칸','10칸','15칸'],'정사각형의 넓이 = 한 변 × 한 변 = 5 × 5 = 25칸이에요.'],
+ ['가로 6칸, 세로 4칸인 직사각형의 둘레는?',['20칸','24칸','10칸','12칸'],'둘레 = (가로 + 세로) × 2 = (6 + 4) × 2 = 20칸이에요.'],
+ ['한 변이 3칸인 정사각형의 둘레는?',['12칸','9칸','6칸','16칸'],'정사각형 둘레 = 한 변 × 4 = 3 × 4 = 12칸이에요.'],
+ ['둘레가 같은 직사각형 중 넓이가 가장 큰 것은?',['정사각형','가장 길쭉한 것','가로가 1칸인 것','모두 같다'],'둘레가 같으면 정사각형에 가까울수록 넓이가 커요.'],
+ ['넓이가 36칸인 정사각형의 한 변은?',['6칸','9칸','12칸','18칸'],'6 × 6 = 36이니 한 변은 6칸이에요.'],
+ ['넓이가 24칸이고 가로가 8칸인 직사각형의 세로는?',['3칸','4칸','6칸','16칸'],'세로 = 넓이 ÷ 가로 = 24 ÷ 8 = 3칸이에요.'],
+ ['1,600칸 중 160칸은 몇 %일까?',['10%','16%','1%','160%'],'160 ÷ 1,600 = 0.1, 100을 곱하면 10%예요.'],
+ ['1,600칸 중 400칸은 몇 %일까?',['25%','40%','4%','50%'],'400 ÷ 1,600 = 0.25 → 25%예요. 전체의 4분의 1이에요.'],
+ ['전체의 50%는 분수로 얼마일까?',['1/2','1/4','1/5','1/50'],'50%는 100 중 50, 곧 절반(1/2)이에요.'],
+ ['100칸 중 30칸을 색칠했다면 몇 %를 칠한 걸까?',['30%','3%','70%','33%'],'100칸 중 30칸이면 그대로 30%예요.'],
+ ['20칸 중 5칸은 몇 %일까?',['25%','5%','20%','15%'],'5 ÷ 20 = 0.25 → 25%예요.'],
+ ['1 m는 몇 cm일까?',['100 cm','10 cm','1,000 cm','60 cm'],'1 m = 100 cm예요.'],
+ ['한 변이 1 m인 정사각형의 넓이는?',['1 ㎡','4 ㎡','1 m','100 ㎡'],'넓이 단위는 ㎡(제곱미터)예요. 1 m × 1 m = 1 ㎡예요.'],
+ ['1 ㎡는 몇 ㎠일까?',['10,000 ㎠','100 ㎠','1,000 ㎠','10 ㎠'],'1 ㎡ = 100 cm × 100 cm = 10,000 ㎠예요.'],
+ ['밑변 6칸, 높이 4칸인 삼각형의 넓이는?',['12칸','24칸','10칸','20칸'],'삼각형 넓이 = 밑변 × 높이 ÷ 2 = 6 × 4 ÷ 2 = 12칸이에요.'],
+ ['밑변 5칸, 높이 4칸인 평행사변형의 넓이는?',['20칸','10칸','9칸','18칸'],'평행사변형 넓이 = 밑변 × 높이 = 5 × 4 = 20칸이에요.'],
+ ['가로와 세로를 모두 2배로 늘리면 직사각형의 넓이는 몇 배가 될까?',['4배','2배','3배','8배'],'가로 2배 × 세로 2배 = 넓이 4배예요.'],
+ ['둘레가 16칸인 정사각형의 넓이는?',['16칸','12칸','64칸','8칸'],'한 변 = 16 ÷ 4 = 4칸, 넓이 = 4 × 4 = 16칸이에요.'],
+ ['가로 40칸, 세로 40칸인 운동장은 모두 몇 칸일까?',['1,600칸','160칸','800칸','80칸'],'40 × 40 = 1,600칸이에요.'],
+ ['둘레 12칸으로 만들 수 있는 직사각형 중 넓이가 가장 큰 것은?',['3×3','1×5','2×4','6×6'],'둘레 12칸이면 3×3(9칸)이 2×4(8칸), 1×5(5칸)보다 넓어요.'],
+ ['0.3을 백분율로 나타내면?',['30%','3%','0.3%','300%'],'소수에 100을 곱하면 백분율이에요. 0.3 × 100 = 30%예요.'],
+ ['75%를 소수로 나타내면?',['0.75','7.5','0.075','75'],'백분율을 100으로 나누면 소수예요. 75 ÷ 100 = 0.75예요.'],
+ ['반지름이 늘어나면 원의 넓이는 어떻게 될까?',['커진다','작아진다','그대로다','0이 된다'],'원의 넓이 = 반지름 × 반지름 × 원주율이라 반지름이 커지면 넓이도 커져요.'],
+];
+
+/* ---------- 상태 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+const W=400,H=500,MX=0,MY=96,CS=W/N;
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*400/500);fit.style.width=w+'px';fit.style.height=w*500/400+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+let own=new Array(TOTAL).fill(''),stamp=new Float64Array(TOTAL);
+let actors=[],me=null,remotes=new Map(),state='intro',timeLeft=ROUND,parts=[],texts=[],quizRes=null,startSize=4;
+let feed=[],warnT=0,countdown=0,lastBeep=4,endRank=1;
+let stats={best:0,deaths:0,kills:0,bigCap:0,bigShape:'',caps:0};
+const idx=(x,y)=>y*N+x;
+let tOff=0;const nowS=()=>Date.now()+tOff;
+
+/* ---------- 소리 ---------- */
+let snd=(()=>{try{return localStorage.getItem('ttok-terr-snd')!=='0'}catch(e){return true}})(),AC=null;
+function tone(f,d,type='sine',v=.12,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function sfx(k){
+ if(k==='cap')[0,4,7].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.14,'triangle',.11),i*60));
+ else if(k==='die')tone(300,.5,'sawtooth',.1,.3);
+ else if(k==='kill'){tone(880,.1,'square',.07,1.5);setTimeout(()=>tone(1320,.15,'triangle',.08),80)}
+ else if(k==='turn')tone(500,.03,'sine',.04);
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+ else if(k==='end')[0,4,7,12].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.2,'triangle',.12),i*90));
+}
+$('bSnd').onclick=()=>{snd=!snd;try{localStorage.setItem('ttok-terr-snd',snd?'1':'0')}catch(e){}$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 땅 ---------- */
+function countOwn(id){let c=0;for(let i=0;i<TOTAL;i++)if(own[i]===id)c++;return c}
+function findSpot(sz){
+ for(let k=0;k<200;k++){const x=2+Math.floor(Math.random()*(N-sz-4)),y=2+Math.floor(Math.random()*(N-sz-4));let ok=true;
+  for(let a=-1;a<=sz&&ok;a++)for(let b=-1;b<=sz&&ok;b++){const i=idx(x+a,y+b);if(own[i]&&k<150)ok=false;for(const p of allTrails())if(p.has(i))ok=false}
+  if(ok)return[x,y]}
+ return[2+Math.floor(Math.random()*(N-sz-4)),2+Math.floor(Math.random()*(N-sz-4))];
+}
+function allTrails(){const a=actors.filter(p=>p.alive).map(p=>p.tset);for(const r of remotes.values())if(r.a)a.push(r.tset);return a}
+function spawn(p,sz){
+ const[x,y]=findSpot(sz),t=nowS();
+ for(let a=0;a<sz;a++)for(let b=0;b<sz;b++){const i=idx(x+a,y+b);own[i]=p.id;stamp[i]=t}
+ p.x=x+Math.floor(sz/2);p.y=y+Math.floor(sz/2);p.d=Math.floor(Math.random()*4);p.nd=p.d;p.trail=[];p.tset=new Set();p.alive=true;p.acc=0;p.plan=null;p.px=p.x;p.py=p.y;
+ if(p.isMe)dirty=true;
+}
+function capture(p){
+ const t=nowS();
+ for(const i of p.trail){own[i]=p.id;stamp[i]=t}
+ /* 바깥에서 물 붓기: 테두리에서 내 땅을 건너지 않고 닿는 칸 = 바깥 */
+ const out=new Uint8Array(TOTAL),q=[];
+ for(let k=0;k<N;k++)for(const i of[idx(k,0),idx(k,N-1),idx(0,k),idx(N-1,k)])if(own[i]!==p.id&&!out[i]){out[i]=1;q.push(i)}
+ while(q.length){const i=q.pop(),x=i%N,y=(i/N)|0;for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=idx(nx,ny);if(!out[j]&&own[j]!==p.id){out[j]=1;q.push(j)}}}
+ let got=0,minx=N,maxx=0,miny=N,maxy=0;const victims=new Set();
+ for(let i=0;i<TOTAL;i++){if(!out[i]&&own[i]!==p.id){if(own[i])victims.add(own[i]);own[i]=p.id;stamp[i]=t;got++}}
+ got+=p.trail.length;
+ for(const i of p.trail){const x=i%N,y=(i/N)|0;minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y)}
+ /* 안에 갇힌 사람: 머리가 새 땅 안에 있으면 탈락 */
+ for(const o of actors)if(o!==p&&o.alive&&own[idx(o.x,o.y)]===p.id&&o.trail.length)kill(o,p);
+ p.trail=[];p.tset=new Set();
+ if(p.isMe){
+  dirty=true;stats.caps++;
+  const w=maxx-minx+1,h=maxy-miny+1;
+  if(got>stats.bigCap){stats.bigCap=got;stats.bigShape=`${w}×${h} 범위`}
+  const sx=MX+(minx+maxx+1)/2*CS,sy=MY+(N-(miny+maxy+1)/2)*CS;
+  texts.push({x:sx,y:sy,t:got===w*h?`${w}×${h} = ${got}칸!`:`+${got}칸`,life:1.6,big:1});if(got===w*h&&w>2&&h>2)feed.unshift({t:`📐 직사각형! 가로 ${w} × 세로 ${h} = ${got}칸`,life:4});sfx('cap');
+  for(let k=0;k<Math.min(30,got);k++)parts.push({x:sx,y:sy,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,life:1,c:p.col[0]});
+ }
+}
+function kill(p,by){
+ if(!p.alive)return;
+ for(let i=0;i<TOTAL;i++)if(own[i]===p.id)own[i]='';
+ const hx=MX+(p.x+.5)*CS,hy=MY+(N-p.y-.5)*CS;
+ for(let k=0;k<24;k++)parts.push({x:hx,y:hy,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:1,c:p.col[0]});
+ p.alive=false;p.trail=[];p.tset=new Set();p.respawn=2.5;feed.unshift({t:by&&by!==p?`✂️ ${by.isMe?'나':by.name} → ${p.isMe?'나':p.name}`:`💥 ${p.isMe?'나':p.name} 자기 선 밟음`,life:4});feed=feed.slice(0,3);
+ if(p.isMe){stats.deaths++;dirty=true;sfx('die');texts.push({x:hx,y:hy,t:by&&by!==p?`${by.name}에게 잘렸어요!`:'내 선을 밟았어요!',life:1.6,bad:1})}
+ else if(by&&by.isMe){stats.kills++;sfx('kill');texts.push({x:hx,y:hy,t:`${p.name} 탈락!`,life:1.3})}
+}
+/* 한 칸 이동 */
+function step(p){
+ if(!p.alive)return;
+ if(p.isBot)botThink(p);
+ if((p.nd+2)%4!==p.d||!p.trail.length&&false)p.d=p.nd;
+ let nx=p.x+DX[p.d],ny=p.y+DY[p.d];
+ if(nx<0||ny<0||nx>=N||ny>=N){/* 벽: 알아서 꺾기 */
+  const opts=[(p.d+1)%4,(p.d+3)%4].filter(d=>{const ax=p.x+DX[d],ay=p.y+DY[d];return ax>=0&&ay>=0&&ax<N&&ay<N&&!p.tset.has(idx(ax,ay))});
+  if(!opts.length)opts.push((p.d+1)%4);p.d=p.nd=opts[Math.floor(Math.random()*opts.length)];nx=p.x+DX[p.d];ny=p.y+DY[p.d];
+  if(nx<0||ny<0||nx>=N||ny>=N)return;
+ }
+ p.px=p.x;p.py=p.y;p.x=nx;p.y=ny;const i=idx(nx,ny);
+ /* 남의 선 밟기 */
+ for(const o of actors)if(o!==p&&o.alive&&o.tset.has(i))kill(o,p);
+ if(p.isMe)for(const[uid,r]of remotes)if(r.a&&r.tset.has(i)&&!r.hitSent){r.hitSent=1;net.hit(uid);stats.kills++;sfx('kill');texts.push({x:MX+(nx+.5)*CS,y:MY+(N-ny-.5)*CS,t:`${r.n} 탈락!`,life:1.3})}
+ if(own[i]===p.id){if(p.trail.length)capture(p)}
+ else{
+  if(p.tset.has(i)){kill(p,p);return}
+  p.trail.push(i);p.tset.add(i);if(p.isMe)dirty=true;
+ }
+}
+
+/* ---------- 컴퓨터 친구 ---------- */
+function nearestHome(p){let best=null,bd=1e9;for(let i=0;i<TOTAL;i++)if(own[i]===p.id){const x=i%N,y=(i/N)|0,d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d<bd){bd=d;best=[x,y]}}return best}
+function safeDir(p,d){const nx=p.x+DX[d],ny=p.y+DY[d];return nx>=0&&ny>=0&&nx<N&&ny<N&&!p.tset.has(idx(nx,ny))&&(d+2)%4!==p.d}
+function botThink(p){
+ const home=own[idx(p.x,p.y)]===p.id;
+ if(home&&!p.trail.length){
+  if(!p.plan||p.plan.done){const L=2+Math.floor(Math.random()*(3+p.greed)),M=2+Math.floor(Math.random()*(3+p.greed)),turn=Math.random()<.5?1:3;p.plan={seq:[[p.d,L],[(p.d+turn)%4,M],[(p.d+2)%4,L]],k:0,n:0,done:false}}
+  if(Math.random()<.25)p.nd=[0,1,2,3].filter(d=>safeDir(p,d))[Math.floor(Math.random()*3)]??p.d;
+  return;
+ }
+ /* 위험하거나 너무 멀리 왔으면 집으로 */
+ let danger=false;if(me&&me.alive){const dm=Math.abs(me.x-p.x)+Math.abs(me.y-p.y);if(dm<5)danger=true}
+ if(p.plan&&!p.plan.done&&!danger&&p.trail.length<26){
+  const s=p.plan.seq[p.plan.k];if(p.plan.n>=s[1]){p.plan.k++;p.plan.n=0;if(p.plan.k>=p.plan.seq.length){p.plan.done=true}}
+  if(!p.plan.done){const d=p.plan.seq[p.plan.k][0];if(safeDir(p,d)||d===p.d)p.nd=d;p.plan.n++;return}
+ }
+ const h=nearestHome(p);if(!h)return;
+ const want=[];if(h[0]>p.x)want.push(0);if(h[0]<p.x)want.push(2);if(h[1]>p.y)want.push(1);if(h[1]<p.y)want.push(3);
+ const c=want.filter(d=>safeDir(p,d));if(c.length)p.nd=c[Math.floor(Math.random()*c.length)];
+ else{const any=[0,1,2,3].filter(d=>safeDir(p,d));if(any.length)p.nd=any[0]}
+}
+function makeBot(k){return{id:'bot'+k,name:BOTN[k%BOTN.length],col:COLS[(k+1)%COLS.length],isBot:true,greed:2+k%4,alive:false,respawn:Math.random()*1.5,trail:[],tset:new Set(),x:0,y:0,d:0,nd:0,acc:Math.random()}}
+
+/* ---------- 온라인 (Firebase) ---------- */
+let dirty=true;
+const net={on:false,fail:false,count:0,
+ async start(){
+  try{
+   if(!window.TTK||!TTK.ready)await new Promise((res,rej)=>{const t=setTimeout(()=>rej('timeout'),6000);document.addEventListener('ttk-ready',()=>{clearTimeout(t);res()},{once:true})});
+   const B='https://www.gstatic.com/firebasejs/10.12.2/';
+   const[A,D]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-database.js')]);
+   const db=D.getDatabase(A.getApp());this.D=D;this.db=db;this.uid=TTK.uid;
+   D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>{tOff=s.val()||0});
+   /* 빈자리가 있는 운동장 고르기 */
+   let room='a1';
+   try{const s=await D.get(D.ref(db,'terr'));const v=s.val()||{},fresh=Date.now()-8000;for(let k=1;k<=9;k++){const ps=(v['a'+k]||{}).p||{};const c=Object.values(ps).filter(o=>o&&o.ts>fresh).length;if(c<6){room='a'+k;break}}}catch(e){}
+   this.room=room;this.base=D.ref(db,`terr/${room}/p`);this.mine=D.ref(db,`terr/${room}/p/${this.uid}`);
+   await D.set(this.mine,{n:me.name,c:me.ci,ts:Date.now(),a:0,x:0,y:0,d:0,t:'',o:'',ot:0});
+   D.onDisconnect(this.mine).remove();
+   this.on=true;
+   D.onValue(this.base,s=>this.recv(s.val()||{}));
+  }catch(e){this.fail=true;this.on=false}
+ },
+ recv(all){
+  const fresh=Date.now()-6000;let c=0;const seen=new Set();
+  for(const[uid,v]of Object.entries(all)){
+   if(uid===this.uid){if(v&&v.h)continue;continue}
+   if(!v||v.ts<fresh)continue;seen.add(uid);c++;
+   let r=remotes.get(uid);if(!r){r={id:uid,n:v.n||'친구',col:COLS[(v.c||0)%COLS.length],lx:v.x,ly:v.y,tset:new Set(),ot:-1,o:''};remotes.set(uid,r)}
+   r.n=v.n||r.n;r.col=COLS[(v.c||0)%COLS.length];r.x=v.x;r.y=v.y;r.d=v.d;r.a=!!v.a;
+   if(!r.a)r.hitSent=0;
+   r.tset=new Set(v.t?v.t.split('.').map(Number):[]);
+   if(v.ot!==r.ot||v.o!==r.o){r.ot=v.ot;r.o=v.o;applyOwned(uid,v.o,v.ot)}
+   /* 나를 자른 사람 */
+   if(v.h&&me&&me.alive){const t=v.h[this.uid];if(t&&t>(me.lastHit||0)&&t>me.spawnT){me.lastHit=t;kill(me,{name:r.n})}}
+  }
+  for(const uid of[...remotes.keys()])if(!seen.has(uid)){for(let i=0;i<TOTAL;i++)if(own[i]===uid)own[i]='';remotes.delete(uid)}
+  this.count=c;
+ },
+ last:0,lastO:'',
+ tick(){
+  if(!this.on||!me)return;const n=Date.now();if(n-this.last<150)return;this.last=n;
+  const up={n:me.name,c:me.ci,ts:n,a:me.alive&&state==='play'?1:0,x:me.x,y:me.y,d:me.d,t:me.trail.join('.')};
+  if(dirty){const o=encOwn('me');if(o!==this.lastO){up.o=o;up.ot=nowS();this.lastO=o}dirty=false}
+  this.D.update(this.mine,up).catch(()=>{});
+ },
+ hit(uid){if(this.on)this.D.update(this.mine,{['h/'+uid]:nowS()}).catch(()=>{})},
+ leave(){if(this.on)this.D.update(this.mine,{a:0,t:'',o:'',ot:nowS(),ts:Date.now()}).catch(()=>{})}
+};
+function encOwn(id){const b=new Uint8Array(TOTAL/8);for(let i=0;i<TOTAL;i++)if(own[i]===id)b[i>>3]|=1<<(i&7);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)}
+function applyOwned(uid,o,ot){
+ let b=null;try{if(o){const s=atob(o);b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)}}catch(e){}
+ for(let i=0;i<TOTAL;i++){
+  const has=b&&(b[i>>3]>>(i&7))&1;
+  if(has){if(own[i]!==uid&&stamp[i]<ot){if(own[i]==='me')dirty=true;own[i]=uid;stamp[i]=ot}}
+  else if(own[i]===uid)own[i]='';
+ }
+}
+
+/* ---------- 조작 ---------- */
+let sx=0,sy=0,swiping=false;
+function turn(d){if((state!=='play'&&state!=='count')||!me||!me.alive)return;if(d!==me.d&&(d+2)%4!==me.d){me.nd=d;sfx('turn')}}
+cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;swiping=true;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!swiping)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)<14)return;turn(Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1));sx=e.clientX;sy=e.clientY});
+cv.addEventListener('pointerup',()=>{swiping=false});
+addEventListener('keydown',e=>{const m={ArrowRight:0,d:0,D:0,ArrowUp:1,w:1,W:1,ArrowLeft:2,a:2,A:2,ArrowDown:3,s:3,S:3}[e.key];if(m!==undefined&&(state==='play'||state==='count')){turn(m);e.preventDefault()}});
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function colOf(id){if(id==='me')return me?me.col:COLS[0];const a=actors.find(p=>p.id===id);if(a)return a.col;const r=remotes.get(id);return r?r.col:['#999','#ddd']}
+function cellXY(x,y){return[MX+x*CS,MY+(N-1-y)*CS]}
+function head(x,y,col,name,isMe,d){
+ const px=MX+(x+.5)*CS,py=MY+(N-y-.5)*CS,r=CS*.75;
+ ctx.fillStyle='rgba(0,0,0,.18)';rr(px-r,py-r+2,r*2,r*2,4);ctx.fill();
+ if(isMe){ctx.strokeStyle=col[0];ctx.globalAlpha=.35+.25*Math.sin(performance.now()/200);ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,r+5,0,7);ctx.stroke();ctx.globalAlpha=1}
+ ctx.fillStyle=col[0];rr(px-r,py-r,r*2,r*2,4);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=isMe?2.5:1.5;ctx.stroke();
+ const ex=DX[d]*2,ey=-DY[d]*2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px-3+ex,py-2+ey,2.4,0,7);ctx.arc(px+3+ex,py-2+ey,2.4,0,7);ctx.fill();
+ ctx.fillStyle='#222';ctx.beginPath();ctx.arc(px-3+ex*1.4,py-2+ey*1.4,1.1,0,7);ctx.arc(px+3+ex*1.4,py-2+ey*1.4,1.1,0,7);ctx.fill();
+ ctx.font=`700 ${isMe?11:10}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(isMe?'나':name,px,py-r-6);ctx.fillStyle=col[0];ctx.fillText(isMe?'나':name,px,py-r-6);
+}
+function draw(dt){
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ /* 판 */
+ ctx.fillStyle='#f7f8ff';ctx.fillRect(MX,MY,N*CS,N*CS);
+ ctx.strokeStyle='#eceef9';ctx.lineWidth=1;for(let k=0;k<=N;k+=1){ctx.beginPath();ctx.moveTo(MX+k*CS,MY);ctx.lineTo(MX+k*CS,MY+N*CS);ctx.stroke();ctx.beginPath();ctx.moveTo(MX,MY+k*CS);ctx.lineTo(MX+N*CS,MY+k*CS);ctx.stroke()}
+ for(let i=0;i<TOTAL;i++){const id=own[i];if(!id)continue;const[x,y]=cellXY(i%N,(i/N)|0);ctx.fillStyle=colOf(id)[1];ctx.fillRect(x,y,CS+.5,CS+.5)}
+ /* 땅 테두리 */
+ for(let i=0;i<TOTAL;i++){const id=own[i];if(!id)continue;const cx=i%N,cy=(i/N)|0,[x,y]=cellXY(cx,cy);ctx.fillStyle=colOf(id)[0];
+  if(cx===N-1||own[i+1]!==id)ctx.fillRect(x+CS-1.5,y,1.5,CS);if(cx===0||own[i-1]!==id)ctx.fillRect(x,y,1.5,CS);
+  if(cy===N-1||own[i+N]!==id)ctx.fillRect(x,y,CS,1.5);if(cy===0||own[i-N]!==id)ctx.fillRect(x,y+CS-1.5,CS,1.5)}
+ /* 선 */
+ const trails=actors.filter(p=>p.alive).map(p=>[p.tset,p.col]);for(const r of remotes.values())if(r.a)trails.push([r.tset,r.col]);
+ for(const[ts,col]of trails){ctx.fillStyle=col[0];ctx.globalAlpha=.6;for(const i of ts){const cx=i%N,cy=(i/N)|0,[x,y]=cellXY(cx,cy),m=CS*.22;ctx.fillRect(x+m,y+m,CS-2*m,CS-2*m);
+  if(cx<N-1&&ts.has(i+1))ctx.fillRect(x+CS-m,y+m,2*m,CS-2*m);if(cy<N-1&&ts.has(i+N))ctx.fillRect(x+m,y-m,CS-2*m,2*m)}ctx.globalAlpha=1}
+ for(const r of remotes.values()){if(!r.a)continue;r.lx+=(r.x-r.lx)*Math.min(1,dt*10);r.ly+=(r.y-r.ly)*Math.min(1,dt*10);head(r.lx,r.ly,r.col,r.n,false,r.d||0)}
+ for(const p of actors){if(!p.alive)continue;const k=Math.min(1,p.acc);head(p.px+(p.x-p.px)*k,p.py+(p.y-p.py)*k,p.col,p.name,p.isMe,p.d)}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*1.5);ctx.font=`400 ${t.big?22:16}px Jua, sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.bad?'#e5484d':'#22264a';ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ if(warnT&&state==='play'){ctx.strokeStyle=`rgba(229,72,77,${.5+.5*Math.sin(performance.now()/90)})`;ctx.lineWidth=5;ctx.strokeRect(MX+2.5,MY+2.5,N*CS-5,N*CS-5);ctx.textAlign='center';ctx.font='400 17px Jua, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText('⚠️ 위험! 누가 내 선 가까이 있어요',W/2,MY+18);ctx.fillStyle='#e5484d';ctx.fillText('⚠️ 위험! 누가 내 선 가까이 있어요',W/2,MY+18)}
+ ctx.textAlign='left';ctx.font='700 11px "Noto Sans KR",sans-serif';feed.forEach((f,i)=>{ctx.globalAlpha=Math.min(1,f.life);ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(f.t,8,MY+N*CS-12-i*15);ctx.fillStyle='#22264a';ctx.fillText(f.t,8,MY+N*CS-12-i*15)});ctx.globalAlpha=1;
+ if(state==='count'){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(MX,MY,N*CS,N*CS);ctx.textAlign='center';ctx.font='400 72px Jua, sans-serif';ctx.fillStyle=me?me.col[0]:'#5b5bf0';ctx.fillText(Math.ceil(countdown),W/2,MY+N*CS/2-10);ctx.font='400 18px Jua, sans-serif';ctx.fillStyle='#22264a';ctx.fillText('화면을 쓱 밀어 방향을 바꿔요',W/2,MY+N*CS/2+45)}
+ /* 위쪽 표시 */
+ const mine=countOwn('me'),pct=mine/TOTAL*100;
+ ctx.textAlign='left';ctx.fillStyle='#22264a';ctx.font='400 22px Jua, sans-serif';ctx.fillText(`내 땅 ${mine}칸`,12,22);
+ ctx.font='400 18px Jua, sans-serif';ctx.fillStyle=me?me.col[0]:'#5b5bf0';ctx.fillText(`${pct.toFixed(1)}%`,12,48);
+ ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='#636a92';ctx.fillText(`= ${mine} ÷ 1,600 × 100`,78,48);
+ ctx.textAlign='center';ctx.font='400 20px Jua, sans-serif';ctx.fillStyle=timeLeft<15?'#e5484d':'#22264a';
+ if(state==='play'){ctx.fillText(`⏱ ${Math.ceil(Math.max(0,timeLeft))}초`,W/2-10,22)}
+ ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='#636a92';
+ ctx.textAlign='left';ctx.fillText(net.on?`👥 같은 운동장 사람 ${net.count}명 + 🤖 ${actors.filter(p=>p.isBot).length}`:net.fail?`🤖 컴퓨터 친구 ${actors.filter(p=>p.isBot).length}명과 연습 중`:'연결 중…',12,74);
+ /* 순위 미니 */
+ const list=[{n:'나',c:mine,col:me?me.col:COLS[0]}];for(const p of actors)if(!p.isMe)list.push({n:p.name,c:countOwn(p.id),col:p.col});for(const r of remotes.values())list.push({n:r.n,c:countOwn(r.id),col:r.col});
+ list.sort((a,b)=>b.c-a.c);
+ ctx.textAlign='right';ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.textBaseline='middle';list.slice(0,3).forEach((o,i)=>{ctx.fillStyle=o.col[0];ctx.fillText(`${['🥇','🥈','🥉'][i]} ${o.n.length>8?o.n.slice(0,8)+'…':o.n} ${(o.c/TOTAL*100).toFixed(1)}%`,W-10,54+i*14)});
+ if(me&&!me.alive&&state==='play'){ctx.fillStyle='rgba(255,255,255,.8)';rr(W/2-110,MY+N*CS/2-26,220,52,14);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#e5484d';ctx.font='400 20px Jua, sans-serif';ctx.fillText(`${Math.ceil(me.respawn)}초 뒤 다시 출발!`,W/2,MY+N*CS/2)}
+}
+
+/* ---------- 루프 ---------- */
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+ if(state==='count'){countdown-=dt;if(Math.ceil(countdown)<lastBeep&&countdown>0){lastBeep=Math.ceil(countdown);tone(660,.12,'triangle',.12)}if(countdown<=0){state='play';tone(990,.25,'triangle',.14)}}
+ for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
+ if(state==='play'){
+  timeLeft-=dt;
+  if(timeLeft<=10&&Math.ceil(timeLeft)<lastBeep){lastBeep=Math.ceil(timeLeft);tone(880,.08,'square',.05)}
+  warnT=0;if(me&&me.alive&&me.trail.length){const heads=actors.filter(p=>!p.isMe&&p.alive).map(p=>[p.x,p.y]);for(const r of remotes.values())if(r.a)heads.push([r.x,r.y]);
+   outer:for(const[hx,hy]of heads)for(const i of me.trail){if(Math.abs(i%N-hx)+Math.abs(((i/N)|0)-hy)<=3){warnT=1;break outer}}}
+  for(const p of actors){
+   if(!p.alive){p.respawn-=dt;if(p.respawn<=0){spawn(p,p.isMe?startSize:4);if(p.isMe)p.spawnT=nowS()}continue}
+   p.acc+=dt*(p.isMe?SPEED:BSPEED);while(p.acc>=1&&p.alive){p.acc-=1;step(p)}
+  }
+  /* 컴퓨터 친구 수: 사람이 많으면 줄이기 */
+  const wantBots=Math.max(1,4-net.count);const bots=actors.filter(p=>p.isBot);
+  if(bots.length>wantBots){const b=bots[bots.length-1];for(let i=0;i<TOTAL;i++)if(own[i]===b.id)own[i]='';actors.splice(actors.indexOf(b),1)}
+  else if(bots.length<wantBots){const used=new Set(bots.map(b=>b.name));let k=0;while(used.has(BOTN[k%BOTN.length])&&k<9)k++;const nb=makeBot(k);nb.id='bot'+Date.now()%100000;const usedC=new Set(actors.map(a=>a.col));nb.col=COLS.find(c=>!usedC.has(c))||nb.col;actors.push(nb)}
+  const pct=countOwn('me')/TOTAL*100;if(pct>stats.best)stats.best=pct;
+  net.tick();
+  if(timeLeft<=0)finish();
+ }
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt*1.3}parts=parts.filter(p=>p.life>0);
+ for(const t of texts){t.y-=20*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
+ draw(dt);
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let qBag=[];
+function nick(){return(window.TTK&&TTK.nick)||'똑똑이'}
+function intro(){
+ state='intro';
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>넓이 대작전 땅따먹기</h2><p>선을 그어 둘러싸면 내 땅! 2분 동안 가장 넓은 땅을 차지해 보세요. 내 별명: <b style="color:var(--ink)">${esc(nick())}</b></p>
+ <p class="q">📏 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');startSize=right?5:4;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">🟦 <b>${startSize}×${startSize}=${startSize*startSize}칸</b> 땅에서 시작해요.</p><button class="go" id="goPlay">출발!</button>`;
+  $('goPlay').onclick=begin;
+ });
+}
+function begin(){
+ hide();
+ own.fill('');stamp.fill(0);parts=[];texts=[];
+ for(const r of remotes.values())applyOwned(r.id,r.o,r.ot);
+ const ci=Math.floor(Math.random()*COLS.length);feed=[];warnT=0;countdown=3;lastBeep=4;
+ me={id:'me',name:nick(),ci,col:COLS[ci],isMe:true,alive:false,respawn:0,trail:[],tset:new Set(),acc:0,spawnT:0};
+ actors=[me];for(let k=0;k<3;k++)actors.push(makeBot(k));
+ for(const b of actors)if(b.isBot){b.col=COLS[(ci+actors.indexOf(b)*2)%COLS.length];b.name=BOTN[actors.indexOf(b)-1]}
+ spawn(me,startSize);me.spawnT=nowS();
+ stats={best:0,deaths:0,kills:0,bigCap:0,bigShape:'',caps:0};timeLeft=ROUND;state='count';countdown=3;lastBeep=4;dirty=true;
+ if(!net.on&&!net.fail)net.start();
+}
+function finish(){
+ state='end';sfx('end');
+ const mine=countOwn('me');
+ const all=[mine,...actors.filter(p=>!p.isMe).map(p=>countOwn(p.id)),...[...remotes.values()].map(r=>countOwn(r.id))];endRank=1+all.slice(1).filter(c=>c>mine).length;const players=all.length;
+ net.leave();const best=stats.best,score=Math.round(best*100);
+ if(window.TTK&&TTK.submit)TTK.submit('territory',score);
+ const cells=Math.max(1,Math.round(best*16)),side=Math.floor(Math.sqrt(cells));
+ const L=[];
+ L.push(`<li><b>가장 넓었을 때</b> 1,600칸 중 약 ${cells}칸, 곧 ${best.toFixed(1)}%예요. ${side*side===cells?`한 변이 ${side}칸인 정사각형(${side}×${side}=${cells})과 넓이가 같아요.`:`${side}×${side}=${side*side}칸보다 크고 ${side+1}×${side+1}=${(side+1)*(side+1)}칸보다 작은 넓이예요.`}</li>`);
+ if(stats.bigCap)L.push(`<li><b>한 번에 가장 많이 얻은 땅</b> ${stats.bigCap}칸 (${stats.bigShape}). 둘레가 같다면 정사각형에 가깝게 돌수록 넓이가 커요.</li>`);
+ L.push(`<li><b>땅 넓히기 ${stats.caps}번 · 탈락시킨 상대 ${stats.kills}명 · 내가 탈락 ${stats.deaths}번</b> ${stats.deaths>stats.caps/2?'선을 너무 길게 그리면 위험해요. 작은 네모를 여러 번 그려 보세요.':'안전하게 잘 넓혔어요!'}</li>`);
+ L.push(`<li><b>백분율</b> 내 땅 ÷ 전체 × 100 = %예요. 1,600칸에서 16칸이 1%예요.</li>`);
+ if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
+ show(`<h2>${endRank===1?'🥇 1등!':endRank===2?'🥈 2등!':endRank===3?'🥉 3등!':endRank+'등'} 최고 ${best.toFixed(1)}%</h2><p>끝날 때 내 땅 ${mine}칸 (${(mine/TOTAL*100).toFixed(1)}%) · ${players}명 중 ${endRank}등</p>
+ <div class="btnrow"><button class="go" id="eRe">한 판 더!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판 해설</p><ul class="learn">${L.join('')}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (최고 넓이 %)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 친구 부르기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(best);
+ const el=$('rankList');if(window.TTK&&TTK.watch){setTimeout(()=>TTK.watch('territory',el),400);const fix=new MutationObserver(()=>{el.querySelectorAll('b').forEach(b=>{if(!b.dataset.f){b.dataset.f=1;const v=parseInt(b.textContent.replace(/,/g,''));if(!isNaN(v))b.textContent=(v/100).toFixed(1)+'%'}})});fix.observe(el,{childList:true,subtree:true})}else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(best){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`넓이 대작전 땅따먹기에서 운동장의 ${best.toFixed(1)}%를 차지했어요! 지금 들어오면 같은 운동장에서 같이 겨룰 수 있어. 들어와!`;
+ try{if(navigator.share){await navigator.share({title:'넓이 대작전 땅따먹기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+
+resize();intro();requestAnimationFrame(loop);
+window.__terr={end:()=>{if(state==='play')timeLeft=0}};
+if(window.TTK&&TTK.ready)net.start();else document.addEventListener('ttk-ready',()=>{if(!net.on)net.start()},{once:true});
+setTimeout(()=>{if(!net.on)net.fail=true},8000);
+</script>
+<script src="online.js" data-page="territory"></script>
+</body>
+</html>
