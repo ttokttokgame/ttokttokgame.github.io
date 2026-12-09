@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>셈셈 타워 디펜스</title>
+<meta name="description" content="더하기·곱하기·나누기·분수 탑을 세워 몰려오는 몬스터를 막는 수학 타워 디펜스. 몬스터 체력이 반으로 줄고 세 배로 깎이는 걸 눈으로 보며 사칙연산과 분수를 익혀요.">
+<meta property="og:title" content="셈셈 타워 디펜스">
+<meta property="og:description" content="사칙연산 탑으로 몬스터를 막는 수학 타워 디펜스">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 든든한 성벽 위의 꼬마 수학자
+   IDEA: 숫자 몬스터의 체력을 연산으로 깎아 성을 지킨다
+   COLOUR and TYPE: 깊은 숲 초록과 돌길, 탑마다 보석색 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(4:5) + 아래 탑 버튼 → 설명글, 전체 화면 지원 */
+:root{--bg:#f1f7ee;--panel:#fff;--line:#d6e6cf;--ink:#22301f;--mut:#5d6f57;--acc:#2f8f5b;--ok:#22a06b;--no:#e5484d;--gold:#f5b300}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(74vh,720px)*4/5));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#1d3b24;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(10,24,12,.65);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.15fr;gap:6px;padding:8px;background:#13261a;border-top:2px solid #2c4a33}
+.bar button{min-height:56px;border:2px solid transparent;border-radius:14px;font:400 15px/1.05 Jua,sans-serif;cursor:pointer;color:#fff;padding:4px 2px;background:#21402b}
+.bar button b{display:block;font:400 22px/1 Jua,sans-serif;margin-bottom:2px}
+.bar button small{display:block;font:700 10px "Noto Sans KR",sans-serif;color:#ffd96a;margin-top:2px}
+.bar button.sel{border-color:#ffd96a;background:#2f5a3b;box-shadow:0 0 0 3px rgba(255,217,106,.25)}
+.bar button:disabled{opacity:.4;cursor:default}
+#bWave{background:linear-gradient(180deg,#ff8a3d,#e8642a);font-size:16px}
+#bWave.fast{background:linear-gradient(180deg,#5b7cf0,#3d5ad6)}
+.pop{position:absolute;z-index:6;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:8px;display:flex;gap:6px;transform:translate(-50%,-100%)}
+.pop[hidden]{display:none}
+.pop button{border:0;border-radius:10px;padding:8px 10px;font:400 15px/1.1 Jua,sans-serif;cursor:pointer;color:#fff;white-space:nowrap}
+.pop .up{background:var(--acc)}.pop .sell{background:#8a8f9c}.pop button:disabled{opacity:.4}
+.pop small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.9}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(10,24,12,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f1f8ee;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1e6640}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1e6640}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.tw2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.tw2 div{background:#f4f9f1;border:1px solid var(--line);border-radius:12px;padding:8px;font-size:13px;line-height:1.4;color:var(--ink)}
+.tw2 b{font:400 17px Jua,sans-serif}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#eaf6e3;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .bar{width:100%;max-width:600px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#34442f}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#34442f}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>셈셈 <b>타워</b> 디펜스</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="bar" id="bar">
+  <button data-t="add"><b>＋</b>더하기<small>🪙20</small></button>
+  <button data-t="mul"><b>×</b>곱하기<small>🪙45</small></button>
+  <button data-t="div"><b>÷</b>나누기<small>🪙70</small></button>
+  <button data-t="ice"><b>½</b>얼음<small>🪙35</small></button>
+  <button id="bWave">▶ 시작</button>
+ </div>
+ <div class="pop" id="pop" hidden><button class="up" id="pUp">⬆ 강화<small id="pUpC"></small></button><button class="sell" id="pSell">팔기<small id="pSellC"></small></button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">아래에서 탑을 고르고 풀밭을 톡 누르면 세워져요. 세운 탑을 누르면 강화하거나 팔 수 있어요. ▶ 버튼으로 몬스터 무리를 불러오고, 진행 중에 누르면 2배속이 돼요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>셈셈 타워 디펜스, 이렇게 놀고 이렇게 배워요</h2>
+<p>숲속 돌길을 따라 숫자 몬스터들이 성을 향해 몰려와요. 몬스터 머리 위의 숫자가 체력이에요. 길 옆 풀밭에 <strong>더하기·곱하기·나누기·분수 탑</strong>을 세워 체력을 0으로 만들면 몬스터가 사라지고 동전을 받아요. 탑이 공격할 때마다 "−3", "×½" 같은 계산이 눈앞에서 일어나서, 큰 수가 반으로 줄어드는 느낌, 세 배가 얼마나 큰지를 몸으로 익히게 돼요. 탑은 한 번 세우면 알아서 싸우니까, 나는 어디에 무엇을 세울지만 생각하면 돼요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 사칙연산·분수 문제가 하나 나와요. 맞히면 동전 30개를 더 받고 시작해요. 싸우는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>탑 세우기:</strong> 아래에서 탑을 고르고 풀밭 칸을 누르면 세워져요. 돌길 위에는 세울 수 없어요.</li>
+<li><strong>강화·팔기:</strong> 세운 탑을 누르면 강화(최대 3단계)하거나, 낸 돈의 절반을 돌려받고 팔 수 있어요.</li>
+<li><strong>몬스터 무리:</strong> ▶ 시작을 누르면 다음 무리가 와요. 진행 중에 누르면 2배속이에요. 무리를 막을 때마다 보너스 동전을 받아요.</li>
+<li><strong>성 하트 10개:</strong> 몬스터가 성에 닿으면 하트가 줄어요. 15번째 무리까지 막으면 승리!</li>
+<li><strong>판 끝 해설:</strong> 끝나면 탑마다 한 계산의 횟수와 함께 사칙연산·분수 해설을 보여 줘요.</li>
+</ul>
+
+<h3>탑 네 가지</h3>
+<div class="tw"><table>
+<thead><tr><th>탑</th><th>하는 일</th><th>배우는 것</th></tr></thead>
+<tbody>
+<tr><td>＋ 더하기 탑</td><td>빠르게 쏘며 체력을 조금씩 깎아요(−2, 강화하면 −3, −4).</td><td>작은 수를 여러 번 빼면 큰 수가 돼요. 덧셈과 뺄셈의 관계.</td></tr>
+<tr><td>× 곱하기 탑</td><td>폭탄을 던져 주변 몬스터 모두에게 3×1, 3×2, 3×3만큼 피해를 줘요.</td><td>곱셈은 같은 수를 여러 번 더한 것. 3×3=9는 3을 세 번 더한 값.</td></tr>
+<tr><td>÷ 나누기 탑</td><td>느리지만 몬스터 체력을 반으로 나눠요(×½). 보스는 ¼만 깎여요.</td><td>나눗셈과 분수. 큰 수일수록 반으로 나누면 많이 줄어요.</td></tr>
+<tr><td>½ 얼음 탑</td><td>맞은 몬스터의 빠르기를 ½로 만들어 천천히 걷게 해요.</td><td>분수 ½은 '절반'. 빠르기가 반이면 같은 거리를 가는 데 시간이 두 배.</td></tr>
+</tbody></table></div>
+
+<h3>왜 나누기 탑이 강할까?</h3>
+<p>체력 100인 몬스터를 더하기 탑(−2)으로 0까지 깎으려면 50번을 맞혀야 해요. 그런데 나누기 탑은 한 번에 100을 50으로, 다시 25로 줄여요. 이렇게 '반으로 나누기'는 수가 클수록 효과가 커요. 반대로 체력 4인 작은 몬스터는 반으로 나눠도 2밖에 안 줄어서, 빠르게 여러 번 쏘는 더하기 탑이 더 좋아요. 수의 크기에 따라 어떤 계산이 더 효과적인지 생각해 보는 것, 그게 이 게임의 수학이에요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>길이 꺾이는 모퉁이 옆은 몬스터가 오래 머무는 곳이라 탑을 세우기 가장 좋아요.</li>
+<li>얼음 탑을 앞쪽에 두고, 그 뒤에 곱하기 탑을 두면 느려진 몬스터 무리를 한꺼번에 맞힐 수 있어요.</li>
+<li>체력이 큰 거북과 보스는 나누기 탑으로 먼저 반을 깎고, 더하기 탑으로 마무리하세요.</li>
+<li>동전이 남으면 새 탑보다 강화가 더 이득일 때가 많아요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 수학:</strong> 덧셈과 뺄셈, 곱셈과 나눗셈, 분수의 뜻(½, ¼), 어림하기</li>
+<li><strong>중학교 수학:</strong> 수의 연산 순서, 비와 비율, 반으로 줄어드는 규칙(거듭제곱의 기초)</li>
+</ul>
+</article>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-td-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-td-'+k,JSON.stringify(v))}catch(e){}}};
+
+const QZ=[
+ ['48의 ½은?',['24','12','96','46'],'½은 절반이에요. 48 ÷ 2 = 24.'],
+ ['100의 ¼은?',['25','50','40','75'],'¼은 4로 똑같이 나눈 것 중 하나예요. 100 ÷ 4 = 25.'],
+ ['3 × 4는 3을 몇 번 더한 것과 같을까?',['4번','3번','7번','12번'],'3 × 4 = 3 + 3 + 3 + 3, 3을 4번 더한 것이에요.'],
+ ['36 − 2를 계속하면 몇 번 만에 0이 될까?',['18번','16번','34번','12번'],'36 ÷ 2 = 18이라 2를 18번 빼면 0이 돼요.'],
+ ['64를 반으로 세 번 나누면?',['8','16','32','4'],'64 → 32 → 16 → 8이에요.'],
+ ['½과 크기가 같은 분수는?',['2/4','1/4','2/3','3/4'],'2/4는 4조각 중 2조각이라 절반, ½과 같아요.'],
+ ['빠르기가 ½이 되면 같은 거리를 가는 데 걸리는 시간은?',['2배','½배','그대로','4배'],'빠르기가 절반이면 시간은 두 배 걸려요.'],
+ ['20 + 20 + 20 + 20을 곱셈으로 나타내면?',['20 × 4','20 × 20','4 + 20','20 ÷ 4'],'같은 수를 4번 더했으니 20 × 4예요.'],
+ ['72 ÷ 8은?',['9','8','7','6'],'8 × 9 = 72이니 72 ÷ 8 = 9예요.'],
+ ['피자 한 판을 8조각으로 나눠 2조각을 먹었다면 먹은 양은?',['¼판','½판','⅛판','⅔판'],'2/8 = 1/4, 한 판의 4분의 1이에요.'],
+ ['15 × 3은?',['45','35','18','53'],'15를 3번 더하면 45예요.'],
+ ['동전 150개로 45개짜리 탑을 몇 개까지 살 수 있을까?',['3개','4개','2개','5개'],'45 × 3 = 135, 45 × 4 = 180이라 3개까지예요.'],
+ ['어떤 수를 2로 나눈 뒤 다시 2로 나누면, 처음 수의 몇 분의 1일까?',['¼','½','⅛','⅓'],'½의 ½은 ¼이에요.'],
+ ['90의 ⅓은?',['30','45','60','27'],'90 ÷ 3 = 30이에요.'],
+ ['7 × 8 − 6은?',['50','56','62','42'],'곱셈을 먼저 해요. 56 − 6 = 50.'],
+ ['12 + 3 × 4는?',['24','60','19','48'],'곱셈을 먼저 해요. 3 × 4 = 12, 12 + 12 = 24.'],
+];
+
+/* ---------- 지도 (8 × 10칸) ---------- */
+const W=400,H=500,CS=50,COLS=8,ROWS=10;
+const PATH_CELLS=[[-1,1],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[6,2],[6,3],[5,3],[4,3],[3,3],[2,3],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[6,6],[6,7],[5,7],[4,7],[3,7],[2,7],[1,7],[1,8],[1,9],[1,10]];
+const pathSet=new Set(PATH_CELLS.map(([x,y])=>x+','+y));
+const WP=PATH_CELLS.map(([x,y])=>[x*CS+CS/2,y*CS+CS/2]);
+const SEG=[];let TOTAL=0;for(let i=0;i<WP.length-1;i++){const d=Math.hypot(WP[i+1][0]-WP[i][0],WP[i+1][1]-WP[i][1]);SEG.push(d);TOTAL+=d}
+function posAt(dist){let d=dist;for(let i=0;i<SEG.length;i++){if(d<=SEG[i]){const t=d/SEG[i];return[WP[i][0]+(WP[i+1][0]-WP[i][0])*t,WP[i][1]+(WP[i+1][1]-WP[i][1])*t]}d-=SEG[i]}return WP[WP.length-1]}
+const castle=[1*CS+CS/2,9*CS+CS*.42];
+const TREES=[[0,0],[7,0],[0,6],[7,9],[0,9],[4,9],[7,4]].filter(([x,y])=>!pathSet.has(x+','+y));const treeSet=new Set(TREES.map(([x,y])=>x+','+y));
+
+/* ---------- 탑 ---------- */
+const TT={
+ add:{n:'더하기',sym:'＋',cost:20,col:'#ff8a3d',range:1.9,rate:.42,dmg:l=>1+l,desc:'빠르게 −2'},
+ mul:{n:'곱하기',sym:'×',cost:45,col:'#7b6cff',range:2.2,rate:1.5,dmg:l=>3*l,splash:.95,desc:'주변 모두 3×단계'},
+ div:{n:'나누기',sym:'÷',cost:70,col:'#e2559c',range:2.6,rate:2.8,desc:'체력 ×½'},
+ ice:{n:'얼음',sym:'½',cost:35,col:'#4fc3f7',range:2,rate:1.1,dmg:()=>1,slow:1.6,desc:'빠르기 ×½'},
+};
+const ETYPE={
+ slime:{n:'슬라임',col:'#7ed957',spd:1,hpM:1,r:13,gold:2},
+ bat:{n:'박쥐',col:'#b48cff',spd:1.7,hpM:.6,r:11,gold:2},
+ turtle:{n:'거북',col:'#3fae8f',spd:.6,hpM:2.6,r:16,gold:6},
+ boss:{n:'보스',col:'#ff5a5a',spd:.55,hpM:12,r:22,gold:40,boss:1},
+};
+
+/* ---------- 화면 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card'),pop=$('pop');
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const barH=80,w=Math.min(innerWidth,(innerHeight-barH)*4/5,600);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;buildBg();
+}
+
+/* ---------- 소리 ---------- */
+let snd=store.get('snd',true),AC=null;
+function tone(f,d,type='sine',v=.08,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let lastShot=0;
+function sfx(k){
+ const n=performance.now();
+ if(k==='add'){if(n-lastShot<60)return;lastShot=n;tone(880,.05,'square',.025,1.3)}
+ else if(k==='mul'){tone(220,.25,'sawtooth',.06,.4)}
+ else if(k==='div'){tone(660,.3,'triangle',.08,.5);setTimeout(()=>tone(330,.25,'triangle',.06),80)}
+ else if(k==='ice')tone(1400,.12,'sine',.04,.6);
+ else if(k==='kill')tone(520,.08,'triangle',.05,1.6);
+ else if(k==='build')[0,7].forEach((s,i)=>setTimeout(()=>tone(392*Math.pow(2,s/12),.12,'triangle',.08),i*60));
+ else if(k==='up')[0,4,7,12].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.1,'triangle',.08),i*50));
+ else if(k==='leak')tone(160,.4,'square',.08,.5);
+ else if(k==='wave')[0,4,7].forEach((s,i)=>setTimeout(()=>tone(440*Math.pow(2,s/12),.18,'triangle',.09),i*100));
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+}
+$('bSnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 상태 ---------- */
+let state='intro',towers=[],enemies=[],shots=[],parts=[],texts=[],coins=80,hearts=10,wave=0,waveOn=false,spawnQ=[],spawnT=0,speedX=1,sel=null,picked=null,kills=0,quizRes=null,tm=0;
+let stats={add:0,mul:0,div:0,ice:0,halved:0,bigHalf:0,leaks:0};
+const MAXW=15;
+function reset(){towers=[];enemies=[];shots=[];parts=[];texts=[];coins=80;hearts=10;wave=0;waveOn=false;spawnQ=[];speedX=1;sel=null;picked=null;kills=0;stats={add:0,mul:0,div:0,ice:0,halved:0,bigHalf:0,leaks:0};hidePop();syncBar()}
+function syncBar(){
+ document.querySelectorAll('#bar [data-t]').forEach(b=>{const t=b.dataset.t;b.classList.toggle('sel',sel===t);b.disabled=coins<TT[t].cost&&sel!==t});
+ const bw=$('bWave');bw.textContent=waveOn?(speedX>1?'⏩ 2배속':'▶ 보통'):wave>=MAXW?'끝':`▶ ${wave+1}번째 무리`;bw.classList.toggle('fast',waveOn&&speedX>1);bw.disabled=state!=='play'||(!waveOn&&wave>=MAXW);
+}
+document.querySelectorAll('#bar [data-t]').forEach(b=>b.onclick=()=>{if(state!=='play')return;const t=b.dataset.t;sel=sel===t?null:t;hidePop();syncBar()});
+$('bWave').onclick=()=>{if(state!=='play')return;if(waveOn){speedX=speedX>1?1:2;syncBar();return}startWave()};
+
+function startWave(){
+ wave++;waveOn=true;sfx('wave');
+ const n=6+wave*2,base=Math.round(8*Math.pow(1.31,wave-1));
+ spawnQ=[];for(let i=0;i<n;i++){let t='slime';if(wave>=3&&i%4===1)t='bat';if(wave>=5&&i%5===3)t='turtle';if(wave>=8&&i%3===2)t='bat';spawnQ.push(t)}
+ if(wave%5===0)spawnQ.push('boss');
+ spawnQ.baseHp=base;spawnT=0;
+ texts.push({x:W/2,y:H/2-40,t:`${wave}번째 무리!${wave%5===0?' 👑 보스 등장':''}`,life:1.6,big:1,c:'#fff'});
+ syncBar();
+}
+function spawn(t){const e=ETYPE[t],hp=Math.max(2,Math.round(spawnQ.baseHp*e.hpM));enemies.push({t,d:0,hp,max:hp,slowT:0,hit:0,id:Math.random()})}
+
+/* ---------- 조작 ---------- */
+function cellAt(e){const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W/CS),Math.floor((e.clientY-r.top)/r.height*H/CS)]}
+cv.addEventListener('pointerdown',e=>{
+ if(state!=='play')return;e.preventDefault();
+ const[cx,cy]=cellAt(e);if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return;
+ const tw=towers.find(t=>t.cx===cx&&t.cy===cy);
+ if(tw){sel=null;showPop(tw);syncBar();return}
+ hidePop();
+ if(!sel){texts.push({x:cx*CS+CS/2,y:cy*CS+CS/2,t:'아래에서 탑을 먼저 골라요',life:1,c:'#fff',small:1});return}
+ if(treeSet.has(cx+','+cy)){texts.push({x:cx*CS+CS/2,y:cy*CS+CS/2,t:'나무가 있어요',life:1,c:'#ffb3b3',small:1});return}
+ if(pathSet.has(cx+','+cy)||(cx===1&&cy===9)){texts.push({x:cx*CS+CS/2,y:cy*CS+CS/2,t:'길에는 못 세워요',life:1,c:'#ffb3b3',small:1});return}
+ const T=TT[sel];if(coins<T.cost){texts.push({x:cx*CS+CS/2,y:cy*CS+CS/2,t:'동전이 모자라요',life:1,c:'#ffb3b3',small:1});return}
+ coins-=T.cost;towers.push({t:sel,cx,cy,x:cx*CS+CS/2,y:cy*CS+CS/2,lv:1,cd:0,ang:0,spent:T.cost,kick:0});sfx('build');
+ for(let k=0;k<12;k++)parts.push({x:cx*CS+CS/2,y:cy*CS+CS/2,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.6,c:T.col});
+ if(coins<T.cost)sel=null;syncBar();
+});
+function showPop(tw){
+ picked=tw;const T=TT[tw.t],up=T.cost*tw.lv;
+ $('pUp').disabled=tw.lv>=3||coins<up;$('pUpC').textContent=tw.lv>=3?'최고 단계':`🪙${up}`;$('pSellC').textContent=`🪙${Math.floor(tw.spent/2)}`;
+ const r=cv.getBoundingClientRect(),fr=fit.getBoundingClientRect();pop.style.left=(tw.x/W*r.width)+'px';pop.style.top=(tw.y/H*r.height-r.height*.05)+'px';pop.hidden=false;
+}
+function hidePop(){pop.hidden=true;picked=null}
+$('pUp').onclick=()=>{const tw=picked;if(!tw)return;const up=TT[tw.t].cost*tw.lv;if(tw.lv>=3||coins<up)return;coins-=up;tw.spent+=up;tw.lv++;sfx('up');texts.push({x:tw.x,y:tw.y-24,t:`${tw.lv}단계!`,life:1,c:'#ffd96a'});showPop(tw);syncBar()};
+$('pSell').onclick=()=>{const tw=picked;if(!tw)return;coins+=Math.floor(tw.spent/2);towers.splice(towers.indexOf(tw),1);hidePop();syncBar()};
+
+/* ---------- 전투 ---------- */
+function eXY(e){return posAt(e.d)}
+function fire(tw,target){
+ const T=TT[tw.t];tw.kick=1;
+ const[tx,ty]=eXY(target);tw.ang=Math.atan2(ty-tw.y,tx-tw.x);
+ shots.push({t:tw.t,lv:tw.lv,x:tw.x,y:tw.y,target,sx:tw.x,sy:tw.y,tx,ty,p:0,spd:tw.t==='add'?7:tw.t==='mul'?2.2:tw.t==='div'?3.2:5});
+ sfx(tw.t);
+}
+function hit(s){
+ const e=s.target;
+ if(s.t==='mul'){
+  const[cx,cy]=enemies.includes(e)?eXY(e):[s.tx,s.ty],dmg=TT.mul.dmg(s.lv);
+  for(let k=0;k<18;k++)parts.push({x:cx,y:cy,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,life:.5,c:'#b9a8ff'});
+  texts.push({x:cx,y:cy-18,t:`−3×${s.lv}`,life:.8,c:'#d8cfff'});
+  for(const o of enemies){const[ox,oy]=eXY(o);if(Math.hypot(ox-cx,oy-cy)<TT.mul.splash*CS){damage(o,dmg);stats.mul++}}
+  return;
+ }
+ if(!enemies.includes(e))return;
+ const[ex,ey]=eXY(e);
+ if(s.t==='add'){const d=TT.add.dmg(s.lv);damage(e,d);stats.add++;if(Math.random()<.35)texts.push({x:ex+8,y:ey-14,t:`−${d}`,life:.5,c:'#ffd1b3',small:1})}
+ else if(s.t==='div'){const boss=ETYPE[e.t].boss,cut=boss?Math.ceil(e.hp*(s.lv>=3?.35:.25)):Math.ceil(e.hp*(s.lv>=2?.6:.5));const before=e.hp;stats.div++;stats.halved++;if(before>stats.bigHalf)stats.bigHalf=before;
+  texts.push({x:ex,y:ey-20,t:boss?`${before}×${s.lv>=3?'0.65':'¾'}`:`${before}×½ → ${before-cut}`,life:1,c:'#ffb3d9'});for(let k=0;k<12;k++)parts.push({x:ex,y:ey,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,life:.5,c:'#ff8cc6'});damage(e,cut)}
+ else if(s.t==='ice'){damage(e,1);e.slowT=TT.ice.slow+s.lv*.4;stats.ice++;for(let k=0;k<6;k++)parts.push({x:ex,y:ey,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.5,c:'#bfefff'})}
+}
+function damage(e,d){
+ if(!enemies.includes(e))return;e.hp-=d;e.hit=.15;
+ if(e.hp<=0){const[ex,ey]=eXY(e),g=ETYPE[e.t].gold+Math.floor(wave/3);coins+=g;kills++;enemies.splice(enemies.indexOf(e),1);sfx('kill');
+  texts.push({x:ex,y:ey-10,t:`+${g}🪙`,life:.8,c:'#ffd96a',small:1});for(let k=0;k<14;k++)parts.push({x:ex,y:ey,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,life:.6,c:ETYPE[e.t].col});syncBar();if(picked)showPop(picked)}
+}
+
+/* ---------- 루프 ---------- */
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;let dt0=Math.min(.05,(ts-last)/1000);last=ts;tm+=dt0;
+ const steps=state==='play'?speedX:1;
+ for(let s=0;s<steps;s++)if(state==='play')update(dt0);
+ for(const p of parts){p.x+=p.vx*dt0;p.y+=p.vy*dt0;p.vx*=.92;p.vy*=.92;p.life-=dt0*1.5}parts=parts.filter(p=>p.life>0);
+ for(const t of texts){t.y-=24*dt0;t.life-=dt0}texts=texts.filter(t=>t.life>0);
+ draw();
+}
+function update(dt){
+ if(waveOn){
+  spawnT-=dt;if(spawnQ.length&&spawnT<=0){spawn(spawnQ.shift());spawnT=Math.max(.45,.9-wave*.02)}
+  if(!spawnQ.length&&!enemies.length){waveOn=false;speedX=1;const bonus=8+wave*2;coins+=bonus;texts.push({x:W/2,y:H/2,t:`무리 막기 성공! +${bonus}🪙`,life:1.6,big:1,c:'#ffd96a'});sfx('wave');
+   if(wave>=MAXW){setTimeout(()=>finish(true),900);state='ending'}syncBar()}
+ }
+ for(const e of [...enemies]){
+  const E=ETYPE[e.t],slow=e.slowT>0?.5:1;e.slowT=Math.max(0,e.slowT-dt);e.hit=Math.max(0,e.hit-dt);
+  e.d+=E.spd*CS*.95*slow*dt;
+  if(e.d>=TOTAL){enemies.splice(enemies.indexOf(e),1);hearts-=E.boss?3:1;stats.leaks++;sfx('leak');texts.push({x:castle[0],y:castle[1]-30,t:E.boss?'♥−3':'♥−1',life:1,c:'#ff8a8a',big:1});
+   if(hearts<=0){hearts=0;state='ending';setTimeout(()=>finish(false),600)}}
+ }
+ for(const tw of towers){
+  const T=TT[tw.t];tw.cd-=dt;tw.kick=Math.max(0,tw.kick-dt*4);
+  if(tw.cd>0)continue;
+  const R=(T.range+(tw.lv-1)*.25)*CS;let best=null,bd=-1;
+  for(const e of enemies){const[ex,ey]=eXY(e);if(Math.hypot(ex-tw.x,ey-tw.y)<=R){
+   let score=e.d;if(tw.t==='div')score=e.hp*1000+e.d;if(tw.t==='ice'&&e.slowT>0)score-=1e6;
+   if(score>bd){bd=score;best=e}}}
+  if(best){fire(tw,best);tw.cd=T.rate*(tw.t==='add'?(1-(tw.lv-1)*.12):1)}
+ }
+ for(const s of [...shots]){
+  if(enemies.includes(s.target)){const[tx,ty]=eXY(s.target);s.tx=tx;s.ty=ty}
+  const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),v=s.spd*CS*dt*2;
+  if(d<=v){shots.splice(shots.indexOf(s),1);hit(s)}else{s.x+=dx/d*v;s.y+=dy/d*v}
+ }
+}
+
+/* ---------- 그리기 ---------- */
+let bg=null;
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function buildBg(){
+ bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const c=bg.getContext('2d');c.scale(scale,scale);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2f6b3a');g.addColorStop(1,'#1f4e2b');c.fillStyle=g;c.fillRect(0,0,W,H);
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(pathSet.has(x+','+y))continue;c.fillStyle=(x+y)%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';c.fillRect(x*CS,y*CS,CS,CS)}
+ for(let k=0;k<160;k++){const x=rnd()*W,y=rnd()*H,cx=Math.floor(x/CS),cy=Math.floor(y/CS);if(pathSet.has(cx+','+cy))continue;c.strokeStyle=`rgba(${120+rnd()*60|0},${190+rnd()*50|0},${110},.5)`;c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+(rnd()-.5)*4,y-4-rnd()*4);c.stroke()}
+ for(let k=0;k<14;k++){const x=rnd()*W,y=rnd()*H,cx=Math.floor(x/CS),cy=Math.floor(y/CS);if(pathSet.has(cx+','+cy))continue;c.fillStyle=['#ffd96a','#ff9ec7','#fff'][k%3];c.beginPath();c.arc(x,y,2,0,7);c.fill()}
+ /* 길 */
+ c.lineCap='round';c.lineJoin='round';
+ c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=CS*.86;c.beginPath();WP.forEach(([x,y],i)=>i?c.lineTo(x,y+3):c.moveTo(x,y+3));c.stroke();
+ c.strokeStyle='#c9b48a';c.lineWidth=CS*.82;c.beginPath();WP.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+ c.strokeStyle='#d9c69c';c.lineWidth=CS*.62;c.beginPath();WP.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+ for(let k=0;k<70;k++){const p=posAt(rnd()*TOTAL);c.fillStyle='rgba(120,100,70,.35)';c.beginPath();c.ellipse(p[0]+(rnd()-.5)*26,p[1]+(rnd()-.5)*26,3+rnd()*4,2+rnd()*3,rnd()*3,0,7);c.fill()}
+ /* 나무 */
+ for(const[x,y]of TREES){const px=x*CS+CS/2,py=y*CS+CS/2;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(px+3,py+14,16,6,0,0,7);c.fill();c.fillStyle='#6b4a2b';c.fillRect(px-3,py+2,6,12);c.fillStyle='#2e7d3a';c.beginPath();c.arc(px,py-2,15,0,7);c.fill();c.fillStyle='#3f9a4a';c.beginPath();c.arc(px-4,py-6,10,0,7);c.fill()}
+ /* 성 */
+ const[cx,cy]=castle;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(cx,cy+16,30,8,0,0,7);c.fill();
+ c.fillStyle='#b9bfcc';c.fillRect(cx-24,cy-14,48,30);c.fillStyle='#9aa1b0';for(let k=0;k<5;k++)c.fillRect(cx-24+k*10.5,cy-20,7,7);
+ c.fillStyle='#7a5a3a';rr(c,cx-8,cy-2,16,18,7);c.fill();c.fillStyle='#e5484d';c.beginPath();c.moveTo(cx,cy-38);c.lineTo(cx+14,cy-32);c.lineTo(cx,cy-26);c.fill();c.fillStyle='#555';c.fillRect(cx-1,cy-38,2,20);
+ /* 입구 동굴 */
+ c.fillStyle='#1a1a22';c.beginPath();c.ellipse(4,CS*1.5,14,22,0,0,7);c.fill();
+}
+function drawTower(tw){
+ const T=TT[tw.t],x=tw.x,y=tw.y,k=tw.kick;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+2,y+15,18,6,0,0,7);ctx.fill();
+ /* 받침 */
+ const g=ctx.createLinearGradient(0,y-4,0,y+16);g.addColorStop(0,'#c9ced8');g.addColorStop(1,'#8d94a3');ctx.fillStyle=g;rr(ctx,x-17,y-2,34,17,6);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-14,y,28,2);
+ /* 몸통 */
+ const g2=ctx.createRadialGradient(x-5,y-14-k*2,2,x,y-8,18);g2.addColorStop(0,'#fff');g2.addColorStop(.25,T.col);g2.addColorStop(1,shade(T.col,-.35));
+ ctx.fillStyle=g2;ctx.beginPath();ctx.arc(x,y-9+k*2,14,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='400 18px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(T.sym,x,y-9+k*2);
+ for(let i=0;i<tw.lv;i++){ctx.fillStyle='#ffd96a';ctx.beginPath();ctx.arc(x-8+i*8,y+10,2.6,0,7);ctx.fill()}
+}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function drawEnemy(e){
+ const E=ETYPE[e.t],[x,y]=eXY(e),r=E.r,bob=Math.sin(tm*8+e.id*10)*2;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+r*.8,r*.9,r*.3,0,0,7);ctx.fill();
+ const col=e.hit>0?'#fff':E.col;
+ if(e.t==='bat'){ctx.fillStyle=shade(E.col,-.2);const f=Math.sin(tm*20)*6;ctx.beginPath();ctx.moveTo(x-4,y+bob-6);ctx.lineTo(x-r-8,y+bob-10-f);ctx.lineTo(x-r,y+bob+2);ctx.fill();ctx.beginPath();ctx.moveTo(x+4,y+bob-6);ctx.lineTo(x+r+8,y+bob-10-f);ctx.lineTo(x+r,y+bob+2);ctx.fill()}
+ if(e.t==='turtle'){ctx.fillStyle='#8a6a3a';ctx.beginPath();ctx.ellipse(x,y+bob-2,r,r*.8,0,0,7);ctx.fill();ctx.strokeStyle='#5a4220';ctx.lineWidth=2;ctx.stroke()}
+ const g=ctx.createRadialGradient(x-r*.3,y+bob-r*.5,1,x,y+bob-r*.2,r);g.addColorStop(0,'#fff');g.addColorStop(.3,col);g.addColorStop(1,shade(E.col,-.3));ctx.fillStyle=g;
+ ctx.beginPath();if(e.t==='slime'){ctx.moveTo(x-r,y+bob+r*.5);ctx.quadraticCurveTo(x-r,y+bob-r*1.1,x,y+bob-r*1.1);ctx.quadraticCurveTo(x+r,y+bob-r*1.1,x+r,y+bob+r*.5);ctx.closePath()}else ctx.arc(x,y+bob-(e.t==='turtle'?r*.5:0),e.t==='turtle'?r*.6:r,0,7);ctx.fill();
+ if(E.boss){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(x-12,y+bob-r+2);ctx.lineTo(x-12,y+bob-r-10);ctx.lineTo(x-6,y+bob-r-4);ctx.lineTo(x,y+bob-r-12);ctx.lineTo(x+6,y+bob-r-4);ctx.lineTo(x+12,y+bob-r-10);ctx.lineTo(x+12,y+bob-r+2);ctx.fill()}
+ const ey=y+bob-(e.t==='turtle'?r*.55:r*.25);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-r*.3,ey,r*.22,0,7);ctx.arc(x+r*.3,ey,r*.22,0,7);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x-r*.27,ey+1,r*.11,0,7);ctx.arc(x+r*.33,ey+1,r*.11,0,7);ctx.fill();
+ if(e.slowT>0){ctx.strokeStyle='rgba(191,239,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+bob-r*.2,r+3,0,7);ctx.stroke()}
+ /* 체력 숫자 */
+ const ty=y+bob-r-(E.boss?18:10);ctx.font=`400 ${E.boss?16:13}px Jua, sans-serif`;const s=String(Math.max(0,Math.ceil(e.hp))),tw=ctx.measureText(s).width+10;
+ ctx.fillStyle='rgba(10,20,12,.75)';rr(ctx,x-tw/2,ty-9,tw,17,8);ctx.fill();ctx.fillStyle=e.hp/e.max>.5?'#b8ffb0':e.hp/e.max>.25?'#ffe27a':'#ff9a9a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,ty);
+}
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);if(bg)ctx.drawImage(bg,0,0);ctx.setTransform(scale,0,0,scale,0,0);
+ /* 설치 미리보기 칸 */
+ if(sel&&state==='play'){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(pathSet.has(x+','+y)||treeSet.has(x+','+y)||(x===1&&y===9)||towers.some(t=>t.cx===x&&t.cy===y))continue;ctx.strokeStyle='rgba(255,217,106,.35)';ctx.lineWidth=1.5;rr(ctx,x*CS+4,y*CS+4,CS-8,CS-8,8);ctx.stroke()}}
+ if(picked){const T=TT[picked.t];ctx.fillStyle='rgba(255,255,255,.08)';ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(picked.x,picked.y,(T.range+(picked.lv-1)*.25)*CS,0,7);ctx.fill();ctx.stroke()}
+ const list=[...towers.map(t=>({y:t.y,f:()=>drawTower(t)})),...enemies.map(e=>({y:eXY(e)[1],f:()=>drawEnemy(e)}))].sort((a,b)=>a.y-b.y);for(const o of list)o.f();
+ for(const s of shots){const T=TT[s.t];ctx.fillStyle=T.col;ctx.shadowColor=T.col;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(s.x,s.y,s.t==='mul'?6:s.t==='div'?5:3.5,0,7);ctx.fill();ctx.shadowBlur=0;if(s.t==='div'||s.t==='mul'){ctx.fillStyle='#fff';ctx.font='400 9px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.t==='div'?'½':'×',s.x,s.y)}}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*1.6);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*1.8);ctx.font=`400 ${t.big?22:t.small?12:15}px Jua, sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(10,20,12,.85)';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.c||'#fff';ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ /* HUD */
+ ctx.fillStyle='rgba(10,24,12,.72)';rr(ctx,8,8,208,34,12);ctx.fill();
+ ctx.textAlign='left';ctx.font='400 18px Jua, sans-serif';ctx.fillStyle='#ffd96a';ctx.fillText(`🪙 ${coins}`,18,26);ctx.fillStyle='#ff8a8a';ctx.fillText(`♥ ${hearts}`,92,26);ctx.fillStyle='#fff';ctx.fillText(`${wave}/${MAXW}`,152,26);
+ if(state==='play'&&!waveOn&&wave===0&&!towers.length){ctx.fillStyle='rgba(10,24,12,.8)';rr(ctx,40,H/2-30,W-80,60,14);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='400 17px Jua, sans-serif';ctx.fillText('① 아래에서 탑을 고르고',W/2,H/2-10);ctx.fillText('② 길 옆 풀밭을 톡! ③ ▶ 시작',W/2,H/2+14)}
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let qBag=[];
+function intro(){
+ state='intro';reset();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>셈셈 타워 디펜스</h2><p>숫자 몬스터의 체력을 계산으로 깎아 성을 지켜요! 15번째 무리까지 막으면 승리.</p>
+ <div class="tw2"><div><b>＋ 더하기</b><br>빠르게 −2</div><div><b>× 곱하기</b><br>주변 모두 −3×단계</div><div><b>÷ 나누기</b><br>체력을 ×½</div><div><b>½ 얼음</b><br>빠르기를 ×½</div></div>
+ <p class="q">🧮 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');coins=right?110:80;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">🪙 동전 <b>${coins}개</b>로 시작해요.</p><button class="go" id="goPlay">성 지키러 가기!</button>`;
+  $('goPlay').onclick=()=>{hide();state='play';syncBar()};
+ });
+}
+function finish(win){
+ state='end';syncBar();
+ const score=kills*10+wave*120+hearts*60+(win?1000:0);
+ const best=store.get('best',0),nb=score>best;if(nb)store.set('best',score);
+ if(window.TTK&&TTK.submit)TTK.submit('tower',score);
+ const L=[];
+ L.push(`<li><b>＋ 더하기 ${stats.add}번</b> 작은 수를 여러 번 빼면 큰 수도 결국 0이 돼요. −2를 ${stats.add}번 하면 ${stats.add*2}만큼 줄어요.</li>`);
+ if(stats.mul)L.push(`<li><b>× 곱하기 ${stats.mul}번 맞힘</b> 3×3은 3을 세 번 더한 9예요. 여러 몬스터를 한꺼번에 맞히면 곱셈의 힘이 커져요.</li>`);
+ if(stats.halved)L.push(`<li><b>÷ 나누기 ${stats.halved}번</b> 가장 큰 체력 ${stats.bigHalf}를 반으로 나눠 ${Math.ceil(stats.bigHalf/2)}로 만들었어요. 수가 클수록 ½의 효과가 커요.</li>`);
+ if(stats.ice)L.push(`<li><b>½ 얼음 ${stats.ice}번</b> 빠르기가 ½이 되면 같은 길을 지나는 데 시간이 2배 걸려요.</li>`);
+ L.push(`<li><b>성에 닿은 몬스터 ${stats.leaks}마리</b> ${stats.leaks?'길이 꺾이는 모퉁이 옆에 탑을 세우면 더 오래 공격할 수 있어요.':'완벽한 방어!'}</li>`);
+ if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
+ show(`<h2>${win?'🏰 성을 지켰어요!':'성이 무너졌어요'} ${score.toLocaleString()}점</h2><p>${wave}번째 무리까지 · 물리친 몬스터 ${kills}마리 · 남은 하트 ${hearts}${nb?' · <b style="color:var(--acc)">최고 기록!</b>':` · 최고 ${Math.max(best,score).toLocaleString()}점`}</p>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판 계산 해설</p><ul class="learn">${L.join('')}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(score,win);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('tower',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(score,win){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`셈셈 타워 디펜스에서 ${wave}번째 무리까지 ${win?'모두 막고 성을 지켰어요':'버텼어요'}! ${score.toLocaleString()}점. 나누기 탑으로 보스 체력을 반으로 깎는 맛이 최고야.`;
+ try{if(navigator.share){await navigator.share({title:'셈셈 타워 디펜스',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();hidePop();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',()=>{resize();hidePop()});
+resize();intro();requestAnimationFrame(loop);
+window.UPG=()=>{for(const tw of [...towers].sort((a,b)=>a.lv-b.lv)){const up=TT[tw.t].cost*tw.lv;if(tw.lv<3&&coins>=up){coins-=up;tw.spent+=up;tw.lv++;return}}};window.__td={st:()=>({state,coins,hearts,wave,waveOn,kills,towers:towers.length,enemies:enemies.length})};
+</script>
+<script src="online.js" data-page="tower"></script>
+</body>
+</html>

@@ -195,6 +195,7 @@ const GAMES = [
   { t:'맞춤법 달리기', d:'저절로 달리는 친구를 톡톡 점프! 됐다·됬다, 웬일·왠일… 바른 낱말만 골라 지나가요.', tag:'국어 · 맞춤법 · 러너', url:'runner.html', art:'runner' },
   { t:'구구단 리듬 톡톡', d:'신나는 음악에 맞춰 떨어지는 정답 블록을 박자 맞춰 톡! 콤보가 쌓이면 음악도 점점 신나져요.', tag:'수학 · 구구단 · 리듬', url:'rhythm.html', art:'rhythm' },
   { t:'구구단 리듬 톡톡 3D', d:'네온 도로 저 멀리서 날아오는 입체 정답 블록을 박자 맞춰 톡! 속도감 넘치는 3D 리듬 게임.', tag:'수학 · 구구단 · 3D 리듬', url:'rhythm3d.html', art:'rhythm3d' },
+  { t:'셈셈 타워 디펜스', d:'더하기·곱하기·나누기·분수 탑으로 숫자 몬스터를 막아요. 체력이 반으로 줄어드는 나누기 탑이 핵심!', tag:'수학 · 사칙연산 · 타워 디펜스', url:'tower.html', art:'tower' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -232,7 +233,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
