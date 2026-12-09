@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>세포 진화 대작전</title>
+<meta name="description" content="영양분을 먹고 커지는 실시간 세포 게임. 접속한 친구들과 같은 배양 접시에서 겨뤄요. 커질수록 핵·미토콘드리아·엽록체가 생기며 진화해서, 세포의 구조와 기능을 놀면서 익혀요.">
+<meta property="og:title" content="세포 진화 대작전">
+<meta property="og:description" content="여럿이 함께하는 세포 키우기 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현미경 들여다보는 신기한 과학 시간
+   IDEA: 배양 접시 속 작은 생존 경쟁 — 먹고, 피하고, 진화하기
+   COLOUR and TYPE: 밝은 배양액 민트 바탕, 세포마다 말랑한 색 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(4:5) → 설명글, 전체 화면 지원 */
+:root{--bg:#effaf7;--panel:#fff;--line:#cfe9e2;--ink:#1f3a36;--mut:#5a7a74;--acc:#0fa38a;--ok:#22a06b;--no:#e5484d;--gold:#f5b300}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(80vh,760px)*4/5));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#f4fffc;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:var(--ink);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.acts{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:10px;z-index:6}
+.acts button{width:62px;height:62px;opacity:.92;border-radius:50%;border:0;font:400 13px/1.1 Jua,sans-serif;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.acts button small{display:block;font:700 9px "Noto Sans KR",sans-serif;opacity:.9}
+.acts button i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);height:0;pointer-events:none}
+#bDash{background:#ff8a3d}
+#bWall{background:#5b7cf0}
+.acts button:disabled{filter:grayscale(.6)}
+.acts[hidden]{display:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(31,58,54,.35);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(31,58,54,.25)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#eefaf6;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #087563}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #087563}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e2f6f0;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#2f4a45}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#2f4a45}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>세포 <b>진화</b> 대작전</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="acts" id="acts" hidden>
+  <button id="bWall">🛡 세포벽<small>3초 무적</small><i id="cWall"></i></button>
+  <button id="bDash">🌀 편모<small>대시</small><i id="cDash"></i></button>
+ </div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 누른 채 가고 싶은 쪽으로 끌면 세포가 그쪽으로 헤엄쳐요(컴퓨터는 마우스나 방향키). 🌀 편모로 순간 돌진, 🛡 세포벽으로 3초 동안 먹히지 않아요(컴퓨터는 스페이스·Shift).</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>세포 진화 대작전, 이렇게 놀고 이렇게 배워요</h2>
+<p>현미경 아래 배양 접시 속에서 작은 세포가 되어 살아남는 게임이에요. 떠다니는 영양분을 먹으면 몸집이 커지고, 나보다 작은 세포는 삼킬 수 있지만, 나보다 큰 세포를 만나면 도망쳐야 해요. 몸집이 커질수록 세포 안에 <strong>핵</strong>, <strong>미토콘드리아</strong>, <strong>엽록체</strong> 같은 세포 소기관이 하나씩 생기며 진화하고, 진화할 때마다 그 소기관이 하는 일이 짧게 소개돼요. 같은 시간에 접속한 친구들과 한 배양 접시에서 함께 겨루고, 사람이 적으면 컴퓨터 세포들이 빈자리를 채워요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 세포 문제가 하나 나와요. 맞히면 더 큰 몸(질량 30)으로, 틀리면 질량 20으로 시작해요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>헤엄치기:</strong> 휴대폰은 화면을 누른 채 가고 싶은 쪽으로 끌고, 컴퓨터는 마우스를 가고 싶은 곳에 두거나 방향키를 눌러요. 손을 떼도 세포는 천천히 앞으로 떠가요.</li>
+<li><strong>먹기:</strong> 영양분 알갱이를 먹으면 질량이 늘어요. 나보다 20% 이상 작은 세포에 겹치면 삼켜요.</li>
+<li><strong>🌀 편모 대시:</strong> 꼬리(편모)를 힘껏 흔들어 순간 돌진해요. 질량이 조금 줄어요. 먹잇감을 쫓거나 도망칠 때 써요.</li>
+<li><strong>🛡 세포벽:</strong> 3초 동안 단단한 벽이 생겨 먹히지 않아요. 다시 쓰려면 기다려야 해요.</li>
+<li><strong>바이러스 조심:</strong> 가시 돋친 초록 바이러스에 큰 세포가 닿으면 질량이 크게 줄어요. 작을 때는 오히려 그 뒤에 숨을 수 있어요.</li>
+<li><strong>3분 한 판:</strong> 3분 동안 가장 컸던 질량이 내 기록이에요. 먹히면 작은 세포로 다시 태어나 이어서 해요. 끝나면 진화 해설과 순위표가 나와요.</li>
+</ul>
+
+<h3>진화 단계 6가지</h3>
+<div class="tw"><table>
+<thead><tr><th>질량</th><th>단계</th><th>새로 생기는 것과 하는 일</th></tr></thead>
+<tbody>
+<tr><td>0~</td><td>원핵세포</td><td>핵막이 없어 유전 물질이 세포질에 퍼져 있어요. 세균이 원핵세포예요.</td></tr>
+<tr><td>40~</td><td>진핵세포</td><td><strong>핵</strong>이 생겨요. 핵은 유전 정보(DNA)를 담고 세포의 활동을 조절하는 사령탑이에요.</td></tr>
+<tr><td>80~</td><td>미토콘드리아</td><td>양분을 분해해 에너지를 만드는 발전소예요. 게임에서는 헤엄 속도가 빨라져요.</td></tr>
+<tr><td>140~</td><td>엽록체</td><td>빛으로 양분을 만드는 광합성 공장이에요. 게임에서는 가만히 있어도 질량이 조금씩 늘어요.</td></tr>
+<tr><td>220~</td><td>액포와 세포벽</td><td>액포는 물과 양분을 저장하고, 세포벽은 식물 세포를 단단히 지켜요. 세포벽 쿨타임이 짧아져요.</td></tr>
+<tr><td>320~</td><td>다세포 군체</td><td>여러 세포가 모여 함께 살아가요. 우리 몸도 약 37조 개의 세포가 모인 다세포 생물이에요.</td></tr>
+</tbody></table></div>
+
+<h3>세포는 왜 무한정 커지지 않을까?</h3>
+<p>게임에서 몸집이 커질수록 느려지는 데에는 과학적인 이유가 있어요. 세포가 커지면 부피는 빠르게 늘지만 겉넓이(표면적)는 그보다 천천히 늘어요. 세포는 겉면(세포막)을 통해 양분과 산소를 받아들이고 노폐물을 내보내는데, 부피에 비해 겉넓이가 모자라면 물질을 제때 주고받기 어려워져요. 그래서 실제 세포는 어느 정도 크기가 되면 둘로 나뉘는 <strong>세포 분열</strong>을 해요. 큰 생물은 세포 하나가 큰 것이 아니라 작은 세포가 아주 많이 모인 거예요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>처음에는 영양분이 많은 곳을 돌며 몸집을 키우세요. 큰 세포 근처는 피하세요.</li>
+<li>세포 이름 옆에 붉은 테두리가 보이면 나보다 큰 세포, 초록 테두리면 내가 먹을 수 있는 세포예요.</li>
+<li>쫓기면 🛡 세포벽으로 버티고, 🌀 편모로 거리를 벌리세요.</li>
+<li>바이러스는 작은 세포의 방패예요. 큰 세포에게 쫓길 때 바이러스 뒤로 숨어 보세요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 생물의 구조, 현미경으로 본 세포, 균류와 원생생물·세균</li>
+<li><strong>중학교 과학:</strong> 생물의 구성 단계(세포 → 조직 → 기관), 세포 분열, 광합성과 호흡</li>
+<li><strong>고등 통합과학·생명과학:</strong> 세포 소기관의 구조와 기능, 원핵세포와 진핵세포, 세포막을 통한 물질 이동</li>
+</ul>
+</article>
+</div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WORLD=1800,ROUND=180,FOODN=750,VIRN=10;
+const COLS=['#ff7a6b','#5b8cf0','#22b07d','#f5a300','#e2559c','#18a4c9','#8b5cf6','#7aa61f','#ff9f43','#00b8a9'];
+const BOTN=['짚신벌레','아메바','유글레나','대장균','효모','클로렐라','종벌레','남세균'];
+const STAGES=[
+ {m:0,  n:'원핵세포',     f:'핵막이 없어 DNA가 세포질에 퍼져 있어요. 세균이 원핵세포예요.'},
+ {m:40, n:'진핵세포',     f:'핵이 생겼어요! 핵은 DNA를 담고 세포 활동을 조절하는 사령탑이에요.'},
+ {m:80, n:'미토콘드리아', f:'세포의 발전소! 양분을 분해해 에너지를 만들어요. 헤엄이 빨라져요.'},
+ {m:140,n:'엽록체',       f:'빛으로 양분을 만드는 광합성 공장! 가만히 있어도 조금씩 자라요.'},
+ {m:220,n:'액포와 세포벽', f:'액포는 물과 양분을 저장하고, 세포벽은 세포를 단단히 지켜요. 세포벽을 더 자주 쓸 수 있어요.'},
+ {m:320,n:'다세포 군체',   f:'여러 세포가 모여 함께 살아요. 우리 몸은 약 37조 개의 세포로 되어 있어요.'},
+];
+const FOODS=[['포도당','#ffcf3f'],['아미노산','#ff7aa8'],['지방산','#ffa94d'],['물','#6cc4ff'],['무기염류','#b39ddb']];
+const stageOf=m=>{let k=0;for(let i=0;i<STAGES.length;i++)if(m>=STAGES[i].m)k=i;return k};
+
+const QZ=[
+ ['생물의 몸을 이루는 가장 작은 기본 단위는?',['세포','조직','기관','분자'],'모든 생물은 세포로 이루어져 있어요. 세포가 모여 조직, 조직이 모여 기관이 돼요.'],
+ ['세포에서 유전 정보(DNA)를 담고 활동을 조절하는 곳은?',['핵','세포막','액포','리보솜'],'핵은 세포의 사령탑으로 DNA를 담고 있어요.'],
+ ['양분을 분해해 에너지를 만드는 세포 소기관은?',['미토콘드리아','엽록체','액포','세포벽'],'미토콘드리아는 세포 호흡으로 에너지를 만드는 발전소예요.'],
+ ['광합성이 일어나는 세포 소기관은?',['엽록체','미토콘드리아','핵','골지체'],'엽록체 속 엽록소가 빛을 흡수해 양분을 만들어요.'],
+ ['식물 세포에는 있고 동물 세포에는 없는 것은?',['세포벽','세포막','핵','미토콘드리아'],'식물 세포에는 세포벽과 엽록체가 있어 모양이 단단해요.'],
+ ['세포 안팎으로 물질이 드나드는 것을 조절하는 얇은 막은?',['세포막','세포벽','핵막','액포막'],'세포막은 필요한 물질은 들이고 노폐물은 내보내요.'],
+ ['물과 양분, 노폐물을 저장하는 주머니 모양 소기관은?',['액포','리보솜','미토콘드리아','핵'],'식물 세포는 크게 자란 액포를 가지고 있어요.'],
+ ['핵막이 없어 DNA가 세포질에 퍼져 있는 세포는?',['원핵세포','진핵세포','신경 세포','근육 세포'],'세균처럼 핵막이 없는 세포를 원핵세포라고 해요.'],
+ ['다음 중 원핵생물은?',['대장균','아메바','짚신벌레','효모'],'대장균 같은 세균이 원핵생물이에요. 아메바·짚신벌레·효모는 진핵생물이에요.'],
+ ['짚신벌레가 움직일 때 쓰는 작은 털은?',['섬모','편모','위족','뿌리털'],'짚신벌레는 몸 둘레의 섬모를 흔들어 헤엄쳐요.'],
+ ['정자나 유글레나가 헤엄칠 때 흔드는 긴 꼬리는?',['편모','섬모','위족','세포벽'],'채찍처럼 긴 꼬리를 편모라고 해요.'],
+ ['아메바가 몸의 일부를 늘여 움직이는 것은?',['위족(헛발)','편모','섬모','지느러미'],'아메바는 세포질을 흘려 위족을 내밀며 움직여요.'],
+ ['생물의 구성 단계로 알맞은 순서는?',['세포 → 조직 → 기관 → 개체','조직 → 세포 → 기관 → 개체','기관 → 조직 → 세포 → 개체','세포 → 기관 → 조직 → 개체'],'세포가 모여 조직, 조직이 모여 기관, 기관이 모여 한 생물(개체)이 돼요.'],
+ ['하나의 세포가 둘로 나뉘는 것을 무엇이라고 할까?',['세포 분열','광합성','소화','호흡'],'세포는 일정한 크기가 되면 분열해 개수를 늘려요.'],
+ ['세포가 커지면 부피에 비해 겉넓이는 어떻게 될까?',['상대적으로 작아진다','상대적으로 커진다','똑같다','0이 된다'],'커질수록 부피 대비 겉넓이가 줄어 물질 교환이 어려워져요. 그래서 세포는 분열해요.'],
+ ['세포를 처음 관찰하고 "세포(cell)"라는 이름을 붙인 사람은?',['로버트 훅','뉴턴','다윈','멘델'],'로버트 훅이 코르크를 현미경으로 보고 작은 방들을 cell이라고 불렀어요.'],
+ ['우리 몸은 대략 몇 개의 세포로 되어 있을까?',['약 37조 개','약 37만 개','약 3,700개','약 37억 개'],'사람의 몸은 약 37조 개의 세포로 이루어져 있다고 알려져 있어요.'],
+ ['양파 표피 세포를 관찰할 때 핵을 잘 보이게 하는 염색약은?',['아세트산 카민','식초','요오드화 칼륨 녹말','소금물'],'아세트산 카민 용액은 핵을 붉게 물들여요.'],
+ ['세포가 만든 단백질을 포장해 내보내는 소기관은?',['골지체','액포','엽록체','세포벽'],'골지체는 물질을 포장하고 운반하는 택배 센터 같은 곳이에요.'],
+ ['단백질을 만드는 아주 작은 알갱이는?',['리보솜','미토콘드리아','액포','핵'],'리보솜에서 아미노산을 이어 단백질을 만들어요.'],
+ ['바이러스에 대한 설명으로 옳은 것은?',['살아 있는 세포 안에서만 번식한다','스스로 광합성을 한다','세포벽과 핵을 가진다','세균보다 훨씬 크다'],'바이러스는 세포 구조가 없어 다른 생물의 세포 안에서만 번식해요.'],
+ ['효모가 빵을 부풀게 할 때 만드는 기체는?',['이산화 탄소','산소','질소','수소'],'효모가 당을 분해하며 내는 이산화 탄소가 반죽을 부풀려요.'],
+ ['한 개의 세포로 이루어진 생물을 무엇이라고 할까?',['단세포 생물','다세포 생물','균류','척추동물'],'아메바, 짚신벌레, 세균처럼 세포 하나로 사는 생물을 단세포 생물이라고 해요.'],
+ ['적혈구가 하는 일은?',['산소를 운반한다','병균과 싸운다','피를 굳게 한다','소화를 돕는다'],'적혈구 속 헤모글로빈이 산소를 실어 날라요. 병균과 싸우는 건 백혈구예요.'],
+];
+
+/* ---------- 화면 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+const W=400,H=500;let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 소리 ---------- */
+let snd=(()=>{try{return localStorage.getItem('ttok-cell-snd')!=='0'}catch(e){return true}})(),AC=null;
+function tone(f,d,type='sine',v=.1,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let popT=0;
+function sfx(k){
+ if(k==='food'){const n=performance.now();if(n-popT<60)return;popT=n;tone(700+Math.random()*300,.05,'sine',.04,1.4)}
+ else if(k==='eat'){tone(220,.18,'triangle',.14,2.2);setTimeout(()=>tone(660,.12,'triangle',.1),90)}
+ else if(k==='die')tone(260,.6,'sawtooth',.1,.3);
+ else if(k==='dash')tone(300,.18,'sawtooth',.06,3);
+ else if(k==='wall')tone(520,.3,'square',.05,1.2);
+ else if(k==='virus')tone(140,.4,'square',.1,.5);
+ else if(k==='evo')[0,4,7,12].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.16,'triangle',.11),i*70));
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+ else if(k==='end')[0,4,7,12].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.2,'triangle',.12),i*90));
+}
+$('bSnd').onclick=()=>{snd=!snd;try{localStorage.setItem('ttok-cell-snd',snd?'1':'0')}catch(e){}$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 상태 ---------- */
+let state='intro',me=null,cells=[],remotes=new Map(),foods=[],viruses=[],parts=[],texts=[],feed=[],timeLeft=ROUND,countdown=0,lastBeep=4,quizRes=null,startM=20,banner=null;
+let stats={best:0,eaten:0,foods:0,deaths:0,stageMax:0,dashes:0,walls:0};
+let tOff=0;const nowS=()=>Date.now()+tOff;
+const rad=m=>4.2*Math.sqrt(m)+4;
+const spd=c=>(150*Math.pow(20/Math.max(20,c.m),.28))*(stageOf(c.m)>=2?1.15:1);
+function rndPos(){return[60+Math.random()*(WORLD-120),60+Math.random()*(WORLD-120)]}
+function newFood(){const[x,y]=rndPos(),t=Math.floor(Math.random()*FOODS.length);return{x,y,t,m:1+Math.random()*1.5,ph:Math.random()*7}}
+function initWorld(){foods=Array.from({length:FOODN},newFood);viruses=Array.from({length:VIRN},()=>{const[x,y]=rndPos();return{x,y,r:34,rot:Math.random()*7}})}
+function safeSpot(){
+ for(let k=0;k<40;k++){const[x,y]=rndPos();let ok=true;for(const c of cells)if(c.alive&&Math.hypot(c.x-x,c.y-y)<rad(c.m)+120)ok=false;for(const r of remotes.values())if(r.a&&Math.hypot(r.x-x,r.y-y)<rad(r.m)+120)ok=false;for(const v of viruses)if(Math.hypot(v.x-x,v.y-y)<80)ok=false;if(ok)return[x,y]}
+ return rndPos();
+}
+function spawn(c,m){const[x,y]=safeSpot();c.x=x;c.y=y;c.vx=0;c.vy=0;c.m=m;c.alive=true;c.wallT=0;c.dashT=0;c.dashCd=0;c.wallCd=0;c.stage=stageOf(m);c.born=nowS();c.dir=Math.random()*7}
+function makeBot(k){const c={id:'bot'+k+'_'+Math.floor(Math.random()*1e5),name:BOTN[k%BOTN.length],col:COLS[(k+3)%COLS.length],isBot:true,alive:false,respawn:Math.random()*2,m:20,x:0,y:0,vx:0,vy:0,ai:{t:0,tx:0,ty:0}};return c}
+
+/* ---------- 조작 ---------- */
+let steer={on:false,ax:0,ay:0,sx:0,sy:0,mouse:false,mx:0,my:0},keys={};
+cv.addEventListener('pointerdown',e=>{if(state!=='play'&&state!=='count')return;const r=cv.getBoundingClientRect();steer.on=true;steer.sx=e.clientX;steer.sy=e.clientY;steer.ox=(e.clientX-r.left)/r.width*W;steer.oy=(e.clientY-r.top)/r.height*H;steer.ax=0;steer.ay=0;steer.mouse=e.pointerType==='mouse';cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+ const r=cv.getBoundingClientRect();
+ if(e.pointerType==='mouse'){steer.mouse=true;steer.mx=(e.clientX-r.left)/r.width*W;steer.my=(e.clientY-r.top)/r.height*H;return}
+ if(!steer.on)return;const dx=e.clientX-steer.sx,dy=e.clientY-steer.sy,d=Math.hypot(dx,dy);if(d<6)return;const k=Math.min(1,d/50);steer.ax=dx/d*k;steer.ay=dy/d*k;
+ if(d>60){steer.sx=e.clientX-dx/d*60;steer.sy=e.clientY-dy/d*60}
+});
+cv.addEventListener('pointerup',()=>{steer.on=false});
+cv.addEventListener('pointercancel',()=>{steer.on=false});
+addEventListener('keydown',e=>{keys[e.key]=1;if(state==='play'){if(e.key===' '){dash(me);e.preventDefault()}if(e.key==='Shift')wall(me)}if(e.key.startsWith('Arrow')&&state==='play')e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key]=0});
+$('bDash').onclick=()=>{if(state==='play')dash(me)};
+$('bWall').onclick=()=>{if(state==='play')wall(me)};
+function dash(c){
+ if(!c||!c.alive||c.dashCd>0||c.m<14)return;
+ const lost=Math.max(1.5,c.m*.06);c.m-=lost;c.dashT=.35;c.dashCd=4;
+ const a=c.dir;c.vx+=Math.cos(a)*420;c.vy+=Math.sin(a)*420;
+ /* 줄어든 질량은 영양분으로 남김 */
+ for(let k=0;k<3;k++)foods.push({x:c.x-Math.cos(a)*rad(c.m)-Math.random()*10,y:c.y-Math.sin(a)*rad(c.m)-Math.random()*10,t:0,m:lost/3,ph:0,tmp:1});
+ if(c.isMe){stats.dashes++;sfx('dash')}
+}
+function wall(c){
+ if(!c||!c.alive||c.wallCd>0)return;
+ c.wallT=3;c.wallCd=stageOf(c.m)>=4?8:12;if(c.isMe){stats.walls++;sfx('wall')}
+}
+
+/* ---------- 컴퓨터 세포 ---------- */
+function botAI(c,dt){
+ const R=rad(c.m);let tx=null,ty=null,flee=null;
+ const others=cells.filter(o=>o!==c&&o.alive).map(o=>({x:o.x,y:o.y,m:o.m,w:o.wallT>0}));for(const r of remotes.values())if(r.a)others.push({x:r.x,y:r.y,m:r.m,w:r.w});
+ let best=1e9;
+ for(const o of others){const d=Math.hypot(o.x-c.x,o.y-c.y);
+  if(o.m>c.m*1.2&&d<R+rad(o.m)+150){const s=d;if(s<best){best=s;flee=o}}}
+ if(flee){const a=Math.atan2(c.y-flee.y,c.x-flee.x);c.dir=a;if(Math.hypot(flee.x-c.x,flee.y-c.y)<rad(flee.m)+R+40){if(Math.random()<.02)dash(c);if(Math.random()<.02)wall(c)}return}
+ let prey=null,pd=1e9;for(const o of others){if(o.w)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(c.m>o.m*1.25&&d<260&&d<pd){pd=d;prey=o}}
+ if(prey){c.dir=Math.atan2(prey.y-c.y,prey.x-c.x);if(pd<R+90&&Math.random()<.015)dash(c);return}
+ c.ai.t-=dt;
+ if(c.ai.t<=0){let fd=1e9,f=null;for(let i=0;i<foods.length;i+=3){const o=foods[i],d=Math.hypot(o.x-c.x,o.y-c.y);if(d<fd){fd=d;f=o}}c.ai.t=.6+Math.random()*.6;if(f){c.ai.tx=f.x;c.ai.ty=f.y}else{[c.ai.tx,c.ai.ty]=rndPos()}}
+ /* 큰 세포는 바이러스 피하기 */
+ let a=Math.atan2(c.ai.ty-c.y,c.ai.tx-c.x);
+ if(c.m>60)for(const v of viruses){const d=Math.hypot(v.x-c.x,v.y-c.y);if(d<R+v.r+40){a=Math.atan2(c.y-v.y,c.x-v.x)}}
+ c.dir=a;
+}
+
+/* ---------- 움직임과 먹기 ---------- */
+function move(c,dt){
+ let ix=0,iy=0;
+ if(c.isMe){
+  if(steer.on&&!steer.mouse){ix=steer.ax;iy=steer.ay}
+  else if(steer.mouse){const cx=W/2,cy=H/2,dx=steer.mx-cx,dy=steer.my-cy,d=Math.hypot(dx,dy);if(d>8){const k=Math.min(1,d/120);ix=dx/d*k;iy=dy/d*k}}
+  const kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(kx||ky){const d=Math.hypot(kx,ky);ix=kx/d;iy=ky/d}
+  if(ix||iy)c.dir=Math.atan2(iy,ix);else{ix=Math.cos(c.dir)*.25;iy=Math.sin(c.dir)*.25}
+ }else{ix=Math.cos(c.dir);iy=Math.sin(c.dir)}
+ const s=spd(c);c.vx+=(ix*s-c.vx)*Math.min(1,dt*4);c.vy+=(iy*s-c.vy)*Math.min(1,dt*4);
+ c.x+=c.vx*dt;c.y+=c.vy*dt;const R=rad(c.m);c.x=Math.max(R*.5,Math.min(WORLD-R*.5,c.x));c.y=Math.max(R*.5,Math.min(WORLD-R*.5,c.y));
+ c.dashCd=Math.max(0,c.dashCd-dt);c.wallCd=Math.max(0,c.wallCd-dt);c.wallT=Math.max(0,c.wallT-dt);c.dashT=Math.max(0,c.dashT-dt);
+ if(stageOf(c.m)>=3)c.m+=dt*.25;
+ if(c.m>120)c.m-=c.m*.0018*dt;
+ /* 영양분 */
+ for(let i=foods.length-1;i>=0;i--){const f=foods[i];if(Math.abs(f.x-c.x)>R||Math.abs(f.y-c.y)>R)continue;if(Math.hypot(f.x-c.x,f.y-c.y)<R){c.m+=f.m;if(f.tmp)foods.splice(i,1);else{foods[i]=newFood()}if(c.isMe){stats.foods++;sfx('food')}}}
+ /* 바이러스 */
+ for(const v of viruses){if(c.m>70&&c.wallT<=0&&Math.hypot(v.x-c.x,v.y-c.y)<R-v.r*.3){
+  const lost=c.m*.45;c.m-=lost;for(let k=0;k<10;k++){const a=Math.random()*7,dd=R+20+Math.random()*60;foods.push({x:c.x+Math.cos(a)*dd,y:c.y+Math.sin(a)*dd,t:Math.floor(Math.random()*5),m:lost/14,ph:0,tmp:1})}
+  const[nx,ny]=rndPos();v.x=nx;v.y=ny;
+  if(c.isMe){sfx('virus');texts.push({wx:c.x,wy:c.y,t:'바이러스에 터졌어요!',life:1.5,bad:1});feed.unshift({t:'🦠 바이러스! 질량이 크게 줄었어요',life:4})}}}
+ /* 진화 */
+ const st=stageOf(c.m);if(st>(c.stage||0)){c.stage=st;if(c.isMe){if(st>stats.stageMax)stats.stageMax=st;banner={t:`진화! ${STAGES[st].n}`,f:STAGES[st].f,life:4};sfx('evo');for(let k=0;k<30;k++)parts.push({wx:c.x,wy:c.y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,life:1,c:'#ffd23f'})}}else if(st<c.stage)c.stage=st;
+}
+function tryEat(a,b){
+ if(!a.alive||!b.alive||b.wallT>0)return false;
+ if(a.m<b.m*1.2)return false;
+ const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>rad(a.m)-rad(b.m)*.4)return false;
+ a.m+=b.m*.8;die(b,a);return true;
+}
+function die(c,by){
+ c.alive=false;c.respawn=2.5;
+ for(let k=0;k<26;k++)parts.push({wx:c.x,wy:c.y,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,life:1,c:c.col});
+ feed.unshift({t:`🍽 ${by.isMe?'나':by.name} → ${c.isMe?'나':c.name}`,life:4});feed=feed.slice(0,3);
+ if(c.isMe){stats.deaths++;sfx('die');banner={t:`${by.name}에게 먹혔어요!`,f:'2.5초 뒤 작은 세포로 다시 태어나요. 큰 세포 근처는 조심!',life:2.5}}
+ else if(by.isMe){stats.eaten++;sfx('eat');texts.push({wx:c.x,wy:c.y,t:`${c.name} 꿀꺽!`,life:1.3})}
+}
+
+/* ---------- 온라인 ---------- */
+const net={on:false,fail:false,count:0,last:0,
+ async start(){
+  try{
+   if(!window.TTK||!TTK.ready)await new Promise((res,rej)=>{const t=setTimeout(()=>rej('timeout'),6000);document.addEventListener('ttk-ready',()=>{clearTimeout(t);res()},{once:true})});
+   const B='https://www.gstatic.com/firebasejs/10.12.2/';
+   const[A,D]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-database.js')]);
+   const db=D.getDatabase(A.getApp());this.D=D;this.uid=TTK.uid;
+   D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>{tOff=s.val()||0});
+   let room='a1';
+   try{const s=await D.get(D.ref(db,'cell'));const v=s.val()||{},fresh=Date.now()-8000;for(let k=1;k<=9;k++){const ps=(v['a'+k]||{}).p||{};if(Object.values(ps).filter(o=>o&&o.ts>fresh).length<8){room='a'+k;break}}}catch(e){}
+   this.base=D.ref(db,`cell/${room}/p`);this.mine=D.ref(db,`cell/${room}/p/${this.uid}`);
+   await D.set(this.mine,{n:nick(),c:me?me.ci:0,ts:Date.now(),a:0,x:0,y:0,m:0,w:0});
+   D.onDisconnect(this.mine).remove();this.on=true;
+   D.onValue(this.base,s=>this.recv(s.val()||{}));
+  }catch(e){this.fail=true;this.on=false}
+ },
+ recv(all){
+  const fresh=Date.now()-6000,seen=new Set();let c=0;
+  for(const[uid,v]of Object.entries(all)){
+   if(uid===this.uid||!v||v.ts<fresh)continue;seen.add(uid);c++;
+   let r=remotes.get(uid);if(!r){r={id:uid,lx:v.x,ly:v.y,lm:v.m};remotes.set(uid,r)}
+   r.name=v.n||'친구';r.col=COLS[(v.c||0)%COLS.length];r.x=v.x;r.y=v.y;r.m=v.m;r.a=!!v.a;r.w=!!v.w;r.st=v.st||0;
+   if(!r.a)r.eatSent=0;
+   if(v.e&&me&&me.alive){const t=v.e[this.uid];if(t&&t>(me.lastEat||0)&&t>me.born){me.lastEat=t;die(me,{name:r.name})}}
+  }
+  for(const uid of[...remotes.keys()])if(!seen.has(uid))remotes.delete(uid);
+  this.count=c;
+ },
+ tick(){
+  if(!this.on||!me)return;const n=Date.now();if(n-this.last<120)return;this.last=n;
+  this.D.update(this.mine,{n:me.name,c:me.ci,ts:n,a:me.alive&&state==='play'?1:0,x:Math.round(me.x),y:Math.round(me.y),m:Math.round(me.m*10)/10,w:me.wallT>0?1:0,st:stageOf(me.m)}).catch(()=>{});
+ },
+ eat(uid){if(this.on)this.D.update(this.mine,{['e/'+uid]:nowS()}).catch(()=>{})},
+ leave(){if(this.on)this.D.update(this.mine,{a:0,ts:Date.now()}).catch(()=>{})}
+};
+
+/* ---------- 그리기 ---------- */
+let cam={x:WORLD/2,y:WORLD/2,z:1};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function drawCell(x,y,m,col,name,st,wallOn,isMe,t,rel,dir){
+ const R=rad(m);
+ /* 위협 표시 */
+ if(rel){ctx.strokeStyle=rel>0?'rgba(34,160,107,.6)':'rgba(229,72,77,.6)';ctx.lineWidth=3/cam.z;ctx.setLineDash([6/cam.z,5/cam.z]);ctx.beginPath();ctx.arc(x,y,R+7/cam.z+2,0,7);ctx.stroke();ctx.setLineDash([])}
+ /* 편모 */
+ if(dir!==undefined){ctx.strokeStyle=shade(col,-.25);ctx.lineWidth=Math.max(2,R*.08);ctx.beginPath();const bx=x-Math.cos(dir)*R,by=y-Math.sin(dir)*R;ctx.moveTo(bx,by);for(let k=1;k<=10;k++){const l=k/10*R*.9,w=Math.sin(t*14-k*.9)*R*.12*(k/10);ctx.lineTo(bx-Math.cos(dir)*l+Math.cos(dir+Math.PI/2)*w,by-Math.sin(dir)*l+Math.sin(dir+Math.PI/2)*w)}ctx.stroke()}
+ /* 몸 (출렁이는 막) */
+ ctx.beginPath();const seg=28;for(let k=0;k<=seg;k++){const a=k/seg*Math.PI*2,w=1+Math.sin(a*5+t*3)*.025+Math.sin(a*3-t*2)*.02,px=x+Math.cos(a)*R*w,py=y+Math.sin(a)*R*w;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();
+ const g=ctx.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,shade(col,.55));g.addColorStop(1,shade(col,.1));ctx.fillStyle=g;ctx.fill();
+ ctx.lineWidth=Math.max(2,R*.07);ctx.strokeStyle=st>=4?'#3d7a2a':shade(col,-.2);ctx.stroke();
+ /* 소기관 */
+ if(st===0){ctx.strokeStyle=shade(col,-.4);ctx.lineWidth=Math.max(1,R*.04);ctx.beginPath();for(let k=0;k<14;k++){const a=k*.9+t*.3,rr2=R*(.15+.35*((k*37)%10)/10);ctx[k?'lineTo':'moveTo'](x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}ctx.stroke()}
+ if(st>=1){ctx.fillStyle=shade(col,-.35);ctx.beginPath();ctx.arc(x+R*.1,y-R*.05,R*.28,0,7);ctx.fill();ctx.fillStyle=shade(col,-.55);ctx.beginPath();ctx.arc(x+R*.14,y-R*.08,R*.1,0,7);ctx.fill()}
+ if(st>=2){ctx.fillStyle='#ff8f6b';for(let k=0;k<3;k++){const a=k*2.1+t*.2;ctx.save();ctx.translate(x+Math.cos(a)*R*.55,y+Math.sin(a)*R*.55);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,R*.14,R*.07,0,0,7);ctx.fill();ctx.restore()}}
+ if(st>=3){ctx.fillStyle='#48b24a';for(let k=0;k<4;k++){const a=k*1.6+1+t*.15;ctx.save();ctx.translate(x+Math.cos(a)*R*.62,y+Math.sin(a)*R*.62);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,R*.12,R*.08,0,0,7);ctx.fill();ctx.restore()}}
+ if(st>=4){ctx.fillStyle='rgba(180,220,255,.55)';ctx.beginPath();ctx.ellipse(x-R*.3,y+R*.3,R*.22,R*.16,.5,0,7);ctx.fill()}
+ if(st>=5){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=Math.max(1,R*.03);for(let k=0;k<3;k++){const a=k*2.09+.3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*R*.95,y+Math.sin(a)*R*.95);ctx.stroke()}}
+ if(wallOn){ctx.strokeStyle=`rgba(91,124,240,${.6+.3*Math.sin(t*10)})`;ctx.lineWidth=Math.max(4,R*.12);ctx.beginPath();ctx.arc(x,y,R+4,0,7);ctx.stroke()}
+ /* 이름 */
+ const fs=Math.max(10/cam.z,Math.min(R*.32,22));ctx.font=`700 ${fs}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=fs*.28;ctx.strokeStyle='rgba(0,0,0,.45)';
+ const label=isMe?'나':name;ctx.strokeText(label,x,y+R*.45);ctx.fillStyle='#fff';ctx.fillText(label,x,y+R*.45);
+ ctx.font=`400 ${fs*.8}px Jua, sans-serif`;ctx.strokeText(Math.floor(m),x,y+R*.45+fs);ctx.fillText(Math.floor(m),x,y+R*.45+fs);
+}
+let tm=0;
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const tz=me&&me.alive?Math.max(.45,Math.min(1.25,1.15*Math.pow(20/me.m,.32))):cam.z;cam.z+=(tz-cam.z)*.06;
+ if(me&&me.alive){cam.x+=(me.x-cam.x)*.15;cam.y+=(me.y-cam.y)*.15}
+ ctx.fillStyle='#e9fbf6';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2,H/2);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x,-cam.y);
+ /* 배양 접시 */
+ ctx.fillStyle='#f6fffc';ctx.fillRect(0,0,WORLD,WORLD);
+ ctx.strokeStyle='#d8f0ea';ctx.lineWidth=1/cam.z;const gs=50,x0=Math.max(0,Math.floor((cam.x-W/2/cam.z)/gs)*gs),x1=Math.min(WORLD,cam.x+W/2/cam.z),y0=Math.max(0,Math.floor((cam.y-H/2/cam.z)/gs)*gs),y1=Math.min(WORLD,cam.y+H/2/cam.z);
+ for(let x=x0;x<=x1;x+=gs){ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke()}for(let y=y0;y<=y1;y+=gs){ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()}
+ ctx.strokeStyle='#9fd9cb';ctx.lineWidth=6;ctx.strokeRect(0,0,WORLD,WORLD);
+ const vis=(x,y,r)=>Math.abs(x-cam.x)<W/2/cam.z+r&&Math.abs(y-cam.y)<H/2/cam.z+r;
+ for(const f of foods){if(!vis(f.x,f.y,8))continue;const r=3+f.m*1.4+Math.sin(tm*3+f.ph)*.6;ctx.fillStyle=FOODS[f.t][1];ctx.beginPath();ctx.arc(f.x,f.y,r,0,7);ctx.fill()}
+ for(const v of viruses){if(!vis(v.x,v.y,50))continue;v.rot+=.004;ctx.fillStyle='#4fcf5a';ctx.strokeStyle='#2a8f33';ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<=36;k++){const a=k/36*Math.PI*2+v.rot,r=k%2?v.r:v.r*1.18;ctx[k?'lineTo':'moveTo'](v.x+Math.cos(a)*r,v.y+Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#2a8f33';ctx.font='400 13px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('바이러스',v.x,v.y)}
+ const list=[];
+ for(const c of cells)if(c.alive)list.push({x:c.x,y:c.y,m:c.m,col:c.col,n:c.name,st:stageOf(c.m),w:c.wallT>0,me:c.isMe,dir:c.dir});
+ for(const r of remotes.values()){if(!r.a)continue;r.lx+=(r.x-r.lx)*.2;r.ly+=(r.y-r.ly)*.2;r.lm+=(r.m-r.lm)*.2;list.push({x:r.lx,y:r.ly,m:r.lm,col:r.col,n:r.name,st:r.st,w:r.w,me:false,dir:Math.atan2(r.y-r.ly,r.x-r.lx)})}
+ list.sort((a,b)=>a.m-b.m);
+ for(const o of list){if(!vis(o.x,o.y,rad(o.m)+20))continue;let rel=0;if(me&&me.alive&&!o.me){if(o.m>me.m*1.2)rel=-1;else if(me.m>o.m*1.2)rel=1}drawCell(o.x,o.y,o.m,o.col,o.n,o.st,o.w,o.me,tm,rel,o.dir)}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.wx,p.wy,3/cam.z+1,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.restore();
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of texts){const sx=W/2+(t.wx-cam.x)*cam.z,sy=H/2+(t.wy-cam.y)*cam.z-(1.5-t.life)*30;ctx.globalAlpha=Math.min(1,t.life*1.5);ctx.font='400 18px Jua, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t.t,sx,sy);ctx.fillStyle=t.bad?'#e5484d':'#1f3a36';ctx.fillText(t.t,sx,sy)}ctx.globalAlpha=1;
+ /* HUD */
+ const mm=me?Math.floor(me.alive?me.m:0):0,st=me?stageOf(me.m):0;
+ ctx.fillStyle='rgba(255,255,255,.88)';rr(8,8,176,58,12);ctx.fill();
+ ctx.textAlign='left';ctx.fillStyle='#1f3a36';ctx.font='400 20px Jua, sans-serif';ctx.fillText(`질량 ${mm}`,16,24);
+ ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='#0fa38a';ctx.fillText(`🧬 ${STAGES[st].n}`,16,42);
+ const nx=STAGES[st+1];ctx.fillStyle='rgba(0,0,0,.1)';rr(16,52,160,6,3);ctx.fill();if(nx){ctx.fillStyle='#0fa38a';rr(16,52,160*Math.min(1,(mm-STAGES[st].m)/(nx.m-STAGES[st].m)),6,3);ctx.fill()}else{ctx.fillStyle='#f5b300';rr(16,52,160,6,3);ctx.fill()}
+ if(nx){ctx.fillStyle='#5a7a74';ctx.font='700 9px "Noto Sans KR",sans-serif';ctx.textAlign='right';ctx.fillText(`다음: ${nx.n} (${nx.m})`,176,42)}
+ ctx.textAlign='center';ctx.font='400 18px Jua, sans-serif';ctx.fillStyle=timeLeft<15?'#e5484d':'#1f3a36';if(state==='play')ctx.fillText(`⏱ ${Math.ceil(Math.max(0,timeLeft))}`,W/2+20,22);
+ ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.fillStyle='#5a7a74';ctx.textAlign='left';ctx.fillText(net.on?`👥 같은 접시 사람 ${net.count}명 + 🤖 ${cells.filter(c=>c.isBot).length}`:net.fail?`🤖 컴퓨터 세포 ${cells.filter(c=>c.isBot).length}마리와 연습 중`:'연결 중…',12,78);
+ /* 순위 */
+ const rk=[];for(const c of cells)if(c.alive)rk.push([c.isMe?'나':c.name,c.m,c.isMe]);for(const r of remotes.values())if(r.a)rk.push([r.name,r.m,false]);rk.sort((a,b)=>b[1]-a[1]);
+ ctx.fillStyle='rgba(255,255,255,.85)';rr(W-138,44,130,62,10);ctx.fill();ctx.textAlign='left';ctx.font='700 10px "Noto Sans KR",sans-serif';
+ rk.slice(0,4).forEach((o,i)=>{ctx.fillStyle=o[2]?'#0fa38a':'#1f3a36';ctx.fillText(`${i+1}. ${o[0].length>7?o[0].slice(0,7)+'…':o[0]}`,W-132,56+i*14);ctx.textAlign='right';ctx.fillText(Math.floor(o[1]),W-14,56+i*14);ctx.textAlign='left'});
+ /* 미니맵 */
+ const ms=74,mx=10,my=H-ms-10;ctx.fillStyle='rgba(255,255,255,.85)';rr(mx,my,ms,ms,8);ctx.fill();ctx.strokeStyle='#9fd9cb';ctx.lineWidth=1;ctx.strokeRect(mx+3,my+3,ms-6,ms-6);
+ const k=(ms-6)/WORLD;for(const o of list){ctx.fillStyle=o.me?'#0fa38a':o.col;ctx.globalAlpha=o.me?1:.7;ctx.beginPath();ctx.arc(mx+3+o.x*k,my+3+o.y*k,Math.max(1.5,rad(o.m)*k*1.5)+(o.me?1:0),0,7);ctx.fill()}ctx.globalAlpha=1;
+ /* 소식 */
+ ctx.textAlign='left';ctx.font='700 11px "Noto Sans KR",sans-serif';feed.forEach((f,i)=>{ctx.globalAlpha=Math.min(1,f.life);ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(f.t,94,H-16-i*15);ctx.fillStyle='#1f3a36';ctx.fillText(f.t,94,H-16-i*15)});ctx.globalAlpha=1;
+ /* 진화 배너 */
+ if(banner){const a=Math.max(0,Math.min(1,banner.life*2));ctx.globalAlpha=a;ctx.fillStyle='rgba(255,255,255,.95)';rr(20,112,W-40,62,14);ctx.fill();ctx.strokeStyle='#0fa38a';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#0fa38a';ctx.font='400 19px Jua, sans-serif';ctx.fillText(banner.t,W/2,130);ctx.fillStyle='#1f3a36';ctx.font='700 11px "Noto Sans KR",sans-serif';wrap(banner.f,W/2,156,W-60,14);ctx.globalAlpha=1}
+ if(me&&!me.alive&&state==='play'){ctx.textAlign='center';ctx.font='400 22px Jua, sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.strokeText(`${Math.ceil(me.respawn)}초 뒤 다시 태어나요`,W/2,H/2);ctx.fillStyle='#e5484d';ctx.fillText(`${Math.ceil(me.respawn)}초 뒤 다시 태어나요`,W/2,H/2)}
+ if(state==='count'){ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.font='400 72px Jua, sans-serif';ctx.fillStyle='#0fa38a';ctx.fillText(Math.ceil(countdown),W/2,H/2-10);ctx.font='400 17px Jua, sans-serif';ctx.fillStyle='#1f3a36';ctx.fillText('화면을 누른 채 끌어서 헤엄쳐요',W/2,H/2+45)}
+ /* 버튼 쿨타임 */
+ if(me){$('cDash').style.height=(me.dashCd/4*100)+'%';$('cWall').style.height=(me.wallT>0?100:me.wallCd/(stageOf(me.m)>=4?8:12)*100)+'%'}
+}
+function wrap(t,x,y,mw,lh){let line='',out=[];for(const ch of t){if(ctx.measureText(line+ch).width>mw){out.push(line);line=ch}else line+=ch}out.push(line);out=out.slice(0,2);out.forEach((l,i)=>ctx.fillText(l,x,y+(i-(out.length-1)/2)*lh))}
+
+/* ---------- 루프 ---------- */
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;tm+=dt;
+ if(state==='count'){countdown-=dt;if(Math.ceil(countdown)<lastBeep&&countdown>0){lastBeep=Math.ceil(countdown);tone(660,.12,'triangle',.12)}if(countdown<=0){state='play';tone(990,.25,'triangle',.14)}}
+ if(state==='play'){
+  timeLeft-=dt;if(timeLeft<=10&&Math.ceil(timeLeft)<lastBeep){lastBeep=Math.ceil(timeLeft);tone(880,.08,'square',.05)}
+  for(const c of cells){if(!c.alive){c.respawn-=dt;if(c.respawn<=0)spawn(c,c.isMe?startM:14+Math.random()*30);continue}if(c.isBot)botAI(c,dt);move(c,dt)}
+  for(const a of cells)for(const b of cells)if(a!==b)tryEat(a,b);
+  if(me&&me.alive)for(const[uid,r]of remotes){if(!r.a||r.w||r.eatSent)continue;if(me.m>=r.m*1.2&&Math.hypot(me.x-r.x,me.y-r.y)<rad(me.m)-rad(r.m)*.4){r.eatSent=1;me.m+=r.m*.8;stats.eaten++;sfx('eat');texts.push({wx:r.x,wy:r.y,t:`${r.name} 꿀꺽!`,life:1.3});feed.unshift({t:`🍽 나 → ${r.name}`,life:4});net.eat(uid)}}
+  const want=Math.max(3,7-net.count),bots=cells.filter(c=>c.isBot);
+  if(bots.length>want)cells.splice(cells.indexOf(bots[bots.length-1]),1);
+  else if(bots.length<want){const used=new Set(bots.map(b=>b.name));let k=0;while(used.has(BOTN[k%BOTN.length])&&k<10)k++;cells.push(makeBot(k))}
+  if(me&&me.alive&&me.m>stats.best)stats.best=me.m;
+  if(foods.length>FOODN+120)foods.splice(FOODN,foods.length-FOODN-120);
+  net.tick();
+  if(timeLeft<=0)finish();
+ }
+ for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0).slice(0,3);
+ if(banner){banner.life-=dt;if(banner.life<=0)banner=null}
+ for(const p of parts){p.wx+=p.vx*dt;p.wy+=p.vy*dt;p.vx*=.95;p.vy*=.95;p.life-=dt*1.4}parts=parts.filter(p=>p.life>0);
+ for(const t of texts)t.life-=dt;texts=texts.filter(t=>t.life>0);
+ draw();
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nick(){return(window.TTK&&TTK.nick)||'똑똑이'}
+let qBag=[];
+function intro(){
+ state='intro';$('acts').hidden=true;
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>세포 진화 대작전</h2><p>영양분을 먹고 커져서 진화해 보세요! 나보다 작은 세포는 삼키고, 큰 세포는 피하세요. 내 별명: <b style="color:var(--ink)">${esc(nick())}</b></p>
+ <p class="q">🔬 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');startM=right?30:20;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">🧫 질량 <b>${startM}</b>으로 시작해요.</p><button class="go" id="goPlay">배양 접시로!</button>`;
+  $('goPlay').onclick=begin;
+ });
+}
+function begin(){
+ hide();$('acts').hidden=false;
+ initWorld();parts=[];texts=[];feed=[];banner=null;
+ const ci=Math.floor(Math.random()*COLS.length);
+ me={id:'me',name:nick(),ci,col:COLS[ci],isMe:true,alive:false,m:startM,x:0,y:0,vx:0,vy:0,respawn:0};
+ cells=[me];for(let k=0;k<6;k++){const b=makeBot(k);b.col=COLS[(ci+1+k)%COLS.length];cells.push(b)}
+ for(const c of cells)if(c.isBot)spawn(c,14+Math.random()*40);
+ spawn(me,startM);cam.x=me.x;cam.y=me.y;
+ stats={best:startM,eaten:0,foods:0,deaths:0,stageMax:stageOf(startM),dashes:0,walls:0};
+ timeLeft=ROUND;state='count';countdown=3;lastBeep=4;
+ if(!net.on&&!net.fail)net.start();
+}
+function finish(){
+ state='end';$('acts').hidden=true;sfx('end');
+ const mm=me.alive?me.m:0,allM=[mm,...cells.filter(c=>!c.isMe&&c.alive).map(c=>c.m),...[...remotes.values()].filter(r=>r.a).map(r=>r.m)];
+ const place=1+allM.slice(1).filter(m=>m>mm).length;
+ net.leave();
+ const best=Math.floor(stats.best);if(window.TTK&&TTK.submit)TTK.submit('cell',best);
+ const L=[];
+ for(let i=0;i<=stats.stageMax;i++)L.push(`<li><b>${i===stats.stageMax?'🏅 ':''}${STAGES[i].n}</b> ${esc(STAGES[i].f)}</li>`);
+ if(stats.stageMax<STAGES.length-1)L.push(`<li><b>다음 목표: ${STAGES[stats.stageMax+1].n}</b> 질량 ${STAGES[stats.stageMax+1].m}이 되면 진화해요.</li>`);
+ L.push(`<li><b>먹은 영양분 ${stats.foods}개 · 삼킨 세포 ${stats.eaten}마리 · 먹힘 ${stats.deaths}번</b> 커질수록 느려지는 건 부피에 비해 겉넓이가 줄어들기 때문이에요. 그래서 실제 세포는 분열해요.</li>`);
+ if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
+ show(`<h2>${place===1?'🥇 1등!':place===2?'🥈 2등!':place===3?'🥉 3등!':place+'등'} 최고 질량 ${best}</h2><p>최고 진화: ${STAGES[stats.stageMax].n} · 끝날 때 질량 ${Math.floor(mm)} · ${allM.length}마리 중 ${place}등</p>
+ <div class="btnrow"><button class="go" id="eRe">한 판 더!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🔬 이번 판 진화 기록</p><ul class="learn">${L.join('')}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (최고 질량)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 친구 부르기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(best);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('cell',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(best){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`세포 진화 대작전에서 질량 ${best}까지 키워 ${STAGES[stats.stageMax].n}로 진화했어요! 지금 들어오면 같은 배양 접시에서 같이 겨룰 수 있어. 들어와!`;
+ try{if(navigator.share){await navigator.share({title:'세포 진화 대작전',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+
+resize();initWorld();intro();requestAnimationFrame(loop);
+window.__cell={end:()=>{if(state==='play')timeLeft=0},grow:m=>{if(me)me.m=m},pos:()=>me&&[Math.round(me.x),Math.round(me.y),Math.round(me.m)]};
+if(window.TTK&&TTK.ready)net.start();else document.addEventListener('ttk-ready',()=>{if(!net.on)net.start()},{once:true});
+setTimeout(()=>{if(!net.on)net.fail=true},8000);
+</script>
+<script src="online.js" data-page="cell"></script>
+</body>
+</html>

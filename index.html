@@ -183,6 +183,7 @@ const GAMES = [
   { t:'화살표 탈출 좌표 퍼즐', d:'화살표 블록을 톡 눌러 판 밖으로 빼내요. 길이 열린 블록부터! 좌표와 방향이 저절로 익어요.', tag:'수학 · 좌표 · 20단계', url:'arrow.html', art:'arrow' },
   { t:'햇살 과학 농장', d:'씨앗을 심으면 저절로 자라요. 물·비료·수확만! 광합성과 꽃가루받이를 배우는 방치형 농장.', tag:'과학 · 식물 · 방치형', url:'farm.html', art:'farm' },
   { t:'넓이 대작전 땅따먹기', d:'선을 그어 둘러싸면 내 땅! 접속한 친구들과 같은 운동장에서 실시간으로 겨뤄요. 넓이와 %가 저절로 익어요.', tag:'수학 · 넓이 · 여럿이 함께', url:'territory.html', art:'terr' },
+  { t:'세포 진화 대작전', d:'영양분을 먹고 커져서 진화해요! 핵·미토콘드리아·엽록체가 하나씩 생겨요. 친구들과 같은 배양 접시에서 실시간 대결.', tag:'생물 · 세포 · 여럿이 함께', url:'cell.html', art:'cell' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -221,7 +222,7 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 /* 게임 카드 그림 */
 function art(k) {
-  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024', element:'url(#ebg)', arrow:'#fff6e4', farm:'url(#fbg)', terr:'#f7f8ff' }[k];
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024', element:'url(#ebg)', arrow:'#fff6e4', farm:'url(#fbg)', terr:'#f7f8ff', cell:'#f4fffc' }[k];
   let g = '';
   if (k === 'marble') {
     const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
@@ -294,6 +295,15 @@ function art(k) {
     g += `<path d="M120 55 H160 V150 H120" stroke="#5b5bf0" stroke-width="6" fill="none" opacity=".6" stroke-dasharray="1 0"/>`;
     g += `<rect x="111" y="141" width="18" height="18" rx="4" fill="#5b5bf0" stroke="#fff" stroke-width="2"/><circle cx="117" cy="148" r="2.5" fill="#fff"/><circle cx="123" cy="148" r="2.5" fill="#fff"/>`;
     g += `<g transform="translate(196 22)"><rect width="110" height="30" rx="15" fill="#fff" stroke="#d9def5"/><text x="55" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">내 땅 12.5%</text></g>`;
+  } else if (k === 'cell') {
+    for (let i = 0; i <= 8; i++) g += `<path d="M${i * 40} 0V200M0 ${i * 40 - 20}H320" stroke="#d8f0ea"/>`;
+    [[40,40,'#ffcf3f'],[70,160,'#ff7aa8'],[260,50,'#6cc4ff'],[290,170,'#ffa94d'],[200,180,'#b39ddb'],[120,30,'#ffcf3f'],[30,110,'#6cc4ff']].forEach(([x,y,c]) => g += `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`);
+    g += `<g transform="translate(250 120)"><path d="M0 -26 L6 -10 L22 -18 L14 -2 L28 6 L12 10 L16 26 L2 16 L-10 28 L-10 12 L-26 12 L-14 0 L-24 -14 L-8 -12Z" fill="#4fcf5a" stroke="#2a8f33" stroke-width="2"/></g>`;
+    g += `<path d="M98 112 q-20 6 -30 -4 q-10 -8 -22 0" stroke="#d9572a" stroke-width="3" fill="none"/>`;
+    g += `<circle cx="140" cy="104" r="44" fill="#ffb98c" stroke="#d9732f" stroke-width="4"/><circle cx="146" cy="100" r="13" fill="#d9732f"/><circle cx="148" cy="98" r="5" fill="#a24f18"/>`;
+    g += `<ellipse cx="118" cy="82" rx="7" ry="4" fill="#ff8f6b" transform="rotate(30 118 82)"/><ellipse cx="164" cy="128" rx="7" ry="4" fill="#ff8f6b"/><ellipse cx="120" cy="124" rx="6" ry="4" fill="#48b24a" transform="rotate(-20 120 124)"/><ellipse cx="170" cy="86" rx="6" ry="4" fill="#48b24a"/>`;
+    g += `<circle cx="214" cy="66" r="16" fill="#9fc1ff" stroke="#5b8cf0" stroke-width="3"/>`;
+    g += `<g transform="translate(16 160)"><rect width="104" height="30" rx="15" fill="#fff" stroke="#cfe9e2"/><text x="52" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">진화! 엽록체</text></g>`;
   } else if (k === 'star') {
     for (let i = 0; i < 40; i++) g += `<rect x="${(i * 73) % 320}" y="${(i * 37) % 200}" width="2" height="2" fill="${['#fff','#5bf0ff','#ffd23b','#ff3b5c'][i % 4]}" opacity=".8"/>`;
     const bug = (x, y, c) => `<g fill="${c}"><rect x="${x - 12}" y="${y - 6}" width="24" height="12" rx="4"/><rect x="${x - 16}" y="${y + 4}" width="4" height="8"/><rect x="${x + 12}" y="${y + 4}" width="4" height="8"/><rect x="${x - 8}" y="${y - 14}" width="3" height="8"/><rect x="${x + 5}" y="${y - 14}" width="3" height="8"/></g><rect x="${x - 6}" y="${y - 2}" width="4" height="4" fill="#fff"/><rect x="${x + 2}" y="${y - 2}" width="4" height="4" fill="#fff"/>`;
