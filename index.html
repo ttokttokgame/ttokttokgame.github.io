@@ -179,6 +179,7 @@ const GAMES = [
   { t:'스타 스웜 한국사', d:'한국사 문제를 맞히면 출격! 정답은 무기 강화, 오답은 약화.', tag:'한국사 · 236문제 · 3단계', url:'starswarm-history.html', art:'star' },
   { t:'인간 vs 로봇 전쟁', d:'3D 격투 게임. 생물 퀴즈를 맞히면 무기와 필살기가 강해져요.', tag:'생물 · 3D 격투', url:'human-vs-robot.html', art:'robot' },
   { t:'행성 새총 대작전', d:'새총으로 운석을 날려 로봇 기지를 무너뜨려요. 지구·화성·달·목성마다 중력이 달라요!', tag:'물리 · 우주 · 12단계', url:'sling.html', art:'sling' },
+  { t:'별빛 원소 합치기', d:'같은 원소끼리 부딪쳐 합쳐요. 수소에서 철까지, 별 속 핵융합 사다리를 올라가요!', tag:'화학 · 우주 · 머지 퍼즐', url:'element.html', art:'element' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -217,7 +218,7 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 
 /* 게임 카드 그림 */
 function art(k) {
-  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024' }[k];
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024', element:'url(#ebg)' }[k];
   let g = '';
   if (k === 'marble') {
     const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
@@ -259,6 +260,13 @@ function art(k) {
     g += `<rect x="218" y="86" width="22" height="22" rx="5" fill="#8fb0b8"/><rect x="222" y="92" width="14" height="6" rx="3" fill="#1d2a33"/><circle cx="226" cy="95" r="2" fill="#ff3b4e"/><circle cx="232" cy="95" r="2" fill="#ff3b4e"/>`;
     g += `<circle cx="205" cy="92" r="10" fill="#ff9a4a"/><circle cx="208" cy="89" r="3" fill="#fff"/>`;
     g += `<g transform="translate(16 18)"><rect width="104" height="30" rx="15" fill="#fff"/><text x="52" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">달 중력 1/6</text></g>`;
+  } else if (k === 'element') {
+    for (let i = 0; i < 30; i++) g += `<rect x="${(i * 71) % 320}" y="${(i * 31) % 90}" width="2" height="2" fill="#fff" opacity=".6"/>`;
+    g += `<path d="M70 70 V188 H250 V70" stroke="#b9aef0" stroke-width="3" fill="none" opacity=".6"/>`;
+    const ball = (x, y, r, c, t, dark) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${y - r * .4}" r="${r * .22}" fill="#fff" opacity=".5"/><text x="${x}" y="${y + r * .3}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${r * .85}" fill="${dark ? '#1d1838' : '#fff'}">${t}</text>`;
+    g += ball(112, 160, 26, '#ff6b6b', 'O') + ball(170, 152, 34, '#b8ec6a', 'Mg', 1) + ball(226, 168, 18, '#4a5163', 'C') + ball(92, 120, 14, '#ffe680', 'He', 1) + ball(214, 132, 14, '#dff1ff', 'H', 1) + ball(160, 50, 20, '#ff8a3d', 'Ne');
+    g += `<path d="M160 76 V100" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/>`;
+    g += `<g transform="translate(214 24)"><rect width="92" height="30" rx="15" fill="#fff"/><text x="46" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">H → Fe</text></g>`;
   } else if (k === 'star') {
     for (let i = 0; i < 40; i++) g += `<rect x="${(i * 73) % 320}" y="${(i * 37) % 200}" width="2" height="2" fill="${['#fff','#5bf0ff','#ffd23b','#ff3b5c'][i % 4]}" opacity=".8"/>`;
     const bug = (x, y, c) => `<g fill="${c}"><rect x="${x - 12}" y="${y - 6}" width="24" height="12" rx="4"/><rect x="${x - 16}" y="${y + 4}" width="4" height="8"/><rect x="${x + 12}" y="${y + 4}" width="4" height="8"/><rect x="${x - 8}" y="${y - 14}" width="3" height="8"/><rect x="${x + 5}" y="${y - 14}" width="3" height="8"/></g><rect x="${x - 6}" y="${y - 2}" width="4" height="4" fill="#fff"/><rect x="${x + 2}" y="${y - 2}" width="4" height="4" fill="#fff"/>`;
@@ -278,7 +286,7 @@ function art(k) {
     g += `<g transform="translate(228 108)"><rect width="80" height="30" rx="15" fill="#fff"/><path d="M14 28 l-6 10 l14 -9z" fill="#fff"/><text x="40" y="20" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#1d2340">🔊 7개 언어</text></g>`;
     g += `<rect x="132" y="168" width="72" height="10" rx="5" fill="#F2EFE8"/>`;
   }
-  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150f33"/><stop offset=".6" stop-color="#5a2a62"/><stop offset="1" stop-color="#f08a52"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
+  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient><linearGradient id="ebg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a1f"/><stop offset="1" stop-color="#3a1d55"/></linearGradient><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150f33"/><stop offset=".6" stop-color="#5a2a62"/><stop offset="1" stop-color="#f08a52"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
 }
 $('grid').innerHTML = GAMES.map(g => g.soon
   ? `<div class="game soon">${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`

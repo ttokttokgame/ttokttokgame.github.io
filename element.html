@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>별빛 원소 합치기</title>
+<meta name="description" content="같은 원소 두 개를 부딪쳐 더 무거운 원소로 합치는 머지 퍼즐. 수소에서 철까지, 별 속 핵융합 사다리를 올라가며 원소 이름과 기호, 원자번호, 쓰임새를 저절로 익혀요.">
+<meta property="og:title" content="별빛 원소 합치기">
+<meta property="og:description" content="수소에서 철까지, 별 속 핵융합을 따라가는 원소 머지 퍼즐">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 우주 과학 시간
+   IDEA: 별의 부엌 — 가벼운 원소를 합쳐 무거운 원소를 굽는다
+   COLOUR and TYPE: 깊은 보라 밤하늘, 별빛 노랑 #ffd24a 포인트 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 세로 게임 화면 → 설명글, 전체 화면 지원 */
+:root{color-scheme:dark;--bg:#0d0a1f;--panel:#19143a;--line:#30296a;--ink:#f1efff;--mut:#aaa5d4;--acc:#ffd24a;--ok:#4fd88a;--no:#ff5a6a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(78vh,760px)*2/3));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:2/3;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(10,8,30,.7);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.zap{position:absolute;right:8px;top:48px;z-index:6;font:400 16px Jua,sans-serif;color:#fff;background:#6b3df0;border:0;border-radius:14px;padding:7px 12px;box-shadow:0 4px 0 #3e1fa3;cursor:pointer}
+.zap.on{background:var(--no);box-shadow:0 4px 0 #a32533}
+.zap:disabled{opacity:.35;cursor:default}
+.zap[hidden]{display:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(6,4,20,.6);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#251e55;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#123a28;border-color:var(--ok)}
+.opts button.no{background:#3d1520;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#2a1d00;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b08a12}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b08a12}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.big{display:flex;align-items:center;gap:12px;background:#120e2c;border-radius:14px;padding:10px 12px;margin:8px 0}
+.big canvas{flex:none}
+.big strong{display:block;font:400 18px Jua,sans-serif}
+.big span{color:var(--mut);font-size:14px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#2a2160;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#dcd9f5}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.guide strong{color:#fff}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;color:#dcd9f5;vertical-align:top}
+.guide th{color:#fff}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>별빛 <b>원소</b> 합치기</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bRe">↻ 다시</button><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <button class="zap" id="bZap" hidden>⚡ 지우기 <span id="zapN">0</span></button>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">손가락(마우스)을 좌우로 움직여 위치를 고르고, 떼면 원소가 떨어져요. 같은 원소끼리 닿으면 저절로 합쳐져 다음 원소가 돼요. ⚡ 지우기는 원소 하나를 없애 줘요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>별빛 원소 합치기, 이렇게 놀고 이렇게 배워요</h2>
+<p>밤하늘의 별은 거대한 원소 공장이에요. 별의 중심에서는 가벼운 원자핵끼리 부딪혀 더 무거운 원자핵이 만들어지는데, 이것을 <strong>핵융합</strong>이라고 해요. 이 게임은 그 과정을 퍼즐로 옮겨 놓았어요. 수소를 떨어뜨려 헬륨을 만들고, 헬륨을 모아 탄소를 만들고, 그렇게 사다리를 올라가 마지막에는 <strong>철</strong>까지 만들어 보세요. 원소 이름과 기호, 원자번호를 외우려고 애쓰지 않아도 몇 판 하다 보면 저절로 머리에 남아요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 원소 문제가 하나 나와요. 맞히면 ⚡ 지우기 3개, 틀려도 1개를 받아요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>떨어뜨리기:</strong> 화면을 좌우로 문질러 위치를 고르고 손을 떼면 원소가 떨어져요. 컴퓨터에서는 마우스로 고르고 클릭하거나, ← → 키로 옮기고 스페이스바로 떨어뜨려요.</li>
+<li><strong>저절로 합치기:</strong> 같은 원소 두 개가 닿으면 알아서 합쳐져 다음 원소가 돼요. 합쳐진 원소가 굴러가 옆의 같은 원소와 또 닿으면 연쇄 합체가 일어나요. 연쇄가 이어질수록 콤보 점수가 붙어요.</li>
+<li><strong>⚡ 지우기:</strong> 버튼을 누른 뒤 원소 하나를 톡 치면 사라져요. 꽉 막혔을 때 아껴 쓰세요.</li>
+<li><strong>게임 끝:</strong> 원소가 위쪽 빨간 선을 넘은 채로 2초가 지나면 판이 끝나요. 끝나면 이번 판에 만든 원소를 하나씩 해설해 주고, 시작 문제의 풀이도 다시 보여 줘요.</li>
+<li><strong>초신성:</strong> 철 두 개를 합치면 별이 폭발하는 초신성이 일어나 주변 원소를 날려 버리고 큰 점수를 받아요.</li>
+</ul>
+
+<h3>원소 사다리 13칸</h3>
+<p>원소마다 크기와 색이 달라요. 동그라미 위에는 원소 기호가, 아래에는 원자번호가 적혀 있어요. 원자번호는 원자핵 속 <strong>양성자의 개수</strong>예요.</p>
+<div class="tw"><table>
+<thead><tr><th>칸</th><th>원소 (기호·번호)</th><th>알아 두면 좋은 이야기</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>수소 (H·1)</td><td>우주에서 가장 많은 원소예요. 별이 태우는 첫 번째 연료이고, 물 분자에도 두 개씩 들어 있어요.</td></tr>
+<tr><td>2</td><td>헬륨 (He·2)</td><td>태양 속에서 수소가 융합해 생겨요. 공기보다 가벼워 풍선을 띄워요.</td></tr>
+<tr><td>3</td><td>탄소 (C·6)</td><td>헬륨 원자핵 세 개가 합쳐져 생겨요. 연필심과 다이아몬드, 그리고 모든 생명체의 뼈대예요.</td></tr>
+<tr><td>4</td><td>산소 (O·8)</td><td>탄소에 헬륨 원자핵이 붙어 생겨요. 우리가 숨 쉬는 기체이고, 지구 껍질에서 가장 많은 원소예요.</td></tr>
+<tr><td>5</td><td>네온 (Ne·10)</td><td>전기를 흘리면 주황빛을 내서 간판 불빛에 쓰여요. 다른 원소와 거의 반응하지 않는 비활성 기체예요.</td></tr>
+<tr><td>6</td><td>마그네슘 (Mg·12)</td><td>식물 엽록소 한가운데에 있어요. 불을 붙이면 아주 밝은 흰빛을 내요.</td></tr>
+<tr><td>7</td><td>규소 (Si·14)</td><td>모래와 유리의 주성분이고, 컴퓨터 반도체 칩의 원료예요.</td></tr>
+<tr><td>8</td><td>황 (S·16)</td><td>화산 근처에서 볼 수 있는 노란 원소예요. 달걀 썩는 냄새는 황이 섞인 기체 때문이에요.</td></tr>
+<tr><td>9</td><td>아르곤 (Ar·18)</td><td>공기의 약 1%를 차지해요. 반응을 잘 안 해서 용접할 때 쇠를 감싸 주는 데 쓰여요.</td></tr>
+<tr><td>10</td><td>칼슘 (Ca·20)</td><td>뼈와 이를 단단하게 만들어요. 조개껍데기와 석회암에도 많아요.</td></tr>
+<tr><td>11</td><td>티타늄 (Ti·22)</td><td>가볍고 튼튼하고 잘 녹슬지 않아 비행기와 인공 관절에 쓰여요.</td></tr>
+<tr><td>12</td><td>크롬 (Cr·24)</td><td>쇠에 섞으면 녹슬지 않는 스테인리스강이 돼요.</td></tr>
+<tr><td>13</td><td>철 (Fe·26)</td><td>피 속 헤모글로빈이 산소를 나를 때 쓰는 원소예요. 별의 핵융합은 철에서 멈춰요.</td></tr>
+</tbody></table></div>
+
+<h3>왜 철에서 멈출까?</h3>
+<p>수소부터 철까지는 원자핵을 합칠 때마다 에너지가 밖으로 나와요. 그 에너지가 별을 빛나게 하고, 별이 자기 무게에 짓눌려 찌그러지지 않게 버텨 줘요. 그런데 철은 원자핵이 가장 단단하게 묶여 있어서, 철을 더 합치려면 오히려 에너지를 넣어 줘야 해요. 그래서 중심에 철이 쌓인 무거운 별은 더 버티지 못하고 한순간에 무너졌다가 터져 버려요. 이 폭발이 <strong>초신성</strong>이에요.</p>
+<p>금, 은, 우라늄처럼 철보다 무거운 원소는 초신성 폭발이나 중성자별끼리 부딪히는 엄청난 사건에서 만들어진다고 알려져 있어요. 그러니 반지 속 금도, 우리 몸속 철과 칼슘도 모두 아주 오래전 어느 별 속에서 만들어진 셈이에요. 그래서 과학자들은 "우리는 별의 먼지로 만들어졌다"고 말하곤 해요.</p>
+
+<h3>게임과 실제는 이렇게 달라요</h3>
+<p>게임에서는 같은 원소 두 개를 합치면 다음 칸 원소가 되지만, 실제 별 속에서는 조금 달라요. 수소는 네 개가 모여야 헬륨 하나가 되고, 탄소부터는 주로 <strong>헬륨 원자핵(알파 입자)이 하나씩 붙으면서</strong> 원자번호가 2씩 커져요. 그래서 사다리가 탄소(6) → 산소(8) → 네온(10) → 마그네슘(12)처럼 2씩 올라가요. 게임은 이 순서를 그대로 따르되, 합치는 방법만 단순하게 바꿨어요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>큰 원소는 한쪽 구석에 모으고, 작은 원소는 반대쪽에서 합치세요. 큰 원소가 가운데 있으면 금방 막혀요.</li>
+<li>오른쪽 위에 보이는 <strong>다음 원소</strong>를 보고 미리 자리를 비워 두세요.</li>
+<li>같은 원소를 사다리 순서대로 나란히 두면, 하나가 합쳐질 때 줄줄이 연쇄 합체가 일어나요.</li>
+<li>⚡ 지우기는 작은 원소가 큰 원소 사이에 끼어 길을 막을 때 쓰면 가장 효과가 좋아요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물질과 기체의 성질, 태양과 별</li>
+<li><strong>중학교 과학:</strong> 물질의 구성(원소와 원소 기호, 원자의 구조), 별과 우주</li>
+<li><strong>고등 통합과학:</strong> 우주 초기의 원소 생성, 별의 진화와 무거운 원소의 생성, 주기율표</li>
+</ul>
+<p>판이 끝날 때마다 이번 판에 만든 원소의 해설이 나오니, 학생은 놀면서 복습하고 선생님과 부모님은 수업 전 몸풀기로 써 보세요.</p>
+</article>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-el-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-el-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 원소 사다리 ---------- */
+const EL=[
+ {s:'H', n:'수소',   z:1,  r:14, c:'#dff1ff', f:'우주에서 가장 많은 원소, 별의 첫 번째 연료예요.'},
+ {s:'He',n:'헬륨',   z:2,  r:18, c:'#ffe680', f:'태양 속에서 수소가 융합해 생겨요. 풍선을 띄우는 가벼운 기체예요.'},
+ {s:'C', n:'탄소',   z:6,  r:23, c:'#4a5163', f:'헬륨 원자핵 3개가 합쳐져 생겨요. 모든 생명체의 뼈대예요.'},
+ {s:'O', n:'산소',   z:8,  r:28, c:'#ff6b6b', f:'탄소에 헬륨 원자핵이 붙어 생겨요. 우리가 숨 쉬는 기체예요.'},
+ {s:'Ne',n:'네온',   z:10, r:33, c:'#ff8a3d', f:'전기를 흘리면 주황빛을 내는 간판 불빛의 주인공이에요.'},
+ {s:'Mg',n:'마그네슘',z:12, r:39, c:'#b8ec6a', f:'식물 엽록소 한가운데에 있는 원소예요.'},
+ {s:'Si',n:'규소',   z:14, r:45, c:'#7fa8d9', f:'모래와 유리, 반도체 칩의 원료예요.'},
+ {s:'S', n:'황',     z:16, r:52, c:'#ffd23f', f:'화산 근처의 노란 원소예요. 달걀 썩는 냄새는 황이 섞인 기체 때문이에요.'},
+ {s:'Ar',n:'아르곤', z:18, r:59, c:'#b99cff', f:'공기의 약 1%를 차지하는 비활성 기체예요. 용접할 때 쓰여요.'},
+ {s:'Ca',n:'칼슘',   z:20, r:67, c:'#f4efe4', f:'뼈와 이를 단단하게 만드는 원소예요.'},
+ {s:'Ti',n:'티타늄', z:22, r:75, c:'#8f9dad', f:'가볍고 튼튼해서 비행기와 인공 관절에 쓰여요.'},
+ {s:'Cr',n:'크롬',   z:24, r:84, c:'#c9d3e6', f:'쇠에 섞으면 녹슬지 않는 스테인리스강이 돼요.'},
+ {s:'Fe',n:'철',     z:26, r:94, c:'#d9733f', f:'피 속 헤모글로빈의 원소예요. 별의 핵융합은 철에서 멈춰요.'},
+];
+const TOP=EL.length-1;
+const SUPER_FACT='철이 쌓인 별은 더 버티지 못하고 폭발해요(초신성). 금·은처럼 철보다 무거운 원소는 초신성과 중성자별 충돌에서 생겨요.';
+
+/* ---------- 시작 문제 ---------- */
+const QZ=[
+ ['원자번호 1번 원소는?',['수소','헬륨','산소','탄소'],'수소는 양성자가 1개뿐인 가장 가벼운 원소예요.'],
+ ['우주에 가장 많은 원소는?',['수소','산소','철','탄소'],'우주 원자의 약 90%가 수소예요.'],
+ ['풍선을 공중에 띄우는 데 쓰는 가벼운 기체는?',['헬륨','이산화탄소','질소','아르곤'],'헬륨은 공기보다 훨씬 가벼워서 풍선이 떠요.'],
+ ['물(H₂O)을 이루는 원소 두 가지는?',['수소와 산소','탄소와 산소','질소와 수소','수소와 헬륨'],'H는 수소, O는 산소예요. 수소 2개와 산소 1개가 물 분자 하나를 만들어요.'],
+ ['공기 중에 가장 많은 기체는?',['질소','산소','아르곤','이산화탄소'],'공기의 약 78%가 질소, 약 21%가 산소예요.'],
+ ['원소 기호 Fe는 어떤 원소일까?',['철','불소','납','금'],'Fe는 철의 라틴어 이름 ferrum에서 왔어요.'],
+ ['원소 기호 Au는 어떤 원소일까?',['금','은','알루미늄','아르곤'],'Au는 금의 라틴어 이름 aurum에서 왔어요. 은은 Ag예요.'],
+ ['원소 기호 Na는 어떤 원소일까?',['나트륨','질소','네온','니켈'],'Na는 나트륨(소듐)이에요. 질소는 N, 네온은 Ne예요.'],
+ ['소금(염화나트륨)을 이루는 원소는?',['나트륨과 염소','칼슘과 염소','나트륨과 산소','칼륨과 탄소'],'염화나트륨(NaCl)은 나트륨과 염소로 되어 있어요.'],
+ ['뼈와 이를 단단하게 만드는 원소는?',['칼슘','철','네온','헬륨'],'칼슘은 뼈와 이의 주요 성분이에요.'],
+ ['연필심(흑연)과 다이아몬드는 모두 무엇으로 되어 있을까?',['탄소','규소','철','황'],'둘 다 탄소예요. 탄소 원자가 늘어선 방식이 달라서 성질이 달라요.'],
+ ['반도체 칩과 유리의 주원료가 되는 원소는?',['규소','구리','황','칼슘'],'규소(실리콘)는 모래에 많고, 반도체와 유리의 원료예요.'],
+ ['주황빛 간판 불빛을 내는 기체 원소는?',['네온','산소','질소','수소'],'네온 기체에 전기를 흘리면 주황빛이 나요.'],
+ ['원자의 한가운데에 있는 것은?',['원자핵','전자','분자','이온'],'원자 중심에는 원자핵이 있고, 그 둘레를 전자가 돌아요.'],
+ ['원자핵을 이루는 두 입자는?',['양성자와 중성자','양성자와 전자','전자와 중성자','분자와 원자'],'원자핵은 양성자와 중성자로 되어 있어요. 전자는 원자핵 바깥에 있어요.'],
+ ['원자번호는 무엇의 개수일까?',['양성자','중성자','전자껍질','분자'],'원자번호는 원자핵 속 양성자의 개수예요.'],
+ ['태양이 빛과 열을 내는 방법은?',['수소 핵융합','석탄이 타는 것','핵분열','화학 전지'],'태양 중심에서 수소 원자핵이 융합하며 엄청난 에너지가 나와요.'],
+ ['태양 속에서 수소가 융합하면 주로 무엇이 될까?',['헬륨','철','산소','탄소'],'수소 원자핵 4개가 모여 헬륨 원자핵 1개가 돼요.'],
+ ['별 중심의 핵융합으로 만들어지는 마지막 원소 쪽은?',['철','금','우라늄','수소'],'철은 원자핵이 가장 단단히 묶여 있어서, 더 합치면 에너지가 나오지 않아요.'],
+ ['금처럼 철보다 무거운 원소는 주로 어디에서 생길까?',['초신성·중성자별 충돌','태양 표면','지구 중심','바닷물 속'],'무거운 원소는 초신성 폭발과 중성자별 충돌 같은 엄청난 사건에서 생겨요.'],
+ ['피 속 헤모글로빈에 들어 있어 산소를 나르는 원소는?',['철','칼슘','마그네슘','황'],'헤모글로빈 속 철이 산소와 붙었다 떨어지며 산소를 날라요.'],
+ ['식물 엽록소 한가운데에 있는 원소는?',['마그네슘','철','구리','아연'],'엽록소 분자 중심에는 마그네슘이 있어요.'],
+ ['원소들을 원자번호 순서로 정리한 표는?',['주기율표','시간표','원소 지도','분자표'],'주기율표는 원소를 원자번호 순서로, 성질이 비슷한 것끼리 줄 맞춰 정리한 표예요.'],
+ ['헬륨·네온·아르곤처럼 반응을 거의 안 하는 기체 무리는?',['비활성 기체','알칼리 금속','할로젠','전이 금속'],'주기율표 맨 오른쪽 줄의 비활성 기체는 다른 원소와 거의 반응하지 않아요.'],
+ ['화산 근처에서 볼 수 있는 노란색 원소는?',['황','금','구리','칼슘'],'황은 노란색이고 화산 가스와 온천 근처에서 볼 수 있어요.'],
+ ['원소 기호 C는 어떤 원소일까?',['탄소','칼슘','염소','구리'],'C는 탄소예요. 칼슘은 Ca, 염소는 Cl, 구리는 Cu예요.'],
+ ['원소 기호 O는 어떤 원소일까?',['산소','금','은','질소'],'O는 산소예요. 금은 Au, 은은 Ag, 질소는 N이에요.'],
+ ['다음 중 금속 원소는?',['마그네슘','산소','질소','네온'],'마그네슘은 가벼운 금속이에요. 나머지는 기체 원소예요.'],
+ ['이산화탄소(CO₂) 분자 1개에는 원자가 몇 개 있을까?',['3개','2개','1개','4개'],'탄소 1개와 산소 2개, 모두 3개예요.'],
+ ['물 분자(H₂O) 1개에 수소 원자는 몇 개일까?',['2개','1개','3개','4개'],'H 뒤의 작은 2는 수소가 2개라는 뜻이에요.'],
+ ['헬륨의 원자번호는?',['2','1','4','8'],'헬륨은 양성자가 2개라서 원자번호가 2예요.'],
+ ['탄소 원자핵 속 양성자는 몇 개일까?',['6개','12개','4개','8개'],'탄소의 원자번호는 6, 그러니 양성자도 6개예요.'],
+ ['녹슬지 않는 스테인리스강에 섞는 원소는?',['크롬','나트륨','황','헬륨'],'쇠에 크롬을 섞으면 겉에 얇은 보호막이 생겨 잘 녹슬지 않아요.'],
+ ['가볍고 튼튼해서 비행기와 인공 관절에 쓰는 금속은?',['티타늄','납','나트륨','수은'],'티타늄은 가볍고 튼튼하며 몸속에서도 잘 녹슬지 않아요.'],
+ ['공기의 약 1%를 차지하는 비활성 기체는?',['아르곤','헬륨','네온','수소'],'아르곤은 질소·산소 다음으로 공기에 많은 기체예요.'],
+ ['별의 핵융합에서 헬륨 원자핵 3개가 합쳐지면 무엇이 될까?',['탄소','산소','네온','철'],'헬륨(2) 3개면 양성자가 6개, 원자번호 6번 탄소가 돼요.'],
+];
+
+/* ---------- 화면 ---------- */
+const W=400,H=600,WL=12,WR=388,FLOOR=592,DANGER=142,AIMY=82;
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+let scale=1,dpr=1,sprites=[];
+function resize(){
+ if(stage.classList.contains('fs')){
+  const vw=innerWidth,vh=innerHeight,w=Math.min(vw,vh*2/3);fit.style.width=w+'px';fit.style.height=w*1.5+'px';
+ }else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();dpr=Math.min(2.5,window.devicePixelRatio||1);
+ cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+ buildSprites();
+}
+function lum(hex){const n=parseInt(hex.slice(1),16);return(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)/255}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function drawBall(c,x,y,r,i){
+ const e=EL[i],g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+ g.addColorStop(0,shade(e.c,.55));g.addColorStop(.55,e.c);g.addColorStop(1,shade(e.c,-.35));
+ c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ c.lineWidth=Math.max(1,r*.06);c.strokeStyle='rgba(255,255,255,.35)';c.stroke();
+ c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(x-r*.38,y-r*.45,r*.24,r*.14,-.6,0,7);c.fill();
+ const dark=lum(e.c)>.6;c.fillStyle=dark?'#1d1838':'#fff';c.textAlign='center';c.textBaseline='middle';
+ c.font=`400 ${Math.round(r*(e.s.length>1?.78:.92))}px Jua, "Noto Sans KR", sans-serif`;c.fillText(e.s,x,y-r*.08);
+ if(r>=17){c.font=`700 ${Math.max(7,Math.round(r*.3))}px "Noto Sans KR",sans-serif`;c.globalAlpha=.8;c.fillText(e.z,x,y+r*.55);c.globalAlpha=1}
+}
+function buildSprites(){
+ sprites=EL.map((e,i)=>{const s=Math.ceil((e.r+3)*2*scale),o=document.createElement('canvas');o.width=o.height=s;const c=o.getContext('2d');c.scale(scale,scale);drawBall(c,e.r+3,e.r+3,e.r,i);return o});
+}
+function iconCanvas(i,px){const o=document.createElement('canvas'),k=window.devicePixelRatio||1;o.width=o.height=px*k;o.style.width=o.style.height=px+'px';const c=o.getContext('2d'),r=px/2-2;c.scale(k,k);drawBall(c,px/2,px/2,r,i);return o}
+
+/* ---------- 소리 ---------- */
+let snd=store.get('snd',true),AC=null;
+function tone(f,d,type='sine',v=.15,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function sfx(k,lv=0){
+ if(k==='drop')tone(320,.08,'triangle',.08,.6);
+ else if(k==='merge'){const f=330*Math.pow(1.122,lv);tone(f,.18,'sine',.16,1.5);setTimeout(()=>tone(f*1.5,.14,'triangle',.08),50)}
+ else if(k==='new'){[0,4,7,12].forEach((s,i)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.18,'triangle',.1),i*70))}
+ else if(k==='super'){tone(90,1.1,'sawtooth',.22,.3);setTimeout(()=>tone(1200,.6,'sine',.1,.2),80)}
+ else if(k==='zap')tone(900,.2,'square',.07,.3);
+ else if(k==='over')tone(300,.6,'triangle',.14,.4);
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+}
+$('bSnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 물리 ---------- */
+const M=window.Matter;
+let engine,world;
+function initPhysics(){
+ engine=M.Engine.create({gravity:{x:0,y:1,scale:.0012},positionIterations:10,velocityIterations:8});world=engine.world;
+ const o={isStatic:true,friction:.3,restitution:.1,label:'wall'};
+ M.Composite.add(world,[M.Bodies.rectangle(W/2,FLOOR+50,W+200,100,o),M.Bodies.rectangle(WL-50,H/2,100,H*3,o),M.Bodies.rectangle(WR+50,H/2,100,H*3,o)]);
+ M.Events.on(engine,'collisionStart',onHit);M.Events.on(engine,'collisionActive',onHit);
+}
+function onHit(ev){for(const p of ev.pairs){const a=p.bodyA,b=p.bodyB;if(a.lv===undefined||b.lv===undefined||a.lv!==b.lv||a.dead||b.dead)continue;a.dead=b.dead=true;mergeQ.push([a,b])}}
+function addBall(lv,x,y,vx=0,vy=0){
+ const e=EL[lv],b=M.Bodies.circle(x,y,e.r,{restitution:.12,friction:.08,frictionStatic:.4,frictionAir:.004,density:.0012,slop:.03});
+ b.lv=lv;b.born=now;b.dead=false;b.pop=1;M.Body.setVelocity(b,{x:vx,y:vy});M.Composite.add(world,b);balls.push(b);return b;
+}
+function removeBall(b){M.Composite.remove(world,b);const i=balls.indexOf(b);if(i>=0)balls.splice(i,1)}
+
+/* ---------- 상태 ---------- */
+let state='intro',now=0,balls=[],mergeQ=[],parts=[],texts=[],score=0,best=store.get('best',0),cur=0,nxt=0,aimX=W/2,canDrop=0,zaps=0,zapMode=false;
+let dangerT=0,shake=0,combo=0,comboT=0,made={},maxLv=0,quizRes=null,banner=null,dropped=0,supers=0;
+function pick(){const r=Math.random();return r<.38?0:r<.66?1:r<.84?2:r<.95?3:4}
+function newGame(){
+ for(const b of balls.slice())removeBall(b);balls=[];mergeQ=[];parts=[];texts=[];
+ score=0;dangerT=0;shake=0;combo=0;comboT=0;made={};maxLv=0;banner=null;dropped=0;supers=0;zapMode=false;
+ cur=pick();nxt=pick();cur=Math.min(cur,1);aimX=W/2;canDrop=0;
+}
+function setZap(){$('zapN').textContent=zaps;$('bZap').disabled=zaps<=0;$('bZap').classList.toggle('on',zapMode);$('bZap').hidden=state!=='play'}
+
+/* ---------- 조작 ---------- */
+function toX(e){const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
+function toY(e){const r=cv.getBoundingClientRect();return(e.clientY-r.top)/r.height*H}
+function clampAim(){const r=EL[cur].r;aimX=Math.max(WL+r,Math.min(WR-r,aimX))}
+let holding=false;
+cv.addEventListener('pointerdown',e=>{
+ if(state!=='play')return;e.preventDefault();
+ if(zapMode){const x=toX(e),y=toY(e);let hit=null,bd=1e9;for(const b of balls){const d=Math.hypot(b.position.x-x,b.position.y-y);if(d<EL[b.lv].r+8&&d<bd){bd=d;hit=b}}
+  if(hit){burst(hit.position.x,hit.position.y,EL[hit.lv].c,18,4);removeBall(hit);zaps--;sfx('zap');}zapMode=false;setZap();return}
+ holding=true;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);aimX=toX(e);clampAim();
+});
+cv.addEventListener('pointermove',e=>{if(state!=='play'||zapMode)return;if(holding||e.pointerType==='mouse'){aimX=toX(e);clampAim()}});
+cv.addEventListener('pointerup',e=>{if(state!=='play'||!holding)return;holding=false;aimX=toX(e);clampAim();drop()});
+cv.addEventListener('pointercancel',()=>{holding=false});
+addEventListener('keydown',e=>{
+ if(state!=='play')return;
+ if(e.key==='ArrowLeft'){aimX-=14;clampAim();e.preventDefault()}
+ else if(e.key==='ArrowRight'){aimX+=14;clampAim();e.preventDefault()}
+ else if(e.key===' '||e.key==='ArrowDown'){drop();e.preventDefault()}
+});
+function drop(){
+ if(now<canDrop)return;
+ addBall(cur,aimX,AIMY,0,1);dropped++;sfx('drop');
+ cur=nxt;nxt=pick();clampAim();canDrop=now+520;
+}
+$('bZap').onclick=()=>{if(state!=='play'||zaps<=0)return;zapMode=!zapMode;setZap()};
+$('bRe').onclick=()=>{if(state==='play'||state==='over')intro()};
+
+/* ---------- 합치기 ---------- */
+function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,c:col,s:2+Math.random()*3})}}
+function doMerges(){
+ for(const [a,b] of mergeQ){
+  if(balls.indexOf(a)<0||balls.indexOf(b)<0)continue;
+  const lv=a.lv,x=(a.position.x+b.position.x)/2,y=(a.position.y+b.position.y)/2,vx=(a.velocity.x+b.velocity.x)/2,vy=(a.velocity.y+b.velocity.y)/2;
+  removeBall(a);removeBall(b);
+  combo=now<comboT?combo+1:1;comboT=now+1400;
+  if(lv===TOP){
+   supers++;score+=Math.round(3000*(1+.1*(combo-1)));shake=22;sfx('super');
+   burst(x,y,'#fff6c2',60,9);burst(x,y,'#ff8a3d',50,7);burst(x,y,'#b99cff',40,6);
+   for(const o of balls){const dx=o.position.x-x,dy=o.position.y-y,d=Math.hypot(dx,dy)||1;if(d<240){const k=14*(1-d/240);M.Body.setVelocity(o,{x:o.velocity.x+dx/d*k,y:o.velocity.y+dy/d*k-3})}}
+   texts.push({x,y,t:'초신성 폭발! +3000',life:1.6,big:1});
+   banner={t:'💥 초신성!',f:SUPER_FACT,life:4};made.super=(made.super||0)+1;
+   continue;
+  }
+  const n=lv+1,nb=addBall(n,x,y,vx*.5,Math.min(vy,0)*.5-.5);nb.pop=.55;nb.born=now-2000;
+  const pts=Math.round(n*(n+1)/2*10*(1+.15*(combo-1)));score+=pts;
+  made[n]=(made[n]||0)+1;
+  burst(x,y,EL[n].c,10+n*2,2+n*.3);sfx('merge',n);if(n>=8)shake=Math.max(shake,n);
+  texts.push({x,y:y-EL[n].r,t:`${EL[lv].s}+${EL[lv].s}→${EL[n].s}${combo>1?`  콤보 ${combo}`:''}`,life:1});
+  if(n>maxLv){maxLv=n;if(n>=2){banner={t:`새 원소! ${EL[n].n}(${EL[n].s}) 원자번호 ${EL[n].z}`,f:EL[n].f,life:3.4};sfx('new')}}
+ }
+ mergeQ=[];
+}
+
+/* ---------- 루프 ---------- */
+let last=0,acc=0;
+function loop(t){
+ requestAnimationFrame(loop);
+ if(!last)last=t;let dt=Math.min(50,t-last);last=t;
+ if(state==='play'){
+  acc+=dt;let n=0;
+  while(acc>=1000/60&&n<4){now+=1000/60;M.Engine.update(engine,1000/60);doMerges();acc-=1000/60;n++}
+  if(n===4)acc=0;
+  for(const b of balls){const v=b.velocity,s=Math.hypot(v.x,v.y);if(s>22)M.Body.setVelocity(b,{x:v.x/s*22,y:v.y/s*22});if(b.position.y>FLOOR+40||b.position.x<WL-40||b.position.x>WR+40){M.Body.setPosition(b,{x:Math.max(WL+EL[b.lv].r,Math.min(WR-EL[b.lv].r,b.position.x)),y:Math.min(b.position.y,FLOOR-EL[b.lv].r)});M.Body.setVelocity(b,{x:0,y:0})}}
+  let over=false;for(const b of balls){if(now-b.born>1400&&b.position.y-EL[b.lv].r<DANGER&&Math.abs(b.velocity.y)<1.5){over=true;break}}
+  dangerT=over?dangerT+dt:Math.max(0,dangerT-dt*2);
+  if(dangerT>2200)gameOver();
+ }
+ const k=dt/1000;
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=k*1.4}parts=parts.filter(p=>p.life>0);
+ for(const x of texts){x.y-=.5;x.life-=k*.9}texts=texts.filter(x=>x.life>0);
+ if(banner){banner.life-=k;if(banner.life<=0)banner=null}
+ shake=Math.max(0,shake-dt*.04);
+ for(const b of balls)if(b.pop<1)b.pop=Math.min(1,b.pop+k*4);
+ draw();
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0d0a1f');bg.addColorStop(.6,'#1c1340');bg.addColorStop(1,'#33194a');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<60;i++){const x=(i*97)%W,y=(i*53)%H,tw=.4+.6*Math.abs(Math.sin(now/900+i));ctx.fillStyle=`rgba(255,255,255,${.25*tw})`;ctx.fillRect(x,y,1.6,1.6)}
+ ctx.save();ctx.translate(sx,sy);
+ /* 병 */
+ ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(WL,DANGER,WR-WL,FLOOR-DANGER);
+ ctx.strokeStyle='rgba(200,190,255,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(WL-1,DANGER-10);ctx.lineTo(WL-1,FLOOR+1);ctx.lineTo(WR+1,FLOOR+1);ctx.lineTo(WR+1,DANGER-10);ctx.stroke();
+ const warn=dangerT>0;ctx.setLineDash([8,8]);ctx.lineWidth=2;ctx.strokeStyle=warn?`rgba(255,90,106,${.5+.5*Math.sin(now/80)})`:'rgba(255,90,106,.4)';ctx.beginPath();ctx.moveTo(WL,DANGER);ctx.lineTo(WR,DANGER);ctx.stroke();ctx.setLineDash([]);
+ /* 조준 */
+ if(state==='play'&&!zapMode){
+  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.setLineDash([3,7]);ctx.beginPath();ctx.moveTo(aimX,AIMY);ctx.lineTo(aimX,FLOOR);ctx.stroke();ctx.setLineDash([]);
+  const r=EL[cur].r,ready=now>=canDrop;ctx.globalAlpha=ready?1:.45;ctx.drawImage(sprites[cur],aimX-r-3,AIMY-r-3,(r+3)*2,(r+3)*2);ctx.globalAlpha=1;
+ }
+ /* 원소 */
+ for(const b of balls){const r=EL[b.lv].r,s=b.pop<1?1+.25*Math.sin((1-b.pop)*Math.PI):1,R=(r+3)*s;ctx.save();ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);ctx.drawImage(sprites[b.lv],-R,-R,R*2,R*2);ctx.restore();
+  if(zapMode){ctx.strokeStyle=`rgba(255,90,106,${.5+.4*Math.sin(now/120)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.position.x,b.position.y,r+3,0,7);ctx.stroke()}}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*1.5);ctx.font=`400 ${x.big?26:16}px Jua, sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(10,6,30,.8)';ctx.strokeText(x.t,x.x,x.y);ctx.fillStyle=x.big?'#ffd24a':'#fff';ctx.fillText(x.t,x.x,x.y)}ctx.globalAlpha=1;
+ ctx.restore();
+ /* 위쪽 표시 */
+ for(let i=0;i<=TOP;i++){const x=W/2-(TOP*25)/2+i*25,y=DANGER-14,on=i<=maxLv;ctx.globalAlpha=on?1:.2;ctx.drawImage(sprites[i],x-9,y-9,18,18)}ctx.globalAlpha=1;
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='400 26px Jua, sans-serif';ctx.fillText(score.toLocaleString(),14,30);
+ ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.fillStyle='rgba(220,215,255,.7)';ctx.fillText('최고 '+Math.max(best,score).toLocaleString(),14,52);
+ if(state==='play'){ctx.textAlign='left';ctx.fillText('다음',14,84);const r=Math.min(16,EL[nxt].r);ctx.drawImage(sprites[nxt],46,84-r,r*2,r*2)}
+ if(state==='play'&&combo>1&&now<comboT){ctx.textAlign='center';ctx.font='400 18px Jua, sans-serif';ctx.fillStyle='#ffd24a';ctx.fillText(`콤보 ${combo}!`,W/2,30)}
+ if(dangerT>0&&state==='play'){ctx.textAlign='center';ctx.font='400 17px Jua, sans-serif';ctx.fillStyle='#ff5a6a';ctx.fillText(`넘쳐요! ${Math.max(0,(2.2-dangerT/1000)).toFixed(1)}`,W/2,DANGER+16)}
+ if(zapMode){ctx.textAlign='center';ctx.font='400 17px Jua, sans-serif';ctx.fillStyle='#ffb3bc';ctx.fillText('없앨 원소를 톡 치세요',W/2,AIMY)}
+ if(banner){const a=Math.min(1,banner.life*2,(4-banner.life)*4);ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.fillStyle='rgba(20,14,50,.92)';rr(14,DANGER+28,W-28,64,14);ctx.fill();ctx.strokeStyle='#ffd24a';ctx.lineWidth=2;ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#ffd24a';ctx.font='400 18px Jua, sans-serif';ctx.fillText(banner.t,W/2,DANGER+48);
+  ctx.fillStyle='#eae6ff';ctx.font='700 12px "Noto Sans KR",sans-serif';wrap(banner.f,W/2,DANGER+72,W-50,15);ctx.globalAlpha=1}
+}
+function wrap(t,x,y,mw,lh){let line='',lines=[];for(const ch of t){if(ctx.measureText(line+ch).width>mw){lines.push(line);line=ch}else line+=ch}lines.push(line);lines=lines.slice(0,2);lines.forEach((l,i)=>ctx.fillText(l,x,y+(i-(lines.length-1)/2)*lh))}
+
+/* ---------- 화면 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let qBag=[];
+function intro(){
+ state='intro';newGame();setZap();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()];
+ const opts=shuffle(q[1]);
+ show(`<h2>별빛 원소 합치기</h2><p>같은 원소 둘이 닿으면 합쳐져 다음 원소가 돼요. 수소에서 철까지 올라가 보세요!</p>
+ <p class="q">🔭 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');zaps=right?3:1;quizRes={q:q[0],a:q[1][0],ok:right,exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">⚡ 지우기 <b>${zaps}개</b>를 받았어요.</p><button class="go" id="goPlay">시작!</button>`;
+  $('goPlay').onclick=()=>{hide();state='play';canDrop=now+250;setZap()};
+ });
+}
+function gameOver(){
+ state='over';zapMode=false;setZap();sfx('over');
+ const nb=score>best;if(nb){best=score;store.set('best',best)}
+ const L=[];
+ for(let i=1;i<=TOP;i++)if(made[i])L.push(`<li><b>${EL[i].n}(${EL[i].s}) · 원자번호 ${EL[i].z}</b> ×${made[i]} — ${esc(EL[i].f)}</li>`);
+ if(made.super)L.push(`<li><b>초신성</b> ×${made.super} — ${esc(SUPER_FACT)}</li>`);
+ if(!L.length)L.push('<li>이번 판에는 새 원소를 만들지 못했어요. 같은 원소끼리 가까이 떨어뜨려 보세요.</li>');
+ if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
+ show(`<h2>별이 가득 찼어요!</h2><p>점수 <b style="color:#fff">${score.toLocaleString()}</b>${nb?' · <b style="color:var(--acc)">최고 기록!</b>':` · 최고 ${best.toLocaleString()}`}</p>
+ <div class="big" id="bigEl"><div><strong>가장 무거운 원소: ${EL[maxLv].n}(${EL[maxLv].s})</strong><span>원자번호 ${EL[maxLv].z} · 사다리 ${maxLv+1}/13칸${supers?` · 초신성 ${supers}번`:''}</span></div></div>
+ <div class="btnrow"><button class="go" id="eRe">다시 하기</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판에 만든 원소</p><ul class="learn">${L.join('')}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('bigEl').prepend(iconCanvas(maxLv,56));
+ $('eRe').onclick=intro;$('eShare').onclick=share;
+ if(window.TTK&&TTK.submit){TTK.submit('element',score).finally(()=>TTK.watch&&TTK.watch('element',$('rankList')))}else $('rankList').innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`별빛 원소 합치기에서 ${EL[maxLv].n}(${EL[maxLv].s})까지 만들었어요! 점수 ${score.toLocaleString()}점. 너는 철까지 갈 수 있어?`;
+ try{if(navigator.share){await navigator.share({title:'별빛 원소 합치기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+
+/* ---------- 시작 ---------- */
+if(!M){show('<h2>잠시만요</h2><p>게임 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>')}
+else{initPhysics();resize();(document.fonts&&document.fonts.ready||Promise.resolve()).then(buildSprites);intro();requestAnimationFrame(loop)}
+</script>
+<script src="online.js" data-page="element"></script>
+</body>
+</html>
