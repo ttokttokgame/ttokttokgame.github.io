@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>화살표 탈출 좌표 퍼즐</title>
+<meta name="description" content="화살표 블록을 눌러 판 밖으로 빼내는 퍼즐. 앞이 막힌 블록을 누르면 하트가 줄어요. 블록이 빠질 때마다 좌표와 방향이 표시되어, 놀면서 좌표평면 읽는 법과 방향 감각을 익혀요.">
+<meta property="og:title" content="화살표 탈출 좌표 퍼즐">
+<meta property="og:description" content="화살표 블록을 빼내며 좌표를 익히는 퍼즐">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 머리 쓰는 재미, 다정한 수학 선생님
+   IDEA: 꽉 막힌 주차장 빠져나가기 — 길이 열린 화살표부터
+   COLOUR and TYPE: 밝은 모눈종이 크림 바탕, 네 방향 네 색 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면 → 설명글, 전체 화면 지원 */
+:root{--bg:#fff8ec;--panel:#ffffff;--line:#eadcc0;--ink:#2a2440;--mut:#6b6585;--acc:#ff7a45;--ok:#22a06b;--no:#e5484d;--gold:#f5b300}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(80vh,760px)*5/6));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#fffdf7;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:5/6;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.hintb{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;font:400 18px Jua,sans-serif;color:#3a2a00;background:#ffd24a;border:0;border-radius:14px;padding:8px 18px;box-shadow:0 4px 0 #c99a12;cursor:pointer}
+.hintb:disabled{opacity:.4;cursor:default}
+.hintb[hidden]{display:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(42,36,64,.35);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(42,36,64,.25)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#fff6e4;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c4542a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #c4542a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:8px}
+.lv button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff6e4;color:var(--ink);font:400 19px Jua,sans-serif;cursor:pointer;line-height:1.1}
+.lv button small{display:block;font:700 11px "Noto Sans KR",sans-serif;color:var(--gold)}
+.lv button:disabled{opacity:.35;cursor:default}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff1d6;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#3d3757}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#3d3757}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>화살표 <b>탈출</b> 좌표 퍼즐</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bMenu">☰ 단계</button><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <button class="hintb" id="bHint" hidden>💡 힌트 <span id="hintN">0</span></button>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">블록을 톡 누르면 화살표 방향으로 미끄러져 나가요. 앞에 다른 블록이 있으면 부딪혀 돌아오고 하트가 하나 줄어요. 💡 힌트는 지금 빠질 수 있는 블록을 알려 줘요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>화살표 탈출 좌표 퍼즐, 이렇게 놀고 이렇게 배워요</h2>
+<p>모눈 판 위에 화살표 블록이 빼곡하게 들어차 있어요. 블록을 누르면 화살표가 가리키는 쪽으로 미끄러져 판 밖으로 빠져나가요. 그런데 그 길에 다른 블록이 하나라도 있으면 쿵 부딪혀 제자리로 돌아오고 하트가 하나 줄어요. 어느 블록부터 빼야 길이 열리는지 차례를 찾아내는 것이 이 퍼즐의 재미예요. 판의 아래쪽과 왼쪽에는 숫자가 붙어 있어서, 블록이 빠질 때마다 그 블록의 <strong>좌표</strong>와 <strong>방향</strong>이 화면에 나와요. 몇 판만 해도 (가로, 세로) 순서로 위치를 읽는 습관이 저절로 들어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>단계 시작 문제:</strong> 단계를 시작할 때 좌표·방향 문제가 하나 나와요. 맞히면 💡 힌트를 2개 더 받아요. 퍼즐을 푸는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>블록 빼기:</strong> 블록을 톡 누르기만 하면 돼요. 미끄러지는 건 저절로 해요. 빠져나간 블록이 비운 자리 덕분에 다른 블록의 길이 열려요.</li>
+<li><strong>하트 3개:</strong> 막힌 블록을 누르면 하트가 줄어요. 하트를 모두 잃으면 다시 도전해야 해요.</li>
+<li><strong>힌트:</strong> 지금 바로 빠질 수 있는 블록 하나를 반짝여 알려 줘요.</li>
+<li><strong>별과 점수:</strong> 하트를 많이 남기고 빨리 풀수록 별과 점수가 많아요. 단계별 최고 점수를 더한 총점이 순위표에 올라가요.</li>
+<li><strong>판 끝 해설:</strong> 단계가 끝나면 그 단계의 좌표 개념, 내가 뺀 방향 통계, 시작 문제 풀이를 정리해 보여 줘요.</li>
+</ul>
+
+<h3>20단계, 이렇게 어려워져요</h3>
+<div class="tw"><table>
+<thead><tr><th>단계</th><th>판 크기</th><th>함께 배우는 개념</th></tr></thead>
+<tbody>
+<tr><td>1~4</td><td>4×4 ~ 5×5</td><td>좌표는 (가로, 세로) 순서로 읽기, 위·아래·왼쪽·오른쪽</td></tr>
+<tr><td>5~8</td><td>5×5 ~ 6×6</td><td>같은 줄(행)과 같은 칸(열), 거리 세기</td></tr>
+<tr><td>9~12</td><td>6×6 ~ 7×7</td><td>평행이동: 오른쪽은 x가 커지고, 위쪽은 y가 커진다</td></tr>
+<tr><td>13~16</td><td>7×7 ~ 8×8</td><td>대칭과 회전, 방위(동서남북)</td></tr>
+<tr><td>17~20</td><td>8×8 ~ 9×9</td><td>순서 찾기와 거꾸로 생각하기(알고리즘적 사고)</td></tr>
+</tbody></table></div>
+
+<h3>좌표, 왜 (가로, 세로) 순서일까?</h3>
+<p>좌표평면에서 점의 위치는 <strong>(x, y)</strong>로 나타내요. 먼저 x는 가로로 몇 칸 갔는지, 다음 y는 세로로 몇 칸 올라갔는지예요. 순서를 약속해 두었기 때문에 (2, 5)와 (5, 2)는 전혀 다른 곳이에요. 이 게임에서도 왼쪽 아래 칸이 (1, 1)이고, 오른쪽으로 갈수록 x가, 위로 갈수록 y가 커져요. 지도에서 위도와 경도로 장소를 찾는 것, 바둑판에서 수를 기록하는 것, 엑셀에서 B3 같은 칸 이름을 쓰는 것도 모두 같은 생각이에요.</p>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li><strong>바깥쪽부터 보세요.</strong> 판 가장자리에서 바깥을 향한 화살표는 거의 언제나 바로 빠져요.</li>
+<li><strong>한 줄을 따라 눈으로 쭉 그어 보세요.</strong> 화살표 방향으로 판 끝까지 아무것도 없으면 빠질 수 있어요.</li>
+<li><strong>서로 마주 보는 화살표</strong>는 둘 중 하나를 다른 길로 먼저 치워야 해요.</li>
+<li><strong>거꾸로 생각하기:</strong> 마지막에 남을 블록이 무엇일지 떠올리면 순서가 보여요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 수학:</strong> 위치와 방향, 평면도형의 이동(밀기·뒤집기·돌리기), 규칙 찾기</li>
+<li><strong>중학교 수학:</strong> 좌표평면과 순서쌍, 사분면, 그래프 읽기</li>
+<li><strong>정보(코딩):</strong> 순서도와 알고리즘, 조건(앞이 비었으면 이동) 판단</li>
+</ul>
+<p>모든 판은 반드시 풀리도록 만들어져 있어요. 막힌 것처럼 보여도 어딘가에 길이 열린 블록이 꼭 하나는 있어요.</p>
+</article>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-ar-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-ar-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* 방향: 0 오른쪽, 1 위, 2 왼쪽, 3 아래 (수학 좌표: 위로 y 증가) */
+const DX=[1,0,-1,0],DY=[0,1,0,-1],DN=['오른쪽','위쪽','왼쪽','아래쪽'],DW=['동','북','서','남'];
+const DC=['#ff7a45','#22a06b','#3d8bfd','#e2559c'],DC2=['#d9572a','#167d52','#2462c9','#b83578'];
+
+/* 단계: [판 크기, 채우는 비율, 개념 제목, 개념 설명] */
+const LV=[
+ [4,.6,'좌표 읽기','좌표는 (가로, 세로) 순서로 읽어요. 왼쪽 아래 칸이 (1, 1)이에요.'],
+ [4,.75,'네 방향','오른쪽·왼쪽은 가로(x)가, 위쪽·아래쪽은 세로(y)가 바뀌는 방향이에요.'],
+ [5,.6,'가장자리','판 가장자리에서 바깥을 향한 화살표는 앞을 막는 것이 없어서 바로 빠져요.'],
+ [5,.72,'순서쌍','(2, 5)와 (5, 2)는 다른 곳이에요. 순서를 바꾸면 위치가 달라져요.'],
+ [5,.82,'행과 열','가로로 늘어선 한 줄을 행, 세로로 늘어선 한 줄을 열이라고 해요. 같은 행에 있는 칸은 y좌표가 같아요.'],
+ [6,.62,'같은 열','같은 열에 있는 칸은 x좌표가 같아요. 위아래 화살표는 자기 열만 보면 돼요.'],
+ [6,.72,'거리 세기','(1, 3)에서 (5, 3)까지는 가로로 5−1=4칸이에요. 같은 줄에서는 좌표를 빼면 거리가 나와요.'],
+ [6,.82,'길 따라 보기','화살표 방향으로 판 끝까지 눈으로 쭉 그어 보세요. 아무것도 없으면 빠질 수 있어요.'],
+ [6,.88,'평행이동','오른쪽으로 3칸 밀면 x가 3 커지고 y는 그대로예요. 모양과 크기는 바뀌지 않아요.'],
+ [7,.66,'x가 커지는 쪽','오른쪽으로 갈수록 x가 커지고, 왼쪽으로 갈수록 작아져요.'],
+ [7,.76,'y가 커지는 쪽','위로 갈수록 y가 커지고, 아래로 갈수록 작아져요.'],
+ [7,.86,'마주 보는 화살표','같은 줄에서 서로 마주 보는 두 화살표는 둘 다 막혀요. 다른 블록을 먼저 치워 길을 만들어야 해요.'],
+ [7,.92,'방위','지도에서 오른쪽은 동, 위쪽은 북, 왼쪽은 서, 아래쪽은 남이에요.'],
+ [8,.7,'선대칭','가운데 세로선을 기준으로 접으면 (x, y)는 (판 크기+1−x, y)로 옮겨 가요.'],
+ [8,.8,'돌리기','화살표를 시계 방향으로 90° 돌리면 오른쪽 → 아래쪽 → 왼쪽 → 위쪽 순서로 바뀌어요.'],
+ [8,.9,'사분면','좌표평면은 x축과 y축으로 네 부분(사분면)으로 나뉘어요. 오른쪽 위가 제1사분면이에요.'],
+ [8,.95,'조건 판단','"앞이 비었으면 이동, 막혔으면 멈춤"처럼 조건에 따라 행동을 고르는 것이 코딩의 기본이에요.'],
+ [9,.78,'순서 찾기','어떤 블록을 먼저 빼느냐에 따라 다음 길이 열려요. 일의 순서를 정하는 방법을 알고리즘이라고 해요.'],
+ [9,.88,'거꾸로 생각하기','마지막에 남을 블록부터 떠올리면 풀이 순서가 보여요. 어려운 문제는 거꾸로 생각해 보세요.'],
+ [9,.96,'좌표 마스터','좌표, 방향, 순서까지! 지도·바둑판·엑셀 칸 이름도 모두 같은 원리예요.'],
+];
+
+/* 시작 문제 */
+const QZ=[
+ ['좌표 (3, 5)에서 먼저 나오는 3은 무엇을 뜻할까?',['가로(x) 위치','세로(y) 위치','칸의 개수','방향'],'좌표는 (가로, 세로) 순서예요. 3은 가로로 3번째라는 뜻이에요.'],
+ ['(2, 4)에서 오른쪽으로 3칸 가면?',['(5, 4)','(2, 7)','(5, 7)','(−1, 4)'],'오른쪽으로 가면 x만 커져요. 2+3=5, y는 그대로 4예요.'],
+ ['(6, 2)에서 위쪽으로 2칸 가면?',['(6, 4)','(8, 2)','(6, 0)','(4, 2)'],'위로 가면 y만 커져요. 2+2=4예요.'],
+ ['(5, 5)에서 왼쪽으로 4칸 가면?',['(1, 5)','(5, 1)','(9, 5)','(1, 1)'],'왼쪽으로 가면 x가 작아져요. 5−4=1이에요.'],
+ ['(4, 7)에서 아래쪽으로 3칸 가면?',['(4, 4)','(1, 7)','(4, 10)','(7, 7)'],'아래로 가면 y가 작아져요. 7−3=4예요.'],
+ ['(1, 3)과 (6, 3) 사이는 가로로 몇 칸일까?',['5칸','6칸','3칸','9칸'],'y가 같으니 같은 줄이에요. 6−1=5칸이에요.'],
+ ['지도에서 오른쪽은 보통 어느 방위일까?',['동','서','남','북'],'지도는 위가 북쪽이라 오른쪽이 동쪽이에요.'],
+ ['북쪽을 보고 서 있다가 오른쪽으로 90° 돌면 어느 쪽을 볼까?',['동','서','남','북'],'북에서 시계 방향으로 90° 돌면 동쪽이에요.'],
+ ['남쪽을 보고 서 있다가 뒤로 돌면 어느 쪽을 볼까?',['북','동','서','남'],'뒤로 돌기는 180° 회전이라 정반대인 북쪽이에요.'],
+ ['좌표평면에서 원점의 좌표는?',['(0, 0)','(1, 1)','(0, 1)','(1, 0)'],'x축과 y축이 만나는 점이 원점 (0, 0)이에요.'],
+ ['점 (3, 2)는 어느 사분면에 있을까?',['제1사분면','제2사분면','제3사분면','제4사분면'],'x와 y가 모두 양수면 오른쪽 위, 제1사분면이에요.'],
+ ['점 (−2, 4)는 어느 사분면에 있을까?',['제2사분면','제1사분면','제3사분면','제4사분면'],'x가 음수, y가 양수면 왼쪽 위, 제2사분면이에요.'],
+ ['점 (−3, −1)은 어느 사분면에 있을까?',['제3사분면','제1사분면','제2사분면','제4사분면'],'x와 y가 모두 음수면 왼쪽 아래, 제3사분면이에요.'],
+ ['점 (4, −5)는 어느 사분면에 있을까?',['제4사분면','제1사분면','제2사분면','제3사분면'],'x가 양수, y가 음수면 오른쪽 아래, 제4사분면이에요.'],
+ ['x축 위에 있는 점은?',['(5, 0)','(0, 5)','(5, 5)','(1, 2)'],'x축 위의 점은 y좌표가 0이에요.'],
+ ['y축 위에 있는 점은?',['(0, 3)','(3, 0)','(3, 3)','(2, 1)'],'y축 위의 점은 x좌표가 0이에요.'],
+ ['같은 행(가로줄)에 있는 두 칸은 무엇이 같을까?',['y좌표','x좌표','둘 다','둘 다 다름'],'가로줄에 늘어선 칸들은 높이가 같으니 y좌표가 같아요.'],
+ ['같은 열(세로줄)에 있는 두 칸은 무엇이 같을까?',['x좌표','y좌표','둘 다','둘 다 다름'],'세로줄에 늘어선 칸들은 x좌표가 같아요.'],
+ ['화살표 →를 시계 방향으로 90° 돌리면?',['↓','↑','←','→'],'오른쪽을 시계 방향으로 90° 돌리면 아래쪽이에요.'],
+ ['화살표 ↑를 시계 반대 방향으로 90° 돌리면?',['←','→','↓','↑'],'위쪽을 시계 반대 방향으로 90° 돌리면 왼쪽이에요.'],
+ ['도형을 밀기(평행이동)해도 바뀌지 않는 것은?',['모양과 크기','위치','좌표','놓인 칸'],'밀기는 위치만 바꾸고 모양과 크기는 그대로예요.'],
+ ['(2, 3)을 오른쪽으로 1칸, 위로 2칸 옮기면?',['(3, 5)','(4, 4)','(3, 4)','(4, 5)'],'x는 2+1=3, y는 3+2=5예요.'],
+ ['5×5 판에서 가장 오른쪽 위 칸의 좌표는?',['(5, 5)','(1, 5)','(5, 1)','(1, 1)'],'오른쪽 끝은 x=5, 위쪽 끝은 y=5예요.'],
+ ['6×6 판에는 칸이 모두 몇 개일까?',['36개','12개','24개','30개'],'가로 6칸 × 세로 6줄 = 36칸이에요.'],
+ ['(1, 1)에서 (4, 5)까지 가로로만, 세로로만 가면 모두 몇 칸 움직일까?',['7칸','5칸','9칸','4칸'],'가로 4−1=3칸, 세로 5−1=4칸, 합쳐서 7칸이에요.'],
+ ['엑셀의 칸 이름 "C2"에서 C는 무엇일까?',['열(세로줄)','행(가로줄)','시트 이름','칸의 개수'],'엑셀은 열을 알파벳, 행을 숫자로 나타내요. C는 세 번째 열이에요.'],
+ ['가운데 세로선을 기준으로 뒤집으면 →는?',['←','→','↑','↓'],'좌우로 뒤집으면 오른쪽과 왼쪽이 바뀌어요.'],
+ ['가운데 가로선을 기준으로 뒤집으면 ↑는?',['↓','↑','←','→'],'위아래로 뒤집으면 위쪽과 아래쪽이 바뀌어요.'],
+ ['"앞이 비었으면 앞으로 가고, 막혔으면 멈춘다"처럼 상황에 따라 행동을 고르는 것은?',['조건','반복','변수','출력'],'상황에 따라 다르게 행동하는 것을 조건이라고 해요. 코딩의 기본이에요.'],
+ ['같은 일을 정해진 횟수만큼 되풀이하는 것을 코딩에서 무엇이라고 할까?',['반복','조건','순서','함수'],'같은 일을 되풀이하는 것을 반복이라고 해요.'],
+ ['문제를 해결하는 순서를 차례대로 정리한 것은?',['알고리즘','데이터','하드웨어','그래픽'],'문제를 푸는 방법과 순서를 알고리즘이라고 해요.'],
+ ['시계의 짧은바늘이 12에서 3으로 가면 몇 도 돈 걸까?',['90°','45°','180°','30°'],'한 바퀴 360°를 4로 나눈 만큼, 90°예요.'],
+];
+
+/* ---------- 난수 (단계마다 같은 판) ---------- */
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+/* 반드시 풀리는 판: 놓을 때 바깥까지 길이 비어 있는 방향으로만 놓는다 → 놓은 순서의 반대로 빼면 풀림 */
+function gen(n,fill,seed){
+ const R=rng(seed),g=Array.from({length:n},()=>Array(n).fill(-1)),want=Math.round(n*n*fill);
+ const clear=(x,y,d)=>{let cx=x+DX[d],cy=y+DY[d];while(cx>=0&&cy>=0&&cx<n&&cy<n){if(g[cx][cy]>=0)return -1;cx+=DX[d];cy+=DY[d]}return Math.abs(cx-x)+Math.abs(cy-y)};
+ let placed=0,tries=0;
+ while(placed<want&&tries<6000){
+  tries++;const x=Math.floor(R()*n),y=Math.floor(R()*n);if(g[x][y]>=0)continue;
+  let bd=-1,bl=-1;const ds=[0,1,2,3].sort(()=>R()-.5);
+  for(const d of ds){const l=clear(x,y,d);if(l>bl){bl=l;bd=d}}
+  if(bd<0)continue;g[x][y]=bd;placed++;
+ }
+ return g;
+}
+
+/* ---------- 화면 ---------- */
+const W=400,H=480;
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*5/6);fit.style.width=w+'px';fit.style.height=w*1.2+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 소리 ---------- */
+let snd=store.get('snd',true),AC=null;
+function tone(f,d,type='sine',v=.14,slide=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function sfx(k,i=0){
+ if(k==='go')tone(440*Math.pow(1.06,i%12),.12,'triangle',.1,1.8);
+ else if(k==='bump'){tone(140,.2,'square',.1,.6)}
+ else if(k==='hint')tone(880,.15,'sine',.1,1.3);
+ else if(k==='win')[0,4,7,12].forEach((s,j)=>setTimeout(()=>tone(523*Math.pow(2,s/12),.2,'triangle',.12),j*90));
+ else if(k==='lose')tone(260,.6,'triangle',.12,.5);
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+}
+$('bSnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 상태 ---------- */
+let state='menu',lvIdx=0,n=4,grid=[],cell=60,gx=0,gy=0,hearts=3,hints=0,total=0,left=0,startT=0,elapsed=0,goCount=0,moves=[0,0,0,0],mistakes=0;
+let anims=[],texts=[],parts=[],hintCell=null,hintT=0,shakeT=0,quizRes=null,now=0;
+let stars=store.get('stars',[]),bests=store.get('bests',[]);
+function layout(){const area=Math.min(W-60,H-130);cell=Math.floor(area/n);gx=Math.round(34+(W-34-12-cell*n)/2);gy=Math.round(64+(H-64-76-cell*n)/2)}
+function clearLen(x,y,d){let cx=x+DX[d],cy=y+DY[d];while(cx>=0&&cy>=0&&cx<n&&cy<n){if(grid[cx][cy]>=0)return{ok:false,hit:Math.abs(cx-x)+Math.abs(cy-y)};cx+=DX[d];cy+=DY[d]}return{ok:true}}
+function startLevel(i){
+ lvIdx=i;n=LV[i][0];grid=gen(n,LV[i][1],1000+i*7919);layout();
+ left=0;for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(grid[x][y]>=0)left++;
+ hearts=3;hints=1;anims=[];texts=[];parts=[];hintCell=null;moves=[0,0,0,0];mistakes=0;goCount=0;elapsed=0;
+ quiz();
+}
+function setHint(){$('hintN').textContent=hints;$('bHint').disabled=hints<=0;$('bHint').hidden=state!=='play'}
+
+/* ---------- 조작 ---------- */
+function toCell(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const cx=Math.floor((x-gx)/cell),cyTop=Math.floor((y-gy)/cell);if(cx<0||cyTop<0||cx>=n||cyTop>=n)return null;return[cx,n-1-cyTop]}
+cv.addEventListener('pointerdown',e=>{
+ if(state!=='play')return;e.preventDefault();
+ const c=toCell(e);if(!c)return;const[x,y]=c,d=grid[x][y];if(d<0)return;
+ if(anims.some(a=>a.x===x&&a.y===y&&a.kind==='bump'))return;
+ const r=clearLen(x,y,d);
+ if(r.ok){
+  grid[x][y]=-1;left--;moves[d]++;goCount++;
+  anims.push({kind:'go',x,y,d,t:0});
+  texts.push({x:gx+(x+.5)*cell,y:gy+(n-1-y+.5)*cell,t:`(${x+1}, ${y+1}) ${['→','↑','←','↓'][d]}`,life:1});
+  sfx('go',goCount);if(hintCell&&hintCell[0]===x&&hintCell[1]===y)hintCell=null;
+  if(left===0)setTimeout(()=>finish(true),450);
+ }else{
+  anims.push({kind:'bump',x,y,d,t:0,hit:r.hit});hearts--;mistakes++;shakeT=.3;sfx('bump');
+  texts.push({x:gx+(x+.5)*cell,y:gy+(n-1-y+.5)*cell,t:'막혔어요! ♥−1',life:1,bad:1});
+  if(hearts<=0){state='ending';setTimeout(()=>finish(false),600)}
+ }
+});
+$('bHint').onclick=()=>{
+ if(state!=='play'||hints<=0)return;
+ for(let y=n-1;y>=0;y--)for(let x=0;x<n;x++){const d=grid[x][y];if(d>=0&&clearLen(x,y,d).ok){hintCell=[x,y];hintT=0;hints--;setHint();sfx('hint');return}}
+};
+$('bMenu').onclick=()=>{if(state!=='ending')menu()};
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function block(px,py,s,d,alpha=1,glow=0){
+ const m=s*.07,w=s-m*2;ctx.globalAlpha=alpha;
+ ctx.fillStyle=DC2[d];rr(px+m,py+m+3,w,w,s*.2);ctx.fill();
+ ctx.fillStyle=DC[d];rr(px+m,py+m,w,w,s*.2);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.22)';rr(px+m+3,py+m+3,w-6,w*.38,s*.16);ctx.fill();
+ if(glow){ctx.strokeStyle=`rgba(255,210,74,${.6+.4*Math.sin(now*12)})`;ctx.lineWidth=4;rr(px+m-2,py+m-2,w+4,w+4,s*.22);ctx.stroke()}
+ ctx.save();ctx.translate(px+s/2,py+s/2);ctx.rotate(-d*Math.PI/2);ctx.fillStyle='#fff';const a=s*.26;
+ ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(-a*.1,-a*.8);ctx.lineTo(-a*.1,-a*.32);ctx.lineTo(-a,-a*.32);ctx.lineTo(-a,a*.32);ctx.lineTo(-a*.1,a*.32);ctx.lineTo(-a*.1,a*.8);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.globalAlpha=1;
+}
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fffdf7';ctx.fillRect(0,0,W,H);
+ const sh=shakeT>0?(Math.random()-.5)*10*shakeT/.3:0;
+ /* 위쪽 */
+ ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#2a2440';ctx.font='400 22px Jua, sans-serif';ctx.fillText(`${lvIdx+1}단계`,14,24);
+ ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.fillStyle='#6b6585';ctx.fillText(LV[lvIdx][2],14,46);
+ ctx.font='400 20px Jua, sans-serif';ctx.fillStyle='#e5484d';ctx.fillText('♥'.repeat(Math.max(0,hearts))+'♡'.repeat(3-Math.max(0,hearts)),110,24);
+ ctx.fillStyle='#6b6585';ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.fillText(`남은 블록 ${left} · ${elapsed.toFixed(0)}초`,110,46);
+ ctx.save();ctx.translate(sh,0);
+ /* 모눈 */
+ ctx.fillStyle='#fff6e4';rr(gx-6,gy-6,cell*n+12,cell*n+12,12);ctx.fill();
+ ctx.strokeStyle='#eadcc0';ctx.lineWidth=1;
+ for(let i=0;i<=n;i++){ctx.beginPath();ctx.moveTo(gx+i*cell,gy);ctx.lineTo(gx+i*cell,gy+n*cell);ctx.stroke();ctx.beginPath();ctx.moveTo(gx,gy+i*cell);ctx.lineTo(gx+n*cell,gy+i*cell);ctx.stroke()}
+ ctx.fillStyle='#9a8f6e';ctx.font=`700 ${Math.min(13,cell*.32)}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';
+ for(let i=0;i<n;i++){ctx.fillText(i+1,gx+(i+.5)*cell,gy+n*cell+14);ctx.fillText(i+1,gx-16,gy+(n-1-i+.5)*cell)}
+ ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.fillText('x →',gx+n*cell-6,gy+n*cell+28);ctx.save();ctx.translate(gx-28,gy+8);ctx.fillText('y ↑',0,0);ctx.restore();
+ /* 블록 */
+ const busy=new Set(anims.filter(a=>a.kind==='bump').map(a=>a.x+','+a.y));
+ for(let x=0;x<n;x++)for(let y=0;y<n;y++){const d=grid[x][y];if(d<0||busy.has(x+','+y))continue;block(gx+x*cell,gy+(n-1-y)*cell,cell,d,1,hintCell&&hintCell[0]===x&&hintCell[1]===y)}
+ for(const a of anims){
+  let off;if(a.kind==='go'){off=a.t*a.t*14+a.t*6}else{const p=Math.min(1,a.t/.12),back=Math.max(0,(a.t-.12)/.2);off=(a.hit-.62)*Math.min(p,1)*(1-Math.min(back,1))}
+  const px=gx+(a.x+DX[a.d]*off)*cell,py=gy+(n-1-a.y-DY[a.d]*off)*cell;
+  block(px,py,cell,a.d,a.kind==='go'?Math.max(0,1-a.t*1.6):1);
+  if(a.kind==='bump'&&a.t<.3){ctx.strokeStyle='rgba(229,72,77,.8)';ctx.lineWidth=3;rr(px+3,py+3,cell-6,cell-6,cell*.2);ctx.stroke()}
+ }
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}ctx.globalAlpha=1;
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*1.6);ctx.font='400 17px Jua, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.bad?'#e5484d':'#2a2440';ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ ctx.restore();
+}
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;
+ if(state==='play')elapsed+=dt;
+ for(const a of anims){a.t+=dt;if(a.kind==='go'&&a.t>0.02&&!a.puffed&&a.t>.45){a.puffed=1}}
+ anims=anims.filter(a=>a.kind==='go'?a.t<.7:a.t<.34);
+ for(const t of texts){t.y-=18*dt;t.life-=dt*.9}texts=texts.filter(t=>t.life>0);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt*1.5}parts=parts.filter(p=>p.life>0);
+ shakeT=Math.max(0,shakeT-dt);
+ draw();
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const starStr=s=>'★'.repeat(s)+'☆'.repeat(3-s);
+function menu(){
+ state='menu';setHint();
+ total=bests.reduce((a,b)=>a+(b||0),0);
+ const open=i=>i===0||(stars[i-1]||0)>0;
+ show(`<h2>화살표 탈출 좌표 퍼즐</h2><p>블록을 눌러 판 밖으로 모두 빼내세요. 막힌 블록을 누르면 하트가 줄어요. 총점 <b style="color:var(--ink)">${total.toLocaleString()}</b></p>
+ <div class="lv">${LV.map((l,i)=>`<button data-i="${i}" ${open(i)?'':'disabled'}>${i+1}<small>${stars[i]?starStr(stars[i]):open(i)?l[0]+'×'+l[0]:'🔒'}</small></button>`).join('')}</div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 총점 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>`);
+ card.querySelectorAll('.lv button').forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));
+ rank();
+}
+function rank(){const el=$('rankList');if(!el)return;if(window.TTK&&TTK.watch)TTK.watch('arrow',el);else el.innerHTML='<li class="empty">순위표는 잠시 뒤에 보여요.</li>'}
+document.addEventListener('ttk-api',()=>{if(state==='menu')rank()});
+let qBag=[];
+function quiz(){
+ state='quiz';setHint();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>${lvIdx+1}단계 · ${esc(LV[lvIdx][2])}</h2><p>${n}×${n} 판, 블록 ${left}개</p>
+ <p class="q">📐 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');if(right)hints+=2;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">💡 힌트 <b>${hints}개</b>로 시작해요.</p><button class="go" id="goPlay">시작!</button>`;
+  $('goPlay').onclick=()=>{hide();state='play';setHint()};
+ });
+}
+function finish(win){
+ state='end';setHint();
+ const st=win?(hearts>=3?3:hearts===2?2:1):0;
+ const base=win?(goCount*10+hearts*150+Math.max(0,Math.round(400-elapsed*3))):goCount*5;
+ if(win){sfx('win');if((stars[lvIdx]||0)<st){stars[lvIdx]=st;store.set('stars',stars)}}else sfx('lose');
+ let nb=false;if(win&&(bests[lvIdx]||0)<base){bests[lvIdx]=base;store.set('bests',bests);nb=true}
+ total=bests.reduce((a,b)=>a+(b||0),0);
+ if(nb&&window.TTK&&TTK.submit)TTK.submit('arrow',total);
+ const L=[];
+ L.push(`<li><b>오늘의 개념: ${esc(LV[lvIdx][2])}</b> ${esc(LV[lvIdx][3])}</li>`);
+ const sum=moves.reduce((a,b)=>a+b,0);
+ if(sum){const top=moves.indexOf(Math.max(...moves));L.push(`<li><b>내가 뺀 방향</b> ${moves.map((m,d)=>`${DN[d]}(${DW[d]}) ${m}개`).join(', ')}. 가장 많이 뺀 쪽은 ${DN[top]}이에요. ${top===0||top===2?'가로(x)가 바뀌는':'세로(y)가 바뀌는'} 방향이에요.</li>`)}
+ L.push(`<li><b>실수</b> 막힌 블록을 ${mistakes}번 눌렀어요. ${mistakes?'누르기 전에 화살표 방향으로 판 끝까지 눈으로 쭉 그어 보세요.':'한 번도 안 막혔어요. 완벽해요!'}</li>`);
+ if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
+ const next=win&&lvIdx+1<LV.length;
+ show(`<h2>${win?'탈출 성공!':'하트를 다 썼어요'} <span style="color:var(--gold)">${win?starStr(st):''}</span></h2>
+ <p>${win?`점수 ${base.toLocaleString()}${nb?' · <b style="color:var(--acc)">이 단계 최고!</b>':''} · ${elapsed.toFixed(0)}초 · 총점 ${total.toLocaleString()}`:`남은 블록 ${left}개. 다시 해 보면 길이 보일 거예요.`}</p>
+ <div class="btnrow">${next?'<button class="go" id="eNext">다음 단계 →</button>':''}<button class="${next?'sec':'go'}" id="eRe">${win?'다시 하기':'다시 도전'}</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판 해설</p><ul class="learn">${L.join('')}</ul>
+ <div class="btnrow"><button class="sec" id="eMenu">단계 고르기</button><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ if(next)$('eNext').onclick=()=>startLevel(lvIdx+1);
+ $('eRe').onclick=()=>startLevel(lvIdx);$('eMenu').onclick=menu;$('eShare').onclick=()=>share(win,st);
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(win,st){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=win?`화살표 탈출 좌표 퍼즐 ${lvIdx+1}단계 ${starStr(st)} 통과! ${elapsed.toFixed(0)}초 걸렸어요. 너는 더 빨리 풀 수 있어?`:'화살표 탈출 좌표 퍼즐, 꽉 막힌 판에서 블록을 빼내는 퍼즐이에요. 한 판 해 봐!';
+ try{if(navigator.share){await navigator.share({title:'화살표 탈출 좌표 퍼즐',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+
+resize();n=4;grid=gen(4,.6,1000);layout();menu();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="arrow"></script>
+</body>
+</html>
