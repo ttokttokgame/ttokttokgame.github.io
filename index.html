@@ -63,6 +63,14 @@ h2{font:400 clamp(28px,4vw,38px)/1.1 "Jua",sans-serif;margin:0 0 6px}
 .game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:transform .15s}
 .game:hover{transform:translateY(-3px)}
 .thumb{aspect-ratio:16/10;display:block}
+.shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0c0e1a}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .3s}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%,transparent 65%,rgba(0,0,0,.35));pointer-events:none}
+.game{box-shadow:0 1px 0 rgba(0,0,0,.02),0 10px 24px -14px rgba(29,35,64,.35)}
+.game:hover{box-shadow:0 18px 40px -16px rgba(29,35,64,.5)}
+.game:hover .shot img{transform:scale(1.045);filter:saturate(1.15)}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}}
+
 .game .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
 .game h3{font:400 23px/1.15 "Jua",sans-serif;margin:0}
 .game p{margin:0;color:var(--sub);font-size:15px}
@@ -186,6 +194,7 @@ const GAMES = [
   { t:'세포 진화 대작전', d:'영양분을 먹고 커져서 진화해요! 핵·미토콘드리아·엽록체가 하나씩 생겨요. 친구들과 같은 배양 접시에서 실시간 대결.', tag:'생물 · 세포 · 여럿이 함께', url:'cell.html', art:'cell' },
   { t:'맞춤법 달리기', d:'저절로 달리는 친구를 톡톡 점프! 됐다·됬다, 웬일·왠일… 바른 낱말만 골라 지나가요.', tag:'국어 · 맞춤법 · 러너', url:'runner.html', art:'runner' },
   { t:'구구단 리듬 톡톡', d:'신나는 음악에 맞춰 떨어지는 정답 블록을 박자 맞춰 톡! 콤보가 쌓이면 음악도 점점 신나져요.', tag:'수학 · 구구단 · 리듬', url:'rhythm.html', art:'rhythm' },
+  { t:'구구단 리듬 톡톡 3D', d:'네온 도로 저 멀리서 날아오는 입체 정답 블록을 박자 맞춰 톡! 속도감 넘치는 3D 리듬 게임.', tag:'수학 · 구구단 · 3D 리듬', url:'rhythm3d.html', art:'rhythm3d' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -222,7 +231,10 @@ const store = {
 };
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
-/* 게임 카드 그림 */
+/* 게임 카드 그림: 실제 게임 화면 */
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d']);
+const SHOTFILE={abc:'word'};
+function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
   const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024', element:'url(#ebg)', arrow:'#fff6e4', farm:'url(#fbg)', terr:'#f7f8ff', cell:'#f4fffc', runner:'url(#rnbg)', rhythm:'url(#rhbg)' }[k];
   let g = '';
@@ -344,8 +356,8 @@ function art(k) {
   return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient><linearGradient id="ebg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a1f"/><stop offset="1" stop-color="#3a1d55"/></linearGradient><linearGradient id="fbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#d8f2ff"/></linearGradient><linearGradient id="rnbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient><linearGradient id="rhbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15123a"/><stop offset="1" stop-color="#2b1a5c"/></linearGradient><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150f33"/><stop offset=".6" stop-color="#5a2a62"/><stop offset="1" stop-color="#f08a52"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
 }
 $('grid').innerHTML = GAMES.map(g => g.soon
-  ? `<div class="game soon">${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
-  : `<a class="game" href="${esc(g.url)}" >${art(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
+  ? `<div class="game soon">${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
+  : `<a class="game" href="${esc(g.url)}" >${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
 ).join('');
 
 /* 오늘의 문제 */

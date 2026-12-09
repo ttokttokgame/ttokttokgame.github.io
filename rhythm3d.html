@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>구구단 리듬 톡톡 3D</title>
+<meta name="description" content="네온 도로 저 멀리서 날아오는 입체 정답 블록을 음악 박자에 맞춰 톡톡! 3D로 즐기는 구구단 리듬 게임. 2단부터 9단까지 놀면서 구구단이 손과 귀에 붙어요.">
+<meta property="og:title" content="구구단 리듬 톡톡 3D">
+<meta property="og:description" content="날아오는 입체 블록을 박자에 맞춰 톡! 3D 구구단 리듬 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 노래방 박수, 리듬 타며 외우는 구구단
+   IDEA: 네온 무대 위로 떨어지는 정답 블록을 박자에 맞춰 톡
+   COLOUR and TYPE: 밤무대 남색, 세 줄 네온(분홍·노랑·하늘) / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(4:5) → 설명글, 전체 화면 지원 */
+:root{--bg:#f6f3ff;--panel:#fff;--line:#e0d9f7;--ink:#241f45;--mut:#635d8c;--acc:#ff4fa3;--ok:#22a06b;--no:#e5484d;--gold:#f5b300}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(80vh,760px)*4/5));margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#15123a;user-select:none;-webkit-user-select:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(20,16,60,.7);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(12,10,40,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f4f1ff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b52f72}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b52f72}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.lv button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:#f4f1ff;color:var(--ink);font:400 20px/1.1 Jua,sans-serif;cursor:pointer}
+.lv button small{display:block;font:700 11px "Noto Sans KR",sans-serif;color:var(--gold);margin-top:3px}
+.lv button.mix{grid-column:1/-1;background:#fff0f8;border-color:#ffc2e0}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:var(--acc)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff0f8;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#38335e}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#38335e}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>구구단 <b>리듬</b> 톡톡 3D</h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">🔊 소리를 켜고 하세요! 저 멀리서 날아오는 세 블록 중 정답 블록이 앞쪽 빛나는 선에 닿을 때, 그 줄을 톡 누르세요. 컴퓨터는 ← ↓ → 또는 A S D 키.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>구구단 리듬 톡톡 3D, 이렇게 놀고 이렇게 배워요</h2>
+<p>네온 불빛이 빛나는 밤 도로 위로 신나는 음악이 흐르면, 저 멀리 지평선에서 입체 숫자 블록 세 개가 박자에 맞춰 내 쪽으로 날아와요. 블록이 가까워질수록 커지고 바닥 격자도 박자에 맞춰 흘러서, 진짜 도로를 달리는 듯한 속도감이 느껴져요. 평면으로 즐기는 <a href="rhythm.html">구구단 리듬 톡톡</a>의 입체판이에요. 블록 위에는 "7 × 8"처럼 구구단 문제가 붙어 있고, 세 블록 중 하나만 정답이에요. 정답 블록이 아래쪽 빛나는 판정선에 닿는 순간, 그 줄을 톡 누르면 돼요. 박자를 정확히 맞추면 <strong>PERFECT</strong>, 조금 빠르거나 늦으면 <strong>GOOD</strong>이에요. 연달아 맞히면 콤보가 쌓이고, 콤보가 쌓일수록 음악에 멜로디가 하나씩 더해져 점점 신나져요. 노래하듯 박자를 타며 반복하다 보면 구구단이 손과 귀에 저절로 붙어요. 음악은 모두 이 게임을 위해 코드로 직접 만든 소리라 저작권 걱정 없이 마음껏 즐길 수 있어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>단 고르기:</strong> 2단부터 9단까지 하나를 고르거나, 모든 단이 섞여 나오는 '전체 섞기'를 골라요. 단마다 받은 별이 저장돼요.</li>
+<li><strong>시작 문제:</strong> 노래를 시작하기 전에 곱셈 문제가 하나 나와요. 맞히면 실수를 한 번 막아 주는 🛡 방패를 받아요. 노래하는 동안에는 문제 창이 뜨지 않아요.</li>
+<li><strong>톡 누르기:</strong> 화면 위쪽에 가장 가까운 문제가 크게 떠요. 휴대폰은 정답 블록이 있는 줄을 누르고, 컴퓨터는 ← ↓ → 또는 A·S·D 키를 눌러요. 문제 하나에 한 번만 누를 수 있어요.</li>
+<li><strong>에너지:</strong> 틀리거나 놓치면 에너지가 줄고, 맞히면 다시 차요. 에너지가 바닥나면 노래가 멈춰요.</li>
+<li><strong>노래 끝:</strong> 점수와 등급(S·A·B·C), 별을 받고, 이번 판에 틀린 구구단과 외우는 요령을 정리해 보여 줘요.</li>
+</ul>
+
+<h3>단별 빠르기</h3>
+<div class="tw"><table>
+<thead><tr><th>고른 단</th><th>빠르기(BPM)</th><th>문제 수</th></tr></thead>
+<tbody>
+<tr><td>2단 ~ 5단</td><td>68~76 (천천히)</td><td>32문제</td></tr>
+<tr><td>6단 ~ 9단</td><td>82~88 (보통)</td><td>32문제</td></tr>
+<tr><td>전체 섞기</td><td>96 (조금 빠르게)</td><td>40문제</td></tr>
+</tbody></table></div>
+
+<h3>구구단 쉽게 외우는 요령</h3>
+<ul>
+<li><strong>곱하는 순서를 바꿔도 같아요(교환법칙).</strong> 7×3과 3×7은 둘 다 21이에요. 그래서 실제로 따로 외울 것은 생각보다 훨씬 적어요.</li>
+<li><strong>5단</strong>은 일의 자리가 5, 0, 5, 0으로 번갈아 나와요.</li>
+<li><strong>9단</strong>은 십의 자리가 1씩 커지고 일의 자리는 1씩 작아져요(9, 18, 27, 36…). 그리고 각 자리 숫자를 더하면 항상 9예요.</li>
+<li><strong>4단</strong>은 2단의 두 배, <strong>8단</strong>은 4단의 두 배예요. 2×7=14이면 4×7=28, 8×7=56.</li>
+<li><strong>6단</strong>은 3단의 두 배예요. 3×8=24이면 6×8=48.</li>
+<li>헷갈리는 짝(7×8=56, 6×7=42, 8×6=48)은 소리 내어 리듬을 붙여 외우면 오래 남아요. "오, 육, 칠, 팔 → 56은 7×8!"</li>
+</ul>
+
+<h3>곱셈은 같은 수를 여러 번 더한 것</h3>
+<p>3×4는 3을 4번 더한 것(3+3+3+3)과 같아요. 사탕 3개씩 4봉지를 사면 모두 12개가 되지요. 구구단은 이런 계산을 빠르게 하려고 미리 정리해 둔 표예요. 옛날 중국에서 9×9부터 외우기 시작해서 '구구'라는 이름이 붙었다고 해요. 구구단이 손에 익으면 나눗셈, 분수, 넓이 계산까지 훨씬 쉬워져요.</p>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 2학년 수학:</strong> 곱셈의 뜻, 2단~9단 곱셈구구, 곱셈표에서 규칙 찾기</li>
+<li><strong>초등 3학년 수학:</strong> 곱셈과 나눗셈의 관계, (두 자리 수)×(한 자리 수)</li>
+</ul>
+</article>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-rhy3-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-rhy3-'+k,JSON.stringify(v))}catch(e){}}};
+
+const QZ=[
+ ['3 × 4와 계산 결과가 같은 것은?',['3 + 3 + 3 + 3','3 + 4','4 + 4 + 4 + 4','3 × 3'],'3 × 4는 3을 4번 더한 것과 같아요.'],
+ ['7 × 3과 결과가 같은 것은?',['3 × 7','7 + 3','7 × 4','3 × 3'],'곱하는 순서를 바꿔도 결과가 같아요(교환법칙).'],
+ ['5단의 일의 자리 숫자는 어떻게 될까?',['5와 0이 번갈아 나온다','항상 5','항상 0','1씩 커진다'],'5, 10, 15, 20… 일의 자리가 5와 0으로 번갈아 나와요.'],
+ ['9단(9, 18, 27, 36…)에서 각 자리 숫자를 더하면?',['항상 9','항상 10','1씩 커진다','항상 0'],'1+8, 2+7, 3+6… 모두 9가 돼요.'],
+ ['어떤 수에 0을 곱하면?',['0','그 수 그대로','1','10'],'어떤 수든 0을 곱하면 0이에요.'],
+ ['어떤 수에 1을 곱하면?',['그 수 그대로','0','1','2배'],'1을 곱하면 원래 수가 그대로 나와요.'],
+ ['4단은 무슨 단의 두 배일까?',['2단','3단','5단','8단'],'2 × 3 = 6이면 4 × 3 = 12, 두 배예요.'],
+ ['사탕을 6개씩 4봉지 사면 모두 몇 개일까?',['24개','10개','20개','28개'],'6 × 4 = 24개예요.'],
+ ['한 상자에 8개씩 3상자는 모두 몇 개일까?',['24개','11개','21개','32개'],'8 × 3 = 24개예요.'],
+ ['곱셈구구에서 7 × 8의 답과 같은 것은?',['8 × 7','7 + 8','7 × 7','8 × 8'],'7 × 8 = 8 × 7 = 56이에요.'],
+ ['2 × 6과 같은 것은?',['3 × 4','2 × 5','4 × 4','6 + 2'],'2 × 6 = 12, 3 × 4 = 12로 같아요.'],
+ ['8단은 무슨 단의 두 배일까?',['4단','2단','6단','3단'],'4 × 7 = 28이면 8 × 7 = 56, 두 배예요.'],
+ ['6단은 무슨 단의 두 배일까?',['3단','2단','4단','5단'],'3 × 8 = 24이면 6 × 8 = 48이에요.'],
+ ['곱셈표에서 같은 수끼리 곱한 값(1, 4, 9, 16…)이 놓인 곳은?',['대각선','맨 윗줄','맨 왼쪽 줄','가운데 줄'],'1×1, 2×2, 3×3… 은 곱셈표의 대각선에 놓여요.'],
+ ['9 × 9는?',['81','72','99','89'],'9를 9번 더하면 81이에요.'],
+ ['한 주는 7일이에요. 4주는 며칠일까?',['28일','21일','24일','35일'],'7 × 4 = 28일이에요.'],
+];
+
+/* ---------- 화면 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+const W=400,H=500,LANES=3,LW=112,LX=W/2-1.5*112,TOPY=110,JY=430;
+const LC=['#ff4fa3','#ffd23f','#4fd0ff'];
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 소리 엔진 ---------- */
+let snd=store.get('snd',true),AC=null,master=null,noiseBuf=null;
+function audio(){
+ if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ master.gain.value=snd?.8:0;if(AC.state==='suspended')AC.resume();return AC;
+}
+function osc(t,f,d,type,v,slide){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
+function noise(t,d,v,hp){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+d+.02)}
+const kick=t=>osc(t,150,.28,'sine',.9,40),snare=t=>{noise(t,.16,.35,1500);osc(t,190,.1,'triangle',.25,120)},hat=(t,v=.12)=>noise(t,.04,v,7000);
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+/* 코드 진행: C - Am - F - G */
+const CHORDS=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],BASS=[36,33,29,31];
+function scheduleBeat(b,t){
+ const bar=Math.floor(b/4)%4,beat=b%4,ch=CHORDS[bar],spb=60/bpm,lay=layers();
+ if(b<0){if(beat===0||b>=-4)osc(t,b===-1?1320:880,.08,'square',.12);return}
+ kick(t);if(beat===2&&lay>=1)kick(t+spb*.5);
+ if(beat===1||beat===3)snare(t);
+ hat(t+spb*.5);if(lay>=1)hat(t,.06);
+ osc(t,mtof(BASS[bar]),spb*.9,'triangle',.32);if(lay>=1)osc(t+spb*.5,mtof(BASS[bar]+12),spb*.4,'triangle',.18);
+ if(lay>=2){for(let k=0;k<2;k++)osc(t+k*spb*.5,mtof(ch[(beat*2+k)%3]+12),spb*.4,'square',.05)}
+ if(lay>=3&&beat===0){for(const n of ch)osc(t,mtof(n),spb*3.6,'sawtooth',.025)}
+}
+function layers(){return combo>=25?3:combo>=12?2:combo>=4?1:0}
+function chordTone(){const bar=Math.floor(Math.max(0,curBeat)/4)%4;return CHORDS[bar]}
+function sfxHit(perfect){if(!AC)return;const t=AC.currentTime,ch=chordTone(),n=ch[Math.floor(Math.random()*3)]+24;osc(t,mtof(n),.25,'triangle',perfect?.22:.14);if(perfect)osc(t+.04,mtof(n+7),.2,'sine',.1)}
+function sfxMiss(){if(!AC)return;osc(AC.currentTime,180,.2,'square',.1,90)}
+function ui(k){audio();const t=AC.currentTime;if(k==='ok'){osc(t,660,.12,'triangle',.15);osc(t+.08,990,.14,'triangle',.12)}else if(k==='no')osc(t,200,.25,'square',.1,120);else if(k==='end')[0,4,7,12].forEach((s,i)=>osc(t+i*.09,mtof(72+s),.25,'triangle',.14))}
+$('bSnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bSnd').textContent=snd?'🔊':'🔇';if(master)master.gain.value=snd?.8:0};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 상태 ---------- */
+let state='menu',dan=2,bpm=90,notes=[],t0=0,curBeat=-8,nextSched=-4,totalQ=32,score=0,combo=0,maxCombo=0,life=100,shield=0,judges={p:0,g:0,m:0},texts=[],parts=[],laneFlash=[0,0,0],pulse=0,wrongs=[],quizRes=null;
+let stars=store.get('stars',{}),bests=store.get('bests',{});
+const FALL=3.2,QGAP=2,LEAD=5;
+function makeQs(){
+ const qs=[];const pool=[];
+ for(let rep=0;rep<5;rep++){const order=[2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);for(const b of order)pool.push(b)}
+ for(let i=0;i<totalQ;i++){
+  const a=dan===0?2+Math.floor(Math.random()*8):dan,b=dan===0?pool[i%pool.length]:pool[i%pool.length];
+  const ans=a*b,set=new Set([ans]);
+  const cands=[ans+a,ans-a,ans+b,ans-b,a*(b+2),ans+1,ans-1,ans+10,ans-10,(a+1)*b].filter(v=>v>0&&v!==ans);
+  while(set.size<3){set.add(cands.splice(Math.floor(Math.random()*cands.length),1)[0]??ans+set.size*3)}
+  const opts=[...set].sort(()=>Math.random()-.5);
+  qs.push({a,b,ans,opts,lane:opts.indexOf(ans),beat:LEAD+i*QGAP,done:false,res:''});
+ }
+ return qs;
+}
+function songTime(){return AC?AC.currentTime-t0:0}
+
+/* ---------- 조작 ---------- */
+function press(l){
+ if(state!=='play')return;
+ laneFlash[l]=1;
+ const tNow=songTime(),spb=60/bpm;
+ /* 가장 가까운, 아직 판정 안 된 문제 */
+ let q=null;for(const n of notes){if(n.done)continue;q=n;break}
+ if(!q)return;
+ const dt=tNow-q.beat*spb;
+ if(dt<-.32)return; /* 너무 이르면 무시 */
+ q.done=true;
+ if(l!==q.lane){judge(q,'m',l,'틀렸어요');return}
+ const ad=Math.abs(dt);
+ if(ad<=.11)judge(q,'p',l);else if(ad<=.24)judge(q,'g',l,dt<0?'조금 빨라요':'조금 늦어요');else judge(q,'m',l,dt<0?'너무 빨라요':'너무 늦어요');
+}
+function judge(q,k,l,why){
+ q.res=k;const x=LX+LW*(l+.5);
+ if(k==='m'&&shield>0){shield--;k='g';q.res='g';why='🛡 방패가 막았어요'}
+ if(k==='p'){judges.p++;combo++;score+=100+Math.min(combo,50)*4;life=Math.min(100,life+3);sfxHit(true);texts.push({x,y:JY-40,t:'PERFECT',c:'#ffd23f',life:.8,big:1});burst(x,JY,LC[l],18)}
+ else if(k==='g'){judges.g++;combo++;score+=60+Math.min(combo,50)*2;life=Math.min(100,life+1);sfxHit(false);texts.push({x,y:JY-40,t:'GOOD',c:'#7dffb2',life:.8,big:1});if(why)texts.push({x,y:JY-62,t:why,c:'#fff',life:.8});burst(x,JY,LC[l],8)}
+ else{judges.m++;combo=0;life-=16;sfxMiss();wrongs.push(q);texts.push({x:W/2,y:JY-40,t:`${q.a} × ${q.b} = ${q.ans}`,c:'#ff7a8a',life:1.3,big:1});if(why)texts.push({x:W/2,y:JY-64,t:why,c:'#fff',life:1})}
+ maxCombo=Math.max(maxCombo,combo);
+ if(life<=0){life=0;finish(false)}
+}
+function burst(x,y,c,n){for(let k=0;k<n;k++){const a=Math.random()*Math.PI,v=80+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*v*(Math.random()<.5?-1:1),vy:-Math.sin(a)*v,life:.7,c})}}
+function laneAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;return Math.max(0,Math.min(2,Math.floor((x-LX)/LW)))}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();press(laneAt(e))});
+addEventListener('keydown',e=>{const m={ArrowLeft:0,a:0,A:0,'1':0,ArrowDown:1,s:1,S:1,'2':1,ArrowRight:2,d:2,D:2,'3':2}[e.key];if(m!==undefined&&state==='play'){press(m);e.preventDefault()}});
+
+/* ---------- 루프 ---------- */
+let last=0;
+function loop(ts){
+ requestAnimationFrame(loop);const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+ if(state==='play'){
+  const spb=60/bpm,st=songTime();curBeat=st/spb;
+  while(nextSched<curBeat+1.5){scheduleBeat(nextSched,t0+nextSched*spb);nextSched++}
+  for(const n of notes){if(!n.done&&st-n.beat*spb>.26){n.done=true;judge(n,'m',n.lane,'놓쳤어요')}}
+  if(state==='play'&&notes.length&&notes[notes.length-1].done&&curBeat>notes[notes.length-1].beat+2)finish(true);
+  const b=curBeat%1;pulse=b<0?0:Math.max(0,1-b*3);
+ }
+ for(let l=0;l<3;l++)laneFlash[l]=Math.max(0,laneFlash[l]-dt*5);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
+ for(const t of texts){t.y-=30*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
+ draw();
+}
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+const HOR=150,FAR=4.6,DEPTH=.45;
+const proj=(lx,z)=>({x:W/2+lx*LW/z,y:HOR+(JY-HOR)/z,s:1/z});
+let stars3=Array.from({length:70},(_,i)=>({x:Math.random()*W,y:Math.random()*HOR,r:Math.random()*1.5+.3,p:Math.random()*7}));
+function face(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function shadeC(hex,k){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const lay=layers(),tsec=performance.now()/1000;
+ /* 하늘 */
+ const g=ctx.createLinearGradient(0,0,0,HOR+10);g.addColorStop(0,'#0b0826');g.addColorStop(1,'#3b1466');ctx.fillStyle=g;ctx.fillRect(0,0,W,HOR+2);
+ for(const s of stars3){ctx.globalAlpha=.4+.6*Math.abs(Math.sin(tsec*1.5+s.p));ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1;
+ /* 네온 해 */
+ const sr=58+pulse*5;const sg=ctx.createLinearGradient(0,HOR-sr,0,HOR);sg.addColorStop(0,'#ffd23f');sg.addColorStop(1,'#ff4fa3');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(W/2,HOR,sr,Math.PI,0);ctx.fill();
+ ctx.fillStyle='#3b1466';for(let k=0;k<5;k++){const yy=HOR-6-k*10;ctx.fillRect(W/2-sr,yy,sr*2,2+k*.6)}
+ /* 땅 */
+ const gg=ctx.createLinearGradient(0,HOR,0,H);gg.addColorStop(0,'#1a0f3d');gg.addColorStop(1,'#0e0a26');ctx.fillStyle=gg;ctx.fillRect(0,HOR,W,H-HOR);
+ /* 바닥 격자: 박자에 맞춰 흐름 */
+ const spb=60/bpm,beatF=state==='play'?curBeat:tsec*1.5,phase=((beatF%1)+1)%1;
+ ctx.strokeStyle='rgba(255,79,163,.35)';ctx.lineWidth=1;
+ for(let k=0;k<FAR;k++){const z=1+((k+1-phase*1)%FAR+FAR)%FAR*(FAR-1)/FAR+.0001;const p=proj(0,z);if(p.y<HOR)continue;ctx.globalAlpha=Math.min(1,(p.y-HOR)/60);ctx.beginPath();ctx.moveTo(0,p.y);ctx.lineTo(W,p.y);ctx.stroke()}ctx.globalAlpha=1;
+ for(let k=-6;k<=6;k++){const a=proj(k*.75,1),b=proj(k*.75,FAR);ctx.strokeStyle='rgba(79,208,255,.18)';ctx.beginPath();ctx.moveTo(a.x,H);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ /* 3줄 도로 */
+ for(let l=0;l<3;l++){const lx=l-1,a=proj(lx-.5,1),b=proj(lx+.5,1),c=proj(lx+.5,FAR),d=proj(lx-.5,FAR);
+  const lg=ctx.createLinearGradient(0,d.y,0,a.y);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(1,`rgba(255,255,255,${.07+laneFlash[l]*.3})`);
+  face([{x:a.x,y:H},{x:b.x,y:H},c,d],lg);}
+ for(let k=0;k<=3;k++){const a=proj(k-1.5,.85),b=proj(k-1.5,FAR);ctx.strokeStyle=`rgba(255,255,255,${k%3?.25:.5})`;ctx.lineWidth=k%3?1.5:2.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ /* 판정선 */
+ {const a=proj(-1.5,1),b=proj(1.5,1);ctx.strokeStyle=`rgba(255,255,255,${.6+pulse*.4})`;ctx.lineWidth=4;ctx.shadowColor='#fff';ctx.shadowBlur=12+pulse*12;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.shadowBlur=0}
+ for(let l=0;l<3;l++){const p=proj(l-1,1);ctx.fillStyle=LC[l];ctx.globalAlpha=.22+laneFlash[l]*.6;ctx.beginPath();ctx.ellipse(p.x,p.y,40+laneFlash[l]*8,13+laneFlash[l]*3,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=LC[l];ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,40,13,0,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['← A','↓ S','→ D'][l],p.x,p.y+30)}
+ /* 블록 (먼 것부터) */
+ if(state==='play'||state==='end'){
+  const vis=[];for(const n of notes){const rel=(n.beat*spb-songTime())/(FALL*spb);if(rel>1.02||rel<-.25)continue;if(n.done&&n.res!=='m'&&rel<0)continue;vis.push([n,rel])}
+  vis.sort((a,b)=>b[1]-a[1]);
+  for(const[n,rel]of vis){
+   const z=Math.max(.72,1+rel*(FAR-1)),fade=rel>.85?(1.02-rel)/.17:1;ctx.globalAlpha=Math.max(0,Math.min(1,fade))*(n.done?Math.max(0,.5+rel*3):1);
+   for(let l=0;l<3;l++){
+    const isAns=l===n.lane,showAns=n.done&&n.res==='m'&&isAns,col=showAns?'#22a06b':LC[l];
+    const w=.42,fz=z,bz=z+DEPTH,hh=.5;
+    const fl=proj(l-1-w,fz),fr=proj(l-1+w,fz),bl=proj(l-1-w,bz),br=proj(l-1+w,bz);
+    const H1=hh*LW/fz,H2=hh*LW/bz;
+    /* 윗면 */
+    face([{x:fl.x,y:fl.y-H1},{x:fr.x,y:fr.y-H1},{x:br.x,y:br.y-H2},{x:bl.x,y:bl.y-H2}],shadeC(col,.35));
+    /* 옆면 */
+    if(l===0)face([{x:fr.x,y:fr.y},{x:fr.x,y:fr.y-H1},{x:br.x,y:br.y-H2},{x:br.x,y:br.y}],shadeC(col,-.35));
+    if(l===2)face([{x:fl.x,y:fl.y},{x:fl.x,y:fl.y-H1},{x:bl.x,y:bl.y-H2},{x:bl.x,y:bl.y}],shadeC(col,-.35));
+    /* 앞면 */
+    face([{x:fl.x,y:fl.y},{x:fr.x,y:fr.y},{x:fr.x,y:fr.y-H1},{x:fl.x,y:fl.y-H1}],col);
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(fl.x+3/fz,fl.y-H1+3/fz,fr.x-fl.x-6/fz,H1*.3);
+    const fs=Math.max(7,26/fz);ctx.font=`400 ${fs}px Jua, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=l===1&&!showAns?'#3a2a00':'#fff';ctx.fillText(n.opts[l],(fl.x+fr.x)/2,fl.y-H1/2);
+   }
+   /* 떠 있는 문제 판 */
+   const pz=z+DEPTH*.5,pc=proj(0,pz),ph=.5*LW/pz,bw=2.2*LW/pz,bh=.32*LW/pz,by=pc.y-ph-bh-.12*LW/pz;
+   ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();const r=bh/2;ctx.moveTo(pc.x-bw/2+r,by);ctx.arcTo(pc.x+bw/2,by,pc.x+bw/2,by+bh,r);ctx.arcTo(pc.x+bw/2,by+bh,pc.x-bw/2,by+bh,r);ctx.arcTo(pc.x-bw/2,by+bh,pc.x-bw/2,by,r);ctx.arcTo(pc.x-bw/2,by,pc.x+bw/2,by,r);ctx.fill();
+   ctx.fillStyle='#241f45';ctx.font=`400 ${Math.max(6,17/pz)}px Jua, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${n.a} × ${n.b} = ?`,pc.x,by+bh/2);
+   ctx.globalAlpha=1;
+  }
+  /* 가장 가까운 문제를 위에 크게 */
+  const nx=notes.find(n=>!n.done);
+  if(nx&&state==='play'){const rel=(nx.beat*spb-songTime())/(FALL*spb);if(rel<1){ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.roundRect?ctx.roundRect(W/2-80,92,160,40,14):ctx.rect(W/2-80,92,160,40);ctx.fill();ctx.fillStyle='#241f45';ctx.font='400 26px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${nx.a} × ${nx.b} = ?`,W/2,113)}}
+ }
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*1.4);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*2);ctx.font=`400 ${t.big?24:14}px Jua, sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(10,8,30,.8)';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ /* HUD */
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='400 22px Jua, sans-serif';ctx.fillText(score.toLocaleString(),14,24);
+ ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText(`3D · ${dan?dan+'단':'전체 섞기'} · ${bpm} BPM${shield?' · 🛡'+shield:''}`,14,46);
+ ctx.fillStyle='rgba(255,255,255,.15)';rr(14,58,150,8,4);ctx.fill();ctx.fillStyle=life>35?'#7dffb2':'#ff5a6a';rr(14,58,150*life/100,8,4);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='700 9px "Noto Sans KR",sans-serif';ctx.fillText('에너지',170,63);
+ if(state==='play'){const doneN=notes.filter(n=>n.done).length;ctx.fillStyle='rgba(255,255,255,.15)';rr(14,72,150,4,2);ctx.fill();ctx.fillStyle='#ffd23f';rr(14,72,150*doneN/notes.length,4,2);ctx.fill()}
+ if(combo>=2){ctx.textAlign='center';ctx.font=`400 ${30+pulse*6}px Jua, sans-serif`;ctx.fillStyle=lay>=2?'#ffd23f':'#fff';ctx.globalAlpha=.9;ctx.fillText(combo,W/2+40,30);ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.fillText('COMBO',W/2+40,54);ctx.globalAlpha=1;
+  if(lay>0){ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillText(['','🥁 드럼 추가!','🎹 멜로디 추가!','🎸 화음까지!'][lay],W/2+40,70)}}
+ if(state==='play'&&curBeat<0){ctx.textAlign='center';ctx.font='400 54px Jua, sans-serif';ctx.fillStyle='#fff';ctx.fillText(Math.ceil(-curBeat),W/2,300)}
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const starStr=s=>'★'.repeat(s)+'☆'.repeat(3-s);
+function menu(){
+ state='menu';notes=[];
+ const b=(d,label,cls='')=>`<button class="${cls}" data-d="${d}">${label}<small>${stars[d]?starStr(stars[d]):'☆☆☆'}${bests[d]?` · ${bests[d].toLocaleString()}`:''}</small></button>`;
+ show(`<h2>구구단 리듬 톡톡 3D</h2><p>🔊 소리를 켜고 해 보세요. 몇 단을 할까요?</p>
+ <div class="lv">${[2,3,4,5,6,7,8,9].map(d=>b(d,d+'단')).join('')}${b(0,'🎵 전체 섞기','mix')}</div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (한 판 최고 점수)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>`);
+ card.querySelectorAll('.lv button').forEach(x=>x.onclick=()=>{dan=+x.dataset.d;audio();quiz()});
+ const el=$('rankList');if(window.TTK&&TTK.watch)TTK.watch('rhythm3d',el);else el.innerHTML='<li class="empty">순위표는 잠시 뒤에 보여요.</li>';
+}
+document.addEventListener('ttk-ready',()=>{if(state==='menu'){const el=$('rankList');if(el&&TTK.watch)TTK.watch('rhythm3d',el)}});
+let qBag=[];
+function quiz(){
+ state='quiz';
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>${dan?dan+'단':'전체 섞기'} 준비</h2><p>노래가 시작되면 정답 블록이 선에 닿을 때 톡! 누르세요.</p>
+ <p class="q">🎵 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  ui(right?'ok':'no');shield=right?1:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p>${right?'<p class="res">🛡 <b>방패 1개</b>를 받았어요. 실수를 한 번 막아 줘요.</p>':''}<button class="go" id="goPlay">노래 시작! 🎵</button>`;
+  $('goPlay').onclick=start;
+ });
+}
+function start(){
+ hide();audio();
+ bpm=dan===0?96:({2:68,3:70,4:74,5:76,6:82,7:84,8:86,9:88})[dan];totalQ=dan===0?40:32;
+ notes=makeQs();score=0;combo=0;maxCombo=0;life=100;judges={p:0,g:0,m:0};wrongs=[];texts=[];parts=[];
+ const spb=60/bpm;t0=AC.currentTime+.3+4*spb;nextSched=-4;curBeat=-4;state='play';
+}
+function finish(clear){
+ if(state!=='play')return;state='end';
+ setTimeout(()=>ui('end'),200);
+ const total=notes.length,acc=total?Math.round((judges.p+judges.g*.6)/total*100):0;
+ const grade=!clear?'F':acc>=95?'S':acc>=85?'A':acc>=70?'B':'C';
+ const st=!clear?0:acc>=95?3:acc>=80?2:1;
+ const key=dan;if((stars[key]||0)<st){stars[key]=st;store.set('stars',stars)}
+ let nb=false;if((bests[key]||0)<score){bests[key]=score;store.set('bests',bests);nb=true}
+ if(window.TTK&&TTK.submit)TTK.submit('rhythm3d',score);
+ const L=[];const seen=new Set();
+ for(const q of wrongs){const k=q.a+'x'+q.b;if(seen.has(k))continue;seen.add(k);L.push(`<li><b>${q.a} × ${q.b} = ${q.ans}</b> ${tip(q.a,q.b)}</li>`)}
+ if(!L.length)L.push('<li>틀린 문제가 하나도 없어요. 구구단 박사!</li>');
+ show(`<h2>${clear?'🎉 노래 끝!':'에너지가 다 됐어요'} 등급 ${grade} <span style="color:var(--gold)">${clear?starStr(st):''}</span></h2>
+ <p>${score.toLocaleString()}점${nb?' · <b style="color:var(--acc)">최고 기록!</b>':''} · 정확도 ${acc}% · PERFECT ${judges.p} · GOOD ${judges.g} · 놓침 ${judges.m} · 최고 콤보 ${maxCombo}</p>
+ <div class="btnrow"><button class="go" id="eRe">다시 하기</button><button class="sec" id="eMenu">다른 단 고르기</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판에 틀린 구구단</p><ul class="learn">${L.join('')}</ul>
+ ${quizRes?`<ul class="learn"><li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li></ul>`:''}
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=quiz;$('eMenu').onclick=menu;$('eShare').onclick=()=>share(grade,acc);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('rhythm3d',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function tip(a,b){
+ const big=Math.max(a,b),sm=Math.min(a,b);
+ if(a===5||b===5)return '5단은 일의 자리가 5, 0으로 번갈아 나와요.';
+ if(a===9||b===9){const o=a===9?b:a;return `9단: 십의 자리는 ${o-1}, 일의 자리는 ${10-o}. 두 숫자를 더하면 9예요.`}
+ if(a===b)return `같은 수끼리 곱한 값이에요. 곱셈표 대각선에 있어요.`;
+ if(big===8)return `8단은 4단의 두 배예요. 4 × ${sm} = ${4*sm} → 그 두 배 ${8*sm}.`;
+ if(big===6&&sm!==6)return `6단은 3단의 두 배예요. 3 × ${sm} = ${3*sm} → 두 배 ${6*sm}.`;
+ if(big===4)return `4단은 2단의 두 배예요. 2 × ${sm} = ${2*sm} → 두 배 ${4*sm}.`;
+ if(a===7&&b===8||a===8&&b===7)return '"오, 육, 칠, 팔" → 56 = 7 × 8. 숫자가 차례로 이어져요.';
+ return `${b} × ${a}도 답이 같아요. ${a}를 ${b}번 더해도 ${a*b}예요.`;
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(grade,acc){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`구구단 리듬 톡톡 3D ${dan?dan+'단':'전체 섞기'}에서 ${score.toLocaleString()}점, 등급 ${grade}! 정확도 ${acc}%. 음악에 맞춰 구구단 해 볼래?`;
+ try{if(navigator.share){await navigator.share({title:'구구단 리듬 톡톡 3D',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){finish(false)}last=0});
+addEventListener('resize',resize);
+resize();menu();requestAnimationFrame(loop);
+window.__rhy={st:()=>({state,score,combo,life,j:judges,beat:curBeat}),next:()=>{const n=notes.find(n=>!n.done);return n&&{lane:n.lane,t:n.beat*60/bpm-songTime()}},press};
+</script>
+<script src="online.js" data-page="rhythm3d"></script>
+</body>
+</html>
