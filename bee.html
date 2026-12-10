@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>꿀벌 미로 대작전</title>
+<meta name="description" content="꿀벌이 꽃밭 미로를 날아다니며 꽃가루를 모으고 말벌을 피하는 오락실풍 미로 게임. 큰 꽃의 힘으로 말벌을 쫓아내며 꽃가루받이와 꿀벌의 생활을 익혀요.">
+<meta property="og:title" content="꿀벌 미로 대작전">
+<meta property="og:description" content="꽃가루를 모으고 말벌을 피해요! 미로 게임으로 꿀벌의 생활을 익혀요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 든든한 편대장
+   IDEA: 바다 위 하늘의 세로 슈팅, 끌기만 하면 자동 사격
+   COLOUR and TYPE: 바다 파랑 + 금빛 강조 #f5b942 / Jua + Noto Sans KR */
+:root{--bg:#f4f8ec;--panel:#fff;--line:#dce8cc;--ink:#22361a;--mut:#5c7050;--acc:#d98a1a;--ok:#22a06b;--no:#e5484d;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(74vh,720px)*4/5));margin:0 auto;border:3px solid #3f7a2f;border-radius:18px;overflow:hidden;background:#0d3d4a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,30,38,.6);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.pad{display:none;grid-template-columns:1fr 1fr 1.25fr 1.25fr;gap:8px;padding:8px;background:#0a2f39;touch-action:none}
+.pad.on{display:grid}
+.pad button{height:64px;border:0;border-radius:16px;font:400 22px Jua,sans-serif;color:#fff;background:#1d5663;box-shadow:0 4px 0 #0b2830;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad button.dn{transform:translateY(3px);box-shadow:0 1px 0 #0b2830;background:#27707f}
+.pad #pJ{background:#e8963a;box-shadow:0 4px 0 #9b5a1a}
+.pad #pB{background:#1f9e93;box-shadow:0 4px 0 #0f5d56}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,24,32,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(6,24,32,.35)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f7f6;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f5b942,#e8963a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b86d22}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b86d22}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:#14776e}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6f6f4;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .pad{width:100%;max-width:520px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#2f4950}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#2f4950}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+.bomb{position:absolute;right:10px;bottom:10px;z-index:5;width:62px;height:62px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(240,138,36,.85);color:#fff;font:400 22px Jua,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);touch-action:none}
+.bomb span{font-size:15px;margin-left:2px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>꿀벌 <b>미로 대작전</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 위·아래·왼쪽·오른쪽으로 쓱 밀면 꿀벌이 그쪽으로 꺾어요. 꿀벌은 저절로 계속 날아가요. 컴퓨터는 방향키를 써요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>꿀벌 미로 대작전, 이렇게 놀고 이렇게 배워요</h2>
+<p>꽃밭 미로 곳곳에 꽃가루가 흩어져 있어요. 꼬마 꿀벌이 미로를 날아다니며 꽃가루를 모두 모으면 다음 꽃밭으로 넘어가요. 그런데 미로에는 꿀벌을 노리는 말벌 네 마리가 돌아다녀요! 커다란 꽃을 먹으면 잠깐 동안 꿀벌이 힘이 세져서 말벌을 쫓아낼 수 있어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 꿀벌과 식물에 관한 문제가 하나 나와요. 맞히면 하트 4개, 틀리면 3개로 출발해요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>방향 바꾸기:</strong> 화면을 가고 싶은 쪽으로 쓱 밀어요. 꿀벌은 멈추지 않고 저절로 날아가고, 갈림길에 닿으면 밀어 둔 방향으로 꺾어요. 미리 밀어 둬도 돼요.</li>
+<li><strong>꽃가루 모으기:</strong> 작은 꽃가루는 10점이에요. 미로의 꽃가루를 다 모으면 다음 단계예요.</li>
+<li><strong>큰 꽃:</strong> 네 모서리의 큰 꽃을 먹으면 말벌이 겁을 먹고 파랗게 변해요. 이때 말벌에 부딪치면 쫓아낼 수 있고, 연달아 쫓아내면 200, 400, 800, 1,600점으로 커져요.</li>
+<li><strong>꿀단지:</strong> 가운데에 가끔 꿀단지가 나타나요. 먹으면 보너스 점수예요.</li>
+<li><strong>비밀 통로:</strong> 가운데 줄 양쪽 끝은 서로 이어져 있어요. 말벌에게 쫓길 때 써 보세요.</li>
+<li><strong>점점 어려워져요:</strong> 첫 단계 말벌은 느려요. 단계가 오를수록 빨라지고 큰 꽃의 힘이 짧아져요.</li>
+</ul>
+
+<h3>꿀벌이 하는 중요한 일</h3>
+<div class="tw"><table>
+<thead><tr><th>하는 일</th><th>설명</th></tr></thead>
+<tbody>
+<tr><td>꽃가루받이(수분)</td><td>꿀벌 몸에 묻은 꽃가루가 다른 꽃의 암술에 옮겨져 열매와 씨가 생겨요. 사과, 딸기, 호박 같은 많은 작물이 꿀벌 덕분에 열매를 맺어요.</td></tr>
+<tr><td>꿀 만들기</td><td>꽃의 꿀(꽃꿀)을 모아 벌집에서 날개로 부채질해 물기를 날려 진한 꿀로 만들어요.</td></tr>
+<tr><td>춤으로 말하기</td><td>먹이를 찾은 꿀벌은 엉덩이를 흔드는 8자 춤으로 꽃밭의 방향과 거리를 친구들에게 알려 줘요.</td></tr>
+<tr><td>육각형 벌집</td><td>벌집 방은 육각형이에요. 빈틈없이 붙일 수 있고 밀랍을 가장 적게 쓰면서 튼튼하게 만들 수 있는 모양이에요.</td></tr>
+</tbody></table></div>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>갈림길에 닿기 조금 전에 미리 방향을 밀어 두면 매끄럽게 꺾어요.</li>
+<li>큰 꽃은 말벌이 가까이 몰려왔을 때 먹으면 한꺼번에 쫓아내기 좋아요.</li>
+<li>말벌이 파랗게 깜빡이기 시작하면 곧 원래대로 돌아와요. 그때는 피하세요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 3~4학년 과학:</strong> 동물의 생활, 식물의 한살이</li>
+<li><strong>초등 5학년 과학:</strong> 생물과 환경(생태계)</li>
+<li><strong>초등 수학:</strong> 도형과 좌표, 길 찾기</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-bee-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-bee-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cv=$('cv'),cx=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=480,H=600,TS=24,OX=12,OY=78;let scale=1;
+const MAP=["###################","#........#........#","#o##.###.#.###.##o#","#.................#","#.##.#.#####.#.##.#","#....#...#...#....#","####.###.#.###.####","   #.#.......#.#   ","####.#.##-##.#.####",".......#___#.......","####.#.#####.#.####","   #.#.......#.#   ","####.#.#####.#.####","#........#........#","#.##.###.#.###.##.#","#o.#...........#.o#","##.#.#.#####.#.#.##","#....#...#...#....#","#.######.#.######.#","#.................#","###################"];
+const COLS=19,ROWS=21;
+const QZ=[
+ ['꿀벌이 꽃가루를 옮겨 열매와 씨가 생기게 돕는 일은?',['꽃가루받이(수분)','광합성','증산 작용','발아'],'꿀벌 몸에 묻은 꽃가루가 다른 꽃의 암술로 옮겨지면 열매와 씨가 생겨요. 이것을 꽃가루받이라고 해요.'],
+ ['꿀벌 집(벌집)의 방은 어떤 모양일까?',['육각형','삼각형','원','오각형'],'육각형은 빈틈없이 이어 붙일 수 있고, 밀랍을 적게 쓰면서 튼튼하게 만들 수 있는 모양이에요.'],
+ ['꿀벌이 친구들에게 꽃밭의 위치를 알려 주는 방법은?',['8자 모양 춤','큰 소리로 노래','냄새 지도 그리기','편지'],'꿀벌은 엉덩이를 흔드는 8자 춤의 방향과 길이로 꽃밭의 방향과 거리를 알려 줘요.'],
+ ['곤충의 다리는 모두 몇 개일까?',['6개','4개','8개','10개'],'곤충은 다리가 6개이고 몸이 머리·가슴·배 세 부분으로 나뉘어요. 거미는 다리가 8개라 곤충이 아니에요.'],
+ ['곤충의 몸은 몇 부분으로 나뉠까?',['머리·가슴·배 3부분','머리·몸통 2부분','4부분','나뉘지 않는다'],'곤충의 몸은 머리, 가슴, 배로 나뉘고, 다리와 날개는 가슴에 붙어 있어요.'],
+ ['식물이 햇빛을 받아 스스로 양분을 만드는 일은?',['광합성','호흡','꽃가루받이','증발'],'식물은 잎에서 빛, 물, 이산화 탄소로 양분을 만들고 산소를 내보내요. 이것이 광합성이에요.'],
+ ['꽃에서 꽃가루를 만드는 부분은?',['수술','암술','꽃받침','뿌리'],'수술에서 꽃가루가 만들어지고, 그 꽃가루가 암술에 붙으면 씨가 생기기 시작해요.'],
+ ['벌집 하나에 알을 낳는 벌은 누구일까?',['여왕벌','일벌','수벌','모든 벌'],'벌집에서는 여왕벌만 알을 낳아요. 일벌은 꿀을 모으고 집을 짓고 새끼를 돌봐요.'],
+ ['꿀벌이 줄어들면 가장 먼저 걱정되는 일은?',['열매 맺는 작물이 줄어든다','바닷물이 줄어든다','지진이 늘어난다','눈이 많이 온다'],'사과, 딸기, 호박처럼 많은 작물이 꿀벌의 꽃가루받이로 열매를 맺어요. 꿀벌이 줄면 먹을거리도 줄어요.'],
+ ['꿀벌이 꽃에서 모아 꿀을 만드는 재료는?',['꽃꿀','나뭇잎','이슬','흙'],'꿀벌은 꽃꿀을 모아 벌집에서 날개로 부채질해 물기를 날려 진한 꿀로 만들어요.'],
+ ['애벌레가 어른벌레가 되기 전 움직이지 않고 지내는 단계는?',['번데기','알','허물','유충'],'완전 탈바꿈을 하는 곤충은 알 → 애벌레 → 번데기 → 어른벌레 순서로 자라요. 꿀벌도 그래요.'],
+];
+const FACTS=['꿀벌은 꿀 1kg을 만들려고 꽃을 수백만 번 찾아가요.','꿀벌은 8자 춤으로 꽃밭의 방향과 거리를 알려 줘요.','벌집 방이 육각형인 건 튼튼하고 재료가 적게 들기 때문이에요.','사과, 딸기, 호박은 꿀벌의 꽃가루받이 덕분에 열매를 맺어요.','곤충은 다리가 6개, 몸은 머리·가슴·배 세 부분이에요.','벌집에서 알을 낳는 건 여왕벌 하나뿐이에요.'];
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+let dotTog=0;
+const SFX={dot:()=>{dotTog^=1;tn(dotTog?660:880,dotTog?700:920,.04,'triangle',.03)},power:()=>[392,523,659,784].forEach((f,i)=>tn(f,f,.08,'square',.05,i*.05)),
+ eat:i=>tn(400+i*200,1400+i*200,.2,'square',.07),honey:()=>[1047,1319,1568].forEach((f,i)=>tn(f,f,.08,'triangle',.07,i*.06)),
+ die:()=>{tn(800,100,.8,'sawtooth',.07)},clear:()=>[523,659,784,1047].forEach((f,i)=>tn(f,f,.16,'square',.06,i*.11)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),start:()=>[523,0,523,659,784].forEach((f,i)=>f&&tn(f,f,.12,'square',.05,i*.13))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 미로 ---------- */
+let grid=[],dotsLeft=0;
+function buildMaze(){grid=MAP.map(r=>r.split(''));dotsLeft=0;for(const r of grid)for(const c of r)if(c==='.'||c==='o')dotsLeft++}
+const cell=(c,r)=>{if(r<0||r>=ROWS)return'#';if(c<0||c>=COLS)return r===9?' ':'#';return grid[r][c]};
+const passable=(c,r,ghost)=>{const t=cell(((c%COLS)+COLS)%COLS,r);if(r===9&&(c<0||c>=COLS))return true;return t!=='#'&&t!==' '&&(t!=='-'||ghost)&&(t!=='_'||ghost)};
+const DIRS={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]},OPP={L:'R',R:'L',U:'D',D:'U'};
+
+/* ---------- 상태 ---------- */
+let state='intro',score=0,hearts=3,lvl=1,best=store.get('best',0),quizRes=null;
+let P,G=[],fright=0,eatN=0,modeT=0,chase=false,honey=null,honeyDone=0,readyT=0,deathT=0,pops=[],parts=[],clock=0,bannerSub='',eatenTotal=0,dotsTotal=0;
+const pspd=()=>Math.min(7.2,5.4+lvl*.2)*TS;
+const gspd=()=>Math.min(6.8,3.9+lvl*.35)*TS;
+function ent(c,r,dir){return {x:c*TS,y:r*TS,dir,want:dir,c,r}}
+function resetPositions(){
+ P=ent(9,15,'L');P.want='L';P.mouth=0;
+ const home=[[9,7,'L',0],[8,9,'U',2.5],[9,9,'U',6],[10,9,'U',10]];
+ G=home.map(([c,r,d,rel],i)=>Object.assign(ent(c,r,d),{i,rel,out:i===0,eaten:false,home:[c,r]}));
+ fright=0;modeT=0;chase=false;
+}
+function startLevel(){buildMaze();resetPositions();honey=null;honeyDone=0;readyT=2.2;bannerSub=FACTS[(lvl-1)%FACTS.length];state='ready';SFX.start()}
+
+/* ---------- 움직이기 ---------- */
+function atCenter(e){return Math.abs(e.x-Math.round(e.x/TS)*TS)<.01&&Math.abs(e.y-Math.round(e.y/TS)*TS)<.01}
+function moveEnt(e,dist,choose){
+ let guard=0;
+ while(dist>1e-6&&guard++<8){
+  if(atCenter(e)){const c=Math.round(e.x/TS),r=Math.round(e.y/TS);e.c=c;e.r=r;choose(e,c,r);const d0=DIRS[e.dir];if(!passable(c+d0[0],r+d0[1],false))return}
+  const d=DIRS[e.dir];
+  const tx=d[0]?(d[0]>0?Math.floor(e.x/TS+1e-6)+1:Math.ceil(e.x/TS-1e-6)-1)*TS:e.x;
+  const ty=d[1]?(d[1]>0?Math.floor(e.y/TS+1e-6)+1:Math.ceil(e.y/TS-1e-6)-1)*TS:e.y;
+  const rem=Math.abs(tx-e.x)+Math.abs(ty-e.y),s=Math.min(dist,rem);
+  e.x+=d[0]*s;e.y+=d[1]*s;dist-=s;
+  if(s>=rem-1e-9){e.x=tx;e.y=ty;if(e.x<=-TS)e.x=(COLS-1)*TS;else if(e.x>=COLS*TS)e.x=0}
+ }
+}
+function choosePlayer(e,c,r){
+ const w=DIRS[e.want];if(w&&passable(c+w[0],r+w[1]))e.dir=e.want;
+ /* 먹기 */
+ const cc=((c%COLS)+COLS)%COLS,t=cell(cc,r);
+ if(t==='.'||t==='o'){grid[r][cc]=' ';dotsLeft--;
+  if(t==='.'){score+=10;SFX.dot()}else{score+=50;fright=Math.max(2,7-lvl*.6);eatN=0;G.forEach(g=>{if(g.out&&!g.eaten){g.scared=true;g.dir=OPP[g.dir]||g.dir}});SFX.power();pops.push({x:OX+cc*TS,y:OY+r*TS-14,s:'꽃의 힘!',c:'#ff9ad9',t:1})}
+  for(let i=0;i<5;i++)parts.push({x:OX+cc*TS+TS/2,y:OY+r*TS+TS/2,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,t:.3,c:'#ffe066',r:2});
+ }
+}
+function chooseGhost(g,c,r){
+ if(g.eaten){if(c===9&&r===7){g.eaten=false;g.scared=false;g.inHouse=false}}
+ const tgt=ghostTarget(g);let best=null,bd=1e9;
+ const opts=['U','L','D','R'].filter(d=>d!==OPP[g.dir]&&passable(c+DIRS[d][0],r+DIRS[d][1],g.eaten||(r<=9&&r>=8&&c>=8&&c<=10)));
+ if(!opts.length){g.dir=OPP[g.dir];return}
+ if(g.scared&&fright>0&&!g.eaten){g.dir=opts[Math.random()*opts.length|0];return}
+ for(const d of opts){const nx=c+DIRS[d][0],ny=r+DIRS[d][1],dd=(nx-tgt[0])**2+(ny-tgt[1])**2;if(dd<bd){bd=dd;best=d}}g.dir=best;
+}
+function ghostTarget(g){
+ if(g.eaten)return[9,7];
+ const pc=Math.round(P.x/TS),pr=Math.round(P.y/TS),pd=DIRS[P.dir]||[0,0];
+ if(!chase){return[[17,-2],[1,-2],[17,22],[1,22]][g.i]}
+ if(g.i===0)return[pc,pr];
+ if(g.i===1)return[pc+pd[0]*4,pr+pd[1]*4];
+ if(g.i===2){const a=G[0];return[pc*2-Math.round(a.x/TS)+pd[0]*2,pr*2-Math.round(a.y/TS)+pd[1]*2]}
+ return ((pc-Math.round(g.x/TS))**2+(pr-Math.round(g.y/TS))**2>64)?[pc,pr]:[1,22];
+}
+
+/* ---------- 한 프레임 ---------- */
+function step(dt){
+ clock+=dt;for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);for(const p of pops){p.y-=26*dt;p.t-=dt}pops=pops.filter(p=>p.t>0);
+ if(state==='ready'){readyT-=dt;if(readyT<=0)state='play';return}
+ if(state==='dying'){deathT-=dt;if(deathT<=0){if(hearts<=0){state='end';setTimeout(over,300)}else{resetPositions();readyT=1.4;state='ready'}}return}
+ if(state==='clear'){deathT-=dt;if(deathT<=0){lvl++;startLevel()}return}
+ if(state!=='play')return;
+ /* 쫓기/흩어지기 번갈아 */
+ if(fright<=0){modeT+=dt;const cyc=chase?20:(lvl<3?9:6);if(modeT>cyc){modeT=0;chase=!chase;G.forEach(g=>{if(g.out&&!g.eaten)g.dir=OPP[g.dir]})}}
+ fright=Math.max(0,fright-dt);if(fright<=0)G.forEach(g=>g.scared=false);
+ if(P.want===OPP[P.dir])P.dir=P.want;P.mouth+=dt*12;moveEnt(P,pspd()*(fright>0?1.08:1)*dt,choosePlayer);
+ for(const g of G){
+  if(!g.out){g.rel-=dt;g.y=g.home[1]*TS+Math.sin(clock*5+g.i)*3;if(g.rel<=0||(dotsTotal-dotsLeft)>20*g.i){g.out=true;g.x=9*TS;g.y=7*TS;g.dir='L'}continue}
+  const sp=g.eaten?gspd()*2.2:g.scared&&fright>0?gspd()*.55:(g.r===9&&(g.c<4||g.c>14))?gspd()*.6:gspd();
+  moveEnt(g,sp*dt,chooseGhost);
+  if(Math.abs(g.x-P.x)<TS*.6&&Math.abs(g.y-P.y)<TS*.6&&!g.eaten){
+   if(g.scared&&fright>0){g.eaten=true;g.scared=false;const pts=200*Math.pow(2,eatN);eatN++;eatenTotal++;score+=pts;pops.push({x:OX+g.x+TS/2,y:OY+g.y,s:'+'+pts,c:'#9ff0ff',t:1});SFX.eat(eatN)}
+   else{die();return}}
+ }
+ /* 꿀단지 */
+ const eatenDots=dotsTotal-dotsLeft;
+ if(!honey&&honeyDone<2&&eatenDots>(honeyDone?140:60)){honey={c:9,r:11,t:9};honeyDone++}
+ if(honey){honey.t-=dt;if(Math.abs(P.x-honey.c*TS)<TS*.6&&Math.abs(P.y-honey.r*TS)<TS*.6){const pts=300+lvl*200;score+=pts;pops.push({x:OX+honey.c*TS+12,y:OY+honey.r*TS,s:'🍯 +'+pts,c:'#ffd24a',t:1.2});SFX.honey();honey=null}else if(honey.t<=0)honey=null}
+ if(dotsLeft<=0){state='clear';deathT=2.4;SFX.clear();pops.push({x:W/2,y:H/2,s:'꽃밭 완성!',c:'#ffd24a',t:2,huge:1})}
+}
+function die(){hearts--;state='dying';deathT=1.6;SFX.die();for(let i=0;i<20;i++)parts.push({x:OX+P.x+12,y:OY+P.y+12,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:.8,c:'#ffd24a',r:3})}
+
+/* ---------- 조작 ---------- */
+addEventListener('keydown',e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',a:'L',d:'R',w:'U',s:'D'}[e.key];if(!k)return;if(state!=='intro'&&state!=='end')e.preventDefault();au();if(P)P.want=k});
+let sw=null;
+cv.addEventListener('pointerdown',e=>{au();sw={x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id||!P)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)>18){P.want=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');sw.x=e.clientX;sw.y=e.clientY}});
+cv.addEventListener('pointerup',()=>sw=null);cv.addEventListener('pointercancel',()=>sw=null);
+cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+/* ---------- 그리기 ---------- */
+let wallC=null;
+function walls(){
+ wallC=document.createElement('canvas');wallC.width=COLS*TS;wallC.height=ROWS*TS;const g=wallC.getContext('2d');
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=MAP[r][c];if(t===' '){g.fillStyle='#2d6a2a';g.fillRect(c*TS,r*TS,TS,TS);continue}if(t!=='#')continue;const x=c*TS,y=r*TS;
+  g.fillStyle='#3f8f3a';g.fillRect(x,y,TS,TS);g.fillStyle='#57ad4c';
+  const n=(cc,rr)=>cc>=0&&cc<COLS&&rr>=0&&rr<ROWS&&MAP[rr][cc]==='#';
+  g.fillRect(x+3,y+3,TS-6,TS-6);if(n(c-1,r))g.fillRect(x,y+3,6,TS-6);if(n(c+1,r))g.fillRect(x+TS-6,y+3,6,TS-6);if(n(c,r-1))g.fillRect(x+3,y,TS-6,6);if(n(c,r+1))g.fillRect(x+3,y+TS-6,TS-6,6);
+  if((c*7+r*13)%5===0){g.fillStyle=['#ff8fb1','#fff','#ffd24a','#b48cff'][(c+r)%4];for(let i=0;i<5;i++){g.beginPath();g.arc(x+12+Math.cos(i*1.26)*4,y+12+Math.sin(i*1.26)*4,2.6,0,7);g.fill()}g.fillStyle='#ffb703';g.beginPath();g.arc(x+12,y+12,2,0,7);g.fill();g.fillStyle='#57ad4c'}}
+ g.fillStyle='#ffb3c7';g.fillRect(9*TS+2,8*TS+10,TS-4,4);
+}
+function drawBee(x,y,dir,m,scale_){
+ cx.save();cx.translate(x,y);cx.rotate({R:0,D:Math.PI/2,L:Math.PI,U:-Math.PI/2}[dir]||0);cx.scale(scale_||1,scale_||1);
+ const fl=Math.sin(clock*40)*.5;
+ cx.fillStyle='rgba(220,245,255,.8)';cx.beginPath();cx.ellipse(-2,-8,6,9+fl*2,-.6,0,7);cx.ellipse(-2,8,6,9+fl*2,.6,0,7);cx.fill();
+ cx.fillStyle='#ffd24a';cx.beginPath();cx.ellipse(0,0,11,9,0,0,7);cx.fill();
+ cx.fillStyle='#3a2a1a';cx.fillRect(-5,-8,3,16);cx.fillRect(1,-8,3,16);
+ cx.fillStyle='#3a2a1a';cx.beginPath();cx.moveTo(-11,0);cx.lineTo(-16,-2);cx.lineTo(-16,2);cx.fill();
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(7,-3,3,0,7);cx.arc(7,3,3,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(8,-3,1.6,0,7);cx.arc(8,3,1.6,0,7);cx.fill();
+ cx.restore();
+}
+function drawHornet(g){
+ const x=OX+g.x+TS/2,y=OY+g.y+TS/2;
+ if(g.eaten){cx.fillStyle='#fff';cx.beginPath();cx.arc(x-4,y,4,0,7);cx.arc(x+4,y,4,0,7);cx.fill();cx.fillStyle='#2244aa';cx.beginPath();cx.arc(x-4,y,2,0,7);cx.arc(x+4,y,2,0,7);cx.fill();return}
+ const sc=g.scared&&fright>0,blink=sc&&fright<1.8&&Math.floor(clock*6)%2;
+ const cols=[['#e5484d','#7a1414'],['#ff7ad9','#7a145e'],['#3fc5ff','#0e4f7a'],['#ff9b3a','#7a3a0e']][g.i];
+ const body=sc?(blink?'#fff':'#4d6bff'):cols[0],stripe=sc?'#223':cols[1];
+ cx.save();cx.translate(x,y+Math.sin(clock*8+g.i)*1.5);
+ cx.fillStyle='rgba(230,240,255,.7)';const fl=Math.sin(clock*45)*2;cx.beginPath();cx.ellipse(-6,-10,5,8+fl,-.4,0,7);cx.ellipse(6,-10,5,8+fl,.4,0,7);cx.fill();
+ cx.fillStyle=body;cx.beginPath();cx.ellipse(0,1,10,11,0,0,7);cx.fill();cx.fillStyle=stripe;cx.fillRect(-10,2,20,3);cx.fillRect(-9,7,18,3);
+ cx.fillStyle=stripe;cx.beginPath();cx.moveTo(-3,11);cx.lineTo(0,17);cx.lineTo(3,11);cx.fill();
+ if(sc){cx.fillStyle='#fff';cx.beginPath();cx.arc(-4,-3,2,0,7);cx.arc(4,-3,2,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-5,-6+8);for(let i=0;i<5;i++)cx.lineTo(-5+i*2.5,(i%2?-1:1)+2);cx.stroke()}
+ else{cx.fillStyle='#fff';cx.beginPath();cx.arc(-4,-3,3.4,0,7);cx.arc(4,-3,3.4,0,7);cx.fill();const d=DIRS[g.dir]||[0,0];cx.fillStyle='#111';cx.beginPath();cx.arc(-4+d[0]*1.5,-3+d[1]*1.5,1.7,0,7);cx.arc(4+d[0]*1.5,-3+d[1]*1.5,1.7,0,7);cx.fill();
+  cx.strokeStyle='#111';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(-8,-8);cx.lineTo(-2,-6);cx.moveTo(8,-8);cx.lineTo(2,-6);cx.stroke()}
+ cx.restore();
+}
+function txt(s,x,y,size,col,al){cx.font=`${size}px Jua,"Noto Sans KR",sans-serif`;cx.textAlign=al||'center';cx.lineWidth=Math.max(3,size/6);cx.strokeStyle='rgba(20,40,15,.85)';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y)}
+function wrap(s,x,y,mw,lh){const ws=s.split(' ');let line='',yy=y;for(const w of ws){const t=line?line+' '+w:w;if(cx.measureText(t).width>mw&&line){cx.fillText(line,x,yy);line=w;yy+=lh}else line=t}cx.fillText(line,x,yy)}
+function draw(){
+ cx.setTransform(scale,0,0,scale,0,0);
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2d6a2a');g.addColorStop(1,'#1d4a1c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='#f3e9c6';cx.fillRect(OX,OY,COLS*TS,ROWS*TS);
+ if(!wallC)walls();
+ const flashW=state==='clear'&&Math.floor(clock*6)%2;if(flashW){cx.globalAlpha=.6}cx.drawImage(wallC,OX,OY);cx.globalAlpha=1;
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=grid[r]&&grid[r][c],x=OX+c*TS+TS/2,y=OY+r*TS+TS/2;
+  if(t==='.'){cx.fillStyle='#f0a500';cx.beginPath();cx.arc(x,y,3,0,7);cx.fill()}
+  else if(t==='o'){const s=1+Math.sin(clock*6)*.12;cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='#ff6fa0';for(let i=0;i<5;i++){cx.beginPath();cx.arc(Math.cos(i*1.257)*6,Math.sin(i*1.257)*6,5,0,7);cx.fill()}cx.fillStyle='#ffd24a';cx.beginPath();cx.arc(0,0,4,0,7);cx.fill();cx.restore()}}
+ if(honey){const x=OX+honey.c*TS+12,y=OY+honey.r*TS+12;cx.fillStyle='#d98a1a';cx.beginPath();cx.ellipse(x,y+2,9,8,0,0,7);cx.fill();cx.fillStyle='#f3c25a';cx.fillRect(x-7,y-8,14,4);cx.fillStyle='#fff';cx.font='9px Jua';cx.textAlign='center';cx.fillText('꿀',x,y+5)}
+ for(const h of G)drawHornet(h);
+ if(P&&state!=='dying')drawBee(OX+P.x+TS/2,OY+P.y+TS/2,P.dir,0,1);
+ if(P&&state==='dying'){const k=Math.max(0,deathT/1.6);drawBee(OX+P.x+TS/2,OY+P.y+TS/2,'U',0,k)}
+ for(const p of parts){cx.globalAlpha=Math.max(0,p.t*2);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}cx.globalAlpha=1;
+ for(const q of pops){cx.globalAlpha=Math.min(1,q.t*2);txt(q.s,q.x,q.y,q.huge?30:16,q.c);cx.globalAlpha=1}
+ cx.fillStyle='rgba(10,30,10,.55)';cx.fillRect(0,0,W,40);
+ txt(score.toLocaleString(),12,28,20,'#ffd24a','left');txt(`STAGE ${lvl}`,W/2-30,28,17,'#e6ffd9');txt('♥'.repeat(Math.max(0,hearts)),W/2+30,28,17,'#ff7a8a','left');
+ if(fright>0){cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(12,48,W-24,8);cx.fillStyle='#ff9ad9';cx.fillRect(12,48,(W-24)*Math.min(1,fright/7),8);txt('꽃의 힘',W/2,46,13,'#fff')}
+ if(state==='ready'){txt(`STAGE ${lvl}  준비!`,W/2,OY+11*TS+18,26,'#ffd24a');cx.font='13px "Noto Sans KR",sans-serif';cx.fillStyle='#3a5a2a';cx.textAlign='center';wrap(bannerSub,W/2,OY+ROWS*TS+20,W-40,16)}
+}
+let last=0,acc=0;
+function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;let n=0;while(acc>=1/60&&n<5){step(1/60);acc-=1/60;n++}if(n===5)acc=0;draw();requestAnimationFrame(loop)}
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 시작·끝 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+let qBag=[];
+function intro(){
+ state='intro';score=0;lvl=1;eatenTotal=0;buildMaze();dotsTotal=dotsLeft;resetPositions();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>꿀벌 미로 대작전</h2><p>미로의 꽃가루를 다 모아요! 말벌을 피하고, 큰 꽃을 먹으면 말벌을 쫓아낼 수 있어요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🐝 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();hearts=right?4:3;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">♥ 하트 <b>${hearts}개</b>로 출발해요.</p><button class="go" id="goPlay">꽃밭으로 출발!</button>`;
+  $('goPlay').onclick=()=>{hide();startLevel();dotsTotal=dotsLeft};
+ });
+}
+function over(){
+ state='end';const sc=score,nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('bee',sc);
+ const L=[`<li><b>꽃가루받이</b> 꿀벌 몸에 묻은 꽃가루가 다른 꽃의 암술로 옮겨지면 열매와 씨가 생겨요. 사과·딸기·호박도 꿀벌 덕분이에요.</li>`,`<li><b>육각형 벌집</b> 빈틈없이 붙일 수 있고 재료가 적게 들면서 튼튼해요.</li>`,`<li><b>오늘의 꿀벌 상식</b> ${esc(FACTS[Math.random()*FACTS.length|0])}</li>`];
+ show(`<h2>${nb?'🏆 최고 기록!':'모험 끝!'} ${sc.toLocaleString()}점</h2><p>STAGE ${lvl}까지${eatenTotal?` · 말벌 ${eatenTotal}마리 쫓아냄`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">한 번 더!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🐝 꿀벌 해설</p><ul class="learn">${L.join('')}</ul>
+ ${quizRes?`<ul class="learn"><li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li></ul>`:''}
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(sc);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('bee',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(sc){
+ const url='https://ttokttokgame.com/bee.html';
+ const text=`꿀벌 미로 대작전 ${sc.toLocaleString()}점! STAGE ${lvl}까지 꽃가루를 모았어 🐝 너도 도전해 봐!`;
+ try{if(navigator.share){await navigator.share({title:'꿀벌 미로 대작전',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+window.__bee={st:()=>({state,score,hearts,lvl,dotsLeft,fright}),P:()=>P,G:()=>G,step,grid:()=>grid,passable};
+</script>
+<script src="online.js" data-page="bee"></script>
+</body>
+</html>
