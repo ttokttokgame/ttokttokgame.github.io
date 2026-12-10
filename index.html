@@ -198,6 +198,7 @@ const GAMES = [
   { t:'셈셈 타워 디펜스', d:'더하기·곱하기·나누기·분수 탑으로 숫자 몬스터를 막아요. 체력이 반으로 줄어드는 나누기 탑이 핵심!', tag:'수학 · 사칙연산 · 타워 디펜스', url:'tower.html', art:'tower' },
   { t:'백혈구 서바이벌', d:'백혈구가 되어 몰려오는 세균 떼를 쓸어버려요! 움직이기만 하면 항체·킬러 T세포가 자동으로 싸워요. 5분 버티기.', tag:'생물 · 면역 · 서바이벌', url:'immune.html', art:'immune' },
   { t:'하늘까지 탑 쌓기', d:'좌우로 움직이는 층을 톡! 딱 맞춰 쌓아 첨성대·에펠탑·롯데월드타워·부르즈 할리파를 차례로 넘어요. 한 층은 12m.', tag:'수학 · 길이 단위 · 세계 건축물', url:'stack.html', art:'stack' },
+  { t:'10 만들기 버블팡', d:'숫자 구슬을 겨눠 쏴요! 이웃한 구슬과 합이 10이 되면 팡! 3+7, 2+3+5처럼 많이 묶을수록 점수 폭발.', tag:'수학 · 10 가르기 · 버블 슈팅', url:'bubble.html', art:'bubble' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -235,7 +236,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
