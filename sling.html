@@ -392,9 +392,14 @@ function kill(b){
  Composite.remove(world,b);wakeAll();
  const n=d.k==='bot'?14:10,col=d.k==='bot'?'#7fd0c8':MAT[d.mat].c;
  for(let i=0;i<n;i++)parts.push({x:b.position.x,y:b.position.y,vx:(Math.random()-.5)*7,vy:-Math.random()*6,r:3+Math.random()*4,c:col,t:1});
- if(d.k==='bot'){bots--;score+=1000;pops.push({x:b.position.x,y:b.position.y-20,s:'+1000',c:'#ffd24a',t:1.2});sfx('bot')}
- else{score+=100;pops.push({x:b.position.x,y:b.position.y,s:'+100',c:'#fff',t:.9});sfx(d.mat)}
+ /* 연쇄 콤보: 1초 안에 연달아 부수면 점수 배수 */
+ combo=(clock-lastKill<1)?combo+1:1;lastKill=clock;const mul=Math.min(5,1+Math.floor((combo-1)/2));
+ if(combo>=3&&combo%2===1)pops.push({x:b.position.x,y:b.position.y-60,s:`연쇄 ${combo}! ×${mul}`,c:'#ff7ad9',t:1.3,huge:1});
+ if(d.k==='bot'){bots--;score+=1000*mul;pops.push({x:b.position.x,y:b.position.y-20,s:'+'+(1000*mul),c:'#ffd24a',t:1.2});sfx('bot');shake=Math.max(shake,.22);
+  if(bots===0&&state!=='end'){slow=1.4;pops.push({x:W/2,y:H/2-40,s:'마지막 로봇 격파!',c:'#ffd24a',t:1.6,huge:1})}}
+ else{score+=100*mul;pops.push({x:b.position.x,y:b.position.y,s:'+'+(100*mul),c:'#fff',t:.9});sfx(d.mat)}
 }
+let combo=0,lastKill=-9,slow=0;
 function markLanding(b){
  const dx=(b.position.x-SX)/PXM;
  const L=shotLog[shotLog.length-1];if(L){L.dist=dx;pops.push({x:b.position.x,y:b.position.y-34,s:`비거리 ${dx.toFixed(1)}m · ${L.ang}°`,c:'#bfe6ff',t:2.2,big:1})}
@@ -447,7 +452,7 @@ function menu(){
  card.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{au();startLevel(+b.dataset.lv)});
 }
 function fitCard(){let k=1;card.style.setProperty('--k',k);let n=0;const pad=ov.classList.contains('pop')?24:50;while(card.scrollHeight>ov.clientHeight-pad&&k>.56&&n<12){k-=.06;card.style.setProperty('--k',k.toFixed(2));n++}}
-function startLevel(i){
+function startLevel(i){combo=0;lastKill=-9;slow=0;
  lvIdx=i;build(i);state='quiz';
  const p=PL[Math.floor(i/3)],q=nextQ(),opts=shuffle(q[1].map((t,j)=>({t,ok:j===0})));
  show(`<h2>${p.name} ${Math.floor(i/3)+1}-${i%3+1} <span style="font-size:.6em;color:var(--mut)">로봇 ${bots}대 · 중력 ${p.g} m/s²</span></h2><p><b style="color:var(--gold)">🔍 ${esc(LEVELS[i].name)}</b> ${esc(LEVELS[i].hint)} 맞히면 운석 <b style="color:var(--ok)">5개</b>(특수 2개), 틀리면 <b style="color:var(--no)">3개</b>!</p><p class="q">${esc(q[0])}</p><div class="opts">${opts.map((o,j)=>`<button data-i="${j}">${esc(o.t)}</button>`).join('')}</div><div id="qres"></div>`);
@@ -468,6 +473,7 @@ function startLevel(i){
 function finish(win){
  state='end';
  const keep=shotsLeft,st=win?(keep>=2?3:keep===1?2:1):0,p=PL[Math.floor(lvIdx/3)];
+ const one=win&&shotLog.length===1;if(one)score+=5000;
  if(win){score+=keep*2000;if(!stars[lvIdx]||stars[lvIdx]<st){stars[lvIdx]=st;store.set('stars',stars)}sfx('win')}else sfx('lose');
  const shots=shotLog.filter(s=>s.dist!=null),best=shots.slice().sort((a,b)=>b.dist-a.dist)[0];
  const L=[];
@@ -482,7 +488,7 @@ function finish(win){
  if(p.key!=='earth')L.push(`<li><b>지구와 비교</b> 같은 속력·각도로 쏘면 ${p.name}에서는 지구보다 ${g<1?`약 ${(1/g).toFixed(1)}배 멀리`:g>1?`약 ${(1/g).toFixed(1)}배 거리밖에`:'똑같이'} 날아가요. 날아가는 거리는 중력에 반비례하기 때문이에요.</li>`);
  if(quizRes)L.push(`<li><b>오늘의 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
  const next=lvIdx+1<12&&win;
- show(`<h2>${win?'기지 파괴 성공!':'로봇이 남았어요'} <span style="color:var(--gold)">${win?starStr(st):''}</span></h2><p>점수 ${score.toLocaleString()}${win&&keep?` (남은 운석 보너스 +${(keep*2000).toLocaleString()})`:''}</p>
+ show(`<h2>${win?'기지 파괴 성공!':'로봇이 남았어요'} <span style="color:var(--gold)">${win?starStr(st):''}</span></h2><p>점수 ${score.toLocaleString()}${win&&keep?` (남은 운석 보너스 +${(keep*2000).toLocaleString()})`:''}${one?' · 🎯 원샷 클리어 +5,000':''}</p>
  <div class="btnrow">${next?'<button class="go" id="eNext">다음 단계 →</button>':''}<button class="${next?'sec':'go'}" id="eRe">${win?'다시 하기':'다시 도전'}</button></div>
  <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판 해설</p><ul class="learn">${L.join('')}</ul>
  <div class="btnrow"><button class="sec" id="eMenu">단계 고르기</button><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
@@ -529,7 +535,7 @@ function step(){
  shake=Math.max(0,shake-1/60);
 }
 function loop(ts){
- const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
+ const dt=Math.min(.1,(ts-last)/1000||0);last=ts;slow=Math.max(0,slow-dt);acc+=dt*(slow>0?.3:1); /* 마지막 한 방은 슬로 모션 */
  let n=0;while(acc>=1/60&&n<5){step();acc-=1/60;n++}if(n===5)acc=0;
  draw();requestAnimationFrame(loop);
 }
@@ -642,7 +648,7 @@ function draw(){
  else drawSling(true);
  if(state==='fly'&&shot&&!shot.plugin.used&&(shot.plugin.type==='split'||shot.plugin.type==='bomb'))txt('톡! 치면 기술',W/2,120,24,'#ffd24a');
  for(const q of parts){cx.globalAlpha=Math.max(0,q.t);cx.fillStyle=q.c;cx.fillRect(q.x-q.r/2,q.y-q.r/2,q.r,q.r)}cx.globalAlpha=1;
- for(const q of pops){cx.globalAlpha=Math.min(1,q.t*2);txt(q.s,q.x,q.y,q.big?18:22,q.c);cx.globalAlpha=1}
+ for(const q of pops){cx.globalAlpha=Math.min(1,q.t*2);txt(q.s,q.x,q.y,q.huge?36:q.big?18:22,q.c);cx.globalAlpha=1}
  /* HUD */
  txt(`${p.name} ${Math.floor(lvIdx/3)+1}-${lvIdx%3+1}`,16,34,26,'#fff','left');
  txt(`중력 ${p.g} m/s² (지구의 ${(p.g/9.8).toFixed(2)}배)`,16,60,16,'#bfe6ff','left',3);
