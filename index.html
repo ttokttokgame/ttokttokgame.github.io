@@ -241,6 +241,7 @@ const GAMES = [
   { t:'번개 비행대', d:'손가락으로 끌기만 하면 총알은 저절로! 적 비행대와 거대한 비행 요새를 무찌르며 양력·추력 같은 비행의 과학을 익혀요.', tag:'과학 · 오락실 슈팅', url:'sky.html', art:'sky' },
   { t:'충치균 뿅망치', d:'이빨에서 튀어나오는 충치균을 칫솔 뿅망치로 톡톡! 콤보와 피버 타임을 즐기며 튼튼한 이 습관을 익혀요.', tag:'보건 · 두더지 잡기', url:'mole.html', art:'mole' },
   { t:'꿀벌 미로 대작전', d:'꽃밭 미로를 날며 꽃가루를 모으고 말벌을 피해요! 큰 꽃을 먹으면 말벌을 쫓아낼 수 있어요. 꽃가루받이와 꿀벌의 생활을 익혀요.', tag:'과학 · 오락실 미로', url:'bee.html', art:'bee' },
+  { t:'물리 포켓볼', d:'손가락으로 당겼다 놓으면 딱! 안내선을 보며 색깔 공을 구멍에 넣고, 반사의 법칙과 충돌 같은 물리를 익혀요.', tag:'과학 · 스포츠', url:'pool.html', art:'pool' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -278,7 +279,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
