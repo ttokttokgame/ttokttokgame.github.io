@@ -22,6 +22,11 @@ api.reroll=function(){api.nick=newNick();try{localStorage.setItem('ttkNick',api.
 window.TTK=api;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page=document.currentScript&&document.currentScript.dataset.page||'home';
+/* 최근에 한 게임: 이 기기에만 저장 (최대 4개, 최근 순) */
+if(['home','about','privacy'].indexOf(page)<0){
+  try{let r=JSON.parse(localStorage.getItem('ttkRecent')||'[]');if(!Array.isArray(r))r=[];
+    r=[page].concat(r.filter(x=>x!==page)).slice(0,4);localStorage.setItem('ttkRecent',JSON.stringify(r));}catch(e){}
+}
 
 function setCount(n){document.querySelectorAll('[data-online-count]').forEach(el=>{el.textContent=n;});document.querySelectorAll('[data-online]').forEach(el=>{el.hidden=false;});}
 

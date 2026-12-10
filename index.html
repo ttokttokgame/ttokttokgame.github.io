@@ -90,6 +90,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 @media(prefers-reduced-motion:reduce){.game{transition:none}#bub{animation:none!important}}
 @keyframes knock{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
 .game .sub{font-size:12px;color:var(--sub);margin:-2px 0 6px;letter-spacing:.2px}
+/* 최근에 한 게임 */
+.recent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.recent a{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none}
+.recent a:hover{transform:translateY(-2px)}
+.recent .nm{font:400 16px/1.2 "Jua",sans-serif;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:720px){.recent{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 인기 순위 */
 .game{position:relative}
 .hot{position:absolute;top:10px;left:10px;z-index:2;padding:5px 11px;border-radius:99px;font:400 15px/1 "Jua",sans-serif;color:#1d2340;background:#ffd43b;box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -120,7 +126,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   });
 })();
 </script>
-<style>[data-visit][hidden],[data-online][hidden],.rank[hidden],#rank[hidden]{display:none!important}</style>
+<style>#recent[hidden],[data-visit][hidden],[data-online][hidden],.rank[hidden],#rank[hidden]{display:none!important}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -164,6 +170,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
     </div>
   </div>
 </header>
+
+<section class="band" id="recent" hidden style="padding-bottom:0">
+  <div class="in">
+    <h2>🕘 최근에 한 게임</h2>
+    <p class="lead">하던 게임을 바로 이어서 해요.</p>
+    <div class="recent" id="recentlist"></div>
+  </div>
+</section>
 
 <section class="band" id="daily">
   <div class="in">
@@ -388,6 +402,14 @@ $('grid').innerHTML = GAMES.map(g => g.soon
   : `<a class="game" data-key="${esc(g.url.replace('.html',''))}" href="${esc(g.url)}" >${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
 ).join('');
 
+/* 최근에 한 게임 */
+(() => {
+  let r = []; try { r = JSON.parse(localStorage.getItem('ttkRecent') || '[]'); } catch (e) {}
+  const list = (Array.isArray(r) ? r : []).map(k => GAMES.find(g => !g.soon && g.url === k + '.html')).filter(Boolean);
+  if (!list.length) return;
+  $('recentlist').innerHTML = list.map(g => `<a href="${esc(g.url)}">${thumb(g.art)}<span class="nm">${esc(g.t)}</span></a>`).join('');
+  $('recent').hidden = false;
+})();
 /* 인기 게임 순위: 기기당 하루 1번 방문을 센 값 */
 function showRank(plays) {
   const rows = GAMES.filter(g => !g.soon)
