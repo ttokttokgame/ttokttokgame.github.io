@@ -37,6 +37,15 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
       D.onDisconnect(me).remove().then(()=>D.set(me,{g:page,t:Date.now()}));
     });
     D.onValue(D.ref(db,'presence'),s=>{setCount(s.exists()?Object.keys(s.val()).length:1);});
+    /* 인기 순위용: 게임 페이지를 열면 기기당 하루 1번만 +1 */
+    if(['home','about','privacy'].indexOf(page)<0){
+      const day=new Date().toISOString().slice(0,10),k='ttkPlay-'+page;
+      let last=null;try{last=localStorage.getItem(k);}catch(e){}
+      if(last!==day){
+        D.runTransaction(D.ref(db,'plays/'+page),v=>(v||0)+1)
+          .then(r=>{if(r.committed){try{localStorage.setItem(k,day);}catch(e){}}}).catch(()=>{});
+      }
+    }
     document.dispatchEvent(new CustomEvent('ttk-ready'));
   });
   U.signInAnonymously(auth).catch(()=>{});
@@ -62,6 +71,10 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
       rows.sort((a,b)=>b.s-a.s);
       el.innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===api.uid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.n)}${r.id===api.uid?' (나)':''}</span><b>${Number(r.s).toLocaleString()}</b></li>`).join(''):'<li class="empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</li>';
     },()=>{el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';});
+  };
+  /* 인기 순위 보기: {게임이름: 횟수} */
+  api.watchPlays=function(cb){
+    return D.onValue(D.ref(db,'plays'),s=>cb(s.val()||{}),()=>{});
   };
   document.dispatchEvent(new CustomEvent('ttk-api'));
 }).catch(()=>{/* 인터넷이 막혀도 게임은 그대로 됨 */});

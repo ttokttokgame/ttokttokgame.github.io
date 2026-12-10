@@ -90,6 +90,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 @media(prefers-reduced-motion:reduce){.game{transition:none}#bub{animation:none!important}}
 @keyframes knock{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
 .game .sub{font-size:12px;color:var(--sub);margin:-2px 0 6px;letter-spacing:.2px}
+/* 인기 순위 */
+.game{position:relative}
+.hot{position:absolute;top:10px;left:10px;z-index:2;padding:5px 11px;border-radius:99px;font:400 15px/1 "Jua",sans-serif;color:#1d2340;background:#ffd43b;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.hot.r1{background:linear-gradient(135deg,#ffe066,#ffb703)}.hot.r2{background:linear-gradient(135deg,#f1f3f5,#adb5bd)}.hot.r3{background:linear-gradient(135deg,#ffc9a0,#e08a4f)}
+.rankbox{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,24px)}
+.rankbox ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rankbox li a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;text-decoration:none;background:light-dark(#fffaf0,#191b27)}
+.rankbox li a:hover{background:light-dark(#fff3c4,#2c2a1c)}
+.rankbox .md{font:400 24px/1 "Jua",sans-serif;text-align:center}
+.rankbox .nm{font:400 19px/1.2 "Jua",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rankbox .bar{grid-column:2/4;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.rankbox .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6b57,#ffd43b)}
+.rankbox .ct{font-size:13px;font-weight:700;color:var(--sub)}
 </style>
 <script>
 /* 카톡 안에서 열면 크롬·사파리 같은 외부 브라우저로 자동으로 넘김 (카톡 브라우저는 음성 읽기를 막음) */
@@ -107,7 +120,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   });
 })();
 </script>
-<style>[data-online][hidden],.rank[hidden]{display:none!important}</style>
+<style>[data-online][hidden],.rank[hidden],#rank[hidden]{display:none!important}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -116,7 +129,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1d2340"/><path d="M13 14h14v6a7 7 0 0 1-14 0z" fill="#ffd43b"/><rect x="16" y="27" width="8" height="4" rx="1.5" fill="#ffd43b"/><circle cx="17" cy="17" r="1.6" fill="#1d2340"/><circle cx="23" cy="17" r="1.6" fill="#1d2340"/></svg>
     똑똑게임
   </a>
-  <div class="links"><a href="#daily">오늘의 문제</a><a href="#games">게임 모음</a></div>
+  <div class="links"><a href="#daily">오늘의 문제</a><a href="#rank">인기 순위</a><a href="#games">게임 모음</a></div>
 </nav>
 
 <header class="band hero" id="top">
@@ -161,6 +174,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
       </div>
       <div id="quiz"></div>
     </div>
+  </div>
+</section>
+
+<section class="band" id="rank" hidden style="padding-top:0">
+  <div class="in">
+    <h2>🏆 인기 게임 순위</h2>
+    <p class="lead">방문자들이 가장 많이 한 게임이에요. 실시간으로 바뀌어요.</p>
+    <div class="rankbox"><ol id="ranklist"></ol></div>
   </div>
 </section>
 
@@ -363,8 +384,26 @@ function art(k) {
 }
 $('grid').innerHTML = GAMES.map(g => g.soon
   ? `<div class="game soon">${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
-  : `<a class="game" href="${esc(g.url)}" >${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
+  : `<a class="game" data-key="${esc(g.url.replace('.html',''))}" href="${esc(g.url)}" >${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
 ).join('');
+
+/* 인기 게임 순위: 기기당 하루 1번 방문을 센 값 */
+function showRank(plays) {
+  const rows = GAMES.filter(g => !g.soon)
+    .map(g => ({ g, k: g.url.replace('.html', ''), n: Number(plays[g.url.replace('.html', '')]) || 0 }))
+    .filter(r => r.n > 0).sort((a, b) => b.n - a.n);
+  document.querySelectorAll('.hot').forEach(e => e.remove());
+  if (rows.length < 3) { $('rank').hidden = true; return; }
+  const top = rows[0].n, showNum = top >= 50;
+  $('ranklist').innerHTML = rows.slice(0, 5).map((r, i) => `<li><a href="${esc(r.g.url)}"><span class="md">${['🥇','🥈','🥉'][i] || (i + 1)}</span><span class="nm">${esc(r.g.t)}</span><span class="ct">${showNum ? r.n.toLocaleString() + '명' : '바로 하기 →'}</span><span class="bar"><i style="width:${Math.max(6, Math.round(r.n / top * 100))}%"></i></span></a></li>`).join('');
+  rows.slice(0, 3).forEach((r, i) => {
+    const card = document.querySelector(`.game[data-key="${r.k}"]`);
+    if (card) card.insertAdjacentHTML('afterbegin', `<span class="hot r${i + 1}">🔥 인기 ${i + 1}위</span>`);
+  });
+  $('rank').hidden = false;
+}
+document.addEventListener('ttk-ready', () => { if (window.TTK && TTK.watchPlays) TTK.watchPlays(showRank); });
+
 
 /* 오늘의 문제 */
 const now = new Date();
