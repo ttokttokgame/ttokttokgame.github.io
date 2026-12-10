@@ -37,9 +37,21 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
       D.onDisconnect(me).remove().then(()=>D.set(me,{g:page,t:Date.now()}));
     });
     D.onValue(D.ref(db,'presence'),s=>{setCount(s.exists()?Object.keys(s.val()).length:1);});
+    const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10); /* 한국 날짜 */
+    /* 오늘 방문자: 어느 페이지든 기기당 하루 1번만 +1 */
+    let lv=null;try{lv=localStorage.getItem('ttkVisit');}catch(e){}
+    if(lv!==day){
+      D.runTransaction(D.ref(db,'visits/'+day),v=>(v||0)+1)
+        .then(r=>{if(r.committed){try{localStorage.setItem('ttkVisit',day);}catch(e){}}}).catch(()=>{});
+    }
+    D.onValue(D.ref(db,'visits/'+day),s=>{
+      const n=Number(s.val())||0;if(n<1)return;
+      document.querySelectorAll('[data-visit-count]').forEach(el=>{el.textContent=n.toLocaleString();});
+      document.querySelectorAll('[data-visit]').forEach(el=>{el.hidden=false;});
+    },()=>{});
     /* 인기 순위용: 게임 페이지를 열면 기기당 하루 1번만 +1 */
     if(['home','about','privacy'].indexOf(page)<0){
-      const day=new Date().toISOString().slice(0,10),k='ttkPlay-'+page;
+      const k='ttkPlay-'+page;
       let last=null;try{last=localStorage.getItem(k);}catch(e){}
       if(last!==day){
         D.runTransaction(D.ref(db,'plays/'+page),v=>(v||0)+1)
