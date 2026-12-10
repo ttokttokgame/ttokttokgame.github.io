@@ -558,16 +558,19 @@ function endAsk(){
     $('enx').onclick=()=>{endI++;if(endI<3)endAsk();else endResult()};$('enx').focus({preventScroll:true})};box.appendChild(b)});
   $('ovO').hidden=false;$('ovO').scrollTop=0;
 }
+async function brag(text,btn){const url='https://ttokttokgame.com/'+location.pathname.split('/').pop();
+ try{if(navigator.share){await navigator.share({title:document.title,text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);btn.textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){btn.textContent='주소창의 링크를 복사해서 보내 주세요'}}
 function endResult(){
   if(score>=hi){hi=score;saveHi()}
   const tot=qTotal+3,right=qRight+endRight,pct=Math.round(right/tot*100),grade=pct>=90?'역사 박사':pct>=70?'역사 우등생':pct>=40?'역사 탐험가':'역사 새싹';
   const L=endLog.map(e=>`<li style="margin-bottom:6px"><b style="color:${e.ok?'#3bdc6e':'#ff3b5c'}">${e.ok?'정답':'오답'}</b> ${esc(e.q[0])} → <b>${esc(e.q[1])}</b><br><span style="font-size:13px;color:#c9d2f0">${esc(e.q[3])}</span></li>`).join('');
   $('ovO').innerHTML=`<h2>GAME OVER</h2><div class="big">${score.toLocaleString()}</div><p>스테이지 ${stage} · ${LVN[lv]} · ${grade}</p>
   <p>한국사 문제 ${right} / ${tot} 정답 (${pct}%)</p><p class="sm">HI-SCORE ${hi}</p>
-  <div class="row"><button class="btn" id="again">다시 하기</button><button class="btn s" id="chg">단계 바꾸기</button></div>
+  <div class="row"><button class="btn" id="again">다시 하기</button><button class="btn s" id="chg">단계 바꾸기</button><button class="btn s" id="brag" style="background:#fee500;color:#191919">카톡으로 자랑하기</button></div>
   <p style="text-align:left;font-weight:700;margin:12px 0 4px;color:#fff">📘 오늘의 한국사 해설</p><ul style="text-align:left;padding-left:18px;margin:0">${L}</ul>
   <div style="margin-top:12px"><p class="sm" style="font-size:12px">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`;
-  $('ovO').hidden=false;$('ovO').scrollTop=0;$('again').onclick=()=>startGame(lv);$('chg').onclick=()=>{$('ovO').hidden=true;$('ovL').hidden=false;st='title'};$('again').focus({preventScroll:true});$('ovO').scrollTop=0;
+  $('ovO').hidden=false;$('ovO').scrollTop=0;$('again').onclick=()=>startGame(lv);$('brag').onclick=()=>brag(`스타 스웜 한국사 ${score.toLocaleString()}점! 한국사 ${right}/${tot} 맞혀서 '${grade}' 됐어 🚀 너도 도전해 봐!`,$('brag'));$('chg').onclick=()=>{$('ovO').hidden=true;$('ovL').hidden=false;st='title'};$('again').focus({preventScroll:true});$('ovO').scrollTop=0;
   const box=$('endAd'),w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;height:${h}px;max-width:100%;border-radius:8px"></iframe>`;
 }
 

@@ -165,7 +165,7 @@ button.sub{font:700 15px "Noto Sans KR",sans-serif;background:transparent;color:
 <p id="resM"></p>
 <h2 style="font-size:17px">이번 판에 푼 생물 문제</h2>
 <ul id="resL"></ul>
-<div class="btns"><button class="main" id="again">한 판 더</button><button class="sub" id="back">캐릭터 다시 고르기</button></div>
+<div class="btns"><button class="main" id="again">한 판 더</button><button class="sub" id="back">캐릭터 다시 고르기</button><button class="sub" id="brag" style="background:#fee500;color:#191919;border-color:#fee500">카톡으로 자랑하기</button></div>
 </section>
 </div>
 
@@ -899,6 +899,9 @@ function aiStep(dt){
  if(B.type==='shot'&&ad>150&&E.cdB<=0&&r<.45){act(E,P,'B');return}
  E.mv=r<.85?s:-s;if(r>.94)jump(E);
 }
+async function brag(text,btn){const url='https://ttokttokgame.com/'+location.pathname.split('/').pop();
+ try{if(navigator.share){await navigator.share({title:document.title,text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);btn.textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){btn.textContent='주소창의 링크를 복사해서 보내 주세요'}}
 function end(){
  st='res';const res=P.hp>E.hp?'win':P.hp<E.hp?'lose':'draw';
  sfx(res);
@@ -906,6 +909,8 @@ function end(){
  $('resT').textContent=res==='win'?'인간 승리!':res==='lose'?'로봇의 승리…':'무승부';
  $('resM').textContent=`생물 문제 ${learned.length}개 중 ${ok}개 정답. 무기 Lv${P.wl}, 필살기 Lv${P.sl}까지 강화했어요.`+(res==='lose'?' 문제를 더 맞히면 무기가 세져요!':'');
  $('resL').replaceChildren(...(learned.length?learned:[{q:'푼 문제가 없어요',a:'',ok:true,exp:'다음 판엔 위쪽 문제를 풀어 보세요.'}]).map(l=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=l.ok?'정답 ':'오답 ';if(!l.ok)b.className='no';li.append(b,`${l.q} → ${l.a}. ${l.exp}`);return li}));
+ const bb=$('brag');bb.textContent='카톡으로 자랑하기';
+ bb.onclick=()=>brag(`인간 vs 로봇 전쟁에서 ${res==='win'?'인간이 이겼어!':res==='lose'?'로봇한테 졌어…':'비겼어!'} 생물 문제 ${learned.length}개 중 ${ok}개 정답 💪 너도 도전해 봐!`,bb);
  show('res');
  slots.forEach(s=>{if(s.cur)idleSlot(s,'전투가 끝났어요. 한 판 더 하면 새 문제가 나와요.')});
 }
