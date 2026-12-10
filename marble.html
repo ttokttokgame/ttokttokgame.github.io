@@ -310,7 +310,7 @@ function spawn() {
   if (collide(cur.m, cur.x, cur.y)) { gameOver(); return; }
   drawNext();
 }
-function speed() { return level === 1 ? 1150 : Math.max(120, 950 - (level - 2) * 70); }
+function speed() { return Math.max(120, 1150 - (level - 1) * 75); } /* 처음엔 느리게, 레벨마다 조금씩 빨라짐 */
 
 function move(dx) { if (!live()) return; if (!collide(cur.m, cur.x + dx, cur.y)) { cur.x += dx; SFX.move(); draw(); } }
 function rotate() {

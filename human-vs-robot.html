@@ -888,10 +888,10 @@ function dirTrack(){
 }
 function aiStep(dt){
  ai.t-=dt;E.guardT-=dt;E.guard=E.guardT>0&&E.y>=GY&&E.atk<=0&&E.stun<=0;if(E.stun>0){E.mv=0;return}
- if(P.atk>0&&Math.abs(P.x-E.x)<130&&E.guardT<=0&&E.atk<=0&&Math.random()<.06)E.guardT=.5;
+ if(P.atk>0&&Math.abs(P.x-E.x)<130&&E.guardT<=0&&E.atk<=0&&Math.random()<(time>60?.03:.06))E.guardT=.5;
  if(P.atk>0&&Math.abs(P.x-E.x)<130&&E.atk<=0&&Math.random()<.025)evade(E,Math.random()<.5?1:-1);
  for(const sh of shots)if(sh.o===P&&sh.k!=='eye'&&sh.k!=='team'&&(sh.d||0)<=0&&Math.abs(sh.x-E.x)<140&&Math.sign(E.x-sh.x)===Math.sign(sh.vx)&&Math.random()<.035)jump(E);
- if(ai.t>0)return;ai.t=.22+Math.random()*.3;
+ if(ai.t>0)return;ai.t=(.22+Math.random()*.3)*(1+.9*Math.max(0,Math.min(1,(time-45)/45))); /* 초반엔 로봇이 느긋하게, 45초 지나면 원래 속도 */
  const d=P.x-E.x,ad=Math.abs(d),s=Math.sign(d)||1,r=Math.random(),B=E.def.B;E.mv=0;
  if(E.sp>=100&&r<.55){act(E,P,'S');return}
  if(ad<E.def.A.range-6){if(r<.6)act(E,P,'A');else if(r<.78)E.mv=-s;else if(r<.88)jump(E);return}
