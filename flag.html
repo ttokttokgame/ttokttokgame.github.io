@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>세계 국기 비행</title>
+<meta name="description" content="저절로 나는 비행기의 길만 바꿔서 알맞은 국기 구름 문으로 통과하는 게임. 31개 나라의 국기와 수도를 익히고, 프랑스·네덜란드·러시아처럼 헷갈리는 국기도 구별해요. 초등 사회.">
+<meta property="og:title" content="세계 국기 비행">
+<meta property="og:description" content="비행기 길만 바꿔서 알맞은 국기 구름으로! 세계 국기와 수도를 익혀요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친절한 기장, 세계 일주 비행
+   IDEA: 구름 문마다 국기가 — 여권에 도장을 모은다
+   COLOUR and TYPE: 깊은 남색 하늘 + 금빛 강조 #f5b942 / Jua + Noto Sans KR
+   LAYOUT: 제목 → 게임 화면(4:5) → 설명글, 전체 화면 지원 */
+:root{--bg:#f3f5fb;--panel:#fff;--line:#d9dfee;--ink:#1d2340;--mut:#5c6688;--acc:#e8963a;--ok:#22a06b;--no:#e5484d;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(80vh,760px)*4/5));margin:0 auto;border:3px solid #2f6bb3;border-radius:18px;overflow:hidden;background:#5fa8f0;user-select:none;-webkit-user-select:none;box-shadow:0 18px 40px rgba(29,35,64,.25)}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+.tb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(20,26,56,.55);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(4px)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:44px 10px 8px;background:rgba(12,16,40,.45);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(12,16,40,.35)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f2f4fb;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:center}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f5b942,#e8963a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b86d22;text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b86d22}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:#b8741f}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff3e2;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<style>
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#33405e}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#33405e}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>세계 국기 <b>비행</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면 왼쪽을 누르면 왼쪽 길, 오른쪽을 누르면 오른쪽 길로 옮겨요(컴퓨터는 ← → 방향키). 위의 임무를 읽고 알맞은 구름 문으로 통과하세요. 새 떼는 피하고 금화는 모아요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>세계 국기 비행, 이렇게 놀고 이렇게 배워요</h2>
+<p>작은 비행기가 하늘을 저절로 날아가요. 나는 왼쪽·오른쪽으로 길만 바꿔 주면 돼요. 화면 위에 "프랑스 국기를 찾아요!" 같은 임무가 뜨고, 곧 세 갈래 구름 문이 다가와요. 구름마다 국기나 나라 이름이 붙어 있어요. 알맞은 구름 문으로 쏙 통과하면 여권에 그 나라 도장이 찍히고, 틀린 문을 지나면 하트가 하나 줄어요. 문과 문 사이에는 금화를 모으고 새 떼를 피해요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 세계 지리 문제가 하나 나와요. 맞히면 하트 4개로, 틀리면 3개로 출발해요. 이 문제는 비행 전에만 나와요.</li>
+<li><strong>길 바꾸기:</strong> 화면 왼쪽을 누르면 왼쪽 길로, 오른쪽을 누르면 오른쪽 길로 옮겨요. 컴퓨터에서는 ← → 방향키를 눌러요.</li>
+<li><strong>임무 세 가지:</strong> 처음에는 나라 이름을 보고 국기를 찾고, 다음에는 국기를 보고 나라 이름을 찾고, 나중에는 수도를 보고 나라를 찾아요.</li>
+<li><strong>새 떼 조심:</strong> 새 떼에 부딪히면 하트가 줄어요. 금화는 점수가 돼요.</li>
+<li><strong>점점 빨라져요:</strong> 도장을 모을수록 비행기가 빨라지고, 비슷하게 생긴 국기가 함께 나와요.</li>
+<li><strong>판 끝 해설:</strong> 이번 비행에서 도장을 찍은 나라의 수도와 국기 이야기를 정리해서 보여 줘요.</li>
+</ul>
+
+<h3>헷갈리기 쉬운 국기</h3>
+<div class="tw"><table>
+<thead><tr><th>국기</th><th>구별하는 방법</th></tr></thead>
+<tbody>
+<tr><td>프랑스 · 네덜란드 · 러시아</td><td>프랑스는 세로 줄(파랑·하양·빨강), 네덜란드는 가로 줄(빨강·하양·파랑), 러시아는 가로 줄(하양·파랑·빨강)이에요.</td></tr>
+<tr><td>이탈리아 · 아일랜드 · 멕시코</td><td>셋 다 세로 줄이에요. 이탈리아는 초록·하양·빨강, 아일랜드는 초록·하양·주황, 멕시코는 가운데에 독수리 문장이 있어요.</td></tr>
+<tr><td>인도네시아 · 폴란드</td><td>인도네시아는 위가 빨강, 폴란드는 위가 하양이에요.</td></tr>
+<tr><td>스웨덴 · 핀란드 · 노르웨이 · 덴마크</td><td>모두 옆으로 치우친 십자가가 있어요. 스웨덴은 파랑 바탕에 노랑, 핀란드는 하양 바탕에 파랑, 덴마크는 빨강 바탕에 하양, 노르웨이는 빨강 바탕에 하양 테두리의 파란 십자가예요.</td></tr>
+<tr><td>독일 · 벨기에</td><td>색은 비슷하지만 독일은 가로 줄(검정·빨강·노랑), 벨기에는 세로 줄(검정·노랑·빨강)이에요.</td></tr>
+</tbody></table></div>
+
+<h3>수도, 이것만은 꼭!</h3>
+<ul>
+<li>가장 큰 도시가 꼭 수도는 아니에요. 캐나다의 수도는 토론토가 아니라 <strong>오타와</strong>, 튀르키예는 이스탄불이 아니라 <strong>앙카라</strong>예요.</li>
+<li>브라질의 수도는 리우데자네이루가 아니라 <strong>브라질리아</strong>, 스위스는 취리히가 아니라 <strong>베른</strong>이에요.</li>
+<li>미국의 수도는 뉴욕이 아니라 <strong>워싱턴 D.C.</strong>예요.</li>
+</ul>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>임무가 뜨면 먼저 무엇을 찾을지 머릿속으로 그려 보세요. 줄무늬가 가로인지 세로인지부터 봐요.</li>
+<li>구름 문이 가까워지기 전에 미리 길을 옮겨 두세요.</li>
+<li>새 떼가 보이면 금화보다 피하는 게 먼저예요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 6학년 사회:</strong> 세계 여러 나라의 자연과 문화, 지구촌의 이웃 나라</li>
+<li><strong>초등 3~4학년 사회:</strong> 국기와 나라의 상징</li>
+</ul>
+</article>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-flg-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-flg-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 나라 [코드, 이름, 수도(없으면 수도 문제 안 냄), 이야기] ---------- */
+const C=[
+ ['kr','대한민국','서울','태극기 가운데 태극은 음과 양의 조화를, 네 모서리의 괘는 하늘·땅·물·불을 뜻해요.'],
+ ['jp','일본','도쿄','흰 바탕의 빨간 원은 떠오르는 해를 나타내요.'],
+ ['cn','중국','베이징','큰 별 하나와 작은 별 넷이 그려진 오성홍기예요.'],
+ ['us','미국','워싱턴 D.C.','별 50개는 50개 주, 줄 13개는 처음 독립한 13개 주를 뜻해요.'],
+ ['gb','영국','런던','잉글랜드·스코틀랜드·북아일랜드의 십자가를 겹쳐 만든 유니언 잭이에요.'],
+ ['fr','프랑스','파리','파랑·하양·빨강의 세로 줄 삼색기예요. 에펠탑이 있는 나라예요.'],
+ ['de','독일','베를린','검정·빨강·노랑의 가로 줄이에요. 자동차와 맥주로 유명해요.'],
+ ['it','이탈리아','로마','초록·하양·빨강의 세로 줄이에요. 콜로세움과 피자의 나라예요.'],
+ ['es','스페인','마드리드','빨강·노랑·빨강의 가로 줄로, 가운데 노란 띠가 두 배로 넓어요.'],
+ ['ru','러시아','모스크바','세계에서 땅이 가장 넓은 나라예요. 하양·파랑·빨강 가로 줄이에요.'],
+ ['ca','캐나다','오타와','가운데 빨간 단풍잎이 있어요. 수도는 토론토가 아니라 오타와예요.'],
+ ['br','브라질','브라질리아','초록 바탕에 노란 마름모, 파란 하늘 공이 있어요. 아마존 열대우림이 있는 나라예요.'],
+ ['ar','아르헨티나','부에노스아이레스','하늘색·하양·하늘색 줄 가운데 \'5월의 태양\'이 있어요.'],
+ ['mx','멕시코','멕시코시티','초록·하양·빨강 세로 줄 가운데에 선인장 위 독수리 문장이 있어요.'],
+ ['in','인도','뉴델리','가운데 남색 바퀴(아쇼카 차크라)에는 바큇살이 24개 있어요.'],
+ ['vn','베트남','하노이','빨간 바탕에 노란 별 하나가 있어요.'],
+ ['th','태국','방콕','빨강·하양·파랑·하양·빨강 다섯 줄이에요. 가운데 파랑이 가장 넓어요.'],
+ ['id','인도네시아',null,'위는 빨강, 아래는 하양이에요. 폴란드 국기와 위아래가 반대예요.'],
+ ['tr','튀르키예','앙카라','빨간 바탕에 하얀 초승달과 별이 있어요. 수도는 이스탄불이 아니라 앙카라예요.'],
+ ['gr','그리스','아테네','파랑·하양 아홉 줄이 있어요. 고대 올림픽이 처음 열린 나라예요.'],
+ ['ch','스위스','베른','빨간 정사각형 국기에 하얀 십자가가 있어요. 국기가 정사각형인 드문 나라예요.'],
+ ['se','스웨덴','스톡홀름','파란 바탕에 노란 십자가예요.'],
+ ['fi','핀란드','헬싱키','하얀 바탕에 파란 십자가예요. 눈과 호수를 뜻해요.'],
+ ['no','노르웨이','오슬로','빨간 바탕에 하얀 테두리를 두른 파란 십자가예요.'],
+ ['dk','덴마크','코펜하겐','빨간 바탕에 하얀 십자가예요. 세계에서 가장 오래된 국기로 알려져 있어요.'],
+ ['nl','네덜란드','암스테르담','빨강·하양·파랑 가로 줄이에요. 풍차와 튤립의 나라예요.'],
+ ['pl','폴란드','바르샤바','위는 하양, 아래는 빨강이에요.'],
+ ['ua','우크라이나','키이우','위는 파란 하늘, 아래는 노란 밀밭을 뜻해요.'],
+ ['at','오스트리아','빈','빨강·하양·빨강 가로 줄이에요. 음악가 모차르트의 나라예요.'],
+ ['ie','아일랜드','더블린','초록·하양·주황 세로 줄이에요. 이탈리아 국기와 헷갈리지 마세요.'],
+ ['be','벨기에','브뤼셀','검정·노랑·빨강 세로 줄이에요. 초콜릿과 와플로 유명해요.'],
+];
+const BY={};C.forEach(c=>BY[c[0]]=c);
+const SIM={fr:['nl','ru','it'],nl:['ru','fr','th'],ru:['nl','fr','si'],it:['ie','mx','fr'],ie:['it','mx','ci'],mx:['it','ie'],id:['pl','at'],pl:['id','at'],se:['fi','no','dk'],fi:['se','no','gr'],no:['dk','se','fi'],dk:['no','ch','se'],de:['be','es'],be:['de','fr'],ch:['dk','at'],at:['pl','dk'],cn:['vn','tr'],vn:['cn','tr'],tr:['vn','cn'],jp:['kr','cn'],kr:['jp','cn'],us:['gb','gr'],gb:['us','no'],gr:['fi','ar'],ar:['gr','in'],in:['ie','ar'],es:['de','be'],ua:['se','id'],th:['nl','ru']};
+const QZ=[
+ ['캐나다의 수도는?',['오타와','토론토','밴쿠버','몬트리올'],'가장 큰 도시는 토론토지만 수도는 오타와예요.'],
+ ['세계에서 땅이 가장 넓은 나라는?',['러시아','캐나다','중국','미국'],'러시아는 두 번째인 캐나다보다 훨씬 넓어요.'],
+ ['프랑스 국기의 줄무늬 방향은?',['세로','가로','대각선','줄이 없음'],'프랑스는 파랑·하양·빨강 세로 줄이에요.'],
+ ['일본 국기의 빨간 원은 무엇을 뜻할까요?',['해','달','꽃','불'],'떠오르는 해를 나타내요.'],
+ ['튀르키예의 수도는?',['앙카라','이스탄불','카이로','아테네'],'가장 큰 도시는 이스탄불, 수도는 앙카라예요.'],
+ ['미국 국기의 별은 몇 개일까요?',['50개','13개','48개','100개'],'50개 주를 뜻해요. 줄은 13개예요.'],
+ ['국기가 정사각형인 나라는?',['스위스','스웨덴','덴마크','오스트리아'],'스위스 국기는 정사각형이에요.'],
+ ['브라질의 수도는?',['브라질리아','리우데자네이루','상파울루','부에노스아이레스'],'계획 도시인 브라질리아가 수도예요.'],
+ ['태극기의 네 모서리에 있는 것은?',['괘','별','달','꽃'],'건·곤·감·리 네 괘가 있어요.'],
+ ['이탈리아의 수도는?',['로마','밀라노','베네치아','파리'],'콜로세움이 있는 로마가 수도예요.'],
+];
+
+/* ---------- 화면 ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),fit=$('fit'),ov=$('ov'),card=$('card');
+const W=400,H=500,LANES=[72,200,328],PY=420;
+let scale=1;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 소리 ---------- */
+let snd=store.get('snd',true),AC=null;
+function tone(f,d,type='sine',v=.1,slide=0,delay=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function sfx(k){
+ if(k==='lane')tone(420,.07,'triangle',.06,1.3);
+ else if(k==='coin'){tone(988,.06,'square',.04);tone(1319,.12,'square',.04,0,.06)}
+ else if(k==='good')[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),.2,'triangle',.09,0,i*.06));
+ else if(k==='bad')tone(220,.4,'sawtooth',.07,.5);
+ else if(k==='bird'){tone(300,.2,'square',.07,.5)}
+ else if(k==='warn')tone(740,.1,'sine',.06,0);
+ else if(k==='over')tone(300,.8,'triangle',.12,.4);
+ else if(k==='ok')tone(660,.12,'triangle',.12,1.5);
+ else if(k==='no')tone(200,.25,'square',.08,.7);
+}
+$('bSnd').onclick=()=>{snd=!snd;store.set('snd',snd);$('bSnd').textContent=snd?'🔊':'🔇'};$('bSnd').textContent=snd?'🔊':'🔇';
+
+/* ---------- 국기 그리기 ---------- */
+function star(x,y,r,rot=-Math.PI/2,ri=.382){ctx.beginPath();for(let i=0;i<10;i++){const rr_=i%2?r*ri:r,a=rot+i*Math.PI/5;ctx.lineTo(x+Math.cos(a)*rr_,y+Math.sin(a)*rr_)}ctx.closePath();ctx.fill()}
+function hs(x,y,w,h,cols,ratios){const t=ratios||cols.map(()=>1),s=t.reduce((a,b)=>a+b,0);let yy=y;cols.forEach((c,i)=>{const hh=h*t[i]/s;ctx.fillStyle=c;ctx.fillRect(x,yy,w,hh+.5);yy+=hh})}
+function vs(x,y,w,h,cols){const ww=w/cols.length;cols.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(x+i*ww,y,ww+.5,h)})}
+function nordic(x,y,w,h,bg,cr,inner){ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);const cx=x+w*.36,t=h*.24;ctx.fillStyle=cr;ctx.fillRect(cx-t/2,y,t,h);ctx.fillRect(x,y+h/2-t/2,w,t);if(inner){const t2=t*.5;ctx.fillStyle=inner;ctx.fillRect(cx-t2/2,y,t2,h);ctx.fillRect(x,y+h/2-t2/2,w,t2)}}
+function drawFlag(code,x,y,w,h){
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ const R='#d52b1e',B='#0039a6',Wt='#fff',G='#009246',Y='#ffcd00';
+ switch(code){
+ case 'kr':{ctx.fillStyle=Wt;ctx.fillRect(x,y,w,h);const cx=x+w/2,cy=y+h/2,r=h*.25;ctx.fillStyle='#cd2e3a';ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,0);ctx.fill();ctx.fillStyle='#0047a0';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI);ctx.fill();ctx.fillStyle='#cd2e3a';ctx.beginPath();ctx.arc(cx-r/2,cy,r/2,0,7);ctx.fill();ctx.fillStyle='#0047a0';ctx.beginPath();ctx.arc(cx+r/2,cy,r/2,0,7);ctx.fill();
+  ctx.fillStyle='#111';const tri=(tx,ty,a,pat)=>{ctx.save();ctx.translate(tx,ty);ctx.rotate(a);const bw=h*.17,bh=h*.035;for(let i=0;i<3;i++){const yy=(i-1)*bh*1.8;if(pat[i])ctx.fillRect(-bw/2,yy-bh/2,bw,bh);else{ctx.fillRect(-bw/2,yy-bh/2,bw*.44,bh);ctx.fillRect(bw*.06,yy-bh/2,bw*.44,bh)}}ctx.restore()};
+  const dx=w*.31,dy=h*.3;tri(cx-dx,cy-dy,-0.98,[1,1,1]);tri(cx+dx,cy+dy,-0.98,[0,0,0]);tri(cx+dx,cy-dy,0.98,[0,1,0]);tri(cx-dx,cy+dy,0.98,[1,0,1]);break}
+ case 'jp':ctx.fillStyle=Wt;ctx.fillRect(x,y,w,h);ctx.fillStyle='#bc002d';ctx.beginPath();ctx.arc(x+w/2,y+h/2,h*.3,0,7);ctx.fill();break;
+ case 'cn':ctx.fillStyle='#de2910';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffde00';star(x+w*.17,y+h*.27,h*.16);[[.33,.1],[.4,.2],[.4,.35],[.33,.45]].forEach(([a,b])=>star(x+w*a,y+h*b,h*.055));break;
+ case 'us':{for(let i=0;i<13;i++){ctx.fillStyle=i%2?Wt:'#b22234';ctx.fillRect(x,y+i*h/13,w,h/13+.5)}ctx.fillStyle='#3c3b6e';ctx.fillRect(x,y,w*.4,h*7/13);ctx.fillStyle=Wt;for(let r=0;r<5;r++)for(let c=0;c<6;c++){ctx.beginPath();ctx.arc(x+w*.4*(c+.5+(r%2)*.0)/6,y+h*7/13*(r+.5)/5,Math.max(.7,h*.018),0,7);ctx.fill()}break}
+ case 'gb':{ctx.fillStyle='#012169';ctx.fillRect(x,y,w,h);ctx.lineCap='butt';ctx.strokeStyle=Wt;ctx.lineWidth=h*.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke();ctx.strokeStyle='#c8102e';ctx.lineWidth=h*.067;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke();ctx.fillStyle=Wt;ctx.fillRect(x+w/2-h*.17,y,h*.34,h);ctx.fillRect(x,y+h/2-h*.17,w,h*.34);ctx.fillStyle='#c8102e';ctx.fillRect(x+w/2-h*.1,y,h*.2,h);ctx.fillRect(x,y+h/2-h*.1,w,h*.2);break}
+ case 'fr':vs(x,y,w,h,['#002395',Wt,'#ed2939']);break;
+ case 'de':hs(x,y,w,h,['#000','#dd0000','#ffce00']);break;
+ case 'it':vs(x,y,w,h,[G,Wt,'#ce2b37']);break;
+ case 'es':hs(x,y,w,h,['#aa151b','#f1bf00','#aa151b'],[1,2,1]);break;
+ case 'ru':hs(x,y,w,h,[Wt,'#0039a6','#d52b1e']);break;
+ case 'ca':{vs(x,y,w,h,['#d80621',Wt,Wt,'#d80621']);ctx.fillStyle='#d80621';const cx=x+w/2,cy=y+h*.5,s=h*.36;const P=[[0,-1],[.18,-.62],[.42,-.72],[.34,-.3],[.62,-.38],[.56,-.16],[.82,.06],[.36,.24],[.42,.44],[.06,.36],[.06,.8],[-.06,.8],[-.06,.36],[-.42,.44],[-.36,.24],[-.82,.06],[-.56,-.16],[-.62,-.38],[-.34,-.3],[-.42,-.72],[-.18,-.62]];ctx.beginPath();P.forEach(([a,b],i)=>i?ctx.lineTo(cx+a*s,cy+b*s):ctx.moveTo(cx+a*s,cy+b*s));ctx.closePath();ctx.fill();break}
+ case 'br':ctx.fillStyle='#009c3b';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffdf00';ctx.beginPath();ctx.moveTo(x+w*.08,y+h/2);ctx.lineTo(x+w/2,y+h*.1);ctx.lineTo(x+w*.92,y+h/2);ctx.lineTo(x+w/2,y+h*.9);ctx.closePath();ctx.fill();ctx.fillStyle='#002776';ctx.beginPath();ctx.arc(x+w/2,y+h/2,h*.22,0,7);ctx.fill();ctx.strokeStyle=Wt;ctx.lineWidth=Math.max(1,h*.04);ctx.beginPath();ctx.arc(x+w/2,y+h*.95,h*.5,-2.2,-.95);ctx.stroke();break;
+ case 'ar':hs(x,y,w,h,['#74acdf',Wt,'#74acdf']);ctx.fillStyle='#f6b40e';ctx.beginPath();ctx.arc(x+w/2,y+h/2,h*.09,0,7);ctx.fill();break;
+ case 'mx':vs(x,y,w,h,['#006847',Wt,'#ce1126']);ctx.fillStyle='#8c5a2b';ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,h*.1,h*.12,0,0,7);ctx.fill();ctx.fillStyle='#4f7d32';ctx.fillRect(x+w/2-h*.12,y+h*.6,h*.24,h*.04);break;
+ case 'in':hs(x,y,w,h,['#ff9933',Wt,'#138808']);ctx.strokeStyle='#000080';ctx.lineWidth=Math.max(1,h*.03);ctx.beginPath();ctx.arc(x+w/2,y+h/2,h*.12,0,7);ctx.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(x+w/2,y+h/2);ctx.lineTo(x+w/2+Math.cos(a)*h*.12,y+h/2+Math.sin(a)*h*.12);ctx.lineWidth=Math.max(.5,h*.012);ctx.stroke()}break;
+ case 'vn':ctx.fillStyle='#da251d';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffff00';star(x+w/2,y+h/2+h*.02,h*.3);break;
+ case 'th':hs(x,y,w,h,['#a51931',Wt,'#2d2a4a',Wt,'#a51931'],[1,1,2,1,1]);break;
+ case 'id':hs(x,y,w,h,['#ce1126',Wt]);break;
+ case 'tr':{ctx.fillStyle='#e30a17';ctx.fillRect(x,y,w,h);const cx=x+w*.36,cy=y+h/2;ctx.fillStyle=Wt;ctx.beginPath();ctx.arc(cx,cy,h*.25,0,7);ctx.fill();ctx.fillStyle='#e30a17';ctx.beginPath();ctx.arc(cx+h*.06,cy,h*.2,0,7);ctx.fill();ctx.fillStyle=Wt;star(cx+h*.3,cy,h*.1,Math.PI);break}
+ case 'gr':{for(let i=0;i<9;i++){ctx.fillStyle=i%2?Wt:'#0d5eaf';ctx.fillRect(x,y+i*h/9,w,h/9+.5)}const s=h*5/9;ctx.fillStyle='#0d5eaf';ctx.fillRect(x,y,s,s);ctx.fillStyle=Wt;ctx.fillRect(x+s*.4,y,s*.2,s);ctx.fillRect(x,y+s*.4,s,s*.2);break}
+ case 'ch':{ctx.fillStyle='#d52b1e';ctx.fillRect(x,y,w,h);const cx=x+w/2,cy=y+h/2,a=h*.12,b=h*.38;ctx.fillStyle=Wt;ctx.fillRect(cx-a,cy-b,a*2,b*2);ctx.fillRect(cx-b,cy-a,b*2,a*2);break}
+ case 'se':nordic(x,y,w,h,'#006aa7','#fecc00');break;
+ case 'fi':nordic(x,y,w,h,Wt,'#003580');break;
+ case 'no':nordic(x,y,w,h,'#ba0c2f',Wt,'#00205b');break;
+ case 'dk':nordic(x,y,w,h,'#c8102e',Wt);break;
+ case 'nl':hs(x,y,w,h,['#ae1c28',Wt,'#21468b']);break;
+ case 'pl':hs(x,y,w,h,[Wt,'#dc143c']);break;
+ case 'ua':hs(x,y,w,h,['#0057b7','#ffd700']);break;
+ case 'at':hs(x,y,w,h,['#ed2939',Wt,'#ed2939']);break;
+ case 'ie':vs(x,y,w,h,['#169b62',Wt,'#ff883e']);break;
+ case 'be':vs(x,y,w,h,['#000','#fdda24','#ef3340']);break;
+ }
+ ctx.restore();
+ ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+}
+
+/* ---------- 상태 ---------- */
+let state='intro',lane=1,px=LANES[1],tilt=0,spd=110,dist=0,score=0,hearts=3,maxHearts=3,stamps=[],wrong=[],streak=0,inv=0,flash=0,tm=0;
+let gates=[],coins=[],birds=[],clouds=[],parts=[],texts=[],nextGate=200,nextObj=120,quizRes=null,best=store.get('best',0),countdown=0,curQ=null,gateN=0,recent=[];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeQ(){
+ const n=gateN;let type=n<4?'flag':n<9?(Math.random()<.5?'flag':'name'):['flag','name','cap'][Math.floor(Math.random()*3)];
+ let pool=C.filter(c=>!recent.includes(c[0]));if(type==='cap')pool=pool.filter(c=>c[2]);
+ const ans=pool[Math.floor(Math.random()*pool.length)];recent.push(ans[0]);if(recent.length>8)recent.shift();
+ let dis=[];const sim=(SIM[ans[0]]||[]).filter(k=>BY[k]&&(type!=='cap'||BY[k][2]));
+ if(n>=3)dis=shuffle(sim).slice(0,n>=7?2:1);
+ while(dis.length<2){const c=C[Math.floor(Math.random()*C.length)][0];if(c!==ans[0]&&!dis.includes(c))dis.push(c)}
+ const opts=shuffle([ans[0],...dis]);
+ return {type,ans:ans[0],opts};
+}
+function qText(q){const c=BY[q.ans];return q.type==='flag'?`${c[1]} 국기를 찾아요!`:q.type==='name'?'이 국기의 나라는?':`수도가 ${c[2]}인 나라는?`}
+function spawnGate(){const q=makeQ();gateN++;gates.push({y:-90,q,done:false});curQ=q;sfx('warn')}
+function resetRun(){lane=1;px=LANES[1];tilt=0;spd=110;dist=0;score=0;stamps=[];wrong=[];streak=0;inv=0;flash=0;gates=[];coins=[];birds=[];parts=[];texts=[];nextGate=60;nextObj=200;curQ=null;gateN=0;recent=[];
+ clouds=Array.from({length:9},()=>({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*.9,v:.4+Math.random()*.4}))}
+
+/* ---------- 조작 ---------- */
+function move(d){if(state!=='play'&&state!=='count')return;const n=Math.max(0,Math.min(2,lane+d));if(n!==lane){lane=n;sfx('lane');tilt=d}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();move((e.clientX-r.left)<r.width/2?-1:1)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){move(-1);e.preventDefault()}if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){move(1);e.preventDefault()}});
+
+/* ---------- 루프 ---------- */
+let last=0;
+function hurt(msg){if(inv>0)return;hearts--;inv=1.2;flash=.35;streak=0;if(msg)texts.push({x:W/2,y:PY-70,t:msg,life:1.6,bad:1});if(hearts<=0){state='lose';sfx('over');setTimeout(over,1100)}}
+function loop(ts){
+ requestAnimationFrame(loop);if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;tm+=dt;
+ if(state==='count'){countdown-=dt;if(countdown<=0){state='play';tone(880,.2,'triangle',.12)}}
+ const fly=state==='play'||state==='count'||state==='lose';
+ const v=state==='play'?spd:state==='lose'?spd*.3:spd*.4;
+ px+=(LANES[lane]-px)*Math.min(1,dt*10);tilt*=Math.pow(.02,dt);
+ for(const c of clouds){c.y+=v*c.v*dt;if(c.y>H+60){c.y=-60;c.x=Math.random()*W}}
+ if(state==='play'){
+  dist+=v*dt;
+  nextGate-=v*dt;if(nextGate<=0){spawnGate();nextGate=Math.max(430,620-gateN*8)}
+  nextObj-=v*dt;if(nextObj<=0){nextObj=70+Math.random()*60;
+   /* 문 근처에는 안 놓기 */
+   const nearGate=gates.some(g=>!g.done&&g.y<120&&g.y>-200);
+   if(!nearGate){const L=Math.floor(Math.random()*3);if(gateN>=3&&Math.random()<Math.min(.32,.1+gateN*.02))birds.push({x:LANES[L],y:-30,l:L,ph:Math.random()*7});else for(let k=0;k<3;k++)coins.push({x:LANES[L],y:-30-k*34,l:L})}}
+  for(const g of gates){g.y+=v*dt;
+   if(!g.done&&g.y>=PY-6){g.done=true;const pick=g.q.opts[lane],ok=pick===g.q.ans,c=BY[g.q.ans];
+    if(ok){streak++;const pts=100+Math.min(5,streak-1)*30;score+=pts;if(!stamps.includes(g.q.ans))stamps.push(g.q.ans);sfx('good');
+     texts.push({x:LANES[lane],y:PY-60,t:`정답! +${pts}`,life:1.3});texts.push({x:W/2,y:PY-95,t:`${c[1]}${c[2]?` · 수도 ${c[2]}`:''}`,life:1.8,info:1});
+     for(let k=0;k<26;k++){const a=Math.random()*7,s=60+Math.random()*160;parts.push({x:LANES[lane],y:PY-20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.8,c:['#ffe27a','#7cc4ff','#ff9db5','#9ff0b8'][k%4]})}
+     spd=Math.min(185,110+stamps.length*3.2);
+    }else{wrong.push({q:g.q,pick});sfx('bad');inv=0;hurt(`아쉬워요! 정답은 ${c[1]}`);}
+    curQ=null;
+   }}
+  gates=gates.filter(g=>g.y<H+120);
+  for(const o of coins){o.y+=v*dt;if(!o.got&&Math.abs(o.y-PY)<22&&o.l===lane){o.got=1;score+=10;sfx('coin');parts.push({x:o.x,y:o.y,vx:0,vy:-60,life:.4,c:'#ffd23f'})}}coins=coins.filter(o=>o.y<H+30&&!o.got);
+  for(const b of birds){b.y+=v*1.1*dt;if(!b.hit&&Math.abs(b.y-PY)<24&&b.l===lane){b.hit=1;sfx('bird');hurt('새 떼에 부딪혔어요!')}}birds=birds.filter(b=>b.y<H+30);
+ }
+ inv=Math.max(0,inv-dt);flash=Math.max(0,flash-dt);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}parts=parts.filter(p=>p.life>0);
+ for(const t of texts){t.y-=22*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
+ draw();
+}
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function puff(x,y,s,a){ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,18*s,0,7);ctx.arc(x+20*s,y-10*s,22*s,0,7);ctx.arc(x+44*s,y,17*s,0,7);ctx.arc(x+22*s,y+6*s,18*s,0,7);ctx.fill();ctx.globalAlpha=1}
+function plane(x,y,t){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(20,40,90,.18)';ctx.beginPath();ctx.ellipse(10,26,30,9,0,0,7);ctx.fill();
+ ctx.rotate(t*.18);ctx.scale(1-Math.abs(t)*.12,1);
+ /* 날개 */
+ const wg=ctx.createLinearGradient(-40,0,40,0);wg.addColorStop(0,'#c9d6ee');wg.addColorStop(.5,'#ffffff');wg.addColorStop(1,'#c9d6ee');ctx.fillStyle=wg;
+ ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(-40,8);ctx.lineTo(-40,14);ctx.lineTo(-6,8);ctx.lineTo(6,8);ctx.lineTo(40,14);ctx.lineTo(40,8);ctx.lineTo(6,-4);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#e8453c';ctx.fillRect(-40,8,6,6);ctx.fillRect(34,8,6,6);
+ /* 꼬리 날개 */
+ ctx.fillStyle='#dfe7f5';ctx.beginPath();ctx.moveTo(-3,20);ctx.lineTo(-15,28);ctx.lineTo(-15,31);ctx.lineTo(15,31);ctx.lineTo(15,28);ctx.lineTo(3,20);ctx.closePath();ctx.fill();
+ /* 몸통 */
+ const bg=ctx.createLinearGradient(-8,0,8,0);bg.addColorStop(0,'#d7e0f0');bg.addColorStop(.5,'#ffffff');bg.addColorStop(1,'#c3cfe6');ctx.fillStyle=bg;
+ ctx.beginPath();ctx.moveTo(0,-30);ctx.quadraticCurveTo(8,-24,7,-6);ctx.lineTo(6,28);ctx.quadraticCurveTo(0,33,-6,28);ctx.lineTo(-7,-6);ctx.quadraticCurveTo(-8,-24,0,-30);ctx.fill();
+ ctx.fillStyle='#e8453c';ctx.fillRect(-6.5,2,13,4);
+ ctx.fillStyle='#2a4f8f';ctx.beginPath();ctx.ellipse(0,-18,4.5,6,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(-1.5,-20,1.5,2.5,0,0,7);ctx.fill();
+ /* 프로펠러 */
+ ctx.fillStyle='rgba(60,60,80,.35)';ctx.beginPath();ctx.ellipse(0,-31,14*Math.abs(Math.sin(tm*40))+3,2,0,0,7);ctx.fill();
+ ctx.restore();
+}
+function gateCard(x,y,q,opt,hl){
+ const w=112,h=86;
+ ctx.fillStyle='rgba(30,60,120,.15)';rr(x-w/2+3,y-h/2+6,w,h,22);ctx.fill();
+ puff(x-50,y-36,.55,.95);puff(x+16,y-40,.5,.95);
+ ctx.fillStyle='#fff';rr(x-w/2,y-h/2,w,h,22);ctx.fill();
+ ctx.strokeStyle=hl?'#f5b942':'rgba(120,150,200,.5)';ctx.lineWidth=hl?3:1.5;ctx.stroke();
+ if(q.type==='flag')drawFlag(opt,x-36,y-24,72,48);
+ else{const nm=BY[opt][1];ctx.fillStyle='#1d2340';ctx.font=`400 ${nm.length>5?17:21}px Jua, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(nm,x,y+1)}
+}
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const sk=ctx.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#5fa8f0');sk.addColorStop(1,'#bfe3ff');ctx.fillStyle=sk;ctx.fillRect(0,0,W,H);
+ /* 아래 바다·섬 (느린 배경) */
+ ctx.globalAlpha=.18;ctx.fillStyle='#1e6fbf';for(let i=0;i<5;i++){const yy=((dist*.25+i*140)%700)-120;ctx.beginPath();ctx.ellipse(60+((i*137)%280),yy,60,26,0,0,7);ctx.fill()}ctx.globalAlpha=1;
+ /* 길 표시 */
+ for(const lx of LANES){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([2,16]);ctx.lineDashOffset=-dist;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lx,100);ctx.lineTo(lx,H);ctx.stroke()}ctx.setLineDash([]);
+ for(const c of clouds)puff(c.x,c.y,c.s,.55);
+ /* 금화 */
+ for(const o of coins){const sx=Math.abs(Math.cos(tm*5+o.y*.05));ctx.fillStyle='#e8a317';ctx.beginPath();ctx.ellipse(o.x,o.y,10*sx+1,10,0,0,7);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(o.x,o.y,7*sx+.5,7,0,0,7);ctx.fill()}
+ /* 새 */
+ for(const b of birds){for(const[dx,dy]of[[-12,4],[0,-4],[12,4]]){const f=Math.sin(tm*14+b.ph+dx)*5;ctx.strokeStyle='#33405e';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x+dx-8,b.y+dy-f);ctx.quadraticCurveTo(b.x+dx-3,b.y+dy-4,b.x+dx,b.y+dy);ctx.quadraticCurveTo(b.x+dx+3,b.y+dy-4,b.x+dx+8,b.y+dy-f);ctx.stroke()}}
+ /* 문 */
+ for(const g of gates){if(g.done&&g.y>PY+40)continue;for(let i=0;i<3;i++)gateCard(LANES[i],g.y,g.q,g.q.opts[i],!g.done&&i===lane&&g.y>PY-200)}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*1.5);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.6,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.globalAlpha=inv>0&&Math.floor(tm*14)%2?.4:1;plane(px,PY,tilt);ctx.globalAlpha=1;
+ /* 임무 배너 */
+ ctx.fillStyle='rgba(255,255,255,.95)';rr(10,8,W-20,curQ&&curQ.type==='name'?84:58,16);ctx.fill();
+ ctx.textAlign='left';ctx.textBaseline='middle';
+ if(curQ){ctx.fillStyle='#e8963a';ctx.font='700 11px "Noto Sans KR",sans-serif';ctx.fillText(`✈️ 임무 ${gateN}`,22,24);
+  ctx.fillStyle='#1d2340';let fs=21;ctx.font=`400 ${fs}px Jua, sans-serif`;while(ctx.measureText(qText(curQ)).width>W-140&&fs>14){fs--;ctx.font=`400 ${fs}px Jua, sans-serif`}ctx.fillText(qText(curQ),22,46);
+  if(curQ.type==='name')drawFlag(curQ.ans,22,58,46,30);
+ }else{ctx.fillStyle='#5c6688';ctx.font='400 18px Jua, sans-serif';ctx.fillText(state==='play'?'다음 임무를 기다리는 중…':'세계 국기 비행',22,38)}
+ ctx.fillStyle='rgba(20,40,90,.55)';rr(W-150,H-34,140,26,13);ctx.fill();ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='400 15px Jua, sans-serif';ctx.fillText(`${score.toLocaleString()}점`,W-20,H-20);ctx.textAlign='left';ctx.fillStyle='#ff8a95';ctx.font='400 14px Jua, sans-serif';ctx.fillText('♥'.repeat(Math.max(0,hearts))+'♡'.repeat(Math.max(0,maxHearts-hearts)),W-142,H-20);
+ /* 여권 도장 수 */
+ ctx.textAlign='left';ctx.fillStyle='rgba(20,40,90,.55)';rr(10,H-34,112,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.fillText(`🛂 여권 도장 ${stamps.length}개`,20,H-21);
+ ctx.textAlign='center';
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*1.8);ctx.font=`400 ${t.info?18:20}px Jua, sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(20,40,90,.8)';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.bad?'#ffb3bb':t.info?'#fff':'#ffe27a';ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ if(state==='play'||state==='count'){ctx.globalAlpha=.3;ctx.font='400 22px Jua, sans-serif';ctx.fillStyle='#fff';ctx.fillText('◀',24,PY+40);ctx.fillText('▶',W-24,PY+40);ctx.globalAlpha=1}
+ if(flash>0){ctx.fillStyle=`rgba(229,72,77,${flash})`;ctx.fillRect(0,0,W,H)}
+ if(state==='count'){ctx.fillStyle='rgba(20,40,90,.35)';ctx.fillRect(0,0,W,H);ctx.font='400 72px Jua, sans-serif';ctx.fillStyle='#ffe27a';ctx.fillText(Math.ceil(countdown),W/2,H/2-20);ctx.font='400 17px Jua, sans-serif';ctx.fillStyle='#fff';ctx.fillText('화면 왼쪽·오른쪽을 눌러 길을 바꿔요',W/2,H/2+30)}
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+let qBag=[];
+function intro(){
+ state='intro';resetRun();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>세계 국기 비행</h2><p>비행기의 길만 바꿔서 알맞은 국기 구름으로 쏙! 여권 도장을 모아요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🌍 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  sfx(right?'ok':'no');maxHearts=right?4:3;hearts=maxHearts;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">♥ 하트 <b>${maxHearts}개</b>로 출발해요.</p><button class="go" id="goPlay">이륙!</button>`;
+  $('goPlay').onclick=()=>{hide();state='count';countdown=2.4};
+ });
+}
+function over(){
+ state='end';
+ const sc=score,nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('flag',sc);
+ const S=stamps.map(k=>{const c=BY[k];return `<li><b>${esc(c[1])}</b>${c[2]?` (수도 ${esc(c[2])})`:''} — ${esc(c[3])}</li>`});
+ if(!S.length)S.push('<li>아직 도장이 없어요. 임무를 읽고 알맞은 구름 쪽으로 미리 옮겨 보세요!</li>');
+ const Wr=wrong.slice(0,6).map(w=>{const a=BY[w.q.ans],p=BY[w.pick];return `<li>${esc(qText(w.q).replace('이 국기의 나라는?',`${a[1]} 국기 문제`))} → 정답 <b>${esc(a[1])}</b>, 고른 것 ${esc(p[1])}</li>`});
+ show(`<h2>${nb?'🏆 최고 기록!':'비행 끝!'} ${sc.toLocaleString()}점</h2><p>여권 도장 ${stamps.length}개 · 임무 ${gateN}번 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">한 번 더 비행!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🛂 도장을 찍은 나라</p><ul class="learn">${S.join('')}</ul>
+ ${Wr.length?`<p style="color:var(--ink);font-weight:700;margin-top:10px">🔍 헷갈린 문제</p><ul class="learn">${Wr.join('')}</ul>`:''}
+ ${quizRes?`<ul class="learn"><li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li></ul>`:''}
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(sc);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('flag',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${w}px;height:${h}px;max-width:100%"></iframe>`}
+async function share(sc){
+ const url=location.href.split('#')[0].split('?')[0];
+ const text=`세계 국기 비행에서 ${sc.toLocaleString()}점! 여권 도장 ${stamps.length}개를 모았어요. 캐나다 수도가 어딘지 알아?`;
+ try{if(navigator.share){await navigator.share({title:'세계 국기 비행',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+window.__flg={st:()=>({state,score,hearts,stamps:stamps.length,gateN,lane,wrong:wrong.length}),
+ /* 테스트용: 다가오는 문의 정답 길로, 새는 피해서 */
+ step:(acc=1)=>{const g=gates.find(g=>!g.done);let want=lane;if(g&&g.y>-60){want=g.q.opts.indexOf(g.q.ans);if(Math.random()>acc)want=(want+1)%3}
+  const bd=birds.find(b=>!b.hit&&b.l===want&&b.y>PY-140&&b.y<PY+10);if(bd&&!(g&&g.y>PY-120))want=(want+1)%3;
+  if(want<lane)move(-1);else if(want>lane)move(1)},
+ flags:()=>C.map(c=>c[0])};
+</script>
+<script src="online.js" data-page="flag"></script>
+</body>
+</html>
