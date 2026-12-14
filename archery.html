@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 양궁</title>
+<meta name="description" content="꾹 눌러 활을 당기고, 조준하고, 놓아요! 18m부터 70m까지 바람과 거리를 계산해 과녁을 맞히는 양궁 세트 대결. 화살의 포물선 운동, 바람의 힘, 탄성 에너지를 익혀요.">
+<meta property="og:title" content="물리 양궁">
+<meta property="og:description" content="바람을 읽고 10점을 노려라! 라이벌과 세트 대결하는 물리 양궁">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 침착한 국가대표 코치
+   IDEA: 탁 트인 경기장, 멀리 노란 10점이 빛나고, 손끝 떨림과 바람만이 적
+   COLOUR and TYPE: 하늘 #8fcff0 + 잔디 #5fae5a + 과녁 금색 #ffd23a / Jua + Noto Sans KR */
+:root{--bg:#eef4f6;--panel:#fff;--line:#d6e2e6;--ink:#16303a;--mut:#58717a;--acc:#1f7fbf;--ok:#22a06b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1d4a5a;border-radius:18px;overflow:hidden;background:#8fcff0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,30,40,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;max-width:64%}
+.hud span{font:400 15px Jua,sans-serif;color:#fff;background:rgba(8,30,40,.55);border-radius:9px;padding:2px 8px}
+.hud span.hl{background:rgba(31,127,191,.92)}
+.sb{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;display:flex;gap:6px;pointer-events:none}
+.sb div{flex:1;background:rgba(8,30,40,.6);border-radius:10px;padding:4px 8px;color:#fff;font:700 12px/1.3 "Noto Sans KR",sans-serif}
+.sb b{font:400 16px Jua,sans-serif;color:#ffd23a}
+.sb i{font-style:normal;display:inline-block;min-width:1.4em;text-align:center;background:rgba(255,255,255,.15);border-radius:5px;margin-right:2px;font:400 14px Jua,sans-serif}
+.ban{position:absolute;left:50%;top:60%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #0b3a4a,0 0 12px rgba(0,0,0,.45)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px}
+.pop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(34px,10vw,54px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #6b4a00,0 0 16px rgba(0,0,0,.4);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,24,32,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,20,28,.4)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#eef6f9;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#3a9ae0,#1f7fbf);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #125a8a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #125a8a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#eef6f9;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.st{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0;text-align:center}
+.st th,.st td{border:1px solid var(--line);padding:3px 2px}.st th{background:#eef6f9;color:var(--mut)}
+.st td.w{background:#e3f7ec;font-weight:700}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#1a6a9f}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6f3fb;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#123a48;border-top:2px solid #08222c;min-height:52px}
+.ctip{flex:1;font:400 15px/1.3 Jua,sans-serif;color:#dff4fb}
+.cb{flex:none;font:400 16px Jua,sans-serif;border:0;border-radius:12px;padding:8px 12px;cursor:pointer;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+.cb:disabled{opacity:.45;cursor:default}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#2f4a52}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#2f4a52}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>양궁</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hl" id="hSet">1세트 · 18m</span><span id="hArrow">화살 1/3</span><span id="hPts">세트 0 : 0</span></div>
+  <div class="sb"><div>나 <b id="sMe">0</b><br><span id="sMeA"></span></div><div>라이벌 <b id="sRv">0</b><br><span id="sRvA"></span></div></div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><span class="ctip" id="ctip">화면을 꾹 눌러 활을 당겨요.</span><button class="cb" id="bHelp">🎯 도우미 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 꾹 누르면 활시위를 당겨요. 누른 채로 손가락을 움직이면 조준점이 따라 움직이고, 떼면 화살이 날아가요. 끝까지 당겨야 화살이 힘차게 날아가요. 바람이 불면 바람 반대쪽을 겨냥해요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 양궁, 이렇게 놀고 이렇게 배워요</h2>
+<p>활을 당겨 과녁의 가운데를 맞히는 양궁 게임이에요. 라이벌 선수와 세트마다 화살 3발씩 쏘아 점수가 높은 쪽이 세트를 가져가요. 거리는 18m에서 시작해 70m까지 멀어지고, 바람도 점점 세져요. 화살이 날아가는 동안 중력과 바람이 화살을 밀어서, 어디를 겨냥해야 할지 생각해야 해요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 화살과 힘에 관한 문제가 하나 나와요. 맞히면 '🎯 도우미'를 2번 더 받아요. 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>당기기:</strong> 화면을 꾹 누르고 있으면 활시위가 당겨져요. 끝까지 당기지 않고 쏘면 화살이 약해서 아래로 떨어져요.</li>
+<li><strong>조준:</strong> 누른 채로 손가락을 움직이면 조준점이 움직여요. 너무 오래 당기고 있으면 팔이 떨려 조준점이 흔들려요. 끝까지 당긴 뒤 숨을 고르고 바로 쏘는 게 좋아요.</li>
+<li><strong>바람:</strong> 오른쪽 위 깃발이 바람 방향과 세기를 보여 줘요. 바람이 오른쪽으로 불면 조금 왼쪽을 겨냥해요.</li>
+<li><strong>도우미:</strong> 1·2세트에는 화살이 떨어질 곳이 작은 점으로 보여요. 3세트부터는 '🎯 도우미'를 눌러야 한 발씩 보여요.</li>
+<li><strong>세트제:</strong> 세트를 이기면 2점, 비기면 1점이에요. 먼저 6점을 얻으면 이겨요. 5:5가 되면 한 발씩 쏘아 가운데에 더 가까운 쪽이 이기는 슛오프를 해요.</li>
+</ul>
+
+<h3>세트별 거리와 과녁</h3>
+<div class="tw"><table>
+<thead><tr><th>세트</th><th>거리</th><th>과녁 지름</th><th>바람</th></tr></thead>
+<tbody>
+<tr><td>1세트</td><td>18m</td><td>40cm</td><td>없음</td></tr>
+<tr><td>2세트</td><td>30m</td><td>80cm</td><td>약함</td></tr>
+<tr><td>3세트</td><td>50m</td><td>122cm</td><td>보통</td></tr>
+<tr><td>4세트</td><td>70m</td><td>122cm</td><td>보통</td></tr>
+<tr><td>5세트</td><td>70m</td><td>122cm</td><td>세고 자주 바뀜</td></tr>
+</tbody></table></div>
+<p>올림픽 양궁(리커브)은 70m 거리에서 지름 122cm 과녁을 쏴요. 가장 가운데 10점 원의 지름은 12.2cm로, 70m 밖에서 보면 아주 작은 점처럼 보여요.</p>
+
+<h3>화살 속 물리</h3>
+<ul>
+<li><strong>탄성 에너지:</strong> 활을 당기면 활대가 휘면서 에너지를 모아요. 시위를 놓으면 그 에너지가 화살의 운동 에너지로 바뀌어요. 그래서 많이 당길수록 화살이 빨라요.</li>
+<li><strong>포물선 운동:</strong> 화살은 앞으로 날아가는 동안 중력 때문에 계속 조금씩 떨어져요. 70m를 날아가는 데 1초쯤 걸리는데, 그동안 몇 미터나 떨어지기 때문에 선수들은 조준기를 거리에 맞춰 높여 놓아요.</li>
+<li><strong>바람:</strong> 옆바람은 화살을 옆으로 밀어요. 거리가 멀수록 오래 날아가서 더 많이 밀려요.</li>
+<li><strong>흔들림:</strong> 사람의 팔과 몸은 가만히 있어도 조금씩 흔들려요. 그래서 양궁 선수들은 호흡과 근력을 꾸준히 훈련해요.</li>
+</ul>
+
+<h3>우리나라와 양궁</h3>
+<p>우리나라는 양궁 강국이에요. 여자 단체전은 1988년 서울 올림픽부터 2024년 파리 올림픽까지 10회 연속 금메달을 땄어요.</p>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 5~6학년 과학:</strong> 물체의 운동, 에너지 전환</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 탄성력, 역학적 에너지</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 운동의 합성</li>
+<li><strong>수학:</strong> 원, 평균, 점수 계산</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-arch-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-arch-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500,TX=200,TY=200,TR=108,G=9.8,V0=60;
+const SETS=[{d:18,face:0.4,wind:0,gust:0,help:1,sway:0.6},{d:30,face:0.8,wind:1.2,gust:0.2,help:1,sway:0.8},{d:50,face:1.22,wind:2.0,gust:0.4,help:0,sway:1},{d:70,face:1.22,wind:2.4,gust:0.5,help:0,sway:1.1},{d:70,face:1.22,wind:3.2,gust:1.2,help:0,sway:1.2}];
+const RIVAL={name:'라이벌 민준',mu:[9.0,8.8,8.6,8.4,8.3],sd:1.0};
+
+/* ---------- 상태 ---------- */
+let state='intro',setI=0,arrowI=0,mePts=0,rvPts=0,meSet=[],rvSet=[],history=[],clock=0,best=store.get('best',0),helps=0,helpOn=false,quizRes=null,total=0,xs=0;
+let aim={x:0,y:0},drawT=0,holdT=0,down=null,flight=null,hits=[],wind=0,windTgt=0,windT=0,shootoff=false,soMe=null,soRv=null,lastInfo=null,arcT=0;
+const S=()=>SETS[Math.min(setI,SETS.length-1)];
+const k=()=>TR/(S().face/2);/* px per m */
+function hud(){
+ $('hSet').textContent=shootoff?'슛오프 · 70m':`${setI+1}세트 · ${S().d}m`;$('hArrow').textContent=shootoff?'한 발 승부':`화살 ${Math.min(3,arrowI+1)}/3`;$('hPts').textContent=`세트 ${mePts} : ${rvPts}`;
+ $('sMe').textContent=meSet.reduce((a,b)=>a+b,0);$('sRv').textContent=rvSet.reduce((a,b)=>a+b,0);
+ const lab=v=>v===11?'X':v===0?'M':v;$('sMeA').innerHTML=meSet.map(v=>`<i>${lab(v)}</i>`).join('');$('sRvA').innerHTML=rvSet.map(v=>`<i>${lab(v)}</i>`).join('');
+ $('bHelp').textContent=`🎯 도우미 ${helps}`;$('bHelp').disabled=!helps||S().help||helpOn||state!=='aim';
+}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2600)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1100)}
+const tip=t=>$('ctip').textContent=t;
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+let creakT=0;
+const SFX={creak:()=>{if(clock-creakT<.12)return;creakT=clock;tn(180+drawT*120,170+drawT*120,.08,'triangle',.025)},twang:()=>{tn(220,90,.3,'triangle',.12);nz(.2,.08,2200)},whoosh:()=>nz(.5,.06,1600),
+ thunk:s=>{nz(.08,.2,500);tn(140,90,.12,'sine',.12);if(s>=10)[784,988,1319].forEach((f,i)=>tn(f,f,.14,'triangle',.07,.1+i*.08))},miss:()=>tn(300,150,.3,'triangle',.06),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),lose:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),set:()=>[659,880].forEach((f,i)=>tn(f,f,.14,'triangle',.08,i*.1)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),crowd:()=>nz(1.2,.06,900)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 조준·발사 ---------- */
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{au();if(state!=='aim'||!ov.hidden)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);$('ban').classList.remove('on');down={x:p.x,y:p.y,ax:aim.x,ay:aim.y};drawT=0;holdT=0;state='draw';tip('누른 채로 조준하고, 떼면 발사!')});
+cv.addEventListener('pointermove',e=>{if(!down||state!=='draw')return;const p=pos(e);aim.x=cl(down.ax+(p.x-down.x)*0.55,-170,170);aim.y=cl(down.ay+(p.y-down.y)*0.55,-170,190)});
+const up=()=>{if(!down)return;down=null;if(state!=='draw')return;if(drawT<0.2){state='aim';tip('끝까지 꾹 당겨야 해요!');return}shoot()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{down=null;if(state==='draw')state='aim'});
+function sway(){const s=S(),over=Math.max(0,holdT-2.2),a=(3+over*14+(drawT<1?6*(1-drawT):0))*s.sway;return{x:(Math.sin(clock*1.7)+Math.sin(clock*3.1+1)*0.6)*a,y:(Math.sin(clock*2.3+2)+Math.sin(clock*4.1)*0.5)*a}}
+/* 조준점(화면 px)에서 실제 맞는 곳(m) 계산 */
+function predict(ax,ay,dr,noRand){
+ const s=S(),v=V0*(0.55+0.45*dr),t=s.d/v,K=k();
+ const drop=0.5*G*s.d*s.d*(1/(v*v)-1/(V0*V0));/* 조준기는 끝까지 당긴 화살에 맞춰져 있어요 */
+ const drift=0.5*(wind*0.12)*t*t*(1+s.d/140);
+ const disp=noRand?0:0.004*s.d/18;
+ return{x:ax/K+drift+(noRand?0:gauss()*disp),y:ay/K+drop+(noRand?0:gauss()*disp),t,v}}
+function shoot(){
+ const sw=sway(),ax=aim.x+sw.x,ay=aim.y+sw.y,P=predict(ax,ay,drawT,false),s=S();
+ const v=P.v,ang=Math.atan(G*s.d/(2*v*v)),hmax=Math.pow(v*Math.sin(ang),2)/(2*G);
+ flight={t:0,T:0.35+P.t*0.45,from:{x:W/2+30,y:H-40},to:{x:TX+P.x*k(),y:TY+P.y*k()},hit:P,info:{t:P.t,h:hmax,v,drop:0.5*G*P.t*P.t,d:s.d}};
+ state='fly';SFX.twang();SFX.whoosh();helpOn=false;drawT=0;tip('');hud();
+}
+function ringOf(m){const r=Math.hypot(m.x,m.y)/(S().face/2);if(r>1)return 0;if(r<=0.05)return 11;return 10-Math.floor(r*10)}
+function landed(){
+ const P=flight.hit,sc=ringOf(P),s=S();lastInfo=flight.info;arcT=3.2;
+ hits.push({x:P.x,y:P.y,sc,a:rnd(-0.3,0.3)});const val=sc===11?10:sc;
+ SFX.thunk(val);if(!sc)SFX.miss();pop(sc===11?'X 10!':sc?sc+'점':'과녁 밖!',sc>=10?'#ffd23a':sc>=8?'#ff8a5a':'#ffffff',1100);
+ if(shootoff){soMe=Math.hypot(P.x,P.y);rvShootoff();return}
+ meSet.push(sc);total+=val;if(sc===11)xs++;
+ const rv=rivalArrow();rvSet.push(rv);
+ arrowI++;state='wait';hud();
+ setTimeout(()=>{if(arrowI>=3)endSet();else{state='aim';aim={x:rnd(-20,20),y:rnd(-20,20)};tip('화면을 꾹 눌러 활을 당겨요.');hud()}},1500);
+}
+function rivalArrow(){const v=Math.round(RIVAL.mu[setI]+gauss()*RIVAL.sd);if(v>=10)return Math.random()<0.4?11:10;return cl(v,4,10)}
+const val=v=>v===11?10:v;
+function endSet(){
+ const a=meSet.reduce((s,v)=>s+val(v),0),b=rvSet.reduce((s,v)=>s+val(v),0);let res;
+ if(a>b){mePts+=2;res='win'}else if(a<b){rvPts+=2;res='lose'}else{mePts++;rvPts++;res='tie'}
+ history.push({set:setI+1,d:S().d,me:meSet.slice(),rv:rvSet.slice(),a,b,res});
+ res==='win'?SFX.set():res==='lose'?SFX.no():SFX.ok();hud();
+ const done=mePts>=6||rvPts>=6,so=!done&&mePts===5&&rvPts===5&&setI>=4;
+ state='card';
+ show(`<h2>${res==='win'?'🎯 세트 승리!':res==='lose'?'😤 세트를 내줬어요':'🤝 무승부'}</h2><p>${setI+1}세트 · ${S().d}m · 나 ${a}점 : 라이벌 ${b}점</p>
+ <p style="color:var(--ink);font-weight:700">세트 점수 ${mePts} : ${rvPts}</p>
+ ${lastInfo?`<div class="fact">📘 이번 화살은 초속 ${lastInfo.v.toFixed(0)}m로 ${lastInfo.d}m를 <b>${lastInfo.t.toFixed(2)}초</b> 동안 날아갔어요. 그동안 중력 때문에 약 <b>${lastInfo.drop.toFixed(lastInfo.drop<1?2:1)}m</b> 떨어지는 만큼, 조준기를 그만큼 위로 맞춰 놓아요. ${S().wind?'바람이 불면 오래 날아갈수록 더 많이 밀려요.':''}</div>`:''}
+ <button class="go" id="sNext">${done?'경기 결과 보기':so?'슛오프!':'다음 세트 ▶'}</button>`);
+ $('sNext').onclick=()=>{hide();if(done)over();else if(so)startShootoff();else{setI++;startSet()}};
+}
+function startSet(){
+ if(setI>=SETS.length){/* 5세트가 끝났는데 승부가 안 났으면 슛오프 */startShootoff();return}
+ meSet=[];rvSet=[];arrowI=0;hits=[];aim={x:rnd(-20,20),y:rnd(-20,20)};const s=S();windTgt=(Math.random()<.5?-1:1)*s.wind*rnd(0.7,1);wind=windTgt;state='aim';hud();
+ banner(`${setI+1}세트 · ${s.d}m`,setI===0?'꾹 눌러 당기고, 움직여 조준하고, 떼면 발사! 노란 점이 화살이 맞을 곳이에요.':setI===1?'바람이 불기 시작해요. 깃발 반대쪽을 살짝 겨냥해요.':setI===2?'이제 도우미 점이 사라져요. 바람과 흔들림을 직접 읽어요!':setI===4?'마지막 세트! 바람이 세고 자주 바뀌어요.':'70m, 올림픽 거리예요!',3800);
+ tip('화면을 꾹 눌러 활을 당겨요.');
+}
+function startShootoff(){shootoff=true;setI=4;hits=[];meSet=[];rvSet=[];aim={x:0,y:0};state='aim';hud();banner('슛오프!','한 발씩 쏘아 가운데에 더 가까운 쪽이 이겨요.',3200)}
+function rvShootoff(){const d=Math.abs(gauss())*0.08+0.01;soRv=d;state='wait';setTimeout(()=>{const win=soMe<soRv;if(win)mePts=6;else rvPts=6;pop(win?'슛오프 승리!':'아깝게 졌어요','#ffd23a',1600);setTimeout(over,1700)},1200)}
+$('bHelp').onclick=()=>{au();if(!helps||state!=='aim'||S().help||helpOn)return;helps--;helpOn=true;hud()};
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);const s=S(),K=k();
+ const sk=g.createLinearGradient(0,0,0,H*0.55);sk.addColorStop(0,'#5fb3e8');sk.addColorStop(1,'#cfeefb');g.fillStyle=sk;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const x=((i*140+clock*(4+wind))%(W+160)+W+160)%(W+160)-80;g.beginPath();g.ellipse(x,40+i*18,40,10,0,0,7);g.ellipse(x+22,34+i*18,22,9,0,0,7);g.fill()}
+ /* 먼 숲과 관중석 */
+ g.fillStyle='#7aa89a';g.beginPath();g.moveTo(0,250);for(let x=0;x<=W;x+=20)g.lineTo(x,236-Math.sin(x*0.05)*8-Math.cos(x*0.13)*5);g.lineTo(W,260);g.lineTo(0,260);g.fill();
+ g.fillStyle='#3f7a4a';for(let x=-10;x<W+20;x+=18){g.beginPath();g.moveTo(x,262);g.lineTo(x+10,226-((x*7)%14));g.lineTo(x+20,262);g.fill()}
+ const gr=g.createLinearGradient(0,258,0,H);gr.addColorStop(0,'#6dbb5e');gr.addColorStop(1,'#3f8f3a');g.fillStyle=gr;g.fillRect(0,258,W,H);
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;for(const lx of[-1,-0.33,0.33,1]){g.beginPath();g.moveTo(TX+lx*60,262);g.lineTo(TX+lx*420,H);g.stroke()}
+ for(let i=0;i<6;i++){const y=262+Math.pow(i/6,2)*240;g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,y,W,2+i)}
+ /* 과녁대 */
+ g.fillStyle='#8a5a2a';g.fillRect(TX-TR*0.95,TY+TR*0.9,10,70);g.fillRect(TX+TR*0.95-10,TY+TR*0.9,10,70);
+ g.fillStyle='#e8dcc0';g.fillRect(TX-TR*1.12,TY-TR*1.12,TR*2.24,TR*2.24);g.strokeStyle='#b8a888';g.lineWidth=2;g.strokeRect(TX-TR*1.12,TY-TR*1.12,TR*2.24,TR*2.24);
+ const cols=['#ffffff','#ffffff','#1a1a1a','#1a1a1a','#2f8fe0','#2f8fe0','#e5484d','#e5484d','#ffd23a','#ffd23a'];
+ for(let i=0;i<10;i++){const r=TR*(1-i/10);g.fillStyle=cols[i];g.beginPath();g.arc(TX,TY,r,0,7);g.fill();g.strokeStyle=i===2||i===3?'#ffffff':'#222';g.lineWidth=0.8;g.stroke()}
+ g.strokeStyle='#222';g.lineWidth=0.6;g.beginPath();g.arc(TX,TY,TR*0.05,0,7);g.stroke();g.beginPath();g.moveTo(TX-3,TY);g.lineTo(TX+3,TY);g.moveTo(TX,TY-3);g.lineTo(TX,TY+3);g.stroke();
+ g.fillStyle='#fff';g.font='14px Jua,sans-serif';g.textAlign='center';g.fillText(`${s.d}m · 지름 ${Math.round(s.face*100)}cm`,TX,TY+TR*1.12+16);g.textAlign='left';
+ /* 꽂힌 화살 */
+ for(const h of hits){if(!h.sc)continue;const x=TX+h.x*K,y=TY+h.y*K;g.fillStyle='#222';g.beginPath();g.arc(x,y,2.5,0,7);g.fill();g.strokeStyle='#333';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+8+h.a*6,y+10);g.stroke();g.fillStyle='#ff5a3a';g.beginPath();g.moveTo(x+8+h.a*6,y+10);g.lineTo(x+14+h.a*6,y+12);g.lineTo(x+10+h.a*6,y+17);g.fill();g.fillStyle='#3ad06a';g.beginPath();g.moveTo(x+8+h.a*6,y+10);g.lineTo(x+4+h.a*6,y+16);g.lineTo(x+10+h.a*6,y+17);g.fill()}
+ /* 바람 깃발 */
+ const fx=W-60,fy=96;g.strokeStyle='#eee';g.lineWidth=3;g.beginPath();g.moveTo(fx,fy+60);g.lineTo(fx,fy);g.stroke();
+ const wv=wind/3.5,len=10+Math.abs(wv)*36;g.fillStyle=Math.abs(wind)<0.3?'rgba(255,140,40,.6)':'#ff8a2a';g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+Math.sign(wind||1)*len,fy+6+Math.sin(clock*8)*2*Math.abs(wv)+(1-Math.abs(wv))*14);g.lineTo(fx,fy+14);g.fill();
+ g.fillStyle='rgba(8,30,40,.55)';g.fillRect(fx-36,fy+64,72,20);g.fillStyle='#fff';g.font='12px Jua,sans-serif';g.textAlign='center';g.fillText(Math.abs(wind)<0.2?'바람 없음':`바람 ${wind>0?'→':'←'} ${Math.abs(wind).toFixed(1)}m/s`,fx,fy+78);g.textAlign='left';
+ /* 날아가는 화살 */
+ if(flight){const u=Math.min(1,flight.t/flight.T),x=flight.from.x+(flight.to.x-flight.from.x)*u,y=flight.from.y+(flight.to.y-flight.from.y)*u-Math.sin(u*Math.PI)*60*(1-u*0.3),sc=1-u*0.85;
+  g.strokeStyle='#333';g.lineWidth=3*sc+1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(flight.from.x-flight.to.x)*0.08*sc,y+40*sc);g.stroke();g.fillStyle='#ff5a3a';g.beginPath();g.arc(x+(flight.from.x-flight.to.x)*0.08*sc,y+40*sc,4*sc+1,0,7);g.fill()}
+ /* 도우미 점 */
+ if(state==='draw'&&(s.help||helpOn)&&!shootoff){const sw=sway(),P=predict(aim.x+sw.x,aim.y+sw.y,Math.max(drawT,0.2),true);g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(TX+P.x*K,TY+P.y*K,4.5,0,7);g.fill();g.strokeStyle='#ff3a5a';g.lineWidth=2;g.stroke()}
+ /* 조준기와 활 */
+ if(state==='aim'||state==='draw'){const sw=state==='draw'?sway():{x:0,y:0},rx=TX+aim.x+sw.x,ry=TY+aim.y+sw.y;
+  g.strokeStyle=state==='draw'&&drawT>=1?'#ff3a5a':'rgba(255,60,90,.6)';g.lineWidth=2;g.beginPath();g.arc(rx,ry,14,0,7);g.stroke();g.beginPath();g.moveTo(rx-22,ry);g.lineTo(rx-6,ry);g.moveTo(rx+6,ry);g.lineTo(rx+22,ry);g.moveTo(rx,ry-22);g.lineTo(rx,ry-6);g.moveTo(rx,ry+6);g.lineTo(rx,ry+22);g.stroke();g.fillStyle='#ff3a5a';g.beginPath();g.arc(rx,ry,2,0,7);g.fill()}
+ drawBow();
+ /* 당김 막대 */
+ if(state==='draw'){g.fillStyle='rgba(8,30,40,.6)';g.fillRect(20,H-110,14,80);g.fillStyle=drawT>=1?(holdT>2.2?'#ff8a3a':'#3fd17a'):'#ffd23a';g.fillRect(20,H-30-80*drawT,14,80*drawT);g.fillStyle='#fff';g.font='11px Jua,sans-serif';g.fillText(drawT>=1?(holdT>2.2?'팔이 떨려요!':'지금!'):'당기는 중',8,H-116)}
+ /* 포물선 그림 */
+ if(arcT>0&&lastInfo){const a=Math.min(1,arcT);g.globalAlpha=a;g.fillStyle='rgba(255,255,255,.92)';g.fillRect(12,70,170,74);g.strokeStyle='#1f7fbf';g.lineWidth=2;g.beginPath();for(let i=0;i<=30;i++){const u=i/30,x=22+u*150,y=126-Math.sin(u*Math.PI)*Math.min(40,8+lastInfo.h*6);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  g.fillStyle='#16303a';g.font='11px "Noto Sans KR",sans-serif';g.fillText(`화살의 길 (옆에서 본 모습)`,20,84);g.fillText(`${lastInfo.d}m · ${lastInfo.t.toFixed(2)}초 · 꼭대기 ${lastInfo.h.toFixed(2)}m`,20,140);g.globalAlpha=1}
+}
+function drawBow(){
+ const bx=W/2+30,by=H-40,pull=state==='draw'?drawT:0,bend=0.25+pull*0.35;
+ g.save();g.translate(bx,by);g.lineCap='round';
+ g.strokeStyle='#2a3a4a';g.lineWidth=7;g.beginPath();g.moveTo(-4,-150);g.quadraticCurveTo(-40-bend*60,-70,-8,-6);g.quadraticCurveTo(-40-bend*60,60,-4,140);g.stroke();
+ g.strokeStyle='#1f7fbf';g.lineWidth=4;g.beginPath();g.moveTo(-4,-150);g.quadraticCurveTo(-36-bend*60,-70,-8,-6);g.stroke();
+ g.fillStyle='#4a2a1a';g.fillRect(-14,-20,14,34);
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-150);g.lineTo(-4+pull*70,-6);g.lineTo(-4,140);g.stroke();
+ if(state==='aim'||state==='draw'){g.strokeStyle='#3a3a3a';g.lineWidth=3;g.beginPath();g.moveTo(-10,-8);g.lineTo(-4+pull*70,-6);g.stroke();g.fillStyle='#ff5a3a';g.beginPath();g.moveTo(-4+pull*70,-6);g.lineTo(-14+pull*70,-14);g.lineTo(-10+pull*70,-6);g.fill();g.fillStyle='#3ad06a';g.beginPath();g.moveTo(-4+pull*70,-6);g.lineTo(-14+pull*70,2);g.lineTo(-10+pull*70,-6);g.fill();g.fillStyle='#bbb';g.beginPath();g.moveTo(-14,-8);g.lineTo(-22,-6);g.lineTo(-14,-4);g.fill()}
+ g.restore();
+}
+
+/* ---------- 화면 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['활시위를 당겼다 놓으면 화살이 날아가는 까닭은?',['휘어진 활의 탄성 에너지가 운동 에너지로 바뀌어서','화살이 가벼워서','공기가 밀어서','자석의 힘 때문에'],'활을 당기면 활대가 휘며 탄성 에너지를 모으고, 놓는 순간 그 에너지가 화살을 움직이는 운동 에너지로 바뀌어요.'],
+ ['멀리 쏜 화살이 날아가는 길의 모양은?',['포물선','직선','지그재그','원'],'앞으로 나아가는 동안 중력 때문에 계속 조금씩 떨어져서 포물선을 그려요.'],
+ ['옆바람이 오른쪽으로 불 때 어디를 겨냥해야 할까?',['가운데보다 조금 왼쪽','가운데보다 조금 오른쪽','가운데 그대로','과녁 아래'],'바람이 화살을 오른쪽으로 밀기 때문에 그만큼 왼쪽을 겨냥해야 가운데에 맞아요.'],
+ ['같은 화살을 더 멀리 쏠수록 바람에 더 많이 밀리는 까닭은?',['더 오래 날아가서','화살이 무거워져서','중력이 없어져서','과녁이 커서'],'멀리 갈수록 날아가는 시간이 길어서 바람이 미는 시간도 길어져요.'],
+ ['올림픽 양궁(리커브) 개인전에서 쏘는 거리는?',['70m','18m','100m','30m'],'올림픽 리커브 양궁은 70m 거리에서 지름 122cm 과녁을 쏴요.'],
+ ['활을 덜 당기고 쏘면 화살은 어떻게 될까?',['느려서 과녁 아래쪽에 맞는다','더 빨라진다','위로 솟는다','똑같다'],'에너지가 적어 화살이 느리면 더 오래 날아가며 그만큼 많이 떨어져 아래쪽에 맞아요.'],
+ ['우리나라 여자 양궁 단체전이 1988년부터 2024년까지 올림픽에서 이룬 기록은?',['10회 연속 금메달','첫 출전','은메달 3번','동메달 10번'],'1988년 서울 올림픽부터 2024년 파리 올림픽까지 10회 연속 금메달을 땄어요.'],
+ ['과녁 한가운데 노란 원 안의 점수는?',['10점(가장 안쪽은 X)','1점','5점','0점'],'노란 원은 9·10점이고, 10점 안의 작은 원은 X라고 불러 동점일 때 순위를 가려요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';setI=0;mePts=0;rvPts=0;meSet=[];rvSet=[];history=[];hits=[];total=0;xs=0;shootoff=false;soMe=soRv=null;lastInfo=null;helps=0;wind=0;hud();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 양궁</h2><p>꾹 당기고, 조준하고, 놓아요! 라이벌과 세트 대결로 먼저 6점을 따면 이겨요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🏹 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();helps=right?2:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};hud();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🎯 <b>도우미 2번</b>을 받았어요. 3세트부터 눌러 쓰면 화살이 맞을 곳이 보여요.':'다음엔 맞혀서 도우미를 받아 봐요.'}</p><button class="go" id="goPlay">경기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();SFX.crowd();startSet()};
+ });
+}
+function over(){
+ state='end';const win=mePts>rvPts,score=total*10+xs*5+(win?300:0)+mePts*20,nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('archery',score);win?SFX.win():SFX.lose();
+ const lab=v=>v===11?'X':v===0?'M':v,arrows=history.reduce((a,h)=>a+h.me.length,0);
+ show(`<h2>${win?'🥇 우승!':'🥈 준우승'} ${score.toLocaleString()}점${nb?' 🏆':''}</h2><p>세트 점수 ${mePts} : ${rvPts} · 화살 ${arrows}발 합계 ${total}점 · X ${xs}개 · 최고 기록 ${best.toLocaleString()}점</p>
+ <table class="st"><tr><th>세트</th><th>거리</th><th>나</th><th>라이벌</th></tr>${history.map(h=>`<tr><td>${h.set}</td><td>${h.d}m</td><td class="${h.res==='win'?'w':''}">${h.me.map(lab).join(' ')} (${h.a})</td><td class="${h.res==='lose'?'w':''}">${h.rv.map(lab).join(' ')} (${h.b})</td></tr>`).join('')}${soMe!=null?`<tr><td colspan="2">슛오프</td><td class="${soMe<soRv?'w':''}">${(soMe*100).toFixed(1)}cm</td><td class="${soMe>=soRv?'w':''}">${(soRv*100).toFixed(1)}cm</td></tr>`:''}</table>
+ <div class="btnrow"><button class="go" id="eRe">한 경기 더!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p><ul class="learn">
+ <li><b>탄성 에너지</b> 휘어진 활에 모인 에너지가 화살의 운동 에너지로 바뀌어요. 끝까지 당길수록 빨라요.</li>
+ <li><b>포물선 운동</b> 70m를 날아가는 약 1초 동안 화살은 중력 때문에 몇 미터나 떨어져요. 그래서 조준기를 거리에 맞춰요.</li>
+ <li><b>바람</b> 옆바람은 화살을 옆으로 밀고, 멀리 쏠수록 오래 밀려요.</li>
+ <li><b>흔들림</b> 너무 오래 당기고 있으면 근육이 지쳐 흔들려요. 끝까지 당긴 뒤 바로 쏘는 것이 좋아요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 양궁 ${score.toLocaleString()}점! 세트 ${mePts}:${rvPts}로 ${win?'우승':'준우승'}, X ${xs}개 🏹 너도 쏴 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('archery',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/archery.html';
+ try{if(navigator.share){await navigator.share({title:'물리 양궁',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-60)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;clock+=dt;
+ if(state==='draw'){drawT=Math.min(1,drawT+dt/0.9);if(drawT<1)SFX.creak();else holdT+=dt}
+ const s=S();if(s.gust){windT-=dt;if(windT<=0){windT=rnd(1.2,3);windTgt=cl(windTgt+(Math.random()-.5)*s.gust*2,-s.wind*1.3,s.wind*1.3);if(Math.abs(windTgt)<s.wind*0.3)windTgt=Math.sign(windTgt||1)*s.wind*0.4}wind+=(windTgt-wind)*dt*0.8}
+ if(state==='fly'&&flight){flight.t+=dt;if(flight.t>=flight.T){landed();flight=null}}
+ if(arcT>0)arcT-=dt;
+ render();requestAnimationFrame(loop)}
+window.__arch={st:()=>({state,setI,arrowI,mePts,rvPts,meSet:meSet.slice(),total,xs,wind:+wind.toFixed(2)}),
+ shootAt:(mx,my,dr)=>{/* m 단위로 직접 조준해 쏘기(점검용) */aim={x:mx*k(),y:my*k()};drawT=dr==null?1:dr;holdT=0.5;state='draw';shoot()},
+ perfect:()=>{const s=S(),v=V0,t=s.d/v,drift=0.5*(wind*0.12)*t*t*(1+s.d/140);aim={x:-drift*k(),y:0};drawT=1;holdT=0.5;state='draw';shoot()}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;if(state==='draw'){down=null;state='aim'}});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="archery"></script>
+</body>
+</html>
