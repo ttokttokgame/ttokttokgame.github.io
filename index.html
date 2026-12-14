@@ -246,6 +246,7 @@ const GAMES = [
   { t:'물리 미니골프 3D', d:'당겼다 놓으면 데굴데굴! 오르막·풍차·얼음·점프대·바람 부는 섬까지 9홀을 돌며 마찰력·반사·포물선을 익혀요.', tag:'과학 · 스포츠 · 3D', url:'golf.html', art:'golf' },
   { t:'물리 볼링 3D', d:'무거운 공이 핀을 와르르! 위치·휘기·힘을 정해 굴리는 진짜 같은 볼링. 운동량·마찰·연쇄 충돌과 볼링 점수 계산을 익혀요.', tag:'과학 · 스포츠 · 3D', url:'bowling.html', art:'bowling' },
   { t:'바다 낚시 도감', d:'던지고, 기다리고, 톡! 바닷가·산호초·먼바다·심해에서 34종을 낚아 도감을 채우며 빛·수압·수온과 바다 생물을 익혀요.', tag:'과학 · 바다 생물 · 수집', url:'fishing.html', art:'fishing' },
+  { t:'우주 착륙선', d:'엔진 하나로 중력과 싸워요! 달·화성·타이탄·금성·지구까지 8곳에 살며시 내려앉으며 중력·대기·작용 반작용을 익혀요.', tag:'과학 · 우주 · 물리', url:'lander.html', art:'lander' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -283,7 +284,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {

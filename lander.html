@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>우주 착륙선</title>
+<meta name="description" content="달·명왕성·화성·타이탄·에우로파·수성·금성·지구에 착륙선을 살며시 내려앉혀요. 천체마다 다른 중력과 대기, 작용 반작용, 연료와 질량의 관계를 직접 느끼며 익혀요.">
+<meta property="og:title" content="우주 착륙선">
+<meta property="og:description" content="중력이 다른 8곳의 천체에 살며시 착륙! 엔진 하나로 배우는 우주 물리">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 침착한 관제 센터
+   IDEA: 천체마다 다른 하늘과 땅, 엔진 불꽃 하나로 중력과 싸운다
+   COLOUR and TYPE: 우주 남색 #0b0f26 + 엔진 주황 #ff8a3d + 계기판 민트 #6ff2c4 / Jua + Noto Sans KR */
+:root{--bg:#eef0f7;--panel:#fff;--line:#d8dcef;--ink:#151a36;--mut:#59608a;--acc:#ff8a3d;--mint:#2bb88a;--ok:#22a06b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1b2150;border-radius:18px;overflow:hidden;background:#0b0f26;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;max-width:62%}
+.hud span{font:400 15px Jua,sans-serif;color:#fff;background:rgba(8,10,30,.6);border-radius:9px;padding:2px 8px}
+.hud span.hl{background:rgba(255,138,61,.92)}
+.inst{position:absolute;left:8px;bottom:8px;z-index:5;display:grid;grid-template-columns:auto auto;gap:1px 10px;font:700 12px/1.35 "Noto Sans KR",sans-serif;color:#d9f9ee;background:rgba(6,8,24,.65);border:1px solid rgba(111,242,196,.35);border-radius:10px;padding:6px 10px;pointer-events:none}
+.inst b{font:400 16px Jua,sans-serif;color:#6ff2c4;text-align:right}
+.inst b.warn{color:#ffd24a}.inst b.bad{color:#ff6b6b}
+.fuel{position:absolute;right:10px;top:44px;bottom:70px;width:16px;z-index:5;border-radius:9px;background:rgba(6,8,24,.65);border:2px solid rgba(255,255,255,.6);pointer-events:none}
+.fuel i{position:absolute;left:0;right:0;bottom:0;border-radius:7px;background:linear-gradient(0deg,#ff6b3d,#ffd24a)}
+.fuel em{position:absolute;left:-2px;right:-2px;top:-20px;font:400 11px Jua,sans-serif;font-style:normal;color:#fff;text-align:center}
+.ban{position:absolute;left:50%;top:26%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #3a1c06,0 0 12px rgba(0,0,0,.5)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px}
+.pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(30px,9vw,46px)/1.1 Jua,sans-serif;color:#ffd24a;text-shadow:0 3px 0 #6b3d00,0 0 16px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(5,6,20,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,2,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f1f2fa;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffa35c,#ff7a2d);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b8501a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b8501a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f2f3fb;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#c2561a}
+.gt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.gt td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.gt .bar{height:9px;border-radius:5px;background:linear-gradient(90deg,#6ff2c4,#ff8a3d)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff1e6;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:8px;padding:8px 10px;background:#12163a;border-top:2px solid #070920}
+.cb{flex:1;font:400 18px Jua,sans-serif;border:0;border-radius:14px;padding:12px 6px;cursor:pointer;color:#fff;background:#2c3478;box-shadow:0 4px 0 #171c48;touch-action:none;-webkit-user-select:none;user-select:none}
+.cb.on{transform:translateY(3px);box-shadow:0 1px 0 #171c48;background:#3d48a0}
+#bUp{flex:1.6;background:linear-gradient(180deg,#ffa35c,#ff7a2d);box-shadow:0 4px 0 #b8501a}
+#bUp.on{box-shadow:0 1px 0 #b8501a;filter:brightness(1.15)}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#c2561a}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#343a5c}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#343a5c}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>우주 <b>착륙선</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hl" id="hM">임무 1 · 달</span><span id="hL">🚀×3</span><span id="hP">0점</span></div>
+  <div class="fuel"><em>연료</em><i id="fuelI"></i></div>
+  <div class="inst" id="inst"></div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bL" aria-label="왼쪽으로 분사">◀ 왼쪽</button><button class="cb" id="bUp" aria-label="엔진">🔥 엔진</button><button class="cb" id="bR" aria-label="오른쪽으로 분사">오른쪽 ▶</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 꾹 누르거나 🔥 엔진 버튼을 누르는 동안 엔진이 켜져 위로 밀어 올려요. ◀ ▶로 옆으로 움직여 착륙장 위로 가요. 아래로 내려가는 속도가 초록색일 때 닿으면 안전하게 착륙해요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>우주 착륙선, 이렇게 놀고 이렇게 배워요</h2>
+<p>착륙선을 몰고 여러 천체에 살며시 내려앉는 게임이에요. 천체마다 끌어당기는 힘(중력)이 다르고, 어떤 곳은 공기(대기)가 두꺼워 천천히 떨어지고, 어떤 곳은 공기가 거의 없어 엔진만 믿어야 해요. 엔진을 켜고 끄는 것만으로 중력, 공기 저항, 작용 반작용을 몸으로 느낄 수 있어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 우주와 힘에 관한 문제가 하나 나와요. 맞히면 착륙선을 한 대 더 받아요. 비행하는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>엔진:</strong> 화면을 꾹 누르거나 🔥 엔진 버튼을 누르고 있으면 엔진이 아래로 불꽃을 뿜어 착륙선을 위로 밀어 올려요. 떼면 꺼져요.</li>
+<li><strong>옆으로 움직이기:</strong> ◀ ▶ 버튼으로 작은 분사기를 켜서 착륙장 위로 옮겨요.</li>
+<li><strong>계기판:</strong> 왼쪽 아래에 높이, 내려가는 속도, 옆으로 가는 속도가 나와요. 내려가는 속도가 초록색이면 안전, 노란색이면 아슬아슬, 빨간색이면 위험해요.</li>
+<li><strong>착륙장:</strong> 넓은 착륙장은 점수 ×1, 좁은 착륙장은 ×2나 ×3이에요. 어려운 곳에 내릴수록 점수가 커요.</li>
+<li><strong>연료:</strong> 연료가 다 떨어지면 엔진을 쓸 수 없어요. 남은 연료가 많을수록 점수가 커요.</li>
+<li><strong>착륙선:</strong> 처음에 3대가 있어요. 부서지면 한 대가 줄고 같은 임무를 다시 해요. 8개 임무를 다 마치면 끝나요.</li>
+</ul>
+
+<h3>8개 임무와 천체</h3>
+<div class="tw"><table>
+<thead><tr><th>임무</th><th>천체</th><th>중력</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>달</td><td>1.62m/s² (지구의 약 1/6)</td><td>공기가 없어요. 첫 연습에 딱 좋아요.</td></tr>
+<tr><td>2</td><td>명왕성</td><td>0.62m/s²</td><td>아주 둥실둥실, 대신 착륙장이 좁아요.</td></tr>
+<tr><td>3</td><td>화성</td><td>3.71m/s²</td><td>얇은 대기와 모래바람이 옆으로 밀어요.</td></tr>
+<tr><td>4</td><td>타이탄 (토성의 위성)</td><td>1.35m/s²</td><td>두꺼운 대기 덕분에 천천히 떨어져요. 메탄 호수를 피해요.</td></tr>
+<tr><td>5</td><td>에우로파 (목성의 위성)</td><td>1.31m/s²</td><td>얼음 골짜기 사이 좁은 곳에 내려요.</td></tr>
+<tr><td>6</td><td>수성</td><td>3.7m/s²</td><td>높은 절벽과 적은 연료.</td></tr>
+<tr><td>7</td><td>금성</td><td>8.87m/s²</td><td>중력이 세고 대기가 아주 두꺼워요.</td></tr>
+<tr><td>8</td><td>지구</td><td>9.8m/s²</td><td>바다 위 배에 로켓을 세워 내려요. 마지막 도전!</td></tr>
+</tbody></table></div>
+
+<h3>게임 속 물리</h3>
+<ul>
+<li><strong>작용 반작용:</strong> 엔진이 가스를 아래로 세게 밀어내면, 가스도 착륙선을 위로 밀어요. 그래서 공기가 없는 우주에서도 로켓이 움직여요.</li>
+<li><strong>중력과 무게:</strong> 착륙선의 질량은 어디서나 같지만, 끌어당기는 힘(무게)은 천체마다 달라요. 달에서는 지구의 약 6분의 1만큼만 당겨요.</li>
+<li><strong>연료와 질량:</strong> 연료를 쓸수록 착륙선이 가벼워져서, 같은 엔진으로도 더 빨리 속도가 바뀌어요. 끝 무렵에는 엔진을 살살 써야 해요.</li>
+<li><strong>공기 저항:</strong> 대기가 두꺼운 타이탄과 금성에서는 공기가 떨어지는 착륙선을 붙잡아 줘요. 공기가 없는 달과 수성에서는 엔진만이 속도를 줄일 수 있어요.</li>
+<li><strong>관성:</strong> 옆으로 움직이기 시작한 착륙선은 반대쪽으로 분사하기 전까지 계속 옆으로 가요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 5~6학년 과학:</strong> 태양계와 별, 물체의 운동</li>
+<li><strong>중학 과학:</strong> 중력과 무게, 질량, 힘과 운동, 태양계 천체</li>
+<li><strong>고등 물리:</strong> 뉴턴 운동 법칙, 작용 반작용, 운동량</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-lander-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-lander-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 임무 ---------- */
+/* g:중력, k:공기저항, wind:바람세기, fuel:연료(초), acc:엔진 가속(가득 찼을 때), h0:시작 높이, vx0:시작 옆속도, pads:[[x중심,폭,배수]] */
+const MIS=[
+ {name:'달',sx:150,g:1.62,k:0,wind:0,fuel:26,acc:4.2,h0:150,vx0:0,safe:2.2,seed:3,rough:18,pads:[[150,60,1],[330,26,2]],
+  sky:['#05060f','#0b0f26'],gr:['#9a9aa2','#5d5e66'],tip:'공기가 없어서 떨어지는 동안 점점 빨라져요. 땅 가까이에서 엔진을 꾹!',
+  fact:'달의 중력은 지구의 약 6분의 1이에요. 공기가 없어서 낙하산이 소용없고, 아폴로 15호 우주인이 떨어뜨린 망치와 깃털은 동시에 땅에 닿았어요.',feat:'공기 없음'},
+ {name:'명왕성',sx:150,g:0.62,k:0,wind:0,fuel:40,acc:2.4,h0:170,vx0:3,safe:2.0,seed:7,rough:26,pads:[[90,30,1],[380,18,3]],
+  sky:['#07060e','#151425'],gr:['#e9dcc8','#a89a86'],tip:'중력이 아주 약해 둥실둥실해요. 옆으로 미끄러지는 걸 조심!',
+  fact:'명왕성의 중력은 지구의 약 16분의 1이에요. 2006년부터 행성이 아닌 왜행성으로 분류해요. 하트 모양의 얼음 평원이 있어요.',feat:'아주 약한 중력'},
+ {name:'화성',sx:200,g:3.71,k:0.0025,wind:1.2,fuel:24,acc:9.6,h0:170,vx0:-4,safe:2.4,seed:11,rough:30,pads:[[120,34,1],[280,22,2],[440,16,3]],
+  sky:['#c98a5a','#e8b98a'],gr:['#b5532f','#7a3418'],tip:'대기가 아주 얇아 거의 도움이 안 돼요. 모래바람이 옆으로 밀어요!',
+  fact:'화성의 중력은 지구의 약 0.38배예요. 대기가 지구의 약 1%로 아주 얇아서, 탐사선은 낙하산만으로 부족해 역추진 엔진까지 써서 내려앉아요.',feat:'얇은 대기 · 모래바람'},
+ {name:'타이탄',sx:320,g:1.35,k:0.04,wind:0.5,fuel:29,acc:3.5,h0:190,vx0:2,safe:2.0,seed:5,rough:20,lakes:[[60,150],[300,390]],pads:[[230,30,1],[440,18,2]],
+  sky:['#b8743a','#e0a45a'],gr:['#8a6a3a','#5a4224'],tip:'두꺼운 대기가 떨어지는 걸 붙잡아 줘요. 반짝이는 메탄 호수에는 내리면 안 돼요!',
+  fact:'토성의 위성 타이탄은 대기가 지구보다 두꺼워서(표면 기압 약 1.5배) 물체가 천천히 떨어져요. 땅 위에는 액체 메탄 호수가 있어요. 2005년 하위헌스 탐사선이 이곳에 내려앉았어요.',feat:'두꺼운 대기 · 메탄 호수'},
+ {name:'에우로파',sx:220,g:1.31,k:0,wind:0,fuel:32,acc:3.4,h0:190,vx0:-5,safe:2.0,seed:19,rough:46,ice:1,pads:[[140,20,2],[340,14,3]],
+  sky:['#04050c','#0c1020'],gr:['#dfeaf2','#8aa4b8'],tip:'얼음 골짜기가 깊어요. 옆으로 가는 속도를 먼저 줄이고 내려요.',
+  fact:'목성의 위성 에우로파는 얼음으로 덮여 있고, 그 아래에 물로 된 바다가 있을 것으로 여겨져요. 그래서 생명체를 찾을 후보지로 손꼽혀요.',feat:'깊은 얼음 골짜기'},
+ {name:'수성',sx:220,g:3.7,k:0,wind:0,fuel:19,acc:9.6,h0:200,vx0:6,safe:2.2,seed:23,rough:60,pads:[[90,22,2],[300,30,1],[460,14,3]],
+  sky:['#05050a','#14100a'],gr:['#8c8076','#544b44'],tip:'연료가 적어요. 너무 일찍 엔진을 켜지 말고 아껴 써요.',
+  fact:'수성은 태양에 가장 가까운 행성이에요. 대기가 거의 없어서 낮에는 400℃가 넘고 밤에는 영하 170℃ 아래로 떨어져요.',feat:'적은 연료 · 높은 절벽'},
+ {name:'금성',sx:290,g:8.87,k:0.05,wind:1.5,fuel:15,acc:23,h0:200,vx0:-3,safe:2.6,seed:29,rough:30,pads:[[200,30,1],[400,18,2]],
+  sky:['#c9a04a','#f0d27a'],gr:['#9a6a2a','#5e3e16'],tip:'중력이 세지만 공기가 아주 두꺼워요. 바람에 밀리지 않게 조심!',
+  fact:'금성의 대기는 아주 두꺼워서 표면 기압이 지구의 약 92배, 온도는 약 460℃예요. 두꺼운 이산화 탄소가 열을 가두는 온실 효과 때문이에요.',feat:'센 중력 · 아주 두꺼운 대기'},
+ {name:'지구',sx:220,g:9.8,k:0.003,wind:1.8,fuel:17,acc:25.5,h0:210,vx0:5,safe:3.0,seed:31,rough:0,ocean:1,ship:[300,26],pads:[],
+  sky:['#4a8fd8','#a8d4f5'],gr:['#2a7ab8','#164a78'],tip:'바다 위 배가 천천히 움직여요. 로켓을 배 위에 살며시 세워요!',
+  fact:'지구의 중력은 9.8m/s²예요. 로켓의 1단을 버리지 않고 다시 내려앉혀 재사용하면 우주로 가는 비용을 크게 줄일 수 있어요.',feat:'센 중력 · 움직이는 배'}
+];
+const WM=520;/* 세계 너비(m) */
+let M=null,MI=0,terr=[],pads=[],ship=null;
+function srand(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function buildTerrain(){
+ const r=srand(M.seed*977+5);terr=[];const step=8;
+ if(M.ocean){for(let x=0;x<=WM;x+=step)terr.push([x,0]);pads=[];ship={x:M.ship[0],w:M.ship[1],vx:1.4,y:2};return}
+ let h=30;for(let x=0;x<=WM;x+=step){h+=(r()-.5)*M.rough*0.55;h=cl(h,8,70+M.rough);terr.push([x,h])}
+ if(M.ice){for(let k=0;k<5;k++){const cx=40+r()*(WM-80),w=20+r()*20;for(const p of terr)if(Math.abs(p[0]-cx)<w/2)p[1]=Math.max(0,p[1]-40-r()*20)}}
+ pads=M.pads.map(([cx,w,m])=>{let y=0,n=0;for(const p of terr)if(Math.abs(p[0]-cx)<=w/2+8){y+=p[1];n++}y=n?y/n:20;for(const p of terr)if(Math.abs(p[0]-cx)<=w/2+4)p[1]=y;return{x0:cx-w/2,x1:cx+w/2,y,m}});
+ /* 호수 */
+ if(M.lakes)for(const[a,b]of M.lakes){let y=1e9;for(const p of terr)if(p[0]>=a&&p[0]<=b)y=Math.min(y,p[1]);for(const p of terr)if(p[0]>=a&&p[0]<=b)p[1]=y}
+ ship=null;
+}
+function groundAt(x){x=cl(x,0,WM);const i=Math.min(terr.length-2,Math.floor(x/8)),a=terr[i],b=terr[i+1],u=(x-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*u}
+function inLake(x){return M.lakes&&M.lakes.some(([a,b])=>x>a+2&&x<b-2)}
+
+/* ---------- 상태 ---------- */
+let state='intro',L=null,clock=0,lives=3,score=0,missionPts=[],thrust=false,side=0,windNow=0,windT=0,parts=[],stars=[],quizRes=null,best=store.get('best',0),cam={x:100,y:100,vh:300},flagT=0;
+for(let i=0;i<160;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.3+0.3,p:Math.random()});
+function startMission(i){
+ MI=i;M=MIS[i];buildTerrain();
+ const startX=M.sx!=null?M.sx:(M.vx0>0?60:M.vx0<0?WM-60:WM/2);
+ L={x:startX,y:groundAt(startX)+M.h0,vx:M.vx0,vy:-1,fuel:M.fuel,tilt:0,alive:true};
+ windNow=0;windT=0;parts=[];cam={x:L.x,y:L.y-M.h0*0.4,vh:M.h0*1.9+40};state='fly';hud();
+ banner(`임무 ${i+1} · ${M.name}`,`중력 ${M.g}m/s² (지구의 ${(M.g/9.8<0.2?'약 1/'+Math.round(9.8/M.g):(M.g/9.8).toFixed(2)+'배')}) · ${M.tip}`,4600);
+}
+function hud(){
+ $('hM').textContent=M?`임무 ${MI+1} · ${M.name}`:'우주 착륙선';$('hL').textContent='🚀×'+lives;$('hP').textContent=score+'점';
+}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2600)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd24a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1300)}
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true),eng:null};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+function engine(lv){const c=AU.c;if(!c)return;if(!AU.eng){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=380;gg.gain.value=0;s.connect(f);f.connect(gg);gg.connect(c.destination);s.start();AU.eng={gg}}AU.eng.gg.gain.setTargetAtTime(AU.on?lv:0,c.currentTime,0.05)}
+const SFX={boom:()=>{nz(.9,.3,600);tn(120,40,.8,'sawtooth',.08)},land:()=>{nz(.15,.1,500);[523,659,784,1047].forEach((f,i)=>tn(f,f,.16,'triangle',.08,.1+i*.09))},thud:()=>nz(.12,.12,400),warn:()=>tn(880,880,.06,'square',.04),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),fan:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au();engine(0)};
+
+/* ---------- 입력 ---------- */
+const held={screen:new Set(),up:new Set(),l:new Set(),r:new Set()};
+function bindHold(el,key){el.addEventListener('pointerdown',e=>{au();e.preventDefault();held[key].add(e.pointerId);try{el.setPointerCapture(e.pointerId)}catch(_){}sync()});
+ const off=e=>{held[key].delete(e.pointerId);sync()};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)}
+bindHold(cv,'screen');bindHold($('bUp'),'up');bindHold($('bL'),'l');bindHold($('bR'),'r');
+const kd=new Set();addEventListener('keydown',e=>{if(['ArrowUp',' ','ArrowLeft','ArrowRight'].includes(e.key)){kd.add(e.key);au();sync();if(state==='fly')e.preventDefault()}});addEventListener('keyup',e=>{kd.delete(e.key);sync()});
+function sync(){thrust=held.screen.size>0||held.up.size>0||kd.has('ArrowUp')||kd.has(' ');side=(held.r.size>0||kd.has('ArrowRight')?1:0)-(held.l.size>0||kd.has('ArrowLeft')?1:0);
+ $('bUp').classList.toggle('on',thrust);$('bL').classList.toggle('on',side<0);$('bR').classList.toggle('on',side>0)}
+
+/* ---------- 물리 ---------- */
+const DT=1/120;
+function step(dt){
+ const mass=1+0.7*L.fuel/M.fuel,acc=M.acc*1.7/mass;let ax=0,ay=-M.g;
+ const on=thrust&&L.fuel>0,sd=side&&L.fuel>0?side:0;
+ if(on){ay+=acc;L.fuel=Math.max(0,L.fuel-dt)}
+ if(sd){ax+=sd*acc*0.32;L.fuel=Math.max(0,L.fuel-dt*0.3)}
+ if(M.wind){windT-=dt;if(windT<=0){windT=1.5+Math.random()*2.5;windNow=(Math.random()*2-1)*M.wind}ax+=windNow*(M.k>0.01?1:0.6)}
+ if(M.k){const sp=Math.hypot(L.vx,L.vy);ax-=M.k*L.vx*sp;ay-=M.k*L.vy*sp}
+ L.vx+=ax*dt;L.vy+=ay*dt;L.x+=L.vx*dt;L.y+=L.vy*dt;
+ if(L.x<4){L.x=4;L.vx=Math.abs(L.vx)*0.3}if(L.x>WM-4){L.x=WM-4;L.vx=-Math.abs(L.vx)*0.3}
+ L.tilt+=((sd?-sd*0.22:0)+L.vx*0.012-L.tilt)*Math.min(1,dt*4);
+ if(ship){ship.x+=ship.vx*dt;if(ship.x>WM-80||ship.x<80)ship.vx*=-1}
+ /* 불꽃 */
+ if(on&&Math.random()<dt*70){const ca=Math.cos(L.tilt),sa=Math.sin(L.tilt);parts.push({x:L.x+sa*3.2,y:L.y-ca*3.2,vx:L.vx+(Math.random()-.5)*6-sa*18,vy:L.vy-ca*(18+Math.random()*10),t:0.5,k:'f'})}
+ if(sd&&Math.random()<dt*30)parts.push({x:L.x-sd*3,y:L.y+0.5,vx:L.vx-sd*14,vy:L.vy,t:0.25,k:'s'});
+ const alt=L.y-3.2-(ship?ship.y:groundAt(L.x));
+ if(on&&alt<18&&Math.random()<dt*40)for(const s of[-1,1])parts.push({x:L.x+s*Math.random()*4,y:L.y-alt-3,vx:s*(8+Math.random()*12),vy:Math.random()*3,t:0.9,k:'d'});
+ /* 착지 */
+ const gy=ship&&Math.abs(L.x-ship.x)<ship.w/2+3?ship.y:groundAt(L.x);
+ if(L.y-3.2<=gy){touchdown(gy)}
+}
+function touchdown(gy){
+ L.y=gy+3.2;const vy=-L.vy,vx=Math.abs(L.vx);
+ let pad=null;if(ship){if(Math.abs(L.x-ship.x)<=ship.w/2-1)pad={m:3,x0:ship.x-ship.w/2,x1:ship.x+ship.w/2}}else pad=pads.find(p=>L.x>=p.x0+1.5&&L.x<=p.x1-1.5);
+ const wet=M.ocean&&!pad||inLake(L.x);
+ if(!wet&&pad&&vy<=M.safe*1.6&&vx<=2&&Math.abs(L.tilt)<0.35){landed(pad,vy,vx)}else crash(wet?'water':!pad?'rough':vy>M.safe*1.6?'fast':'side')
+}
+function landed(pad,vy,vx){
+ state='landed';L.vx=L.vy=0;engine(0);const soft=vy<=M.safe,cx=(pad.x0+pad.x1)/2,prec=1-Math.min(1,Math.abs(L.x-cx)/((pad.x1-pad.x0)/2));
+ const fuelPct=L.fuel/M.fuel,pts=Math.round((500+fuelPct*400+(soft?300:0)*(1-vy/(M.safe*1.6))+prec*200)*pad.m);
+ score+=pts;missionPts[MI]=pts;hud();SFX.land();flagT=0;pop(soft?'사뿐히 착륙!':'쿵! 그래도 착륙','#6ff2c4',1500);
+ setTimeout(()=>missionCard(true,{pts,soft,vy,fuelPct,m:pad.m}),1500);
+}
+function crash(why){
+ state='crash';engine(0);L.alive=false;lives--;hud();SFX.boom();
+ for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,s=Math.random()*30;parts.push({x:L.x,y:L.y,vx:Math.cos(a)*s,vy:Math.abs(Math.sin(a))*s,t:1+Math.random(),k:why==='water'?'w':'x'})}
+ const msg={water:M.ocean?'바다에 빠졌어요!':'메탄 호수에 빠졌어요!',rough:'울퉁불퉁한 땅에 부딪혔어요!',fast:'너무 빨리 떨어졌어요!',side:'옆으로 너무 빨랐어요!'}[why];
+ pop(msg,'#ff8a6b',1600);setTimeout(()=>missionCard(false,{why,msg}),1700);
+}
+function missionCard(ok,info){
+ state='card';
+ const nextLabel=ok?(MI===MIS.length-1?'결과 보기':'다음 임무 ▶'):(lives>0?'다시 도전':'결과 보기');
+ const tips={water:'착륙장 위에서 옆 속도를 0에 가깝게 맞춘 뒤 내려와요.',rough:'착륙장(깃발 달린 평평한 곳) 위로 먼저 옮긴 다음 내려요.',fast:`내려가는 속도가 초록색(초속 ${M.safe}m 이하)일 때 닿도록, 땅 가까이에서 엔진을 꾹 눌러요.`,side:'◀ ▶를 반대로 눌러 옆으로 가는 속도를 먼저 줄여요. 움직이던 물체는 계속 움직이려 해요(관성).'};
+ show(`<h2>${ok?'🚩 착륙 성공!':'💥 착륙 실패'}</h2>
+ <p>임무 ${MI+1} · ${esc(M.name)} · 중력 ${M.g}m/s²${ok?` · <b style="color:var(--ink)">+${info.pts}점</b>${info.m>1?` (×${info.m} 착륙장)`:''}`:` · 남은 착륙선 ${lives}대`}</p>
+ ${ok?`<p>내려가는 속도 초속 ${info.vy.toFixed(1)}m · 남은 연료 ${Math.round(info.fuelPct*100)}%</p>`:`<div class="fact">💡 ${esc(tips[info.why])}</div>`}
+ <div class="fact">🪐 ${esc(M.fact)}</div>
+ <button class="go" id="mNext">${nextLabel}</button>`);
+ $('mNext').onclick=()=>{hide();if(ok){if(MI===MIS.length-1)over(true);else startMission(MI+1)}else{if(lives>0)startMission(MI);else over(false)}};
+}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function toS(x,y){const s=H/cam.vh;return[(x-cam.x)*s+W/2,H/2-(y-cam.y)*s]}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ const s=H/cam.vh,sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,M.sky[0]);sk.addColorStop(1,M.sky[1]);g.fillStyle=sk;g.fillRect(0,0,W,H);
+ const dark=['달','명왕성','에우로파','수성'].includes(M.name);
+ if(dark||M.name==='화성'){g.fillStyle='#fff';for(const st of stars){const x=((st.x*W*1.4-cam.x*0.15)%W+W)%W,y=st.y*H*0.8;g.globalAlpha=(dark?0.5:0.12)+0.4*Math.sin(clock*2+st.p*9)*(dark?1:0.2);g.fillRect(x,y,st.r,st.r)}g.globalAlpha=1}
+ /* 하늘의 천체 */
+ if(M.name==='달'){planet(300,90,26,'#3a7bd5','#8fd3ff',true)}
+ if(M.name==='에우로파'){const gr=g.createLinearGradient(240,20,400,180);gr.addColorStop(0,'#e8c49a');gr.addColorStop(.5,'#c4885a');gr.addColorStop(1,'#8a5a3a');g.fillStyle=gr;g.beginPath();g.arc(330,110,95,0,7);g.fill();g.strokeStyle='rgba(120,70,40,.35)';g.lineWidth=7;for(let k=-2;k<=2;k++){g.beginPath();g.ellipse(330,110+k*24,95*Math.sqrt(1-Math.pow(k*24/95,2)),5,0,0,7);g.stroke()}}
+ if(M.name==='수성'){const gr=g.createRadialGradient(80,80,0,80,80,120);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.25,'rgba(255,220,120,.8)');gr.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gr;g.beginPath();g.arc(80,80,120,0,7);g.fill()}
+ if(M.name==='명왕성'){planet(90,80,16,'#9a8f84','#d8cfc4')}
+ if(M.name==='타이탄'){planet(320,70,34,'#e0c080','#f6e2b0');g.strokeStyle='rgba(240,220,170,.6)';g.lineWidth=4;g.beginPath();g.ellipse(320,70,62,12,-0.3,0,7);g.stroke()}
+ if(M.name==='지구'){g.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<4;k++){const x=((k*130-cam.x*0.3+clock*4)%(W+160)+W+160)%(W+160)-80;g.beginPath();g.ellipse(x,60+k*30,50,13,0,0,7);g.ellipse(x+28,54+k*30,28,11,0,0,7);g.fill()}}
+ /* 땅 */
+ const gg=g.createLinearGradient(0,H*0.4,0,H);gg.addColorStop(0,M.gr[0]);gg.addColorStop(1,M.gr[1]);g.fillStyle=gg;g.beginPath();
+ const x0=cam.x-cam.vh*0.45,x1=cam.x+cam.vh*0.45;let first=true;
+ for(let x=Math.max(0,Math.floor(x0/8)*8-8);x<=Math.min(WM,x1+16);x+=8){const p=toS(x,groundAt(x));if(first){g.moveTo(p[0],H+10);g.lineTo(p[0],p[1]);first=false}else g.lineTo(p[0],p[1])}
+ if(!first){const e=toS(Math.min(WM,x1+16),0);g.lineTo(e[0],H+10);g.closePath();g.fill()}
+ if(x0<0){const e=toS(0,0);g.fillStyle=M.gr[1];g.fillRect(0,0,Math.max(0,e[0]),H)}if(x1>WM){const e=toS(WM,0);g.fillStyle=M.gr[1];g.fillRect(e[0],0,W,H)}
+ /* 크레이터 무늬 */
+ if(!M.ocean){g.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<30;k++){const x=(k*37.7)%WM,y=groundAt(x)-6-(k*13)%30,p=toS(x,y);if(p[0]<-20||p[0]>W+20)continue;g.beginPath();g.ellipse(p[0],p[1],(3+(k%5))*s,(1.2+(k%3)*0.6)*s,0,0,7);g.fill()}}
+ /* 호수 */
+ if(M.lakes)for(const[a,b]of M.lakes){const y=groundAt((a+b)/2),p0=toS(a,y),p1=toS(b,y);g.fillStyle='rgba(40,30,20,.85)';g.fillRect(p0[0],p0[1]-1,p1[0]-p0[0],5*s+2);g.fillStyle=`rgba(255,220,150,${0.25+0.15*Math.sin(clock*2)})`;g.fillRect(p0[0],p0[1]-1,p1[0]-p0[0],1.5)}
+ /* 바다와 배 */
+ if(M.ocean){const p=toS(0,0);g.fillStyle='rgba(255,255,255,.35)';for(let x=0;x<W;x+=14){g.fillRect(x+(clock*20)%14,p[1]+Math.sin(x*0.2+clock*2)*2,8,1.5)}
+  if(ship){const a=toS(ship.x-ship.w/2,ship.y),b=toS(ship.x+ship.w/2,ship.y),h=ship.y*s+6*s;g.fillStyle='#2a2f3a';g.beginPath();g.moveTo(a[0]-4*s,a[1]);g.lineTo(b[0]+4*s,b[1]);g.lineTo(b[0],b[1]+h);g.lineTo(a[0],a[1]+h);g.fill();g.fillStyle='#e8e8e8';g.fillRect(a[0],a[1]-1,b[0]-a[0],2);g.strokeStyle='#ffd24a';g.lineWidth=2;const c=toS(ship.x,ship.y);g.beginPath();g.arc(c[0],c[1]-0.5,Math.min(9,ship.w*0.25*s),Math.PI,0);g.stroke();
+   g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('×3',c[0],a[1]+h*0.6);g.textAlign='left'}}
+ /* 착륙장 */
+ for(const p of pads){const a=toS(p.x0,p.y),b=toS(p.x1,p.y);g.fillStyle='#e8eef2';g.fillRect(a[0],a[1]-2,b[0]-a[0],3);for(const e of[a,b]){g.fillStyle='#ccc';g.fillRect(e[0]-1,e[1]-16,2,14);g.fillStyle=`hsl(${(clock*120)%360},90%,60%)`;g.beginPath();g.arc(e[0],e[1]-17,2.5,0,7);g.fill()}
+  g.fillStyle='#fff';g.font='bold 12px Jua,sans-serif';g.textAlign='center';g.fillText('×'+p.m,(a[0]+b[0])/2,a[1]+15);g.textAlign='left'}
+ /* 입자 */
+ for(const p of parts){const q=toS(p.x,p.y),a=Math.max(0,Math.min(1,p.t*2));
+  if(p.k==='f'){g.fillStyle=`rgba(255,${150+Math.random()*90|0},60,${a})`;g.beginPath();g.arc(q[0],q[1],Math.max(1.2,1.1*s*(0.5+p.t)),0,7);g.fill()}
+  else if(p.k==='s'){g.fillStyle=`rgba(220,240,255,${a})`;g.beginPath();g.arc(q[0],q[1],Math.max(1,0.6*s),0,7);g.fill()}
+  else if(p.k==='d'){g.fillStyle=`rgba(${M.name==='에우로파'?'230,240,250':'200,180,150'},${a*0.6})`;g.beginPath();g.arc(q[0],q[1],Math.max(1.5,1.4*s),0,7);g.fill()}
+  else if(p.k==='w'){g.fillStyle=`rgba(200,230,255,${a})`;g.fillRect(q[0],q[1],2,2)}
+  else{g.fillStyle=`rgba(${255},${120+Math.random()*120|0},40,${a})`;g.fillRect(q[0]-1.5,q[1]-1.5,3,3)}}
+ /* 착륙선 */
+ if(L&&L.alive)drawLander();
+ /* 깃발 */
+ if(state==='landed'||(state==='card'&&L.alive)){const q=toS(L.x+5,L.y-3.2),k=Math.min(1,flagT/0.6);g.strokeStyle='#ddd';g.lineWidth=1.5;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0],q[1]-26*k);g.stroke();if(k>0.5){g.fillStyle='#ff8a3d';g.beginPath();g.moveTo(q[0],q[1]-26*k);g.lineTo(q[0]+14+Math.sin(clock*5)*2,q[1]-22*k);g.lineTo(q[0],q[1]-17*k);g.fill()}}
+ /* 바람 표시 */
+ if(M.wind&&state==='fly'){g.fillStyle='rgba(255,255,255,.75)';g.font='13px Jua,sans-serif';g.fillText(`바람 ${windNow>0.3?'→→':windNow<-0.3?'←←':'·'}`,W-90,H-14);g.strokeStyle='rgba(255,255,255,.25)';for(let k=0;k<6;k++){const y=(k*83+clock*7)%H,x=((k*151+clock*windNow*60)%W+W)%W;g.beginPath();g.moveTo(x,y);g.lineTo(x+windNow*18,y);g.stroke()}}
+ /* 착륙장 방향 화살표 */
+ if(state==='fly'){const tg=ship?{x:ship.x,y:ship.y}:pads.reduce((b,p)=>{const c=(p.x0+p.x1)/2;return!b||Math.abs(c-L.x)<Math.abs(b.x-L.x)?{x:c,y:p.y}:b},null);
+  if(tg){const q=toS(tg.x,tg.y);if(q[0]<8||q[0]>W-8){const left=q[0]<8;g.fillStyle='#6ff2c4';g.beginPath();const ax=left?14:W-14,ay=cl(q[1],80,H-90);g.moveTo(ax+(left?-8:8),ay);g.lineTo(ax+(left?6:-6),ay-8);g.lineTo(ax+(left?6:-6),ay+8);g.fill();g.font='11px Jua,sans-serif';g.textAlign=left?'left':'right';g.fillText(Math.round(Math.abs(tg.x-L.x))+'m',left?24:W-24,ay+4);g.textAlign='left'}}}
+}
+function planet(x,y,r,c1,c2,earth){const gr=g.createRadialGradient(x-r*0.4,y-r*0.4,r*0.1,x,y,r);gr.addColorStop(0,c2);gr.addColorStop(1,c1);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(earth){g.fillStyle='rgba(90,170,90,.85)';g.beginPath();g.ellipse(x-6,y-4,9,6,0.5,0,7);g.ellipse(x+9,y+7,6,4,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(x+3,y-12,10,2.5,0,0,7);g.fill()}}
+function drawLander(){
+ const s0=H/cam.vh,s=Math.max(s0,2.4),q=toS(L.x,L.y);g.save();g.translate(q[0],q[1]-(s-s0)*3.2);g.rotate(L.tilt);g.scale(s,s);
+ const rocket=M.ocean;
+ if(rocket){
+  g.fillStyle='#f2f2f0';g.fillRect(-1.6,-9,3.2,12);g.fillStyle='#d8d8d6';g.fillRect(0.6,-9,1,12);g.fillStyle='#2a2f3a';g.fillRect(-1.6,-9,3.2,1.2);
+  g.strokeStyle='#555';g.lineWidth=0.35;g.beginPath();g.moveTo(-1.2,1.5);g.lineTo(-3.6,3.2);g.moveTo(1.2,1.5);g.lineTo(3.6,3.2);g.stroke();
+  g.fillStyle='#777';g.fillRect(-2.6,-8,1,0.8);g.fillRect(1.6,-8,1,0.8);g.fillStyle='#333';g.fillRect(-1,3,2,0.8);
+ }else{
+  g.strokeStyle='#cfcfcf';g.lineWidth=0.35;g.beginPath();g.moveTo(-2,0);g.lineTo(-3.8,3.2);g.moveTo(2,0);g.lineTo(3.8,3.2);g.moveTo(-1.2,0.4);g.lineTo(-2.4,3.2);g.moveTo(1.2,0.4);g.lineTo(2.4,3.2);g.stroke();
+  g.fillStyle='#bbb';g.fillRect(-4.4,3,1.4,0.3);g.fillRect(3,3,1.4,0.3);
+  g.fillStyle='#d9a63a';g.beginPath();g.moveTo(-2.8,1);g.lineTo(2.8,1);g.lineTo(2.3,-1.6);g.lineTo(-2.3,-1.6);g.fill();
+  g.fillStyle='rgba(255,240,180,.5)';g.fillRect(-2.3,-1.2,1.2,1.8);
+  g.fillStyle='#e8e8ea';g.beginPath();g.moveTo(-2,-1.6);g.lineTo(2,-1.6);g.lineTo(1.6,-4.4);g.lineTo(-1.6,-4.4);g.fill();
+  g.fillStyle='#2a3050';g.beginPath();g.moveTo(-0.9,-3.9);g.lineTo(0.9,-3.9);g.lineTo(0.6,-2.6);g.lineTo(-0.6,-2.6);g.fill();
+  g.strokeStyle='#ccc';g.lineWidth=0.25;g.beginPath();g.moveTo(1.2,-4.4);g.lineTo(1.6,-6);g.stroke();
+  g.fillStyle='#555';g.beginPath();g.moveTo(-0.8,1);g.lineTo(0.8,1);g.lineTo(1.1,2.2);g.lineTo(-1.1,2.2);g.fill();
+ }
+ if(thrust&&L.fuel>0&&state==='fly'){const f=3+Math.random()*2.5,gr=g.createLinearGradient(0,2.2,0,2.2+f);gr.addColorStop(0,'rgba(255,255,220,1)');gr.addColorStop(.4,'rgba(255,160,60,.9)');gr.addColorStop(1,'rgba(255,80,40,0)');g.fillStyle=gr;g.beginPath();g.moveTo(-1,rocket?3.8:2.2);g.lineTo(1,rocket?3.8:2.2);g.lineTo(0,(rocket?3.8:2.2)+f);g.fill()}
+ g.restore();
+}
+
+/* ---------- 화면 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['달의 중력은 지구의 약 얼마일까?',['6분의 1','2분의 1','10배','지구와 같다'],'달의 중력은 지구의 약 6분의 1이에요. 지구에서 60kg인 사람의 몸무게가 달에서는 약 10kg처럼 느껴져요.'],
+ ['로켓이 가스를 아래로 뿜으면 위로 올라가는 까닭은?',['작용 반작용 때문에','마찰력 때문에','자석 때문에','공기가 당겨서'],'로켓이 가스를 아래로 밀면 가스도 로켓을 위로 밀어요. 작용 반작용이라서 공기가 없는 우주에서도 움직일 수 있어요.'],
+ ['공기가 없는 달에서 망치와 깃털을 동시에 떨어뜨리면?',['동시에 떨어진다','망치가 먼저','깃털이 먼저','둘 다 떠 있다'],'공기 저항이 없으면 무게와 상관없이 같은 빠르기로 떨어져요. 아폴로 15호 우주인이 직접 보여 줬어요.'],
+ ['연료를 쓸수록 로켓의 속도가 더 쉽게 바뀌는 까닭은?',['로켓이 가벼워져서','연료가 뜨거워져서','중력이 세져서','공기가 밀어 줘서'],'같은 힘이라도 질량이 작을수록 속도가 더 많이 바뀌어요. 연료를 쓰면 로켓이 가벼워져요.'],
+ ['화성에서 낙하산만으로 착륙하기 어려운 까닭은?',['대기가 아주 얇아서','중력이 없어서','너무 추워서','모래가 많아서'],'화성의 대기는 지구의 약 1%로 아주 얇아서 낙하산이 공기를 충분히 받지 못해요.'],
+ ['장소에 따라 달라지는 것은?',['무게','질량','둘 다','둘 다 아니다'],'질량은 물체의 양이라 어디서나 같지만, 무게는 중력이 끌어당기는 힘이라 천체마다 달라요.'],
+ ['다음 중 중력이 가장 센 곳은?',['지구','달','화성','명왕성'],'지구 9.8, 화성 3.71, 달 1.62, 명왕성 0.62m/s²예요. 지구가 가장 세게 끌어당겨요.'],
+ ['착륙하기 전에 엔진을 켜는 가장 큰 까닭은?',['떨어지는 속도를 줄이려고','연료를 버리려고','더 빨리 내려가려고','소리를 내려고'],'아래로 떨어지는 속도를 줄여야 땅에 닿을 때 부서지지 않아요.'],
+ ['옆으로 움직이던 착륙선이 엔진을 꺼도 계속 옆으로 가는 까닭은?',['관성 때문에','중력 때문에','자석 때문에','빛 때문에'],'움직이던 물체는 계속 움직이려는 성질(관성)이 있어요. 반대쪽으로 힘을 줘야 멈춰요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';engine(0);score=0;lives=3;missionPts=[];startMission(0);state='intro';clearTimeout(banH);$('ban').classList.remove('on');
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>우주 착륙선</h2><p>엔진 하나로 중력과 싸워 8곳의 천체에 살며시 내려앉아요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🚀 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();if(right)lives=4;quizRes={q:q[0],a:q[1][0],exp:q[2]};hud();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🚀 <b>착륙선 1대</b>를 더 받았어요 (모두 4대).':'착륙선은 3대예요.'}</p><button class="go" id="goPlay">임무 1 · 달로 출발!</button>`;
+  $('goPlay').onclick=()=>{hide();startMission(0)};
+ });
+}
+function over(all){
+ state='end';engine(0);const nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('lander',score);
+ const done=missionPts.filter(x=>x).length;
+ show(`<h2>${nb?'🏆 최고 기록!':all?'🌍 모든 임무 완료!':'🛰️ 임무 종료'} ${score.toLocaleString()}점</h2><p>성공한 임무 ${done}/${MIS.length} · 최고 기록 ${best.toLocaleString()}점</p>
+ <p style="color:var(--ink);font-weight:700;margin-top:8px">🪐 천체별 중력 비교</p>
+ <table class="gt">${MIS.map((m,i)=>`<tr><td style="width:5.5em">${esc(m.name)}${missionPts[i]?' ✅':''}</td><td><div class="bar" style="width:${m.g/9.8*100}%"></div></td><td style="width:4.5em;text-align:right">${m.g}</td></tr>`).join('')}</table>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p><ul class="learn">
+ <li><b>작용 반작용</b> 엔진이 가스를 아래로 밀면 가스가 착륙선을 위로 밀어요. 그래서 공기 없는 우주에서도 움직여요.</li>
+ <li><b>중력과 무게</b> 질량은 어디서나 같지만 무게는 천체의 중력에 따라 달라요.</li>
+ <li><b>공기 저항</b> 대기가 두꺼운 타이탄·금성에서는 공기가 떨어지는 속도를 줄여 줘요.</li>
+ <li><b>연료와 질량</b> 연료를 쓸수록 가벼워져 같은 엔진으로 속도가 더 쉽게 바뀌어요.</li>
+ <li><b>관성</b> 옆으로 가던 착륙선은 반대로 분사하기 전까지 계속 옆으로 가요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`우주 착륙선 ${score.toLocaleString()}점! 임무 ${done}/${MIS.length} 성공 🚀 너도 착륙해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('lander',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/lander.html';
+ try{if(navigator.share){await navigator.share({title:'우주 착륙선',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function updInst(){
+ const alt=Math.max(0,L.y-3.2-(ship&&Math.abs(L.x-ship.x)<ship.w/2+3?ship.y:groundAt(L.x))),vy=-L.vy,vx=L.vx;
+ const c=vy<=M.safe?'':vy<=M.safe*1.6?'warn':'bad',cx=Math.abs(vx)<=1?'':Math.abs(vx)<=2?'warn':'bad';
+ $('inst').innerHTML=`<span>높이</span><b>${alt<10?alt.toFixed(1):Math.round(alt)}m</b><span>내려가는 속도</span><b class="${c}">${vy>=0?'↓':'↑'} ${Math.abs(vy).toFixed(1)}</b><span>옆 속도</span><b class="${cx}">${vx>0.05?'→':vx<-0.05?'←':''} ${Math.abs(vx).toFixed(1)}</b>`;
+ $('fuelI').style.height=(L.fuel/M.fuel*100)+'%';
+}
+let last=0,warnT=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;clock+=dt;
+ if(state==='fly'){let t=dt;while(t>1e-6&&state==='fly'){const h=Math.min(DT,t);step(h);t-=h}engine(thrust&&L.fuel>0&&state==='fly'?0.16:0);
+  const alt=L.y-groundAt(L.x);if(alt<30&&-L.vy>M.safe*1.6){warnT-=dt;if(warnT<=0){SFX.warn();warnT=0.35}}
+  if(L.fuel<=0&&!L.noFuel){L.noFuel=1;pop('연료 바닥!','#ff8a6b',1200)}}
+ if(state==='landed')flagT+=dt;
+ for(const p of parts){p.t-=dt;if(p.k!=='f'&&p.k!=='s')p.vy-=M.g*dt*(p.k==='d'?0.4:1);p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='d'||p.k==='x'||p.k==='w'){const gy=groundAt(p.x);if(p.y<gy){p.y=gy;p.vy*=-0.3;p.vx*=0.7}}}parts=parts.filter(p=>p.t>0);
+ if(L){const alt=Math.max(0,L.y-groundAt(L.x));const vh=cl(alt*1.5+36,55,460);cam.vh+=(vh-cam.vh)*Math.min(1,dt*1.5);const ty=Math.max(groundAt(L.x)+cam.vh*0.33,L.y-cam.vh*0.38);cam.y+=(ty-cam.y)*Math.min(1,dt*3);
+  const halfW=cam.vh*0.4;const tx=cl(L.x,Math.min(halfW,WM/2),Math.max(WM-halfW,WM/2));cam.x+=(tx-cam.x)*Math.min(1,dt*3);updInst()}
+ render();requestAnimationFrame(loop)}
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-70)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+window.__lander={st:()=>({state,MI,lives,score,L:L&&{x:+L.x.toFixed(1),y:+L.y.toFixed(1),vx:+L.vx.toFixed(2),vy:+L.vy.toFixed(2),fuel:+L.fuel.toFixed(1)},pads:pads.map(p=>[p.x0,p.x1,p.y,p.m]),ship:ship&&{x:ship.x,w:ship.w},ground:L&&groundAt(L.x)}),
+ set:(t,s)=>{thrust=t;side=s},start:i=>{hide();startMission(i)},
+ auto:(i)=>{/* 자동 착륙 시뮬레이션: 성공 여부를 빠르게 확인 */const saveT=thrust,saveS=side;hide();startMission(i);let n=0;const tgt=()=>ship?ship.x:(()=>{let b=null;for(const p of pads){const c=(p.x0+p.x1)/2;if(!b||p.m<b.m||(p.m===b.m&&Math.abs(c-L.x)<Math.abs(b.c-L.x)))b={c,m:p.m}}return b.c})();
+  while(state==='fly'&&n<120*120){const tx=tgt(),sv=ship?ship.vx:0,dx=tx-L.x,wantVx=cl(dx*0.3,-10,10)+sv;side=L.vx<wantVx-0.3?1:L.vx>wantVx+0.3?-1:0;const gy=ship&&Math.abs(L.x-ship.x)<ship.w/2+3?ship.y:groundAt(L.x),alt=L.y-3.2-gy,near=Math.abs(dx)<4&&Math.abs(L.vx-sv)<1;
+   const ab=Math.max(0.5,M.acc-M.g),vmax=Math.sqrt(2*ab*Math.max(0,alt))*0.6;const wantVy=near?-cl(Math.min(vmax,alt*0.3)+0.6,0.7,20):-cl((alt-40)*0.25,-2,Math.max(1,vmax));thrust=L.vy<wantVy;step(DT);n++}
+  thrust=saveT;side=saveS;return{state,fuel:L.fuel,t:n/120}}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;held.screen.clear();held.up.clear();held.l.clear();held.r.clear();sync();if(document.hidden)engine(0)});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="lander"></script>
+</body>
+</html>
