@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 승부차기</title>
+<meta name="description" content="손가락으로 공을 쓱 차서 골키퍼를 속이고, 번갈아 골키퍼가 되어 슛을 막아요! 8강·4강·결승 승부차기 토너먼트로 회전하는 공이 휘는 원리(마그누스 효과)와 반응 시간을 익혀요.">
+<meta property="og:title" content="물리 승부차기">
+<meta property="og:description" content="휘어 차고, 몸 날려 막고! 승부차기 토너먼트로 배우는 공의 물리">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 흥분한 경기 해설자
+   IDEA: 밤 경기장 조명 아래 11m, 키커와 골키퍼의 수 싸움
+   COLOUR and TYPE: 밤하늘 남색 #0d1a3a + 잔디 초록 #2f9e4a + 우리 팀 빨강 #e5484d / Jua + Noto Sans KR */
+:root{--bg:#eef2f8;--panel:#fff;--line:#d6dcea;--ink:#141c34;--mut:#56607e;--acc:#e5484d;--ok:#22a06b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #0d1a3a;border-radius:18px;overflow:hidden;background:#0d1a3a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(6,10,30,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.board{position:absolute;top:6px;left:8px;z-index:5;pointer-events:none;background:rgba(6,10,30,.7);border-radius:10px;padding:4px 8px;color:#fff;font:700 12px/1.5 "Noto Sans KR",sans-serif;min-width:58%}
+.board .r{display:flex;align-items:center;gap:6px}
+.board .n{width:5.2em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.board .d{display:flex;gap:3px;flex:1}
+.board .d i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.2);display:inline-block}
+.board .d i.g{background:#3fd17a}.board .d i.x{background:#e5484d}
+.board b{font:400 16px Jua,sans-serif;color:#ffd23a}
+.board .st{font:400 13px Jua,sans-serif;color:#ffd23a;margin-bottom:1px}
+.ban{position:absolute;left:50%;top:60%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #0d1a3a,0 0 12px rgba(0,0,0,.5)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px}
+.pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(36px,11vw,58px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #6b1a1a,0 0 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,10,30,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f3fa;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff6a6e,#e5484d);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #9c2226}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #9c2226}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f0f3fa;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f0f3fa;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f7ec;color:#1a7a4a}.brk div.l{background:#fde8e8;color:#b23a3a}.brk div.n{outline:2px solid var(--acc)}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#c0353a}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdecec;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0d1a3a;border-top:2px solid #050a1a;min-height:52px}
+.ctip{flex:1;font:400 15px/1.3 Jua,sans-serif;color:#e6ecff}
+.cb{flex:none;font:400 16px Jua,sans-serif;border:0;border-radius:12px;padding:8px 12px;cursor:pointer;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+.cb:disabled{opacity:.45;cursor:default}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#343c58}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>승부차기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="board" id="board"></div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><span class="ctip" id="ctip">공에서 골대 쪽으로 쓱 밀어 차요.</span><button class="cb" id="bPrev">🔭 궤적 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">찰 때: 공 근처에서 골대 쪽으로 쓱 밀어요. 빠르게 밀수록 세게 차고, 휘어지게 밀면 공도 휘어요. 막을 때: 상대가 공을 차기 전에 공이 올 것 같은 골대 칸을 톡 눌러 몸을 날려요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 승부차기, 이렇게 놀고 이렇게 배워요</h2>
+<p>축구 경기가 비기면 승부차기로 이긴 팀을 가려요. 이 게임에서는 내가 공을 차기도 하고, 번갈아 골키퍼가 되어 상대의 슛을 막기도 해요. 8강, 4강, 결승을 차례로 이기면 우승이에요. 상대 골키퍼는 올라갈수록 더 똑똑해져서, 내가 자주 차는 쪽을 기억하고 그쪽으로 몸을 날려요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 공의 움직임에 관한 문제가 하나 나와요. 맞히면 '🔭 궤적'을 3번 받아요. 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>차기:</strong> 공 근처에 손가락을 대고 골대 쪽으로 쓱 밀어요. 손가락을 뗀 곳이 노리는 곳이에요. 빠르게 밀수록 세게 차요.</li>
+<li><strong>너무 세게 차면:</strong> 공이 떠서 골대 위로 넘어갈 수 있어요. 알맞은 힘이 중요해요.</li>
+<li><strong>감아 차기:</strong> 손가락을 활처럼 휘게 밀면 공이 회전하면서 그쪽으로 휘어 날아가요.</li>
+<li><strong>막기:</strong> 상대 키커가 달려오는 동안 공이 올 것 같은 골대 칸(왼쪽·가운데·오른쪽, 위·아래)을 톡 눌러요. 키커의 몸이 기운 쪽이 힌트가 될 때가 많아요.</li>
+<li><strong>궤적:</strong> '🔭 궤적'을 누르면 한 번은 공이 날아갈 길이 미리 보여요.</li>
+<li><strong>경기 방식:</strong> 다섯 번씩 차서 더 많이 넣은 팀이 이겨요. 같으면 한 번씩 더 차는 서든데스를 해요.</li>
+</ul>
+
+<h3>공 속 물리</h3>
+<ul>
+<li><strong>마그누스 효과:</strong> 회전하는 공은 한쪽 공기는 빠르게, 반대쪽 공기는 느리게 흘러서 압력 차이가 생겨요. 그래서 공이 휘어 날아가요. 프리킥의 감아 차기가 이 원리예요.</li>
+<li><strong>포물선:</strong> 공은 앞으로 날아가는 동안 중력 때문에 아래로 떨어져요. 세게 차면 처음부터 위로 뜨는 힘이 커져 골대를 넘기기 쉬워요.</li>
+<li><strong>반응 시간:</strong> 페널티 지점은 골대에서 11m 떨어져 있어요. 시속 100km로 찬 공은 약 0.4초 만에 골문에 닿는데, 사람이 보고 움직이기 시작하는 데만 0.2초쯤 걸려요. 그래서 골키퍼는 공을 보고 움직이기보다 미리 예측해서 몸을 날려요.</li>
+<li><strong>확률:</strong> 같은 쪽으로만 차면 골키퍼가 알아채요. 방향을 골고루 섞어야 막기 어려워요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 5~6학년 과학:</strong> 물체의 운동과 속력</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 중력</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 유체와 압력(베르누이 원리)</li>
+<li><strong>수학:</strong> 확률과 경우의 수</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-pk-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-pk-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500,F=520,HOR=232,GD=11,GW=3.66,GH=2.44,BR=0.11,GR=9.8;
+let CAMZ=3,CAMY=1.4;
+const P=(x,y,z)=>{const s=F/(z+CAMZ);return[W/2+x*s,HOR-(y-CAMY)*s,s]};
+const unproj=(sx,sy)=>{const s=F/(GD+CAMZ);return{x:(sx-W/2)/s,y:CAMY-(sy-HOR)/s}};
+const STAGES=[{name:'8강',opp:'번개 FC',col:'#3a7bd5',lv:0},{name:'4강',opp:'바다 유나이티드',col:'#1fa79a',lv:1},{name:'결승',opp:'불꽃 시티',col:'#f08a24',lv:2}];
+const KEEPER_READ=[0.22,0.36,0.5],KICK_MISS=[0.16,0.1,0.06];
+
+/* ---------- 상태 ---------- */
+let state='intro',stI=0,round=0,myKicks=[],opKicks=[],turn='kick',ball=null,keeper={x:0,y:0,dx:0,dy:0,t:0,dive:null},kicker=null,swipe=null,prevs=0,prevOn=false,clock=0,history=[],goals=0,saves=0,quizRes=null,best=store.get('best',0),myDir=[0,0,0],netShake=0,parts=[],userDive=null,lastShot=null;
+function board(){
+ const s=STAGES[stI],dots=(a)=>{const n=Math.max(5,a.length);let h='';for(let i=0;i<n;i++)h+=`<i class="${a[i]===1?'g':a[i]===0?'x':''}"></i>`;return h};
+ const sc=a=>a.filter(v=>v===1).length;
+ $('board').innerHTML=`<div class="st">${s.name} · ${round>=5?'서든데스':`${Math.min(5,round+1)}번째`}</div><div class="r"><span class="n">우리 팀</span><span class="d">${dots(myKicks)}</span><b>${sc(myKicks)}</b></div><div class="r"><span class="n">${esc(s.opp)}</span><span class="d">${dots(opKicks)}</span><b>${sc(opKicks)}</b></div>`;
+ $('bPrev').textContent=`🔭 궤적 ${prevs}`;$('bPrev').disabled=!prevs||state!=='kick'||prevOn;
+}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1200)}
+const tip=t=>$('ctip').textContent=t;
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={kick:()=>{tn(160,60,.12,'sine',.2);nz(.06,.15,1800)},goal:()=>{nz(1.6,.12,700);[523,659,784,1047].forEach((f,i)=>tn(f,f,.2,'square',.05,i*.1))},save:()=>{nz(.2,.15,500);tn(300,200,.2,'triangle',.08)},post:()=>{tn(1400,1300,.5,'triangle',.08);tn(900,880,.4,'sine',.06)},
+ miss:()=>nz(.8,.07,400),whistle:()=>{tn(2600,2500,.25,'square',.04);tn(2600,2500,.4,'square',.04,.3)},ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),
+ win:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tn(f,f,.2,'square',.06,i*.1)),lose:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),dive:()=>nz(.15,.06,300)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 공 물리 ---------- */
+/* 노린 곳(ax,ay), 힘 p(0~1), 회전 s(-1~1)로 공 만들기 */
+function makeShot(ax,ay,p,s,noRand){
+ const vz=15+15*p,T=GD/vz,lift=Math.max(0,p-0.72)*3.2;const tay=ay+lift+(noRand?0:rnd(-0.08,0.08)),tax=ax+(noRand?0:rnd(-0.1,0.1));
+ const vy=(tay-BR+0.5*GR*T*T)/T,vx=tax/T,spin=s*7.5;
+ return{x:0,y:BR,z:0,vx,vy,vz,spin,t:0,T,p,s,done:false,res:null,ax,ay}}
+function stepBall(b,dt){b.vx+=b.spin*dt;b.vy-=GR*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.t+=dt;if(b.y<BR){b.y=BR;b.vy=Math.abs(b.vy)*0.4}}
+function arrival(b){const c=Object.assign({},b);while(c.z<GD&&c.t<3)stepBall(c,1/240);return{x:c.x,y:c.y,t:c.t}}
+const zoneOf=(x,y)=>({c:x<-1.2?0:x>1.2?2:1,r:y>1.25?1:0});
+
+/* ---------- 내가 찰 때 ---------- */
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;const p=pos(e);
+ if(state==='kick'&&p.y>HOR+40){try{cv.setPointerCapture(e.pointerId)}catch(_){}swipe={pts:[{x:p.x,y:p.y,t:clock}]};$('ban').classList.remove('on')}
+ else if(state==='defend'&&!userDive&&kicker&&!kicker.kicked){const a=unproj(p.x,p.y);const c=a.x<-1.2?0:a.x>1.2?2:1,r=a.y>1.25?1:0;userDive={c,r,t:clock};SFX.dive();keeperDive(c,r,true)}});
+cv.addEventListener('pointermove',e=>{if(!swipe)return;const p=pos(e);swipe.pts.push({x:p.x,y:p.y,t:clock})});
+const up=e=>{if(!swipe)return;const S=swipe;swipe=null;if(state!=='kick')return;const a=S.pts[0],b=S.pts[S.pts.length-1],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<40||b.y>a.y-20){tip('골대 쪽(위)으로 쓱 밀어요!');return}
+ const dt=Math.max(0.05,b.t-a.t),sp=len/dt,p=cl((sp-300)/2600,0.05,1);
+ /* 휘기: 가운데 점이 직선에서 얼마나 벗어났나 */
+ const m=S.pts[Math.floor(S.pts.length/2)],dx=b.x-a.x,dy=b.y-a.y,dev=((m.x-a.x)*dy-(m.y-a.y)*dx)/len;const s=cl(-dev/30,-1,1);
+ const aim=softAim(unproj(b.x,Math.min(b.y,HOR+60)));shoot(aim.x,aim.y,p,s)};
+function softAim(a){return{x:4.2*Math.tanh(a.x/4.2),y:Math.max(0.2,2.6*(1-Math.exp(-Math.max(0,a.y)/1.8)))}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{swipe=null});
+function shoot(ax,ay,p,s){
+ ball=makeShot(ax,ay,p,s,false);const arr=arrival(ball);lastShot={v:ball.vz,t:arr.t,p,s};
+ /* 골키퍼 예측: 실제 방향을 읽거나, 내가 자주 찬 쪽으로 */
+ const z=zoneOf(arr.x,arr.y),lv=STAGES[stI].lv;let kc;
+ if(Math.random()<KEEPER_READ[lv]*(1-p*0.4))kc=z.c;else{const w=myDir.map(v=>1+v*(0.6+lv*0.5));const tot=w[0]+w[1]*0.6+w[2];let r=Math.random()*tot;kc=r<w[0]?0:r<w[0]+w[1]*0.6?1:2}
+ const kr=Math.random()<0.5?0:1;myDir[z.c]++;
+ setTimeout(()=>{if(state==='fly')keeperDive(kc,kr,false)},120+Math.random()*80);
+ state='fly';prevOn=false;SFX.kick();board();tip('');
+}
+$('bPrev').onclick=()=>{au();if(!prevs||state!=='kick'||prevOn)return;prevs--;prevOn=true;board();banner('🔭 궤적 보기','미는 동안 공이 날아갈 길이 보여요.',1600)};
+
+/* ---------- 골키퍼 ---------- */
+function keeperDive(c,r,user){const tx=[-2.3,0,2.3][c],ty=r?1.6:0.5;keeper.dive={tx:c===1?0:tx,ty:c===1?(r?1.9:0.4):ty,c,r,t:0,user}}
+function keeperBox(){/* 골키퍼 손이 닿는 범위 */const d=keeper.dive;if(!d)return{x:0,y:1,rx:0.75,ry:1.1};const u=Math.min(1,d.t/0.45);return{x:d.tx*u,y:1+(d.ty-1)*u,rx:d.c===1?0.8:1.05,ry:d.c===1?1.15:0.7}}
+function judge(b){
+ const x=b.x,y=b.y;
+ if(Math.abs(x)>GW+BR||y>GH+BR)return'miss';
+ if(Math.abs(Math.abs(x)-GW)<BR*1.2||Math.abs(y-GH)<BR*1.2)return'post';
+ const kb=keeperBox(),dx=(x-kb.x)/kb.rx,dy=(y-kb.y)/kb.ry,inReach=dx*dx+dy*dy<1;
+ if(inReach){const corner=(Math.abs(x)>2.6?0.3:0)+(y>1.9?0.15:0),fast=b.vz>27?0.15:0;if(Math.random()<0.92-corner-fast)return'save'}
+ return'goal';
+}
+
+/* ---------- 상대가 찰 때 ---------- */
+function startDefend(){
+ state='defend';userDive=null;keeper={x:0,y:0,dive:null};ball=null;const lv=STAGES[stI].lv;
+ const c=[0,1,2][Math.random()<0.42?0:Math.random()<0.28?1:2],r=Math.random()<0.45?1:0;const ax=[rnd(-3.2,-1.6),rnd(-0.8,0.8),rnd(1.6,3.2)][c],ay=r?rnd(1.4,2.2):rnd(0.25,1);
+ const tellTrue=Math.random()<0.62;const lean=c===1?0:(tellTrue?(c===0?-1:1):(c===0?1:-1))*(0.5+Math.random()*0.5);
+ kicker={c,r,ax,ay,lean,t:0,run:1.7,kicked:false,miss:Math.random()<KICK_MISS[lv]};board();
+ tip('상대가 차기 전에 막을 칸을 톡!');banner('막아라!','키커가 기울어진 쪽을 보고, 차기 전에 골대 칸을 톡!',1800);
+}
+function opKick(){
+ const k=kicker;k.kicked=true;let ax=k.ax,ay=k.ay;if(k.miss){if(Math.random()<.5)ay=GH+0.4;else ax=Math.sign(ax||1)*(GW+0.5)}
+ ball=makeShot(ax,ay,rnd(0.55,0.8),rnd(-0.3,0.3)*(Math.random()<.4?1:0),true);ball.op=true;SFX.kick();
+ if(!userDive){/* 늦게 반응하면 가운데에서 조금만 움직여요 */keeper.dive={tx:0,ty:1,c:1,r:0,t:0,user:true,late:true}}
+ state='fly';
+}
+
+/* ---------- 결과 처리 ---------- */
+function resolve(res){
+ const mine=!ball.op;const arr=lastShot;
+ if(res==='goal'){netShake=1;mine?(SFX.goal(),pop('골!!','#ffd23a',1300)):(SFX.miss(),pop('먹혔어요','#ffffff',1100));for(let i=0;i<24;i++)parts.push({x:ball.x,y:ball.y,z:GD,vx:rnd(-2,2),vy:rnd(0,4),vz:rnd(-1,1),t:1,c:mine?['#ffd23a','#e5484d','#fff'][i%3]:'#ccc'})}
+ else if(res==='save'){SFX.save();pop(mine?'막혔다!':'선방!!',mine?'#ffffff':'#3fd17a',1300);if(!mine)saves++}
+ else if(res==='post'){SFX.post();pop('골대!','#ffffff',1200)}
+ else{SFX.miss();pop(mine?'빗나갔어요':'밖으로!',mine?'#ffffff':'#3fd17a',1200)}
+ const scored=res==='goal'?1:0;if(mine){myKicks.push(scored);if(scored)goals++}else opKicks.push(scored);
+ board();state='wait';
+ setTimeout(()=>{
+  if(mine&&arr&&round<2&&!ball.op){tip(`공 속도 초속 ${arr.v.toFixed(0)}m(시속 ${Math.round(arr.v*3.6)}km) · 골문까지 ${arr.t.toFixed(2)}초`)}
+  if(!mine)round++;
+  if(checkEnd())return;
+  ball=null;keeper={x:0,y:0,dive:null};
+  if(mine)startDefend();else startKick();
+ },1700);
+}
+function checkEnd(){
+ const a=myKicks.filter(v=>v).length,b=opKicks.filter(v=>v).length,na=myKicks.length,nb=opKicks.length;
+ if(na<=5&&nb<=5){const remA=5-na,remB=5-nb;if(a>b+remB||b>a+remA){matchEnd(a>b);return true}if(na===5&&nb===5&&a!==b){matchEnd(a>b);return true}return false}
+ if(na===nb&&a!==b){matchEnd(a>b);return true}return false;
+}
+function startKick(){state='kick';ball=null;keeper={x:0,y:0,dive:null};board();tip('공에서 골대 쪽으로 쓱 밀어 차요.')}
+function matchEnd(win){
+ state='card';const s=STAGES[stI],a=myKicks.filter(v=>v).length,b=opKicks.filter(v=>v).length;history.push({st:s.name,opp:s.opp,a,b,win});
+ win?SFX.win():SFX.lose();const last=stI===STAGES.length-1;
+ show(`<h2>${win?(last?'🏆 우승!!':'🎉 '+s.name+' 승리!'):'😭 '+s.name+'에서 졌어요'}</h2><p>우리 팀 ${a} : ${b} ${esc(s.opp)}</p>
+ <div class="brk">${STAGES.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):i===stI+1&&win?'n':''}">${x.name}</div>`).join('')}</div>
+ <div class="fact">📘 ${[ '시속 100km 공은 11m를 약 0.4초 만에 날아가요. 사람이 보고 움직이기 시작하는 데만 0.2초쯤 걸려서, 골키퍼는 미리 예측해서 몸을 날려요.','같은 쪽으로만 차면 골키퍼가 기억해요. 확률을 섞어 방향을 골고루 바꾸는 게 승부차기의 수학이에요.','회전하는 공은 양쪽 공기의 빠르기가 달라 압력 차이가 생기고, 그래서 휘어 날아가요. 이걸 마그누스 효과라고 해요.'][stI]}</div>
+ <button class="go" id="mNext">${win&&!last?'다음 경기: '+STAGES[stI+1].name+' ▶':'결과 보기'}</button>`);
+ $('mNext').onclick=()=>{hide();if(win&&!last){stI++;startMatch()}else over(win&&last)};
+}
+function startMatch(){myKicks=[];opKicks=[];round=0;myDir=[0,0,0];const s=STAGES[stI];banner(`${s.name} · vs ${s.opp}`,stI===0?'공 근처에서 골대 쪽으로 쓱! 빠르게 밀수록 세게, 휘게 밀면 공이 휘어요.':s.lv===2?'결승! 상대 골키퍼가 내 버릇을 잘 기억해요.':'상대 골키퍼가 더 똑똑해졌어요. 방향을 섞어요!',3800);SFX.whistle();startKick()}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ const sk=g.createLinearGradient(0,0,0,HOR);sk.addColorStop(0,'#081230');sk.addColorStop(1,'#1d2f5e');g.fillStyle=sk;g.fillRect(0,0,W,H);
+ /* 관중석 */
+ g.fillStyle='#16224a';g.fillRect(0,96,W,HOR-96);for(let r=0;r<9;r++)for(let i=0;i<46;i++){const x=i*9+(r%2)*4,y=104+r*12+Math.sin(clock*6+i+r)*(netShake>0?2:0.5);g.fillStyle=['#e5484d','#ffd23a','#ffffff','#3a7bd5','#2fbf71'][(i*7+r*3)%5];g.globalAlpha=0.55;g.fillRect(x,y,5,6)}g.globalAlpha=1;
+ g.fillStyle='#0e1838';g.fillRect(0,HOR-26,W,26);g.fillStyle='#e5484d';g.fillRect(0,HOR-22,W,12);g.fillStyle='#fff';g.font='10px Jua,sans-serif';for(let x=10;x<W;x+=110)g.fillText('똑똑게임 컵',x,HOR-13);
+ for(const lx of[40,W-40]){const rg=g.createRadialGradient(lx,40,0,lx,40,80);rg.addColorStop(0,'rgba(255,255,230,.9)');rg.addColorStop(1,'rgba(255,255,230,0)');g.fillStyle=rg;g.fillRect(lx-80,0,160,120);g.fillStyle='#fff';g.fillRect(lx-18,30,36,14)}
+ /* 잔디 */
+ for(let i=0;i<14;i++){const z0=GD+2-i*1.2,z1=z0-1.2,a=P(0,0,z0),b=P(0,0,Math.max(-2.8,z1));g.fillStyle=i%2?'#2f9e4a':'#38ad53';g.fillRect(0,a[1],W,b[1]-a[1]+1)}
+ const pl=(pts)=>{const ZM=-CAMZ+0.6;g.beginPath();for(let i=1;i<pts.length;i++){let [x0,z0]=pts[i-1],[x1,z1]=pts[i];if(z0<ZM&&z1<ZM)continue;if(z0<ZM){const u=(ZM-z0)/(z1-z0);x0=x0+(x1-x0)*u;z0=ZM}if(z1<ZM){const u=(ZM-z1)/(z0-z1);x1=x1+(x0-x1)*u;z1=ZM}const a=P(x0,0,z0),b=P(x1,0,z1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()};
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;pl([[-12,GD],[12,GD]]);pl([[-9.16,GD],[-9.16,GD-5.5],[9.16,GD-5.5],[9.16,GD]]);pl([[-20,GD],[-20,GD-16.5],[20,GD-16.5],[20,GD]]);
+ const sp=P(0,0,0);g.fillStyle='#fff';g.beginPath();g.ellipse(sp[0],sp[1]+4,6,2.5,0,0,7);g.fill();
+ /* 골대 */
+ const shk=netShake>0?Math.sin(clock*40)*netShake*3:0;
+ const gL=P(-GW,0,GD),gR=P(GW,0,GD),tL=P(-GW,GH,GD),tR=P(GW,GH,GD),bL=P(-GW,0,GD+2),bR2=P(GW,0,GD+2),btL=P(-GW,GH*0.8,GD+2),btR=P(GW,GH*0.8,GD+2);
+ g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.moveTo(tL[0],tL[1]);g.lineTo(tR[0],tR[1]);g.lineTo(btR[0],btR[1]+shk);g.lineTo(btL[0],btL[1]+shk);g.fill();
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=0.8;for(let i=0;i<=24;i++){const x=-GW+i*GW*2/24,a=P(x,GH,GD),b=P(x,GH*0.8,GD+2),c=P(x,0,GD+2);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]+shk);g.lineTo(c[0],c[1]);g.stroke()}
+ for(let j=0;j<=8;j++){const y=GH*0.8*j/8,a=P(-GW,y,GD+2),b=P(GW,y,GD+2);g.beginPath();g.moveTo(a[0],a[1]+shk);g.lineTo(b[0],b[1]+shk);g.stroke()}
+ /* 골키퍼 */
+ drawKeeper();
+ g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(gL[0],gL[1]);g.lineTo(tL[0],tL[1]);g.lineTo(tR[0],tR[1]);g.lineTo(gR[0],gR[1]);g.stroke();
+ /* 막기 칸 안내 */
+ if(state==='defend'&&!userDive){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.setLineDash([5,5]);for(const x of[-1.2,1.2]){const a=P(x,0,GD),b=P(x,GH,GD);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}const a=P(-GW,1.25,GD),b=P(GW,1.25,GD);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
+ if(userDive&&(state==='defend'||state==='fly')){const xs=[[-GW,-1.2],[-1.2,1.2],[1.2,GW]][userDive.c],ys=userDive.r?[1.25,GH]:[0,1.25],a=P(xs[0],ys[1],GD),b=P(xs[1],ys[0],GD);g.fillStyle='rgba(63,209,122,.25)';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
+ /* 상대 키커 */
+ if(kicker&&(state==='defend'||(state==='fly'&&ball&&ball.op)||state==='wait'&&ball&&ball.op))drawKicker();
+ /* 궤적 미리보기 */
+ if(swipe&&prevOn&&swipe.pts.length>2){const a=swipe.pts[0],b=swipe.pts[swipe.pts.length-1],len=Math.hypot(b.x-a.x,b.y-a.y);if(len>40){const dt=Math.max(0.05,b.t-a.t),p=cl((len/dt-300)/2600,0.05,1),m=swipe.pts[Math.floor(swipe.pts.length/2)],dev=((m.x-a.x)*(b.y-a.y)-(m.y-a.y)*(b.x-a.x))/len,s=cl(-dev/30,-1,1),aim=softAim(unproj(b.x,Math.min(b.y,HOR+60))),c=makeShot(aim.x,aim.y,p,s,true);g.fillStyle='rgba(255,255,255,.85)';let n=0;while(c.z<GD&&n<600){stepBall(c,1/120);if(n%6===0){const q=P(c.x,c.y,c.z);g.beginPath();g.arc(q[0],q[1],Math.max(1.5,q[2]*0.03),0,7);g.fill()}n++}}}
+ /* 공 */
+ const b=ball||{x:0,y:BR,z:0};const q=P(b.x,b.y,b.z),sh=P(b.x,0,b.z);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(sh[0],sh[1],q[2]*BR*1.1,q[2]*BR*0.35,0,0,7);g.fill();drawBall(q[0],q[1],Math.max(3,q[2]*BR),(ball?ball.t*20:0));
+ /* 스와이프 자국 */
+ if(swipe&&swipe.pts.length>1){g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=4;g.lineCap='round';g.beginPath();swipe.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}
+ for(const p of parts){const q2=P(p.x,p.y,p.z);g.globalAlpha=Math.max(0,p.t);g.fillStyle=p.c;g.fillRect(q2[0],q2[1],3,3)}g.globalAlpha=1;
+ if(state==='kick'&&!swipe&&!ball){const a=0.5+0.5*Math.sin(clock*4);g.strokeStyle=`rgba(255,255,255,${0.3+a*0.4})`;g.lineWidth=3;g.beginPath();g.moveTo(W/2,H-40);g.lineTo(W/2,H-110-a*10);g.stroke();g.beginPath();g.moveTo(W/2-10,H-98-a*10);g.lineTo(W/2,H-112-a*10);g.lineTo(W/2+10,H-98-a*10);g.stroke()}
+}
+function drawBall(x,y,r,rot){g.save();g.translate(x,y);g.fillStyle='#fff';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.save();g.beginPath();g.arc(0,0,r,0,7);g.clip();g.rotate(rot);g.fillStyle='#1a1a1a';for(const[a,d]of[[0,0],[1.2,0.62],[2.5,0.62],[3.8,0.62],[5.1,0.62]]){g.beginPath();const cx=Math.cos(a)*d*r,cy=Math.sin(a)*d*r;for(let k=0;k<5;k++){const aa=k/5*Math.PI*2+a;g.lineTo(cx+Math.cos(aa)*r*0.28,cy+Math.sin(aa)*r*0.28)}g.fill()}g.restore();const sh=g.createRadialGradient(-r*0.35,-r*0.35,r*0.1,0,0,r);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=sh;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
+function drawKeeper(){
+ const d=keeper.dive,u=d?Math.min(1,d.t/0.45):0,x=d?d.tx*u:Math.sin(clock*3)*0.3,y=d?(1+(d.ty-1)*u):1,ang=d&&d.c!==1?Math.sign(d.tx)*u*1.3:0;
+ const q=P(x,y,GD-0.2),s=q[2],mine=state==='defend'||(ball&&ball.op)||(state==='wait'&&ball&&ball.op);
+ g.save();g.translate(q[0],q[1]);g.rotate(ang);
+ const jersey=mine?'#2fbf71':STAGES[stI].col;
+ g.fillStyle='#222';g.fillRect(-0.18*s,0.25*s,0.14*s,0.7*s);g.fillRect(0.04*s,0.25*s,0.14*s,0.7*s);
+ g.fillStyle=jersey;g.fillRect(-0.25*s,-0.45*s,0.5*s,0.75*s);
+ g.strokeStyle=jersey;g.lineWidth=0.13*s;g.lineCap='round';const arm=d?(d.r?-0.9:-0.2):-0.1;g.beginPath();g.moveTo(-0.22*s,-0.35*s);g.lineTo(-0.6*s,(-0.35+arm)*s);g.moveTo(0.22*s,-0.35*s);g.lineTo(0.6*s,(-0.35+arm)*s);g.stroke();
+ g.fillStyle='#ffd23a';g.beginPath();g.arc(-0.62*s,(-0.35+arm)*s,0.09*s,0,7);g.arc(0.62*s,(-0.35+arm)*s,0.09*s,0,7);g.fill();
+ g.fillStyle='#f2c8a0';g.beginPath();g.arc(0,-0.6*s,0.15*s,0,7);g.fill();g.fillStyle='#2a1a10';g.beginPath();g.arc(0,-0.66*s,0.15*s,Math.PI,0);g.fill();
+ g.restore();
+}
+function drawKicker(){
+ const k=kicker,u=Math.min(1,k.t/k.run),x=-1.2+u*0.9,z=-1.6+u*1.3,q=P(x,0,z),s=q[2];
+ g.save();g.translate(q[0],q[1]);g.rotate(k.lean*0.18*u);
+ g.fillStyle='#1a1a1a';const step=Math.sin(k.t*14)*0.15;g.fillRect(-0.18*s,-0.85*s,0.13*s,0.85*s+step*s);g.fillRect(0.05*s,-0.85*s,0.13*s,0.85*s-step*s);
+ g.fillStyle=STAGES[stI].col;g.fillRect(-0.25*s,-1.5*s,0.5*s,0.7*s);g.fillStyle='#fff';g.font=`${0.3*s}px Jua,sans-serif`;g.textAlign='center';g.fillText('9',0,-1.05*s);g.textAlign='left';
+ g.fillStyle='#2a1a10';g.beginPath();g.arc(0,-1.68*s,0.15*s,0,7);g.fill();
+ g.restore();
+}
+
+/* ---------- 화면 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['축구공에 회전을 걸어 차면 공이 휘어 날아가는 현상은?',['마그누스 효과','도플러 효과','온실 효과','나비 효과'],'회전하는 공은 양쪽 공기의 흐름 빠르기가 달라 압력 차이가 생겨 휘어요. 이것을 마그누스 효과라고 해요.'],
+ ['페널티킥은 골대에서 몇 m 떨어진 곳에서 찰까?',['11m','5m','20m','30m'],'페널티 지점은 골대에서 11m(12야드) 떨어져 있어요.'],
+ ['시속 100km로 찬 공이 11m를 날아가는 데 걸리는 시간은 약?',['0.4초','4초','0.04초','2초'],'시속 100km는 초속 약 28m라서 11m를 약 0.4초 만에 날아가요.'],
+ ['골키퍼가 공을 보고 나서 움직이면 늦기 쉬운 까닭은?',['사람의 반응 시간이 0.2초쯤 걸려서','공이 보이지 않아서','골대가 너무 커서','공이 가벼워서'],'보고, 판단하고, 근육이 움직이기까지 0.2초쯤 걸려요. 공은 0.4초 만에 오니 미리 예측해야 해요.'],
+ ['공을 너무 세게 차면 골대 위로 넘어가기 쉬운 까닭은?',['공이 위로 뜨는 힘도 커져서','중력이 없어져서','공이 가벼워져서','바람이 불어서'],'세게 찰수록 공 아래쪽을 맞혀 위로 뜨는 속도도 커지기 쉬워 골대를 넘기 쉬워요.'],
+ ['축구 골대의 크기(너비×높이)는?',['7.32m × 2.44m','5m × 2m','10m × 3m','3m × 1m'],'정식 골대는 너비 7.32m(8야드), 높이 2.44m(8피트)예요.'],
+ ['승부차기에서 같은 쪽으로만 차면 불리한 까닭은?',['골키퍼가 예측하기 쉬워서','공이 무거워져서','심판이 싫어해서','규칙 위반이라서'],'한쪽으로만 차면 골키퍼가 그쪽을 기다려요. 방향을 골고루 섞어야 확률이 높아져요.']
+];
+let qBag=[],qBonus=0;
+function intro(){
+ state='intro';stI=0;history=[];goals=0;saves=0;prevs=0;myKicks=[];opKicks=[];round=0;ball=null;kicker=null;keeper={x:0,y:0,dive:null};board();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 승부차기</h2><p>쓱 차서 넣고, 몸 날려 막아요! 8강·4강·결승을 이기면 우승. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">⚽ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();prevs=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};board();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🔭 <b>궤적 보기 3번</b>을 받았어요. 누르고 차면 공이 날아갈 길이 보여요.':'다음엔 맞혀서 궤적 보기를 받아 봐요.'}</p><button class="go" id="goPlay">킥오프!</button>`;
+  $('goPlay').onclick=()=>{hide();startMatch()};
+ });
+}
+function over(champ){
+ state='end';const wins=history.filter(h=>h.win).length,score=goals*100+saves*150+wins*500+(champ?1000:0),nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('penalty',score);
+ show(`<h2>${champ?'🏆 똑똑게임 컵 우승!':'⚽ 대회 끝!'} ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>골 ${goals}개 · 선방 ${saves}번 · 승리 ${wins}번 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${STAGES.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name}${history[i]?`<br>${history[i].a}:${history[i].b}`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p><ul class="learn">
+ <li><b>마그누스 효과</b> 회전하는 공은 양쪽 공기 압력이 달라져 휘어 날아가요.</li>
+ <li><b>포물선과 힘</b> 너무 세게 차면 공이 떠서 골대를 넘기 쉬워요.</li>
+ <li><b>반응 시간</b> 공은 11m를 약 0.4초 만에 날아가고, 사람의 반응에는 0.2초쯤 걸려요. 그래서 골키퍼는 예측으로 몸을 날려요.</li>
+ <li><b>확률</b> 방향을 골고루 섞을수록 상대가 예측하기 어려워요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 승부차기 ${score.toLocaleString()}점! ${champ?'똑똑게임 컵 우승 🏆':`${STAGES[Math.min(stI,2)].name}까지 진출`} 골 ${goals}개·선방 ${saves}번 ⚽ 너도 차 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('penalty',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/penalty.html';
+ try{if(navigator.share){await navigator.share({title:'물리 승부차기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-60)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;clock+=dt;
+ const opv=state==='defend'||(ball&&ball.op);const tz=opv?7:3,ty=opv?1.8:1.4;CAMZ+=(tz-CAMZ)*Math.min(1,dt*3);CAMY+=(ty-CAMY)*Math.min(1,dt*3);
+ if(keeper.dive)keeper.dive.t+=dt*(keeper.dive.late?0.5:1);
+ if(state==='defend'&&kicker){kicker.t+=dt;if(kicker.t>=kicker.run&&!kicker.kicked)opKick()}
+ if(state==='fly'&&ball){const n=4;for(let i=0;i<n;i++){stepBall(ball,dt/n);if(ball.z>=GD){ball.res=judge(ball);break}}
+  if(ball.res){const r=ball.res;if(r==='save'){ball.vz*=-0.25;ball.vx*=0.5;ball.vy=3}else if(r==='post'){ball.vz*=-0.5;ball.vx*=-0.4}else if(r==='goal'){ball.vz*=0.08;ball.vx*=0.3}ball.z=GD-(r==='goal'?-0.1:0.05);const rr=r;state='settle';setTimeout(()=>resolve(rr),250)}
+  else if(ball.t>2.5){state='settle';setTimeout(()=>resolve('miss'),100)}}
+ if(state==='settle'&&ball){stepBall(ball,dt);if(ball.z>GD+1.8){ball.z=GD+1.8;ball.vz=0}}
+ netShake=Math.max(0,netShake-dt*1.5);for(const p of parts){p.t-=dt;p.vy-=6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}parts=parts.filter(p=>p.t>0);
+ render();requestAnimationFrame(loop)}
+window.__pk={st:()=>({state,stI,round,my:myKicks.slice(),op:opKicks.slice(),goals,saves}),kick:(x,y,p,s)=>shoot(x,y,p,s),dive:(c,r)=>{if(state==='defend'&&!userDive){userDive={c,r,t:clock};keeperDive(c,r,true)}},kicker:()=>kicker&&{c:kicker.c,r:kicker.r,lean:kicker.lean}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="penalty"></script>
+</body>
+</html>

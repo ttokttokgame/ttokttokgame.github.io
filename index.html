@@ -250,6 +250,7 @@ const GAMES = [
   { t:'화산 탐험 레이싱', d:'저절로 달리는 탐사차! 바위와 용암·화산탄을 피하며 현무암·흑요석·다이아몬드까지 암석 15종을 모아요. 화성암·퇴적암·변성암을 익혀요.', tag:'과학 · 지구 · 달리기', url:'volcano.html', art:'volcano' },
   { t:'공룡 발굴 도감', d:'붓과 망치로 흙을 걷어 뼈를 찾고, 퍼즐처럼 맞춰 공룡을 복원해요! 트라이아스기부터 우리나라 공룡까지 18종과 화석 이야기를 모아요.', tag:'과학 · 공룡 · 수집', url:'dino.html', art:'dino' },
   { t:'물리 양궁', d:'꾹 당기고, 조준하고, 놓아요! 18m부터 70m까지 바람을 읽으며 라이벌과 세트 대결. 화살의 포물선과 탄성 에너지를 익혀요.', tag:'과학 · 스포츠 · 대결', url:'archery.html', art:'archery' },
+  { t:'물리 승부차기', d:'쓱 밀어 감아 차고, 몸 날려 막아요! 8강·4강·결승 승부차기 토너먼트로 공이 휘는 원리와 반응 시간을 익혀요.', tag:'과학 · 스포츠 · 대결', url:'penalty.html', art:'penalty' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -287,7 +288,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
