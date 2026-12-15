@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 수영</title>
+<meta name="description" content="박자에 맞춰 팔을 젓고, 숨을 쉬고, 벽을 차고 턴! 물을 뒤로 밀면 몸이 앞으로 가는 까닭(작용·반작용), 빨라질수록 확 커지는 물의 저항, 물속 글라이드와 15m 규칙을 50m 진짜 수영장에서 배우는 수영 게임.">
+<meta property="og:title" content="물리 수영">
+<meta property="og:description" content="박자 맞춰 젓고, 벽 차고 턴! 물의 저항과 작용·반작용을 배우는 수영 경기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수영 중계처럼 "완벽한 턴! 물속으로 쭉 뻗어 나갑니다!"
+   IDEA: 위에서 내려다본 50m 수영장, 출렁이는 물빛과 레인 로프
+   COLOUR and TYPE: 물 #2a9fd8 · 레인 로프 빨강 #e8452c/파랑 #1f5fbf · 데크 #e8eef3 · 내 수모 #ffd23a / Jua + Noto Sans KR */
+:root{--bg:#e6f3fa;--panel:#fff;--line:#cfe2ee;--ink:#10263a;--mut:#53687c;--acc:#0f7fc4;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #10263a;border-radius:18px;overflow:hidden;background:#2a9fd8;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:38%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(16,38,58,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(26px,7.5vw,40px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #0b3550,0 0 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,16,30,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#eef6fb;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#2fa3e6,#0f7fc4);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0a5a8c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #0a5a8c}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#eef6fb;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.tbl td{padding:4px 6px;border-bottom:1px solid var(--line)}.tbl tr.me td{background:#fff6d6;font-weight:700}.tbl td:last-child{text-align:right}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#eef6fb;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#0f7fc4}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e3f1fb;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#10263a;border-top:2px solid #06121e;min-height:60px}
+.cb{flex:1;font:400 15px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#2c5a7e;box-shadow:0 3px 0 #163650;touch-action:manipulation}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb:active{transform:translateY(2px);box-shadow:0 1px 0 #163650}
+#bStroke{flex:1.8;background:#ffb020;color:#3a2400;box-shadow:0 3px 0 #a86a00;font-size:19px}
+#bStroke.hot{background:#2fd07a;color:#06301a;box-shadow:0 3px 0 #13804a}
+#bPower{flex:none;padding:6px 10px;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+#bPower:disabled,#bBreath:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#34485a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>수영</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bBreath">💨 숨쉬기<small>숨 채우기 · 잠깐 느려져요</small></button><button class="cb" id="bStroke"><span id="sLab">🏁 출발</span><small id="sSub">삑 소리가 나면 톡!</small></button><button class="cb" id="bPower">⚡ 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">노란 버튼(또는 화면)을 아래 박자 막대가 초록일 때 톡 눌러 팔을 저어요. 숨 막대가 줄면 💨 숨쉬기를 눌러요. 출발과 턴 뒤 물속에서는 속도가 떨어질 때 눌러 물 위로 올라오고, 벽 앞에서 버튼이 ⟳ 턴으로 바뀌면 초록 거리에서 눌러 벽을 차요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 수영, 이렇게 놀고 이렇게 배워요</h2>
+<p>위에서 내려다본 50m 수영장에서 다섯 명이 자유형으로 겨뤄요. 출발 신호에 맞춰 뛰어들고, 박자에 맞춰 팔을 젓고, 숨을 쉬고, 벽을 차고 턴을 해요. 예선 50m에서 3등 안, 준결승 100m에서 2등 안에 들고, 결승 100m에서 1등을 하면 금메달이에요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 수영과 물리에 관한 문제가 하나 나와요. 맞히면 '⚡ 힘 충전'을 2번 받아요. 누르면 체력과 숨이 가득 차요. 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>출발:</strong> '삑' 소리가 나면 바로 노란 버튼을 눌러요. 소리보다 먼저 누르면 부정 출발이에요.</li>
+<li><strong>물속 글라이드:</strong> 뛰어든 뒤에는 물속에서 돌핀킥으로 나아가요. 속도 막대가 초록 선 아래로 떨어질 때 눌러 물 위로 올라와요. 15m가 되면 저절로 올라와요.</li>
+<li><strong>팔 젓기:</strong> 아래 박자 막대가 초록일 때 눌러요. 너무 빨리 누르면 팔이 아직 돌아오지 않아 물을 헛짚고, 체력만 더 써요.</li>
+<li><strong>숨쉬기:</strong> 숨 막대가 바닥나면 힘이 빠져요. 💨를 누르면 숨이 차지만 고개를 돌리느라 잠깐 느려져요.</li>
+<li><strong>턴:</strong> 벽이 가까워지면 버튼이 ⟳ 턴으로 바뀌어요. 벽까지 1.3~2.1m일 때 누르면 몸을 굴려 벽을 세게 차요.</li>
+</ul>
+
+<h3>수영 속 물리</h3>
+<ul>
+<li><strong>작용·반작용:</strong> 손과 팔로 물을 뒤로 밀면, 물도 같은 크기의 힘으로 몸을 앞으로 밀어요. 턴할 때 벽을 발로 차는 것도 같은 원리예요.</li>
+<li><strong>물의 저항:</strong> 물은 공기보다 약 800배 무거워서 세게 막아요. 빠르기가 2배가 되면 저항은 약 4배가 돼요. 그래서 조금 더 빨라지려 해도 힘이 훨씬 많이 들어요.</li>
+<li><strong>물속이 더 빠른 까닭:</strong> 물 위에서 헤엄치면 몸 앞에 물결이 생기고, 그 물결을 밀어내느라 힘을 써요(파도 저항). 조금 깊이 들어가면 물결을 만들지 않아 덜 막혀요.</li>
+<li><strong>유선형:</strong> 팔을 머리 위로 쭉 뻗고 몸을 일자로 만들면 물을 가르는 면이 작아져 저항이 줄어요. 숨을 쉬려고 고개를 돌리면 잠깐 저항이 커져요.</li>
+</ul>
+
+<h3>진짜 수영 숫자</h3>
+<ul>
+<li>올림픽 수영장은 길이 50m이고, 레인 하나의 폭은 2.5m예요.</li>
+<li>출발과 턴 뒤에는 15m 안에 머리가 물 위로 나와야 해요. 물속이 빨라서 생긴 규칙이에요.</li>
+<li>남자 100m 자유형 세계 기록은 46초 40(판잔러, 2024 파리 올림픽)이에요. 평균 초속 약 2.2m예요.</li>
+<li>남자 50m 자유형 세계 기록은 20초 91(세자르 시엘루, 2009년)이에요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 빠르기, 물에 뜨는 물체</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 작용과 반작용, 마찰과 저항</li>
+<li><strong>고등 물리:</strong> 운동량과 충격량, 유체 저항</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-sw-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-sw-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 물리 (m, s) ----------
+ 물 위: 가속도 = 팔 젓기 힘 − CS·v²  (저항은 빠르기의 제곱)
+ 물속: 가속도 = 돌핀킥 − CU·v²      (물결을 안 만들어 저항이 작아요)
+ 팔 한 번 = PULLT초 동안 PULLA로 밀기, 알맞은 박자 IDEAL초 → 꾸준히 저으면 약 초속 2.0~2.1m */
+const PL=50,LW=2.5,IDEAL=0.6,CS=0.36,CU=0.16,KICK=0.6,PULLA=2.9,PULLT=0.3,UMAX=15;
+const TURN_LO=1.3,TURN_HI=2.1;
+
+/* ---------- 대회 ---------- */
+const RACES=[{name:'예선 50m 자유형',dist:50,adv:3,ai:[0.88,0.9,0.92,0.94]},{name:'준결승 100m 자유형',dist:100,adv:2,ai:[0.93,0.95,0.96,0.97]},{name:'결승 100m 자유형',dist:100,adv:1,ai:[0.96,0.975,0.985,0.995]}];
+const NAMES=[['호주 잭','#2fbf71'],['미국 라이언','#3a7fd0'],['중국 하오','#e8452c'],['프랑스 레옹','#ffffff'],['이탈리아 마르코','#9a5ad0'],['영국 해리','#ff8a2a'],['일본 하루토','#f06aa0'],['브라질 펠리페','#1fb8a8']];
+
+/* ---------- 상태 ---------- */
+let state='intro',ri=0,sw=[],me=null,T=0,powers=0,clock=0,quizRes=null,best=store.get('best',0),history=[],waitT=0,falseN=0,lastRank=5,
+ stats={pulls:0,perfect:0,turns:0,perfTurns:0,maxV:0,breaths:0,react:[],breakout:[]};
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={stroke:q=>{nz(.22,.08+.06*q,900+q*900)},splash:()=>{nz(.6,.35,1600);tn(300,90,.3,'sine',.05)},beep:()=>tn(1100,1100,.35,'square',.07),tick:()=>tn(520,520,.08,'triangle',.05),turn:()=>{nz(.35,.2,500);tn(140,70,.25,'sine',.1)},breath:()=>nz(.3,.06,2400),up:()=>tn(400,700,.15,'triangle',.05),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),buzz:()=>tn(180,160,.5,'sawtooth',.08)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||900)}
+
+/* ---------- 선수 ---------- */
+function newSwimmer(lane,name,col,isMe,skill){return{lane,name,col,me:isMe,skill,p:0,v:0,ph:'block',since:IDEAL,pullLeft:0,pullPw:0,arm:0,stam:100,oxy:100,breathT:0,react:0,airT:0,uStart:0,turnT:0,turnV:0,push:0,done:false,finT:null,kick:0,
+ /* AI 성격 */boV:2.1+rnd(-0.05,0.12),turnD:rnd(1.25,2.25),rate:IDEAL*rnd(0.93,0.98)}}
+function startRace(){const r=RACES[ri];const opp=shuffle(NAMES).slice(0,4);
+ const lanes=[0,1,3,4];sw=[newSwimmer(2,'나','#ffd23a',true,1),...opp.map((n,k)=>newSwimmer(lanes[k],n[0],n[1],false,r.ai[k]))];
+ /* 실력에 따라 반응·턴·물속 판단이 조금씩 달라요 */
+ sw.forEach(k=>{if(!k.me){const e=1-k.skill;k.react=rnd(0.3,0.42)+e*rnd(0.2,0.8);k.turnD=cl(1.7+rnd(-1,1)*(0.25+e*6),0.6,2.9);k.boV=2.15+rnd(-0.1,0.25)+e*2}});
+ me=sw[0];T=0;state='ready';waitT=rnd(1.6,2.6);lastRank=5;
+ banner(r.name,ri===0?'"제자리에…" 삑 소리가 나면 바로 노란 버튼! 3등 안에 들면 통과!':ri===1?'100m는 한 번 턴해요. 벽 앞에서 ⟳ 턴! 2등 안에 들면 결승!':'결승! 1등만 금메달이에요. 체력과 숨을 잘 나눠 써요.',3200);ui()}
+function wallOf(k){return(Math.floor(k.p/PL+1e-6)+1)*PL}
+function poolPos(p){p=Math.max(0,p-1e-6);const L=Math.floor(p/PL),f=p-L*PL;return L%2===0?{y:f,dir:1}:{y:PL-f,dir:-1}}
+
+/* ---------- 동작 ---------- */
+function pull(k){
+ const ts=k.since;let pw,gr;
+ if(ts<IDEAL*0.7){pw=0.3+0.45*ts/(IDEAL*0.7);gr=0}else if(ts<IDEAL*0.88){pw=0.85;gr=1}else if(ts<=IDEAL*1.35){pw=1;gr=2}else{pw=1;gr=3}
+ let m=k.me?1:k.skill;if(k.stam<20)m*=0.6+0.4*k.stam/20;if(k.oxy<=0)m*=0.6;if(k.breathT>0)m*=0.85;
+ k.pullPw=pw*m;k.pullLeft=PULLT;k.since=0;k.arm^=1;k.stam=Math.max(0,k.stam-(gr===0?3.4:2.4));
+ if(k.me){stats.pulls++;if(gr===2)stats.perfect++;SFX.stroke(pw);
+  if(gr===0)pop(k.stam<20?'힘이 빠졌어요':'너무 빨라요!','#ff9a8a',600);else if(gr===2)pop('좋아요!','#9af0c0',380);
+  splash(k,4)}
+ return gr}
+function breathe(k){if(k.ph!=='swim'||k.breathT>0)return false;k.oxy=100;k.breathT=0.45;if(k.me){stats.breaths++;SFX.breath()}return true}
+function breakout(k,auto){if(k.ph!=='under')return;k.ph='swim';k.since=IDEAL;if(k.me){stats.breakout.push(+(k.p-k.uStart).toFixed(1));SFX.up();if(auto)banner('','15m 규칙! 출발·턴 뒤 15m 안에 물 위로 나와야 해요.',1800);else if(k.v>2.6)pop('너무 일찍 올라왔어요','#ffd23a',700);else pop('딱 좋은 타이밍!','#9af0c0',700)}splash(k,8);if(!auto)pull(k)}
+function turn(k,auto){const d=wallOf(k)-k.p;let push,msg,col='#9af0c0';
+ if(auto){push=2.0;k.turnT=1.25;msg='벽에 손을 짚고 돌았어요 (느린 턴)';col='#ffd23a'}
+ else{k.turnT=0.75+Math.max(0,d-2.6)*0.8;
+  if(d>=TURN_LO&&d<=TURN_HI){push=3.0;msg='완벽한 턴!'}else if(d>=0.8&&d<=2.6){push=2.6;msg='좋은 턴';col='#ffd23a'}else if(d<0.8){push=2.2;msg='벽에 너무 붙었어요';col='#ff9a8a'}else{push=1.9;msg='벽이 너무 멀었어요';col='#ff9a8a'}}
+ k.push=push;k.turnV=d/k.turnT;k.ph='turn';k.wall=wallOf(k);
+ if(k.me){stats.turns++;if(push>=3)stats.perfTurns++;SFX.turn();pop(msg,col,900)}}
+function startDive(k){k.ph='air';k.airT=0;if(k.me){stats.react.push(+T.toFixed(2));SFX.splash()}}
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ if(state==='ready'){waitT-=dt;if(waitT<=0){state='race';T=0;SFX.beep();pop('삑!','#fff',500)}return}
+ if(state!=='race'&&state!=='finish')return;T+=dt;
+ const r=RACES[ri];
+ for(const k of sw){
+  if(k.done){k.v*=1-dt*2;continue}
+  if(k.breathT>0)k.breathT-=dt;
+  switch(k.ph){
+   case'block':if(!k.me&&T>=k.react)startDive(k);break;
+   case'air':k.airT+=dt;k.v=4.3;k.p=Math.min(3.4,k.airT/0.8*3.4);if(k.airT>=0.8){k.ph='under';k.v=4.6;k.uStart=k.p;splash(k,14);if(k.me)SFX.splash()}break;
+   case'under':{k.v=Math.max(0.5,k.v+(KICK*(k.me?1:k.skill)-CU*k.v*k.v)*dt);k.p+=k.v*dt;k.oxy-=6*dt;k.stam=Math.min(100,k.stam+1.2*dt);k.kick+=dt*9;
+    if(k.p-k.uStart>=UMAX-0.5)breakout(k,true);else if(!k.me&&k.v<k.boV)breakout(k,false);break}
+   case'swim':{k.since+=dt;let a=-CS*(k.breathT>0?1.3:1)*k.v*k.v;if(k.pullLeft>0){a+=PULLA*k.pullPw;k.pullLeft-=dt}
+    k.v=Math.max(0.3,k.v+a*dt);k.p+=k.v*dt;k.oxy=Math.max(0,k.oxy-7*dt);k.stam=Math.min(100,k.stam+1.8*dt);k.kick+=dt*7;
+    if(!k.me)think(k,r,dt);
+    const wall=wallOf(k);
+    if(wall<r.dist-1e-6){const d=wall-k.p;if(d<=0.2)turn(k,true);else if(!k.me&&d<=k.turnD)turn(k,false)}
+    break}
+   case'turn':{k.turnT-=dt;k.p=Math.min(k.wall,k.p+k.turnV*dt);k.oxy-=6*dt;if(k.turnT<=0){k.p=k.wall+0.01;k.ph='under';k.v=k.push;k.uStart=k.p;splash(k,10)}break}
+  }
+  if(k.oxy<0)k.oxy=0;
+  if(k.me){stats.maxV=Math.max(stats.maxV,k.v)}
+  if(k.p>=r.dist&&!k.done){k.finT=T-(k.p-r.dist)/Math.max(0.5,k.v);k.p=r.dist;k.done=true;k.ph='done';splash(k,10);if(k.me)finish()}
+ }
+ /* 순위 */
+ const rank=order().indexOf(me)+1;if(state==='race'&&rank<lastRank&&T>2){SFX.tick()}lastRank=rank;
+ if(me.ph==='swim'&&me.oxy<=0&&clock%2<dt)banner('','숨이 바닥났어요! 💨 숨쉬기를 눌러요.',1300);
+ updParts(dt);
+}
+function think(k,r,dt){
+ const left=r.dist-k.p,sprint=left<15;
+ let rate=k.rate*(1+(1-k.skill)*1.5);if(k.stam<30&&!sprint)rate*=1.25;if(sprint&&k.stam>5)rate=IDEAL*(0.95+(1-k.skill));
+ if(k.oxy<28&&k.since>0.1&&k.since<0.3)breathe(k);
+ if(k.since>=rate+rnd(-0.04,0.04)*(1-k.skill)*10)pull(k)}
+function order(){return sw.slice().sort((a,b)=>(b.done?1e6-b.finT:b.p)-(a.done?1e6-a.finT:a.p))}
+function finish(){const r=RACES[ri];state='finish';const rk=order().indexOf(me)+1;pop(`${rk}위 터치!`,'#ffd23a',1500);
+ setTimeout(()=>{state='card';
+  for(const k of sw)if(!k.done){k.finT=T+(r.dist-k.p)/Math.max(1.6,k.v);k.done=true}
+  const ord=sw.slice().sort((a,b)=>a.finT-b.finT),rank=ord.indexOf(me)+1,ok=rank<=r.adv,last=ri===RACES.length-1;history.push({rank,ok,t:me.finT});ok?SFX.win():SFX.sad();
+  show(`<h2>${ok?(last?'🥇 금메달!!':`🎉 ${rank}위로 통과!`):`😭 ${rank}위, 탈락`}</h2><p>${r.name} · 기록 ${me.finT.toFixed(2)}초 · 평균 초속 ${(r.dist/me.finT).toFixed(2)}m</p>
+  <table class="tbl">${ord.map((k,i)=>`<tr class="${k.me?'me':''}"><td>${i+1}</td><td>${esc(k.name)}</td><td>${k.finT.toFixed(2)}초</td></tr>`).join('')}</table>
+  <div class="brk">${RACES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.name.split(' ')[0]}${history[i]?`<br>${history[i].rank}위`:''}</div>`).join('')}</div>
+  <div class="fact">📘 ${['손으로 물을 뒤로 밀면 물도 몸을 앞으로 밀어요(작용·반작용). 박자가 너무 빠르면 팔이 돌아오기 전에 물을 헛짚어요.','턴할 때 벽을 세게 차면 벽도 몸을 세게 밀어 줘요. 그래서 턴 뒤가 경기에서 가장 빨라요.','빠르기가 2배가 되면 물의 저항은 약 4배! 그래서 끝까지 같은 박자를 지키는 게 힘을 아끼는 길이에요.'][ri]}</div>
+  <button class="go" id="gNext">${ok&&!last?'다음 경기 ▶':'결과 보기'}</button>`);
+  $('gNext').onclick=()=>{hide();if(ok&&!last){ri++;startRace()}else over(ok&&last)}},1800)}
+
+/* ---------- 입력 ---------- */
+function ctx(){/* 노란 버튼이 지금 할 일 */
+ if(!me||state==='intro'||state==='card'||state==='end')return['🏁 출발','삑 소리가 나면 톡!',false];
+ if(state==='ready'||me.ph==='block')return['🏁 출발','삑 소리가 나면 톡!',state==='race'];
+ if(me.ph==='air')return['🌊 입수','',false];
+ if(me.ph==='under')return['⬆ 올라가기','초록 선 아래로 느려지면',me.v<2.2];
+ if(me.ph==='turn')return['⟳ 도는 중','',false];
+ if(me.ph==='done')return['🏁 도착','',false];
+ const wall=wallOf(me),d=wall-me.p;if(wall<RACES[ri].dist-1e-6&&d<3.2)return['⟳ 턴',`벽까지 ${d.toFixed(1)}m`,d>=TURN_LO&&d<=TURN_HI];
+ return['🏊 젓기','초록에 맞춰 톡!',me.since>=IDEAL*0.88&&me.since<=IDEAL*1.35]}
+let lastCtx='';function ui(){const c=ctx();const key=c[0]+c[1];if(key!==lastCtx){$('sLab').textContent=c[0];$('sSub').textContent=c[1];lastCtx=key}$('bStroke').classList.toggle('hot',!!c[2]);
+ $('bPower').textContent='⚡ '+powers;$('bPower').disabled=!powers||state!=='race';$('bBreath').disabled=!me||me.ph!=='swim'||state!=='race'}
+function act(){au();if(!ov.hidden||!me)return;$('ban').classList.remove('on');
+ if(state==='ready'){falseStart();return}
+ if(state!=='race')return;
+ if(me.ph==='block'){startDive(me);return}
+ if(me.ph==='under'){breakout(me,false);return}
+ if(me.ph!=='swim')return;
+ const wall=wallOf(me),d=wall-me.p;if(wall<RACES[ri].dist-1e-6&&d<3.2){turn(me,false);return}
+ pull(me)}
+function falseStart(){falseN++;SFX.buzz();pop('부정 출발!','#ff9a8a',1200);banner('','삑 소리가 나기 전에 뛰었어요. 다시 출발해요. (점수 −50)',2200);waitT=rnd(2.2,3.2)}
+function doBreath(){au();if(!me||state!=='race'||!ov.hidden)return;if(breathe(me))pop('💨 후~','#cfefff',450)}
+$('bStroke').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+$('bBreath').addEventListener('pointerdown',e=>{e.preventDefault();doBreath()});
+$('bPower').onclick=()=>{au();if(!powers||state!=='race')return;powers--;me.stam=100;me.oxy=100;pop('⚡ 힘 충전!','#ffd23a',800);ui()};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();act()});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key===' '||e.key==='Enter'){if(ov.hidden){e.preventDefault();act()}}if(e.key==='b'||e.key==='B'||e.key==='ArrowUp'){e.preventDefault();doBreath()}});
+
+/* ---------- 물보라 ---------- */
+let parts=[];
+function splash(k,n){const pp=poolPos(k.p),x=(k.lane-2)*LW;for(let i=0;i<n;i++)parts.push({x:x+rnd(-0.4,0.4),y:pp.y-pp.dir*rnd(0,1.6),vx:rnd(-1,1),vy:rnd(-1,1),t:rnd(0.4,0.9),b:k.ph==='under'})}
+function updParts(dt){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);if(parts.length>300)parts.splice(0,parts.length-300)}
+
+/* ---------- 그리기 ---------- */
+let DPR=1,cam=0,SC=26;
+const X=x=>W/2+x*SC,Y=y=>H*0.5-(y-cam)*SC;
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ let dirMe=1;if(me){const pp=poolPos(me.p);dirMe=pp.dir;const tgt=me.ph==='block'||state==='ready'?4:pp.y+pp.dir*3.2;cam+=(tgt-cam)*0.08}
+ /* 데크 */
+ g.fillStyle='#e8eef3';g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(120,140,160,.25)';g.lineWidth=1;const t0=Y(Math.ceil((cam+12)));for(let y=-60;y<=60;y++){const sy=Y(y);if(sy<-5||sy>H+5)continue;g.beginPath();g.moveTo(0,sy);g.lineTo(X(-6.4),sy);g.moveTo(X(6.4),sy);g.lineTo(W,sy);g.stroke()}
+ /* 물 */
+ const top=Y(PL),bot=Y(0);g.fillStyle='#2a9fd8';g.fillRect(X(-6.25),top,12.5*SC,bot-top);
+ g.save();g.beginPath();g.rect(X(-6.25),top,12.5*SC,bot-top);g.clip();
+ /* 물빛 무늬 */
+ g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;for(let i=-2;i<30;i++){const yy=Math.floor(cam/2)*2+(i-12)*2;const sy=Y(yy);g.beginPath();for(let x=-6.3;x<=6.3;x+=0.5){const w=Math.sin(x*1.3+clock*1.6+yy)*0.35+Math.sin(x*0.7-clock*1.1+yy*1.7)*0.25;g.lineTo(X(x),sy+w*SC*0.5)}g.stroke()}
+ /* 바닥 검은 선 (레인 가운데, 벽 2m 앞 T자) */
+ g.fillStyle='rgba(16,30,60,.55)';for(let l=0;l<5;l++){const x=(l-2)*LW;g.fillRect(X(x)-0.12*SC,Y(48),0.25*SC,46*SC);for(const yy of[2,48]){g.fillRect(X(x)-0.5*SC,Y(yy)-0.12*SC,SC,0.25*SC)}}
+ g.restore();
+ /* 벽·출발대 */
+ g.fillStyle='#bfd0dc';g.fillRect(X(-6.6),bot,13.2*SC,6);g.fillRect(X(-6.6),top-6,13.2*SC,6);
+ for(let l=0;l<5;l++){const x=(l-2)*LW;g.fillStyle='#4a5a6a';g.fillRect(X(x)-0.4*SC,bot+2,0.8*SC,0.75*SC);g.fillStyle='#fff';g.font='12px Jua,sans-serif';g.textAlign='center';g.fillText(l+1,X(x),bot+0.55*SC);g.fillStyle='rgba(255,210,58,.9)';g.fillRect(X(x)-0.5*SC,top-5,SC,4)}
+ /* 5m 배영 깃발, 15m 표시 */
+ for(const yy of[5,45]){const sy=Y(yy);if(sy<-10||sy>H+10)continue;g.strokeStyle='rgba(30,40,60,.6)';g.lineWidth=1;g.beginPath();g.moveTo(X(-6.6),sy);g.lineTo(X(6.6),sy);g.stroke();for(let x=-6.2;x<6.25;x+=0.6){g.fillStyle=Math.round(x/0.6)%2?'#e8452c':'#fff';g.beginPath();g.moveTo(X(x),sy);g.lineTo(X(x+0.3),sy+7);g.lineTo(X(x+0.6),sy);g.fill()}}
+ g.font='11px Jua,sans-serif';g.textAlign='left';for(const yy of[15,25,35]){const sy=Y(yy);g.fillStyle='#53687c';g.fillText(yy===25?'25m':'15m',X(6.35),sy+4)}
+ /* 레인 로프 */
+ for(const rx of[-6.25,-3.75,-1.25,1.25,3.75,6.25]){const a=Math.max(0,Math.floor(cam-12)),b=Math.min(PL,Math.ceil(cam+12));for(let y=a;y<=b;y+=0.5){let c=(Math.round(y/0.5)%2)?'#1f5fbf':'#f4f8fb';if(y<5||y>45)c='#e8452c';if(Math.abs(y-15)<0.6||Math.abs(y-35)<0.6)c='#ffd23a';g.fillStyle=c;g.beginPath();g.arc(X(rx),Y(y),Math.abs(rx)>6?0.13*SC:0.16*SC,0,7);g.fill()}}
+ /* 물보라 */
+ for(const p of parts){g.fillStyle=p.b?`rgba(220,245,255,${p.t})`:`rgba(255,255,255,${p.t*0.9})`;g.beginPath();g.arc(X(p.x),Y(p.y),(p.b?2:3)*(0.6+p.t),0,7);g.fill()}
+ /* 선수 */
+ for(const k of sw)drawSwimmer(k);
+ if(!me)return;hud();
+}
+function drawSwimmer(k){const pp=poolPos(k.p),x=X((k.lane-2)*LW);let y=Y(pp.y);let dir=pp.dir;
+ if(k.ph==='block'){y=Y(-0.35)}
+ if(y<-60||y>H+60)return;
+ const s=SC;g.save();g.translate(x,y);g.rotate(dir>0?0:Math.PI);
+ const under=k.ph==='under'||k.ph==='turn',air=k.ph==='air';
+ if(air){const h=Math.sin(Math.min(1,k.airT/0.8)*Math.PI);g.fillStyle='rgba(0,30,60,.25)';g.beginPath();g.ellipse(h*10,0.9*s,0.28*s,0.95*s,0,0,7);g.fill();g.scale(1+h*0.25,1+h*0.25)}
+ if(under)g.globalAlpha=0.55;
+ if(k.ph==='block'){g.fillStyle=k.col;g.beginPath();g.ellipse(0,0.05*s,0.3*s,0.35*s,0,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;g.stroke();g.fillStyle='#f2c7a0';g.beginPath();g.arc(0,-0.2*s,0.15*s,0,7);g.fill();g.restore();tag(k,x,y);return}
+ if(k.ph==='turn'){g.rotate(clock*14);g.fillStyle=k.col;g.beginPath();g.ellipse(0,0,0.45*s,0.35*s,0,0,7);g.fill();g.restore();tag(k,x,y);return}
+ /* 다리 */
+ const kk=Math.sin(k.kick)*(under?0.18:0.1)*s;g.strokeStyle='#e7b48c';g.lineWidth=0.13*s;g.lineCap='round';
+ if(under){g.beginPath();g.moveTo(0,0.95*s);g.lineTo(kk,1.8*s);g.stroke()}else{g.beginPath();g.moveTo(-0.09*s,1*s);g.lineTo(-0.1*s+kk,1.8*s);g.moveTo(0.09*s,1*s);g.lineTo(0.1*s-kk,1.8*s);g.stroke()}
+ /* 몸 */
+ g.fillStyle='#e7b48c';g.beginPath();g.ellipse(0,0.6*s,0.22*s,0.5*s,0,0,7);g.fill();
+ g.fillStyle=k.me?'#10263a':'#30404e';g.beginPath();g.ellipse(0,1.0*s,0.2*s,0.16*s,0,0,7);g.fill();
+ /* 팔 */
+ g.strokeStyle='#e7b48c';g.lineWidth=0.11*s;
+ if(under||air){g.beginPath();g.moveTo(-0.15*s,0.25*s);g.lineTo(-0.03*s,-0.7*s);g.moveTo(0.15*s,0.25*s);g.lineTo(0.03*s,-0.7*s);g.stroke()}
+ else{const f=cl(k.since/IDEAL,0,1);for(const side of[-1,1]){const pulling=(side<0)===(k.arm===0);let hy,hx;
+   if(pulling){hy=-0.75+1.7*Math.min(1,f*1.8);hx=side*(0.25+0.12*Math.sin(Math.min(1,f*1.8)*Math.PI))}else{hy=0.95-1.7*f;hx=side*(0.35+0.25*Math.sin(f*Math.PI))}
+   g.globalAlpha=(under?0.55:1)*(pulling?0.85:1);g.beginPath();g.moveTo(side*0.18*s,0.25*s);g.lineTo(hx*s,hy*s);g.stroke();g.fillStyle='#e7b48c';g.beginPath();g.arc(hx*s,hy*s,0.08*s,0,7);g.fill()}g.globalAlpha=under?0.55:1}
+ /* 머리 (수모) — 숨쉴 땐 옆으로 */
+ const hx=k.breathT>0?0.1*s*(k.arm?1:-1):0;g.fillStyle=k.col;g.beginPath();g.ellipse(hx,0.02*s,0.15*s,0.19*s,0,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();
+ if(!under&&!air){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(0,-0.1*s,0.32*s,Math.PI*1.15,Math.PI*1.85);g.stroke()}
+ g.restore();tag(k,x,y)}
+function tag(k,x,y){if(!k.me)return;g.fillStyle='#10263a';g.font='13px Jua,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='#10263a';g.lineWidth=3;const ty=y+(poolPos(k.p).dir>0||k.ph==='block'?-16:16);g.strokeText('나',x+18,ty);g.fillText('나',x+18,ty);g.textAlign='left'}
+function hud(){const r=RACES[ri];
+ g.fillStyle='rgba(8,24,40,.84)';g.fillRect(0,0,W,42);g.fillStyle='#ffd23a';g.font='15px Jua,sans-serif';g.fillText(r.name,10,17);
+ const rank=order().indexOf(me)+1;g.fillStyle='#fff';g.font='12px "Noto Sans KR",sans-serif';g.fillText(`${Math.min(r.dist,me.p).toFixed(1)}m / ${r.dist}m · ${Math.max(0,T).toFixed(1)}초`,10,34);
+ g.font='22px Jua,sans-serif';g.fillStyle=rank<=r.adv?'#7fe0a0':'#ff9a8a';g.textAlign='right';g.fillText(`${rank}위`,W-96,30);g.textAlign='left';
+ /* 속도·체력·숨 */
+ g.fillStyle='rgba(8,24,40,.72)';g.beginPath();g.roundRect(6,50,104,84,10);g.fill();
+ g.fillStyle='#fff';g.font='19px Jua,sans-serif';g.fillText(`${me.v.toFixed(2)} m/s`,13,73);
+ bar(13,82,'체력',me.stam,me.stam>35?'#2fbf71':me.stam>15?'#ffd23a':'#e8452c');bar(13,106,'💨 숨',me.oxy,me.oxy>35?'#5ec8ff':me.oxy>12?'#ffd23a':'#e8452c');
+ /* 아래 판 */
+ const by=H-50;g.fillStyle='rgba(8,24,40,.8)';g.beginPath();g.roundRect(30,by,W-60,42,12);g.fill();
+ const bx=46,bw=W-92;g.font='12px Jua,sans-serif';g.fillStyle='#cfe6f5';
+ if(state==='ready'||me.ph==='block'){g.font='17px Jua,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(state==='ready'?'제자리에… 삑 소리를 기다려요':'지금! 노란 버튼!',W/2,by+27);g.textAlign='left';return}
+ if(me.ph==='under'){const d=me.p-me.uStart;g.fillText(`물속 ${d.toFixed(1)}m / 15m · 속도`,bx,by+14);
+  const vm=4.8;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(bx,by+20,bw,12);g.fillStyle=me.v<2.2?'#2fd07a':'#5ec8ff';g.fillRect(bx,by+20,bw*cl(me.v/vm,0,1),12);
+  const gx=bx+bw*2.2/vm;g.fillStyle='#2fd07a';g.fillRect(gx-1,by+16,3,20);g.fillStyle='#fff';g.textAlign='right';g.fillText(me.v<2.2?'⬆ 지금 올라가요!':'헤엄보다 빨라요 · 기다려요',bx+bw,by+14);g.textAlign='left';return}
+ if(me.ph!=='swim'){g.font='16px Jua,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(me.ph==='turn'?'⟳ 벽을 차는 중!':me.ph==='done'?'🏁 터치!':'🌊 입수!',W/2,by+27);g.textAlign='left';return}
+ const wall=wallOf(me),d=wall-me.p;
+ if(wall<r.dist-1e-6&&d<3.2){g.fillText(`⟳ 턴 거리 ${d.toFixed(1)}m — 초록에서 눌러요`,bx,by+14);const mx=3.2;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(bx,by+20,bw,12);g.fillStyle='rgba(47,208,122,.75)';g.fillRect(bx+bw*(1-TURN_HI/mx),by+20,bw*(TURN_HI-TURN_LO)/mx,12);
+  const px=bx+bw*(1-d/mx);g.fillStyle='#fff';g.beginPath();g.moveTo(px,by+18);g.lineTo(px-5,by+36);g.lineTo(px+5,by+36);g.fill();g.fillStyle='#bfd0dc';g.fillRect(bx+bw,by+16,4,20);return}
+ const mx=IDEAL*1.7;g.fillText('팔 젓기 박자',bx,by+14);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(bx,by+20,bw,12);
+ g.fillStyle='rgba(232,69,44,.55)';g.fillRect(bx,by+20,bw*0.7*IDEAL/mx,12);g.fillStyle='rgba(255,210,58,.6)';g.fillRect(bx+bw*0.7*IDEAL/mx,by+20,bw*0.18*IDEAL/mx,12);g.fillStyle='rgba(47,208,122,.8)';g.fillRect(bx+bw*0.88*IDEAL/mx,by+20,bw*0.47*IDEAL/mx,12);
+ const px=bx+bw*cl(me.since/mx,0,1);g.fillStyle='#fff';g.fillRect(px-2,by+17,4,18);
+ const inG=me.since>=IDEAL*0.88&&me.since<=IDEAL*1.35;g.textAlign='right';g.fillStyle=inG?'#7fffb0':me.since>IDEAL*1.35?'#ffd23a':'#cfe6f5';g.fillText(inG?'지금!':me.since>IDEAL*1.35?'느려지는 중…':'팔이 돌아오는 중',bx+bw,by+14);g.textAlign='left'}
+function bar(x,y,lab,v,col){g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x,y,88,9);g.fillStyle=col;g.fillRect(x,y,88*cl(v/100,0,1),9);g.fillStyle='#fff';g.font='10px Jua,sans-serif';g.fillText(lab,x,y+20)}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['헤엄칠 때 손으로 물을 뒤로 밀면 몸이 앞으로 나가는 까닭은?',['물도 몸을 앞으로 밀어서(작용·반작용)','물이 몸을 끌어당겨서','손이 가벼워져서','물에 뜨기 때문에'],'내가 물을 뒤로 밀면, 물도 같은 크기의 힘으로 나를 앞으로 밀어요. 이것이 작용·반작용이에요.'],
+ ['헤엄치는 빠르기가 2배가 되면 물의 저항은 약 몇 배가 될까요?',['약 4배','2배','그대로','절반'],'물의 저항은 빠르기의 제곱에 비례해요. 2배 빨라지면 2×2=4배로 커져요.'],
+ ['올림픽 수영장의 길이는?',['50m','25m','100m','400m'],'올림픽 경기는 길이 50m 수영장에서 해요. 100m 경기는 한 번 턴해서 돌아와요.'],
+ ['출발이나 턴 뒤, 물속에서 갈 수 있는 거리는 최대 몇 m일까요? (자유형)',['15m','5m','50m','제한 없음'],'물속이 더 빨라서 생긴 규칙이에요. 15m 안에 머리가 물 위로 나와야 해요.'],
+ ['물속으로 조금 들어가 헤엄치면 물 위보다 덜 막히는 까닭은?',['물결(파도)을 만들지 않아서','물이 더 따뜻해서','물속엔 물이 없어서','몸이 더 무거워져서'],'물 위에서는 몸 앞에 물결이 생기고, 그걸 밀어내느라 힘을 써요. 조금 깊이 들어가면 그 저항이 사라져요.'],
+ ['물은 공기보다 약 몇 배 무거울까요? (같은 부피)',['약 800배','약 2배','약 10배','같다'],'물 1리터는 약 1kg, 공기 1리터는 약 1.2g이에요. 그래서 물속에서는 움직이기가 훨씬 힘들어요.'],
+ ['턴할 때 벽을 발로 세게 차면 빨라지는 까닭은?',['벽도 몸을 세게 밀어 줘서','벽이 미끄러워서','물이 따뜻해져서','숨을 쉴 수 있어서'],'내가 벽을 미는 만큼 벽도 나를 밀어요. 그래서 턴 직후가 가장 빨라요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';ri=0;history=[];powers=0;sw=[];me=null;falseN=0;stats={pulls:0,perfect:0,turns:0,perfTurns:0,maxV:0,breaths:0,react:[],breakout:[]};ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 수영</h2><p>박자 맞춰 젓고, 숨 쉬고, 벽 차고 턴! 예선 3등 안, 준결승 2등 안, 결승 1등이면 금메달. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🏊 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();powers=right?2:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};ui();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'⚡ <b>힘 충전 2번</b>을 받았어요. 경기 중에 누르면 체력과 숨이 가득 차요.':'다음엔 맞혀서 힘 충전을 받아 봐요.'}</p><button class="go" id="goPlay">출발대로!</button>`;
+  $('goPlay').onclick=()=>{hide();startRace()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 150" role="img" aria-label="작용 반작용과 물의 저항"><rect width="340" height="150" rx="10" fill="#2a9fd8"/>
+<ellipse cx="170" cy="58" rx="62" ry="13" fill="#e7b48c"/><circle cx="238" cy="56" r="13" fill="#ffd23a"/><line x1="150" y1="64" x2="108" y2="84" stroke="#e7b48c" stroke-width="7" stroke-linecap="round"/>
+<path d="M100 92 H48" stroke="#fff" stroke-width="5" marker-end="url(#ah)"/><path d="M256 40 H312" stroke="#ffd23a" stroke-width="5" marker-end="url(#ah2)"/>
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker><marker id="ah2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffd23a"/></marker></defs>
+<g font-family="Jua" font-size="12" fill="#fff"><text x="34" y="112">손: 물을 뒤로 밀어요</text><text x="232" y="30" fill="#ffd23a">물: 몸을 앞으로!</text>
+<text x="20" y="138">빠르기 1배 → 저항 1배 · 2배 → 4배 · 3배 → 9배</text></g></svg>`}
+function over(champ){
+ state='end';const sc=history.reduce((a,h)=>a+(h.ok?600:0)+(6-h.rank)*100,0)+(champ?800:0)+stats.perfect*4+stats.perfTurns*60-falseN*50;const S2=Math.max(0,sc);const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('swim',S2);
+ const rx=stats.react.length?Math.min(...stats.react):0,acc=stats.pulls?Math.round(stats.perfect/stats.pulls*100):0;
+ show(`<h2>${champ?'🥇 수영 금메달!':'🏊 대회 끝!'} ${S2.toLocaleString()}점${nb?' ✨':''}</h2><p>박자 정확도 ${acc}% (팔 젓기 ${stats.pulls}번) · 완벽한 턴 ${stats.perfTurns}/${stats.turns} · 가장 빠른 출발 반응 ${rx.toFixed(2)}초 · 최고 초속 ${stats.maxV.toFixed(2)}m · 숨쉬기 ${stats.breaths}번${falseN?` · 부정 출발 ${falseN}번`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${RACES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.name.split(' ')[0]}${history[i]?`<br>${history[i].rank}위`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>작용·반작용</b> 손으로 물을 뒤로 밀면 물이 몸을 앞으로 밀어요. 턴할 때 벽을 차는 것도 같아요.</li><li><b>물의 저항</b> 빠르기가 2배면 저항은 약 4배. 조금 더 빨라지려 해도 힘이 훨씬 많이 들어요.</li><li><b>파도 저항</b> 물 위에선 물결을 밀어내느라 힘을 써요. 물속 글라이드가 빠른 까닭이고, 그래서 15m 규칙이 있어요.</li><li><b>유선형</b> 몸을 일자로 쭉 펴면 물을 가르는 면이 작아져요. 숨 쉬려고 고개를 돌리면 잠깐 느려져요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 수영 ${S2.toLocaleString()}점! ${champ?'금메달 🥇':''} 박자 정확도 ${acc}% 🏊 너도 헤엄쳐 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('swim',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));ui();
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/swim.html';
+ try{if(navigator.share){await navigator.share({title:'물리 수영',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);render();ui();requestAnimationFrame(loop)}
+window.__sw={st:()=>({state,ri,T:+T.toFixed(2),p:me&&+me.p.toFixed(2),v:me&&+me.v.toFixed(2),ph:me&&me.ph,since:me&&+me.since.toFixed(2),stam:me&&Math.round(me.stam),oxy:me&&Math.round(me.oxy),wall:me&&wallOf(me),uD:me&&+(me.p-me.uStart).toFixed(1)}),act,doBreath,me:()=>me,sw:()=>sw};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="swim"></script>
+</body>
+</html>

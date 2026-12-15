@@ -282,6 +282,7 @@ const GAMES = [
   { t:'물리 테니스', d:'탑스핀·플랫·슬라이스로 받아쳐요! 클레이·하드·잔디 코트마다 다르게 튀는 공으로 마찰과 마그누스 효과를 배우고, 15·30·40 점수로 세 대회를 치러요.', tag:'물리 · 마찰 · 스포츠', url:'tennis.html', art:'tennis' },
   { t:'물리 쇼트트랙', d:'꾹 눌러 밀고 안쪽·바깥을 골라 추월해요! 코너에서 몸을 기울이는 이유(구심력)와 뒤에 붙으면 덜 힘든 이유(공기 저항)를 111.12m 진짜 트랙에서 배워요.', tag:'물리 · 원운동 · 스포츠', url:'shorttrack.html', art:'shorttrack' },
   { t:'물리 배구', d:'리시브 → 토스 → 스파이크를 타이밍 맞춰 톡! 꼭대기에서 멈춘 듯한 포물선, 흔들리는 플로터 서브, 뚝 떨어지는 윗회전 스파이크를 배우며 세 팀과 겨뤄요.', tag:'물리 · 포물선 · 스포츠', url:'volleyball.html', art:'volleyball' },
+  { t:'물리 수영', d:'박자 맞춰 팔을 젓고, 숨 쉬고, 벽을 차고 턴! 물을 밀면 몸이 나가는 작용·반작용, 빨라질수록 4배로 커지는 물의 저항, 물속 글라이드와 15m 규칙을 배우며 금메달에 도전해요.', tag:'물리 · 저항 · 스포츠', url:'swim.html', art:'swim' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -319,7 +320,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
