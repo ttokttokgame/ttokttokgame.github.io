@@ -258,6 +258,7 @@ const GAMES = [
   { t:'물리 농구 슛', d:'각도를 정하고 힘을 골라 슛! 자유투, 미드레인지, 3점 슛 콘테스트를 치르며 포물선과 공기 저항, 높게 던질수록 링이 넓어 보이는 이유를 배워요.', tag:'물리 · 포물선 · 스포츠', url:'basketball.html', art:'basketball' },
   { t:'물리 스키 점프', d:'발판 끝에서 박차고, 몸을 숙여 바람을 타고, 텔레마크로 착지해요! 양력과 공기 저항, 맞바람이 오히려 도움이 되는 이유를 노멀 힐부터 스키 플라잉까지 배워요.', tag:'물리 · 양력 · 스포츠', url:'skijump.html', art:'skijump' },
   { t:'수학 군대 방어전', d:'오른쪽 보급 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적 부대를 막아요! +와 × 중 무엇이 이득인지, 부딪히면 몇 명이 남는지 계산하며 싸우는 슈팅 게임.', tag:'수학 · 혼합 계산 · 슈팅', url:'army.html', art:'army' },
+  { t:'물리 야구 홈런 더비', d:'직구, 커브, 슬라이더를 타이밍 맞춰 받아쳐요! 공이 휘는 마그누스 효과와 홈런이 잘 나오는 발사각을 배우며 잠실 규격 구장까지 넘겨 봐요.', tag:'물리 · 포물선 · 스포츠', url:'baseball.html', art:'baseball' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -295,7 +296,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
