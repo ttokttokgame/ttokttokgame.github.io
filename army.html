@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>수학 군대 달리기</title>
-<meta name="description" content="총을 쏴서 계산 문의 숫자를 키우고, 문을 골라 지나가며 병사를 늘리는 달리기 게임! +, −, ×, ÷ 문 중 어느 쪽이 더 큰지 순간 계산하고, 적 부대와 성을 물리쳐요. 곱하기가 늘 크지 않은 이유와 계산 순서를 배워요.">
-<meta property="og:title" content="수학 군대 달리기">
-<meta property="og:description" content="+30이 클까, ×2가 클까? 계산으로 군대를 키우는 달리기 게임">
+<title>수학 군대 방어전</title>
+<meta name="description" content="오른쪽 보급 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적 부대를 막는 슈팅 게임! +와 × 상자 중 무엇이 이득인지, 맞붙으면 몇 명이 남는지 계산하며 덧셈·곱셈·뺄셈·나눗셈과 계산 순서를 배워요.">
+<meta property="og:title" content="수학 군대 방어전">
+<meta property="og:description" content="상자를 쏴서 부대를 키우고 몰려오는 적을 막아라! 계산으로 이기는 슈팅 게임">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ body.fsOn{overflow:hidden}
 </head>
 <body>
 <div class="wrap">
-<header><h1>수학 <b>군대 달리기</b></h1><a href="./">← 똑똑게임</a></header>
+<header><h1>수학 <b>군대 방어전</b></h1><a href="./">← 똑똑게임</a></header>
 <p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
 
 <div class="stage" id="stage">
@@ -90,7 +90,7 @@ body.fsOn{overflow:hidden}
  <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
  <div class="ov" id="ov"><div class="card" id="card"></div></div>
 </div>
-<p class="hint">화면 아무 데나 손가락을 대고 좌우로 끌면 부대가 따라 움직여요. 앞으로는 저절로 달려요. 병사들은 저절로 총을 쏴요. 문을 맞히면 숫자가 1씩 커지고(−5도 맞히다 보면 +가 돼요), 적을 맞히면 쓰러져요. 더 좋은 문을 골라 지나가고, 성의 병사보다 많으면 승리!</p>
+<p class="hint">화면 아무 데나 손가락을 대고 좌우로 끌면 부대가 움직여요. 병사들은 저절로 앞으로 총을 쏴요. 오른쪽 길의 보급 상자는 적힌 발 수만큼 맞히면 열려서 병사가 늘거나 총이 업그레이드돼요. 왼쪽 길로 몰려오는 적 부대는 가까이 오기 전에 쏴서 줄이세요!</p>
 
 <div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
 <p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
@@ -102,26 +102,24 @@ body.fsOn{overflow:hidden}
 <style>.cp-ad iframe{max-width:100%!important}</style>
 
 <article class="guide">
-<h2>수학 군대 달리기, 이렇게 놀고 이렇게 배워요</h2>
-<p>병사 1명으로 출발해서 길을 달려요. 길에는 +30, ×2, −20, ÷2 같은 계산 문이 두 개씩 나란히 서 있어요. 지나간 문의 계산대로 병사 수가 바뀌어요. 중간에 만나는 적 부대와 마지막 성을 이기려면 매번 더 큰 쪽을 빠르게 골라야 해요.</p>
+<h2>수학 군대 방어전, 이렇게 놀고 이렇게 배워요</h2>
+<p>내 부대는 화면 아래에 서서 앞으로 총을 쏴요. 왼쪽 길로는 빨간 적 부대가 몰려오고, 오른쪽 길로는 파란 보급 상자가 내려와요. 상자를 쏴서 병사를 늘리고 총을 업그레이드하다가, 적이 가까워지면 왼쪽으로 옮겨 막아야 해요. 마지막에 오는 적 대장 부대까지 물리치면 그 단계를 지켜 낸 거예요.</p>
 
 <h3>하는 방법</h3>
 <ul>
-<li><strong>시작 문제:</strong> 계산에 관한 문제가 하나 나와요. 맞히면 '🛡️ 방패'를 3개 받아요. 방패는 빼기나 나누기 문을 지날 때 저절로 한 번 막아 줘요. 달리는 중에는 문제가 나오지 않아요.</li>
-<li><strong>움직이기:</strong> 화면에 손가락을 대고 좌우로 끌어요. 앞으로는 저절로 달려요.</li>
-<li><strong>계산 문:</strong> 파란 문은 늘려 주고(+, ×), 빨간 문은 줄여요(−, ÷). 나누기는 나머지를 버려요.</li>
-<li><strong>총 쏘기:</strong> 병사들은 앞으로 저절로 총을 쏴요. 병사가 많을수록 더 많이 쏴요. +문과 −문은 맞을 때마다 숫자가 1씩 커지고, 빨간 −문도 계속 맞히면 0을 지나 +문이 돼요. ×문과 ÷문은 총알로 바뀌지 않아요.</li>
-<li><strong>적 부대와 성:</strong> 적 부대는 나를 향해 걸어와요. 총으로 미리 줄이고, 만나면 한 명씩 맞붙어서 사라져요. 내 병사가 더 많아야 이겨요.</li>
-<li><strong>단계:</strong> 단계가 올라갈수록 빨라지고 문이 많아지고, 숫자도 커져요.</li>
+<li><strong>시작 문제:</strong> 계산에 관한 문제가 하나 나와요. 맞히면 병사 15명으로 시작해요(틀리면 5명). 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>움직이기:</strong> 화면에 손가락을 대고 좌우로 끌어요. 총은 저절로 쏴요.</li>
+<li><strong>보급 상자:</strong> 상자에 적힌 '발' 수만큼 맞히면 열려요. +8 상자는 병사 8명, ×2 상자는 병사가 두 배, 🔫 상자는 더 센 총(소총 → 기관총 → 레이저 → 로켓)이에요.</li>
+<li><strong>적 부대:</strong> 총알 한 발에 적이 한 명씩(센 총이면 여러 명) 쓰러져요. 적은 갑옷을 입어서, 다 못 막고 부딪히면 적 1명이 우리 병사 3명을 쓰러뜨려요. 그러니 가까이 오기 전에 쏴서 줄여야 해요!</li>
+<li><strong>병사가 많을수록:</strong> 더 많이, 더 넓게 쏴요. 그래서 처음엔 상자를 열어 부대를 키우는 게 중요해요.</li>
 </ul>
 
 <h3>이 게임 속 수학</h3>
 <ul>
-<li><strong>곱하기가 늘 크지는 않아요:</strong> 병사가 15명일 때 ×2는 30명, +20은 35명이에요. 지금 병사 수에 따라 더 좋은 문이 달라져요. 병사 수가 20명보다 많을 때만 ×2가 +20보다 커요.</li>
-<li><strong>순서가 중요해요:</strong> 10명이 +5를 지나고 ×2를 지나면 30명, ×2를 먼저 지나고 +5를 지나면 25명이에요. 문을 지나는 순서가 바로 괄호가 있는 계산식이에요.</li>
-<li><strong>계산식으로 보기:</strong> 끝나면 내가 지나온 길이 (1+10)×3−5 같은 식으로 나오고, 가장 좋은 길로 갔다면 몇 명이었는지도 보여 줘요.</li>
-<li><strong>음수:</strong> −5에 1씩 다섯 번 더하면 0, 여섯 번 더하면 +1이에요. 총알로 빨간 문을 맞힐 때마다 0에 가까워지는 걸 볼 수 있어요.</li>
-<li><strong>계산 규칙:</strong> 괄호가 없는 식에서는 곱셈과 나눗셈을 덧셈과 뺄셈보다 먼저 계산해요. 그래서 1+10×3은 31이고, (1+10)×3은 33이에요.</li>
+<li><strong>곱하기가 늘 크지는 않아요:</strong> 병사가 15명일 때 ×2는 30명, +20은 35명이에요. 병사 수가 20명보다 많을 때만 ×2가 +20보다 커요. 그래서 ×2 상자는 부대를 어느 정도 키운 뒤에 여는 게 이득이에요.</li>
+<li><strong>곱셈과 뺄셈 싸움:</strong> 적 1명이 우리 병사 3명을 쓰러뜨리니까, 적 40명이 부딪히면 40×3=120명이 줄어요. 내 병사가 150명이면 150−120=30명이 남아요.</li>
+<li><strong>나눗셈:</strong> 24발짜리 상자를 한 발에 2씩 깎는 레이저로 쏘면 24÷2=12발이면 열려요.</li>
+<li><strong>계산 순서:</strong> 상자를 여는 순서가 괄호가 돼요. 5명에서 +8을 열고 ×2를 열면 (5+8)×2=26명, ×2를 먼저 열면 5×2+8=18명이에요.</li>
 </ul>
 
 <h3>교과서와 이렇게 연결돼요</h3>
@@ -140,46 +138,43 @@ const store={get(k,d){try{const v=localStorage.getItem('ttok-army-'+k);return v=
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
-const W=400,H=500,HOR=118,F=380,CH=6,CB=8,RW=3;
+const W=400,H=500,HOR=-170,F=1400,CH=12,CB=30,RW=3;
+/* 왼쪽 길: 적이 몰려와요 · 오른쪽 길: 보급 상자가 내려와요 */
+const XE=-1.45,XB=1.6,WE=2.9,WB=2.5,PZ=1.2;
 
-/* ---------- 계산 문 ---------- */
-const apply=(n,o)=>o.op==='+'?n+o.v:o.op==='-'?Math.max(0,n-o.v):o.op==='x'?n*o.v:Math.floor(n/o.v);
-const sym=o=>o.op==='x'?'×':o.op==='/'?'÷':o.op==='-'?'−':'+';
-const good=o=>o.op==='+'||o.op==='x';
-function nice(n){return n<50?Math.max(5,Math.round(n/5)*5):n<500?Math.round(n/10)*10:Math.round(n/50)*50}
-/* 단계 만들기: 가장 좋은 길로 가면 몇 명이 되는지 계산해서 성의 병사 수를 정해요 */
-function makeLevel(lv){
- const pairs=Math.min(4+lv,10),items=[];let s=30,best=1,worst=1;const gap=Math.max(17,26-lv);
- for(let i=0;i<pairs;i++){
-  const cur=best;let a,b;const u=nice(Math.max(5,cur*0.15));
-  let kind=Math.random();if(cur>800&&kind<0.4&&Math.random()<.6)kind=0.5;
-  if(lv<=1||kind<0.4){/* + 와 × 비교: 어느 쪽이 큰지 경계 근처로 */const m=cur>800?2:ri(2,3);const v=nice(Math.max(5,cur*(m-1)*rnd(0.75,1.3)));a={op:'+',v};b={op:'x',v:m}}
-  else if(kind<0.65){a={op:'+',v:u*ri(1,4)};b={op:'-',v:u*ri(1,3)}}
-  else if(kind<0.85){a={op:'x',v:cur>800?2:ri(2,3)};b={op:'/',v:ri(2,3)}}
-  else{a={op:'+',v:u*ri(1,4)};b={op:'+',v:a.v+nice(u/2)}}
-  if(Math.random()<.5)[a,b]=[b,a];
-  items.push({type:'gate',s,L:a,R:b,L0:{...a},R0:{...b},done:false});
-  const ba=apply(best,a),bb=apply(best,b);best=Math.max(ba,bb);worst=Math.min(apply(worst,a),apply(worst,b));s+=gap;
-  /* 중간 적 부대 (3단계부터) */
-  if(lv>=2&&i%3===2&&i<pairs-1){const c=Math.max(3,Math.round(best*rnd(0.22,0.35)));items.push({type:'enemy',s:s-gap/2,c,c0:c,done:false});best-=c}
- }
- const boss=Math.max(5,Math.round(best*cl(0.8+lv*0.03,0.8,1.05)));
- items.push({type:'castle',s:s+6,c:boss,c0:boss,done:false});
- return{items,best,boss,len:s+6,speed:Math.min(7+lv*0.7,13)}}
-/* 가장 좋은 길과 식을 다시 계산 (적 부대 포함) */
-function bestPath(items){let n=1,eq='1';for(const it of items){if(it.type==='gate'){const a=apply(n,it.L0),b=apply(n,it.R0),o=a>=b?it.L0:it.R0;eq=wrap(eq,o);n=Math.max(a,b)}else if(it.type==='enemy'){if(it.cStart)eq=wrap(eq,{op:'-',v:it.cStart});n=Math.max(0,n-it.c0)}}return{n,eq}}
-function wrap(eq,o){const s=sym(o);let top=eq;while(/\([^()]*\)/.test(top))top=top.replace(/\([^()]*\)/g,'');const needP=(o.op==='x'||o.op==='/')&&/[+−]/.test(top);return(needP?`(${eq})`:eq)+`${s}${o.v}`}
+/* ---------- 계산 ---------- */
+const apply=(n,o)=>o.op==='+'?n+o.v:o.op==='x'?n*o.v:n;
+const sym=o=>o.op==='x'?'×':'+';
+function wrap(eq,o){const s=sym(o);let top=eq;while(/\([^()]*\)/.test(top))top=top.replace(/\([^()]*\)/g,'');const needP=o.op==='x'&&/[+−]/.test(top);return(needP?`(${eq})`:eq)+`${s}${o.v}`}
+const WEAP=[{n:'소총',dmg:1,rate:1,col:'#fff6b0'},{n:'기관총',dmg:1,rate:2,col:'#ffd23a'},{n:'레이저',dmg:2,rate:2,col:'#7fe8ff'},{n:'로켓',dmg:4,rate:1.6,col:'#ff9a4a'}];
+
+/* ---------- 단계 만들기 ---------- */
+function makeStage(lv){
+ const ev=[];let t=2.5;const dur=34+lv*4;
+ /* 적 부대: 갈수록 많아져요. 마지막엔 대장 부대 */
+ const base=12+lv*10;let k=0;
+ while(t<dur){ev.push({t,type:'enemy',c:Math.round(base*(k===0?0.5:1+k*0.25)*rnd(0.85,1.15))});t+=rnd(4.2,5.6)-Math.min(1.5,lv*0.15);k++}
+ const boss=Math.round(base*(5+lv));ev.push({t:dur+3,type:'boss',c:boss});
+ /* 보급 상자: 숫자만큼 맞혀야 열려요 */
+ let tb=1.2;while(tb<dur){const r=Math.random();let box;
+  if(r<0.5){const v=ri(2,5+lv);box={op:'+',v,hp:v*3+ri(0,4)}}
+  else if(r<0.68){box={op:'x',v:2,hp:15+lv*8+ri(0,8)}}
+  else if(r<0.9){box={op:'+',v:ri(8,12)+lv*3,hp:ri(30,40)+lv*8}}
+  else{box={weap:true,hp:25+lv*12}}
+  ev.push({t:tb,type:'box',...box});tb+=rnd(1.5,2.3)}
+ ev.sort((a,b)=>a.t-b.t);return{ev,boss,dur:dur+3,speed:2.6+lv*0.22}}
 
 /* ---------- 상태 ---------- */
-let state='intro',lv=0,L=null,pos=0,px=0,tx=0,count=1,shields=0,clock=0,quizRes=null,best=store.get('best',0),eq='1',fight=null,stats={stages:0,maxArmy:0,goodPick:0,picks:0,total:0,kills:0,bumps:0},parts=[],popups=[],bullets=[],fireT=0;
+let state='intro',lv=0,S=null,T=0,objs=[],bullets=[],px=XB,tx=XB,count=5,weap=0,clock=0,quizRes=null,best=store.get('best',0),eq='5',fireT=0,parts=[],popups=[],stats={stages:0,maxArmy:0,kills:0,boxes:0,total:0,weapMax:0},startBonus=false,melee=null;
 
 /* ---------- 소리 ---------- */
 const AU={c:null,on:store.get('snd',true)};
 function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
 function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
 function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
-const SFX={up:()=>{tn(660,990,.12,'triangle',.07);tn(990,1320,.1,'triangle',.05,.06)},down:()=>tn(400,200,.2,'sawtooth',.05),clash:()=>nz(.05,.12,1800),shot:()=>nz(.03,.05,3000),ping:()=>tn(1500,1700,.04,'square',.02),shield:()=>tn(800,1200,.2,'sine',.07),
- win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),go:()=>[392,523,659].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.09))};
+let shotGate=0;
+const SFX={shot:()=>{if(clock-shotGate<0.06)return;shotGate=clock;nz(.04,.06,2600+weap*400)},up:()=>{tn(660,990,.12,'triangle',.07);tn(990,1320,.1,'triangle',.05,.06)},weap:()=>[523,784,1047,1568].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.07)),clash:()=>nz(.05,.12,900),boom:()=>{nz(.3,.3,200);tn(120,50,.3,'sine',.12)},
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),go:()=>[392,523,659].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.09)),warn:()=>[440,440].forEach((f,i)=>tn(f,f,.15,'square',.05,i*.25))};
 $('bSnd').textContent=AU.on?'🔊':'🔇';
 $('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
 let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
@@ -188,168 +183,151 @@ let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color
 /* ---------- 입력 ---------- */
 let drag=null;
 function cx(e){const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
-cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;$('ban').classList.remove('on');try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:cx(e),t:tx};if(state==='ready'){state='run';SFX.go()}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;tx=cl(drag.t+(cx(e)-drag.x)/95,-RW+0.5,RW-0.5)});
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;$('ban').classList.remove('on');try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:cx(e),t:tx};if(state==='ready'){state='play';SFX.go()}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;tx=cl(drag.t+(cx(e)-drag.x)/62,-RW+0.4,RW-0.4)});
 cv.addEventListener('pointerup',()=>{drag=null});cv.addEventListener('pointercancel',()=>{drag=null});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tx=cl(tx-0.6,-RW+0.5,RW-0.5);if(e.key==='ArrowRight')tx=cl(tx+0.6,-RW+0.5,RW-0.5);if(state==='ready'&&(e.key===' '||e.key.startsWith('Arrow'))){state='run';SFX.go()}});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tx=cl(tx-0.7,-RW+0.4,RW-0.4);if(e.key==='ArrowRight')tx=cl(tx+0.7,-RW+0.4,RW-0.4);if(state==='ready'&&(e.key===' '||e.key.startsWith('Arrow'))){state='play';SFX.go()}});
 
 /* ---------- 흐름 ---------- */
-function startLevel(){L=makeLevel(lv);pos=0;px=0;tx=0;count=1;eq='1';fight=null;parts=[];bullets=[];state='ready';
- banner(`${lv+1}단계`,lv===0?'병사들이 저절로 총을 쏴요. 문을 맞히면 숫자가 1씩 커져요! 좌우로 끌어 좋은 문으로. 누르면 출발!':`성의 병사 ${L.boss}명을 이겨야 해요. 누르면 출발!`,2600)}
-function passGate(it){
- const right=px>0,o=right?it.R:it.L,other=right?it.L:it.R,before=count;let res=apply(count,o);
- if(!good(o)&&shields>0){shields--;SFX.shield();pop('🛡️ 방패!','#9fd8ff',900);res=count;eq=eq}else{eq=wrap(eq,o);count=res}
- stats.picks++;if(apply(before,o)>=apply(before,other))stats.goodPick++;
- if(count>before){SFX.up();pop(`${sym(o)}${o.v} → ${count}`,'#ffe070',800)}else if(count<before){SFX.down();pop(`${sym(o)}${o.v} → ${count}`,'#ff9a9a',800)}
- popups.push({t:1,txt:`${before} ${sym(o)} ${o.v} = ${count}`,good:count>=before});
- stats.maxArmy=Math.max(stats.maxArmy,count);
- if(count<=0)lose('병사가 한 명도 안 남았어요.')}
+function startStage(){S=makeStage(lv);T=0;objs=[];bullets=[];parts=[];melee=null;count=(startBonus?15:5)+lv*4;weap=0;eq=String(count);px=tx=XB;state='ready';
+ banner(`${lv+1}단계`,lv===0?'오른쪽 상자를 쏴서 병사와 총을 늘리고, 왼쪽에서 오는 적을 막아요! 누르면 시작.':`마지막에 적 대장 부대 ${S.boss}명이 와요. 누르면 시작!`,3000)}
+function spawn(e){if(e.type==='box'){const hp=e.op==='x'?e.hp+Math.round(count*2):e.hp;objs.push({type:"box",x:XB,z:36,w:WB*0.8,hp,hp0:hp,op:e.op,v:e.v,weap:e.weap})}
+ else objs.push({type:'enemy',x:XE+rnd(-0.3,0.3),z:e.type==="boss"?30:38,w:WE*0.9,c:e.c,c0:e.c,boss:e.type==='boss'});
+ if(e.type==='boss'){SFX.warn();banner('⚠️ 적 대장 부대!',`${e.c}명이 몰려와요. 내 병사 ${count}명 · 버티면 승리!`,2600)}}
+function reward(o){const before=count;
+ if(o.weap){if(weap<WEAP.length-1){weap++;SFX.weap();pop(`🔫 ${WEAP[weap].n}!`,'#ffd23a',1200);popups.push({t:1,txt:`무기 업그레이드: ${WEAP[weap].n} (한 발 ${WEAP[weap].dmg})`,good:true})}else{count+=20;eq=wrap(eq,{op:'+',v:20});pop('+20','#ffe070')}}
+ else{count=apply(count,o);eq=wrap(eq,o);SFX.up();pop(`${sym(o)}${o.v} → ${count}`,'#ffe070',800);popups.push({t:1,txt:`${before} ${sym(o)} ${o.v} = ${count}`,good:true})}
+ stats.boxes++;stats.maxArmy=Math.max(stats.maxArmy,count);stats.weapMax=Math.max(stats.weapMax,weap)}
 function update(dt){
  for(const p of parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=9*dt}parts=parts.filter(p=>p.t>0);
- for(const p of popups)p.t-=dt*0.5;popups=popups.filter(p=>p.t>0);
+ for(const p of popups)p.t-=dt*0.45;popups=popups.filter(p=>p.t>0);if(popups.length>3)popups.shift();
  px+=(tx-px)*Math.min(1,dt*12);
- if(state==='run'||state==='fight')shoot(dt);
- if(state==='run'){pos+=L.speed*dt;for(const it of L.items)if(it.type==='enemy'&&!it.done&&it.s-pos<45&&it.s-pos>2.4)it.s-=2.5*dt;
-  for(const it of L.items){if(it.done)continue;
-   if(it.type==='gate'&&pos>=it.s){it.done=true;passGate(it);if(state!=='run')return}
-   if((it.type==='enemy'||it.type==='castle')&&pos>=it.s-2.2){fight={it,acc:0};it.cStart=it.c;state='fight';break}}}
- else if(state==='fight'){const f=fight,it=f.it;f.acc+=dt*(6+Math.max(count,it.c)*0.9);
-  while(f.acc>=1&&count>0&&it.c>0){f.acc-=1;count--;it.c--;if(Math.random()<.35)SFX.clash();parts.push({x:rnd(-1,1),y:0,vx:rnd(-2,2),vy:-rnd(2,4),t:0.5,c:Math.random()<.5?'#2f7fe0':'#e04848'})}
-  if(it.c<=0){it.done=true;if(it.type==='enemy'){if(it.cStart)eq=wrap(eq,{op:'-',v:it.cStart});state='run';pop('적 부대 격파!','#ffd23a',900)}else win()}
-  else if(count<=0){lose(it.type==='castle'?`성의 병사 ${it.c}명이 남았어요.`:'적 부대에게 졌어요.')}}
+ if(state!=='play')return;
+ T+=dt;while(S.ev.length&&S.ev[0].t<=T)spawn(S.ev.shift());
+ /* 쏘기: 병사가 많을수록, 총이 좋을수록 많이 쏴요 */
+ const w=WEAP[weap],rate=Math.min(4+count*0.25,30)*w.rate;fireT-=dt;
+ while(fireT<=0){fireT+=1/rate;const spread=Math.min(1.1,0.25+0.05*Math.sqrt(count));bullets.push({x:cl(px+rnd(-spread,spread),-RW+0.1,RW-0.1),z:PZ+0.6,dmg:w.dmg,col:w.col});SFX.shot()}
+ for(const b of bullets){b.z+=34*dt;if(b.z>40){b.dead=true;continue}
+  let hit=null;for(const o of objs){if(o.dead)continue;if(Math.abs(b.x-o.x)<o.w/2&&b.z>=o.z-0.4&&b.z<=o.z+1.2){if(!hit||o.z<hit.z)hit=o}}
+  if(hit){b.dead=true;if(hit.type==='box'){hit.hp-=b.dmg;hit.fl=0.08;if(hit.hp<=0){hit.dead=true;reward(hit);for(let i=0;i<10;i++)parts.push({x:hit.x,z:hit.z,y:-1,vx:rnd(-3,3),vy:-rnd(2,5),t:0.6,c:'#7fd0ff'})}}
+   else{const k=Math.min(hit.c,b.dmg);hit.c-=k;stats.kills+=k;if(Math.random()<.4)parts.push({x:hit.x+rnd(-1,1),z:hit.z,y:-0.6,vx:rnd(-1,1),vy:-rnd(1,3),t:0.4,c:'#e04848'});if(hit.c<=0){hit.dead=true;if(hit.boss){SFX.boom();winStage();return}else{SFX.boom();pop('적 부대 전멸!','#ffd23a',700)}}}}}
+ bullets=bullets.filter(b=>!b.dead);
+ /* 움직이기 */
+ for(const o of objs){if(o.dead)continue;o.z-=S.speed*(o.boss?0.8:1)*dt;if(o.fl>0)o.fl-=dt;
+  if(o.type==='box'&&o.z<0.2){o.dead=true}
+  if(o.type==='enemy'&&o.z<=PZ+0.9){/* 맞붙기: 한 명씩 사라져요 *//* 적은 갑옷을 입어서 적 1명이 우리 병사 3명을 쓰러뜨려요 */const k=Math.min(o.c,Math.ceil(count/3),Math.max(1,Math.ceil((o.c+count)*dt*1.5)));o.c-=k;count=Math.max(0,count-k*3);o.z=PZ+0.9;if(Math.random()<.5)SFX.clash();
+   for(let i=0;i<2;i++)parts.push({x:px+rnd(-1,1),z:PZ+0.6,y:-0.6,vx:rnd(-2,2),vy:-rnd(1,3),t:0.4,c:Math.random()<.5?'#2f7fe0':'#e04848'});
+   if(o.c<=0){o.dead=true;if(o.boss){winStage();return}}
+   if(count<=0){lose(o.boss?`적 대장 부대 ${o.c}명이 남았어요.`:'적 부대에게 밀렸어요.');return}}}
+ objs=objs.filter(o=>!o.dead);
 }
-/* 총 쏘기: 병사가 많을수록 많이 쏴요. 문에 맞으면 숫자가 1씩 커지고, 적을 맞히면 1명씩 쓰러져요 */
-function bump(o){if(o.op==='+')o.v++;else if(o.op==='-'){o.v--;if(o.v<=0){o.op='+';o.v=-o.v}}}
-function shoot(dt){
- fireT-=dt;const rate=Math.min(2.5+count*0.01,6);
- if(fireT<=0){fireT=1/rate;const n=count>=100?2:1;for(let k=0;k<n;k++)bullets.push({x:cl(px+rnd(-0.45,0.45),-RW+0.2,RW-0.2),s:pos+0.8});SFX.shot()}
- for(const b of bullets){b.s+=45*dt;
-  for(const it of L.items){if(it.done)continue;
-   if(it.type==='gate'&&Math.abs(b.s-it.s)<0.9){const o=b.x>0?it.R:it.L;if(o.op==='+'||o.op==='-'){bump(o);stats.bumps++}it[b.x>0?'fR':'fL']=0.15;b.dead=true;parts.push({x:b.x-px,y:-1.2,vx:rnd(-2,2),vy:-rnd(1,3),t:0.3,c:'#fff6b0',z:it.s-pos});if(Math.random()<.3)SFX.ping();break}
-   if((it.type==='enemy'||it.type==='castle')&&b.s>=it.s-0.6){b.dead=true;if(it.c>0){it.c--;stats.kills++;parts.push({x:rnd(-1,1),y:0,vx:rnd(-1,1),vy:-rnd(1,3),t:0.4,c:'#e04848',z:it.s-pos})}
-    if(it.c<=0&&!it.done){it.done=true;if(it.type==='enemy'){pop('적 부대 전멸!','#ffd23a',900);if(state==='fight'){state='run'}}else{win();return}}break}}
-  if(b.s>pos+24)b.dead=true}
- bullets=bullets.filter(b=>!b.dead)}
-function win(){state='card';SFX.win();const bp=bestPath(L.items);stats.stages++;const gain=count*10+100*(lv+1);stats.total+=gain;
- show(`<h2>🏰 ${lv+1}단계 성 함락!</h2><p>남은 병사 ${count}명 · 점수 +${gain.toLocaleString()}</p>
- <p style="color:var(--ink);font-weight:700">🧮 내가 지나온 길</p><div class="eq">${esc(eq)} − ${castleLeft()}(성에 남은 병사) = ${count}</div>
- <p style="color:var(--ink);font-weight:700">⭐ 문을 안 쏘고 처음 숫자로 가장 좋은 길</p><div class="eq best">${esc(bp.eq)} = ${bp.n}명 (성 ${L.boss}명)</div><p>🔫 쓰러뜨린 적 ${stats.kills}명 · 총알로 키운 문 숫자 ${stats.bumps}번</p>
+function winStage(){state='card';SFX.win();stats.stages++;const gain=count*5+300*(lv+1)+stats.kills;stats.total+=count*5+300*(lv+1);
+ show(`<h2>🏆 ${lv+1}단계 방어 성공!</h2><p>남은 병사 ${count}명 · 무기 ${WEAP[weap].n} · 점수 +${(count*5+300*(lv+1)).toLocaleString()}</p>
+ <p style="color:var(--ink);font-weight:700">🧮 보급 상자로 키운 내 부대 (싸움 전)</p><div class="eq">${esc(eq)}</div>
  <div class="fact">📘 ${tip()}</div>
  <button class="go" id="gNext">${lv+2}단계 ▶</button>`);
- $('gNext').onclick=()=>{hide();lv++;startLevel()}}
-function lose(why){state='card';SFX.sad();const bp=bestPath(L.items);
- show(`<h2>😭 패배</h2><p>${esc(why)}</p>
- <p style="color:var(--ink);font-weight:700">🧮 내가 지나온 길</p><div class="eq">${esc(eq)}</div>
- <p style="color:var(--ink);font-weight:700">⭐ 이렇게 갔다면</p><div class="eq best">${esc(bp.eq)} = ${bp.n}명 → 성(${L.boss}명)을 이기고 ${Math.max(0,bp.n-L.boss)}명 남아요</div>
+ $('gNext').onclick=()=>{hide();lv++;startStage()}}
+function lose(why){state='card';SFX.sad();
+ show(`<h2>😭 방어 실패</h2><p>${esc(why)}</p>
+ <p style="color:var(--ink);font-weight:700">🧮 보급 상자로 키운 내 부대</p><div class="eq">${esc(eq)}</div>
  <div class="fact">📘 ${tip()}</div>
  <div class="btnrow"><button class="go" id="gRe">${lv+1}단계 다시</button><button class="sec" id="gEnd">결과 보기</button></div>`);
- $('gRe').onclick=()=>{hide();stats.total=Math.max(0,stats.total-50);startLevel()};$('gEnd').onclick=()=>{over()}}
-function castleLeft(){const c=L.items.find(i=>i.type==='castle');return c&&c.cStart!=null?c.cStart:0}
-function tip(){return shuffle(['병사가 n명일 때 ×2는 n명이 늘고, +20은 20명이 늘어요. 그래서 n이 20보다 많을 때만 ×2가 더 커요.','나누기는 나머지를 버려요. 25÷2는 12명이에요. 홀수일 때 나누기 문은 더 아파요.','문을 지나는 순서가 계산식의 괄호가 돼요. (10+5)×2=30이지만 10×2+5=25예요.','괄호가 없으면 곱셈을 먼저 해요. 1+10×3=31, (1+10)×3=33. 괄호 하나로 답이 달라져요.','빼기 문이라도 덜 빼는 쪽을 고르면 손해가 작아요. 둘 다 나쁠 땐 덜 나쁜 쪽!','−5 문에 총알을 5발 맞히면 0, 6발이면 +1이 돼요. 음수에 1씩 더하면 0을 지나 양수가 돼요.'])[0]}
+ $('gRe').onclick=()=>{hide();startStage()};$('gEnd').onclick=()=>{over()}}
+function tip(){return shuffle(['×2 상자는 병사가 많을 때 열어야 이득이에요. 병사 5명이면 ×2는 5명이 늘지만, 50명이면 50명이 늘어요.','상자 숫자는 열려면 맞혀야 하는 횟수예요. 한 발에 2씩 깎는 레이저면 절반만 쏴도 돼요(나눗셈!).','+8 상자를 여는 데 20발, ×2 상자를 여는 데 30발이 든다면, 지금 병사 수로 어느 쪽이 더 이득인지 계산해 봐요.','적 1명이 우리 병사 3명을 쓰러뜨려요. 적 40명이 부딪히면 40×3=120명, 내 병사 150명이면 30명이 남아요.','괄호가 없으면 곱셈을 먼저 해요. 5+8×2=21이지만 (5+8)×2=26. 상자를 여는 순서가 괄호가 돼요.'])[0]}
 
 /* ---------- 그리기 ---------- */
 let DPR=1;
-function P(x,z,y){const d=Math.max(0.3,z+CB);return[W/2+F*(x-px*0.35)/d,HOR+F*(CH-(y||0))/d,F/d]}
-function drawSoldier(x,z,col,s,ph){const p=P(x,z),k=p[2]*0.011*s;if(p[1]>H+20)return;const bob=Math.sin(ph)*2*k;
+function P(x,z,y){const d=Math.max(0.3,z+CB);return[W/2+F*(x-px*0.25)/d,HOR+F*(CH-(y||0))/d,F/d]}
+function drawSoldier(x,z,col,s,ph,gun){const p=P(x,z),k=p[2]*0.012*s;if(p[1]>H+30)return;const bob=Math.sin(ph)*2*k;
  g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(p[0],p[1],9*k,3*k,0,0,7);g.fill();
  g.fillStyle=col;g.fillRect(p[0]-3*k,p[1]-10*k+bob,2.4*k,10*k);g.fillRect(p[0]+0.6*k,p[1]-10*k-bob,2.4*k,10*k);
  g.beginPath();g.roundRect(p[0]-6*k,p[1]-26*k,12*k,16*k,4*k);g.fill();
  g.fillStyle='#f2c8a0';g.beginPath();g.arc(p[0],p[1]-31*k,5*k,0,7);g.fill();
  g.fillStyle=col==='#2f7fe0'?'#1d4f9a':'#9a1d1d';g.beginPath();g.arc(p[0],p[1]-33*k,5.4*k,Math.PI,0);g.fill();
- g.fillStyle='#2a2a2a';g.fillRect(p[0]+3*k,p[1]-24*k,3*k,14*k);g.fillRect(p[0]+2*k,p[1]-18*k,5*k,3*k)}
-function crowd(n,cx,cz,col,face){/* 해바라기처럼 둥글게 모여요 */const m=Math.min(n,140),out=[];const sc=n>140?1.15:1;
- for(let i=0;i<m;i++){const r=0.24*Math.sqrt(i)*sc,a=i*2.399;out.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r*0.7])}
- out.sort((a,b)=>b[1]-a[1]);for(const[x,z]of out)drawSoldier(cl(x,-RW+0.2,RW-0.2),z,col,1,clock*14+x*3+z*5)}
+ if(gun){g.fillStyle=weap>=2?'#3a6a8a':'#2a2a2a';g.fillRect(p[0]+2*k,p[1]-30*k,(3+weap)*k,14*k)}}
+function crowd(n,cx,cz,col,gun,maxw){const m=Math.min(n,130),out=[];
+ for(let i=0;i<m;i++){const r=0.22*Math.sqrt(i),a=i*2.399;out.push([cx+cl(Math.cos(a)*r,-maxw,maxw),cz+Math.sin(a)*r*0.6])}
+ out.sort((a,b)=>b[1]-a[1]);for(const[x,z]of out)drawSoldier(x,z,col,1,clock*14+x*3+z*5,gun)}
 function render(){
  g.setTransform(DPR,0,0,DPR,0,0);
- const sk=g.createLinearGradient(0,0,0,HOR);sk.addColorStop(0,'#5fb2f5');sk.addColorStop(1,'#bfe4ff');g.fillStyle=sk;g.fillRect(0,0,W,HOR+2);
- g.fillStyle='#fff';for(let i=0;i<4;i++){const x=((i*130-clock*6)%520+520)%520-60;g.beginPath();g.ellipse(x,30+i*15,34,10,0,0,7);g.ellipse(x+22,26+i*15,22,10,0,0,7);g.fill()}
- g.fillStyle='#8ab86a';g.beginPath();g.moveTo(0,HOR);for(let x=0;x<=W;x+=20)g.lineTo(x,HOR-10-Math.sin(x*0.02)*10);g.lineTo(W,HOR);g.fill();
- g.fillStyle='#7fc25a';g.fillRect(0,HOR,W,H-HOR);
- /* 길 */
- const a=P(-RW,60),b=P(RW,60),c=P(RW,-CB+1),d=P(-RW,-CB+1);g.fillStyle='#c9b48a';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.fill();
- g.strokeStyle='rgba(120,90,50,.35)';g.lineWidth=1;for(let k=0;k<30;k++){const z=((k*2.5-pos)%75+75)%75-6;const l=P(-RW,z),r=P(RW,z);g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(r[0],r[1]);g.stroke()}
- g.strokeStyle='#8a7350';g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(d[0],d[1]);g.moveTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.stroke();
- if(!L)return;
- /* 멀리 있는 것부터 */
- const vis=L.items.filter(it=>!(it.done&&it.type==='gate'&&it.s<pos-3)).map(it=>({it,z:it.s-pos})).filter(o=>o.z>-6&&o.z<62).sort((a,b)=>b.z-a.z);
- let meDrawn=false;
- for(const o of vis){if(!meDrawn&&o.z<0){crowd(count,px,0,'#2f7fe0');meDrawn=true}drawItem(o.it,o.z)}
- if(!meDrawn)crowd(count,px,0,'#2f7fe0');
- /* 내 병사 수 */
- const pp=P(px,0,0);g.fillStyle='#1d4f9a';g.beginPath();const rr=Math.min(2.6,0.24*Math.sqrt(Math.min(count,140)))*pp[2]*0.35;g.roundRect(pp[0]-34,pp[1]-rr-76,68,30,10);g.fill();g.fillStyle='#fff';g.font='22px Jua,sans-serif';g.textAlign='center';g.fillText(count,pp[0],pp[1]-rr-53);g.textAlign='left';
- g.lineCap='round';for(const b of bullets){const a=P(b.x,b.s-pos,1.1),c2=P(b.x,b.s-pos+1.8,1.1),w=Math.max(2,a[2]*0.06);g.strokeStyle='rgba(255,170,40,.45)';g.lineWidth=w*2.4;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c2[0],c2[1]);g.stroke();g.strokeStyle='#fff6b0';g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c2[0],c2[1]);g.stroke()}g.lineCap='butt';
- if((state==='run'||state==='fight')&&fireT>0.1){const m=P(px,0.9,1.2);g.fillStyle='rgba(255,220,80,.85)';g.beginPath();g.arc(m[0],m[1],m[2]*0.05,0,7);g.fill()}
- for(const it of L.items){if(it.fL>0)it.fL-=1/60;if(it.fR>0)it.fR-=1/60}
- for(const p of parts){const q=P(px+p.x,p.z!=null?p.z:1.6,p.y*-0.4+0.4);g.fillStyle=p.c;g.globalAlpha=p.t*2;g.fillRect(q[0],q[1]-30,4,4)}g.globalAlpha=1;
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8a7a5a');gr.addColorStop(1,'#c2ab80');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(60,90,40,.35)';for(let i=0;i<18;i++){const z=((i*7.3-T*S_speed())%90+90)%90-5;for(const sx0 of[-4.6,4.6]){const q=P(sx0+((i*1.7)%1.2),z,0);g.beginPath();g.arc(q[0],q[1],q[2]*0.5,0,7);g.fill()}}
+ /* 두 길 */
+ const lane=(x0,x1,col)=>{const a=P(x0,80),b=P(x1,80),c=P(x1,-4),d=P(x0,-4);g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.fill()};
+ lane(-RW,0,'#8a8a8a');lane(0.15,RW,'#6f86a8');
+ g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;for(let k=0;k<26;k++){const z=((k*2.6-T*S_speed())%68+68)%68-5;const l=P(-RW,z),r=P(RW,z);g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(r[0],r[1]);g.stroke()}
+ const w1=P(0.07,80),w2=P(0.07,-4);g.strokeStyle='#5a4a30';g.lineWidth=4;g.beginPath();g.moveTo(w1[0],w1[1]);g.lineTo(w2[0],w2[1]);g.stroke();
+ if(!S)return;
+ /* 물건들 (먼 것부터) */
+ const list=objs.filter(o=>!o.dead).slice().sort((a,b)=>b.z-a.z);
+ let meDone=false;
+ for(const o of list){if(!meDone&&o.z<PZ){drawMe();meDone=true}drawObj(o)}
+ if(!meDone)drawMe();
+ /* 총알 */
+ g.lineCap='round';for(const b of bullets){const a=P(b.x,b.z,1.0),c2=P(b.x,b.z+1.4,1.0),w=Math.max(1.6,a[2]*0.05);g.strokeStyle='rgba(255,170,40,.4)';g.lineWidth=w*2.4;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c2[0],c2[1]);g.stroke();g.strokeStyle=b.col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c2[0],c2[1]);g.stroke()}g.lineCap='butt';
+ for(const p of parts){const q=P(p.x,p.z,-p.y*0.5);g.fillStyle=p.c;g.globalAlpha=Math.min(1,p.t*2);g.fillRect(q[0]-2,q[1]-2,4,4)}g.globalAlpha=1;
  /* 위 정보 */
- g.fillStyle='rgba(10,16,34,.7)';g.fillRect(0,0,W,40);g.fillStyle='#ffd23a';g.font='16px Jua,sans-serif';g.fillText(`${lv+1}단계`,10,26);
- const prog=cl(pos/L.len,0,1);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(70,16,170,8);g.fillStyle='#2fbf71';g.fillRect(70,16,170*prog,8);g.fillStyle='#fff';g.font='14px Jua,sans-serif';g.fillText('🏰',244,26);
- g.fillText(`🛡️ ${shields}`,268,26);
- /* 계산 기록 */
- popups.forEach((p,i)=>{g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.good?'rgba(30,90,200,.85)':'rgba(200,50,50,.85)';const t=p.txt;g.font='15px Jua,sans-serif';const w=g.measureText(t).width;g.beginPath();g.roundRect(10,48+i*28,w+16,24,8);g.fill();g.fillStyle='#fff';g.fillText(t,18,65+i*28)});g.globalAlpha=1;
- if(state==='ready'){g.fillStyle='rgba(10,16,34,.6)';g.beginPath();g.roundRect(W/2-90,H-70,180,40,12);g.fill();g.fillStyle='#fff';g.font='18px Jua,sans-serif';g.textAlign='center';g.fillText('👆 눌러서 출발!',W/2,H-43);g.textAlign='left'}
+ g.fillStyle='rgba(10,16,34,.75)';g.fillRect(0,0,W,40);g.fillStyle='#ffd23a';g.font='16px Jua,sans-serif';g.fillText(`${lv+1}단계`,10,26);
+ const prog=cl(T/S.dur,0,1);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(64,16,120,8);g.fillStyle='#e04848';g.fillRect(64,16,120*prog,8);g.fillStyle='#fff';g.font='13px Jua,sans-serif';g.fillText('👹',188,26);
+ g.fillText(`🔫 ${WEAP[weap].n}`,214,26);
+ popups.forEach((p,i)=>{g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.good?'rgba(30,90,200,.85)':'rgba(200,50,50,.85)';g.font='14px Jua,sans-serif';const w=g.measureText(p.txt).width;g.beginPath();g.roundRect(8,48+i*26,w+14,22,8);g.fill();g.fillStyle='#fff';g.fillText(p.txt,15,64+i*26)});g.globalAlpha=1;
+ if(state==='ready'){g.fillStyle='rgba(10,16,34,.65)';g.beginPath();g.roundRect(W/2-100,H-64,200,40,12);g.fill();g.fillStyle='#fff';g.font='18px Jua,sans-serif';g.textAlign='center';g.fillText('👆 눌러서 시작!',W/2,H-37);g.textAlign='left'}
 }
-function drawItem(it,z){
- if(it.type==='gate'){if(it.done)return;for(const side of[-1,1]){const o=side<0?it.L:it.R,x0=side<0?-RW+0.1:0.1,x1=side<0?-0.1:RW-0.1;
-   const a=P(x0,z,0),b=P(x1,z,0),c=P(x1,z,2.6),d=P(x0,z,2.6);const gd=good(o);
-   const fl=(side<0?it.fL:it.fR)>0;g.fillStyle=fl?'rgba(255,255,255,.8)':gd?'rgba(58,160,255,.55)':'rgba(255,90,90,.55)';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.fill();
-   g.strokeStyle=gd?'#1f6fd0':'#c83030';g.lineWidth=Math.max(1.5,a[2]*0.012);g.stroke();
-   const fs=Math.max(13,a[2]*0.55);g.font=`${fs}px Jua,sans-serif`;g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=fs*0.12;const t=`${sym(o)}${o.v}`,mx=(a[0]+b[0])/2,my=(a[1]+d[1])/2+fs*0.35;g.strokeText(t,mx,my);g.fillText(t,mx,my);g.textAlign='left'}}
- else if(it.type==='enemy'){if(it.done)return;crowd(it.c,0,z+0.8,'#e04848');const p=P(0,z,0);g.fillStyle='#9a1d1d';g.beginPath();g.roundRect(p[0]-30,p[1]-Math.max(40,p[2]*0.2)-26,60,24,8);g.fill();g.fillStyle='#fff';g.font='18px Jua,sans-serif';g.textAlign='center';g.fillText(it.c,p[0],p[1]-Math.max(40,p[2]*0.2)-8);g.textAlign='left'}
- else if(it.type==='castle'){const a=P(-RW+0.2,z+2,0),b=P(RW-0.2,z+2,0),top=P(0,z+2,5.5),k=a[2];
-  g.fillStyle='#a8a0a0';g.fillRect(a[0],top[1],b[0]-a[0],a[1]-top[1]);g.fillStyle='#8a8282';for(let i=0;i<6;i++){const x=a[0]+(b[0]-a[0])*(i/5.5);g.fillRect(x,top[1]-k*0.25,(b[0]-a[0])/11,k*0.25)}
-  g.fillStyle='#5a3a2a';const gw=(b[0]-a[0])*0.22;g.beginPath();g.roundRect(W/2-gw/2-(px*0.35)*k/1,a[1]-k*1.6,gw,k*1.6,[gw/2,gw/2,0,0]);g.fill();
-  g.fillStyle='#e04848';g.beginPath();g.moveTo(top[0],top[1]-k*0.25);g.lineTo(top[0],top[1]-k*1.2);g.lineTo(top[0]+k*0.5,top[1]-k*1);g.lineTo(top[0],top[1]-k*0.8);g.fill();
-  if(!it.done&&it.c>0)crowd(Math.min(it.c,60),0,z+0.6,'#e04848');
-  g.fillStyle='#9a1d1d';g.beginPath();g.roundRect(top[0]-36,top[1]+6,72,28,8);g.fill();g.fillStyle='#fff';g.font='20px Jua,sans-serif';g.textAlign='center';g.fillText(it.c,top[0],top[1]+27);g.textAlign='left'}
+function S_speed(){return S?S.speed:2.6}
+function drawMe(){crowd(count,px,PZ,'#2f7fe0',true,1.3);const pp=P(px,PZ,0);const r=Math.min(1.3,0.22*Math.sqrt(Math.min(count,130)));const y=P(px,PZ+r*0.6,0)[1]-pp[2]*0.6-4;g.fillStyle='#1d4f9a';g.beginPath();g.roundRect(pp[0]-36,y-26,72,28,10);g.fill();g.fillStyle='#fff';g.font='21px Jua,sans-serif';g.textAlign='center';g.fillText(count,pp[0],y-5);g.textAlign='left'}
+function drawObj(o){
+ if(o.type==='box'){const x0=o.x-o.w/2,x1=o.x+o.w/2,a=P(x0,o.z,0),b=P(x1,o.z,0),c=P(x1,o.z,1.0),d=P(x0,o.z,1.0);
+  g.fillStyle=o.fl>0?'#ffffff':o.weap?'#c98a1a':o.op==='x'?'#2d9a5a':'#2f6fd0';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.fill();
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();
+  const fs=Math.max(11,a[2]*0.42),mx=(a[0]+b[0])/2,my=(a[1]+d[1])/2;g.textAlign='center';g.fillStyle='#fff';
+  g.font=`${fs}px Jua,sans-serif`;g.fillText(o.weap?(weap<WEAP.length-1?`🔫 ${WEAP[weap+1].n}`:'+20'):`${sym(o)}${o.v}`,mx,my);
+  g.font=`${Math.max(10,fs*0.65)}px Jua,sans-serif`;g.fillStyle='#ffe070';g.fillText(`${Math.max(0,o.hp)}발`,mx,my+fs*0.8);g.textAlign='left'}
+ else{crowd(o.c,o.x,o.z+0.4,'#e04848',false,1.35);const p=P(o.x,o.z,0);const y=p[1]-p[2]*1.6-8;g.fillStyle=o.boss?'#6a0d0d':'#9a1d1d';const t=(o.boss?'👹 ':'')+o.c,fs=o.boss?20:17;g.font=`${fs}px Jua,sans-serif`;const tw=g.measureText(t).width;g.beginPath();g.roundRect(p[0]-tw/2-10,y-fs-4,tw+20,fs+10,8);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(t,p[0],y);g.textAlign='left'}
 }
 
 /* ---------- 카드 ---------- */
 function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
 function hide(){ov.hidden=true}
 const QZ=[
- ['병사 15명이 지날 때 더 많아지는 문은?',['+20','×2','둘 다 같다','알 수 없다'],'15×2=30, 15+20=35예요. 병사가 20명보다 적을 땐 +20이 ×2보다 커요.'],
- ['1+10×3의 값은?',['31','33','40','14'],'괄호가 없으면 곱셈을 먼저 해요. 10×3=30, 1+30=31이에요.'],
- ['(1+10)×3의 값은?',['33','31','14','40'],'괄호 안을 먼저 계산해요. 1+10=11, 11×3=33이에요.'],
- ['병사 25명이 ÷2 문을 지나면? (나머지는 버려요)',['12명','13명','12.5명','50명'],'25÷2=12 나머지 1. 사람은 반으로 나눌 수 없으니 12명이 남아요.'],
- ['10명이 +5를 지나고 ×2를 지나면?',['30명','25명','20명','17명'],'(10+5)×2=30이에요. 순서를 바꿔 ×2를 먼저 지나면 10×2+5=25로 더 적어요.'],
- ['−3 문에 총알을 5발 맞히면 (1발에 +1) 어떤 문이 될까?',['+2','−8','+5','0'],'−3에 1씩 다섯 번 더하면 −2, −1, 0, +1, +2가 돼요.'],
- ['병사 40명이 지날 때 더 많아지는 문은?',['×2','+30','둘 다 같다','−10'],'40×2=80, 40+30=70이라 ×2가 커요. 병사가 많을수록 곱하기가 유리해요.']
+ ['병사 15명일 때 더 많아지는 상자는?',['+20','×2','둘 다 같다','알 수 없다'],'15×2=30, 15+20=35예요. 병사가 20명보다 적을 땐 +20이 ×2보다 커요.'],
+ ['5+8×2의 값은?',['21','26','18','15'],'괄호가 없으면 곱셈을 먼저 해요. 8×2=16, 5+16=21이에요.'],
+ ['(5+8)×2의 값은?',['26','21','18','15'],'괄호 안을 먼저 계산해요. 5+8=13, 13×2=26이에요.'],
+ ['상자 숫자가 24발이고, 한 발에 2씩 깎는 총이면 몇 발 쏘면 열릴까?',['12발','24발','48발','22발'],'24÷2=12예요. 한 발의 힘이 2배면 쏘는 횟수는 절반이에요.'],
+ ['적 1명이 우리 병사 3명을 쓰러뜨려요. 적 40명이 부딪히면 내 병사 150명 중 몇 명이 남을까?',['30명','110명','120명','190명'],'40×3=120명이 쓰러지니까 150−120=30명이 남아요.'],
+ ['병사 40명일 때 더 많아지는 상자는?',['×2','+30','둘 다 같다','+10'],'40×2=80, 40+30=70이라 ×2가 커요. 병사가 많을수록 곱하기가 유리해요.']
 ];
 let qBag=[];
 function intro(){
- state='intro';lv=0;shields=0;stats={stages:0,maxArmy:0,goodPick:0,picks:0,total:0,kills:0,bumps:0};L=makeLevel(0);pos=0;count=1;
+ state='intro';lv=0;startBonus=false;stats={stages:0,maxArmy:0,kills:0,boxes:0,total:0,weapMax:0};S=makeStage(0);objs=[];bullets=[];count=5;
  if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
- show(`<h2>수학 군대 달리기</h2><p>계산 문을 골라 병사를 늘리고 성을 함락해요! 몇 단계까지 갈 수 있을까요? 최고 기록 ${best.toLocaleString()}점</p>
+ show(`<h2>수학 군대 방어전</h2><p>오른쪽 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적을 막아요! 최고 기록 ${best.toLocaleString()}점</p>
  <p class="q">⚔️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
  const bs=[...$('opts').children];
  bs.forEach(btn=>btn.onclick=()=>{
   au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
-  SFX[right?'ok':'no']();shields=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};
-  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🛡️ <b>방패 3개</b>를 받았어요. 빼기나 나누기 문을 지날 때 저절로 한 번씩 막아 줘요.':'다음엔 맞혀서 방패를 받아 봐요.'}</p><button class="go" id="goPlay">출정!</button>`;
-  $('goPlay').onclick=()=>{hide();startLevel()};
+  SFX[right?'ok':'no']();startBonus=right;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🪖 <b>병사 15명</b>으로 시작해요! (틀리면 5명)':'병사 5명으로 시작해요. 다음엔 맞혀서 15명으로 시작해 봐요.'}</p><button class="go" id="goPlay">출정!</button>`;
+  $('goPlay').onclick=()=>{hide();startStage()};
  });
 }
 function over(){
- state='end';const score=stats.total+stats.maxArmy;const nb=score>best;if(nb){best=score;store.set('best',best)}
+ state='end';const score=stats.total+stats.kills+stats.maxArmy;const nb=score>best;if(nb){best=score;store.set('best',best)}
  if(window.TTK&&TTK.submit)TTK.submit('army',score);
- const acc=stats.picks?Math.round(stats.goodPick/stats.picks*100):0;
- show(`<h2>⚔️ ${stats.stages}단계 돌파! ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>가장 큰 부대 ${stats.maxArmy}명 · 더 좋은 문 고른 비율 ${acc}% (${stats.goodPick}/${stats.picks}) · 최고 기록 ${best.toLocaleString()}점</p>
+ show(`<h2>⚔️ ${stats.stages}단계 방어! ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>쓰러뜨린 적 ${stats.kills.toLocaleString()}명 · 가장 큰 부대 ${stats.maxArmy}명 · 연 상자 ${stats.boxes}개 · 최고 무기 ${WEAP[stats.weapMax].n} · 최고 기록 ${best.toLocaleString()}점</p>
  <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
  <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 수학</p>
- <ul class="learn"><li><b>곱하기 vs 더하기</b> n명일 때 ×2는 n명, +20은 20명이 늘어요. n이 20보다 클 때만 ×2가 이겨요.</li><li><b>계산 순서</b> 문을 지나는 순서가 괄호예요. (10+5)×2=30, 10×2+5=25.</li><li><b>괄호 없는 식</b> 곱셈·나눗셈을 먼저 해요. 1+10×3=31이에요.</li><li><b>나눗셈</b> 사람은 쪼갤 수 없어서 나머지를 버려요. 25÷2=12예요.</li><li><b>음수</b> −5 문에 총알을 6발 맞히면 +1 문이 돼요. 음수에 1씩 더하면 0을 지나 양수가 돼요.</li>
+ <ul class="learn"><li><b>곱하기 vs 더하기</b> n명일 때 ×2는 n명, +20은 20명이 늘어요. n이 20보다 클 때만 ×2가 이겨요.</li><li><b>곱셈과 뺄셈 싸움</b> 적 1명이 병사 3명을 쓰러뜨려요. 적 40명이 부딪히면 40×3=120명이 줄어요.</li><li><b>나눗셈</b> 상자 24발짜리를 한 발에 2씩 깎는 총으로 쏘면 24÷2=12발이면 열려요.</li><li><b>계산 순서</b> 상자를 여는 순서가 괄호가 돼요. (5+8)×2=26, 5+8×2=21.</li>
  ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
  <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
  <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
- $('eRe').onclick=intro;$('eShare').onclick=()=>share(`수학 군대 달리기 ${stats.stages}단계 돌파, ${score.toLocaleString()}점! ⚔️ 최대 ${stats.maxArmy}명 부대! 너도 해 봐!`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`수학 군대 방어전 ${stats.stages}단계, ${score.toLocaleString()}점! ⚔️ 적 ${stats.kills}명 격파! 너도 해 봐!`);
  const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('army',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
  adFrame($('endAd'));
 }
 function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
 async function share(text){const url='https://ttokttokgame.com/army.html';
- try{if(navigator.share){await navigator.share({title:'수학 군대 달리기',text,url});return}}catch(e){return}
+ try{if(navigator.share){await navigator.share({title:'수학 군대 방어전',text,url});return}}catch(e){return}
  try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
 
 /* ---------- 루프 ---------- */
@@ -359,8 +337,7 @@ function resize(){
 }
 let last=0;
 function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt);render();requestAnimationFrame(loop)}
-window.__army={st:()=>({state,lv,pos:+pos.toFixed(1),count,px:+px.toFixed(2),boss:L&&L.boss,best:L&&L.best,eq}),
- next:()=>{if(!L)return null;const it=L.items.find(i=>!i.done&&i.type==='gate');return it?{s:it.s,L:it.L,R:it.R}:null},setX:x=>{tx=x},go:()=>{if(state==='ready')state='run'},apply};
+window.__army={st:()=>({state,lv,T:+T.toFixed(1),count,weap,px:+px.toFixed(2),objs:objs.map(o=>[o.type,+o.x.toFixed(1),+o.z.toFixed(1),o.type==='box'?o.hp:o.c])}),setX:x=>{tx=x},go:()=>{if(state==='ready')state='play'}};
 $('bFs').onclick=async()=>{
  const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
  try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
