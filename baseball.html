@@ -316,14 +316,56 @@ function render(){
  for(let i=0;i<N;i++){g.fillStyle=i<log.length?(log[i]===3?'#ffd23a':log[i]>0?'#7fd08a':'rgba(255,255,255,.35)'):'rgba(255,255,255,.12)';g.beginPath();g.arc(12+i*12,50,4,0,7);g.fill()}
  if(pitch&&state==='pitch'&&pitch.t>0.05){g.fillStyle='rgba(8,12,30,.6)';g.fillRect(10,H-36,150,26);g.fillStyle='#fff';g.font='14px Jua,sans-serif';g.fillText(`${pitch.n} ${pitch.kmh}km/h${pitch.slow?' 🐢':''}`,18,H-18)}
 }
-function drawPitcher(){const base=P(0,0,MOUND),q=base;if(!q)return;const s=q[2];let ph=0;if(pitch&&state==='pitch')ph=cl((pitch.t+0.9)/0.9,0,1);
- const X=q[0],Y=q[1];g.fillStyle='#ddd';g.fillRect(X-0.18*s,Y-0.9*s,0.14*s,0.9*s);g.fillRect(X+0.04*s,Y-0.9*s,0.14*s,0.9*s);g.fillStyle='#2a3a6a';g.fillRect(X-0.25*s,Y-1.55*s,0.5*s,0.68*s);
- g.fillStyle='#f2c8a0';g.beginPath();g.arc(X,Y-1.7*s,0.13*s,0,7);g.fill();g.fillStyle='#1a2a5a';g.beginPath();g.arc(X,Y-1.74*s,0.14*s,Math.PI,0);g.fill();
- const ang=-2.4+ph*3.2;g.strokeStyle='#2a3a6a';g.lineWidth=Math.max(2,0.1*s);g.lineCap='round';g.beginPath();g.moveTo(X+0.2*s,Y-1.45*s);g.lineTo(X+0.2*s+Math.cos(ang)*0.6*s,Y-1.45*s+Math.sin(ang)*0.6*s);g.stroke()}
-function drawBatter(){/* 오른손 타자 (포수 쪽에서 보면 왼쪽) */const q=P(-0.75,0,0.15);if(!q)return;const s=q[2]*0.85,X=q[0],Y=Math.min(H+40,q[1]);
- g.fillStyle='#e8e8e8';g.fillRect(X-0.2*s,Y-0.85*s,0.15*s,0.85*s);g.fillRect(X+0.05*s,Y-0.85*s,0.15*s,0.85*s);g.fillStyle='#b8262d';g.fillRect(X-0.27*s,Y-1.5*s,0.54*s,0.7*s);
- g.fillStyle='#1a1a3a';g.beginPath();g.arc(X,Y-1.66*s,0.15*s,0,7);g.fill();
- const sw=swingAnim>0?(1-swingAnim):0,a0=-2.2+sw*3.4;g.strokeStyle='#c8a060';g.lineWidth=Math.max(3,0.06*s);g.lineCap='round';g.beginPath();g.moveTo(X+0.2*s,Y-1.35*s);g.lineTo(X+0.2*s+Math.cos(a0)*0.85*s,Y-1.35*s+Math.sin(a0)*0.85*s);g.stroke()}
+/* 사람 그리기: 3D 관절을 화면에 비춰 팔다리를 그려요 */
+function limb(a,b,wm,col){const p=P(...a),q=P(...b);if(!p||!q)return;g.strokeStyle=col;g.lineCap='round';g.lineWidth=Math.max(1.5,wm*(p[2]+q[2])/2);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+function quad(pts,col){const q=pts.map(v=>P(...v));if(q.some(v=>!v))return;g.fillStyle=col;g.beginPath();q.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fill()}
+function ball3(c,r,col){const p=P(...c);if(!p)return null;g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],r*p[2],0,7);g.fill();return p}
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const SKIN='#e2b48a',SKIN2='#c99670';
+function drawPitcher(){let ph=0;if(pitch&&state==='pitch')ph=cl((pitch.t+0.9)/0.9,0,1);
+ /* 투수는 포수(카메라) 쪽을 봐요. 오른손 투수: 공 든 팔이 화면 왼쪽 */const z=MOUND,lift=Math.sin(Math.min(1,ph*1.6)*Math.PI)*0.35,stride=ph>0.55?(ph-0.55)/0.45:0;
+ const hip=[0,0.95,z],sh=[0,1.45,z-0.05*stride];
+ const fL=[0.18,lift*0.5,z-0.2-stride*0.9],kL=[0.22,0.5+lift*0.6,z-0.15-stride*0.5],fR=[-0.16,0,z+0.1],kR=[-0.15,0.5,z+0.05];
+ limb([-0.1,0.95,z],kR,0.15,'#d8dce4');limb(kR,fR,0.13,'#d8dce4');limb(fR,[fR[0]+0.03,0.02,fR[2]-0.12],0.09,'#222');
+ limb([0.1,0.95,z],kL,0.15,'#e8ebf0');limb(kL,fL,0.13,'#e8ebf0');limb(fL,[fL[0],fL[1]+0.02,fL[2]-0.14],0.09,'#222');
+ quad([[-0.2,1.47,sh[2]],[0.2,1.47,sh[2]],[0.15,0.92,z],[-0.15,0.92,z]],'#1f3a7a');quad([[-0.16,0.98,z],[0.16,0.98,z],[0.16,0.92,z],[-0.16,0.92,z]],'#111');
+ /* 글러브 팔 (화면 오른쪽) */const gl=[0.3,1.25-stride*0.1,z-0.25-stride*0.2];limb([0.19,1.42,sh[2]],[0.28,1.2,z-0.1],0.09,'#1f3a7a');limb([0.28,1.2,z-0.1],gl,0.08,'#1f3a7a');ball3(gl,0.08,'#6a3a1a');
+ /* 던지는 팔: 뒤로 젖혔다가 머리 위로 앞으로 */const ang=-2.6+ph*3.6,hand=[-0.2-Math.cos(ang)*0.08,1.45+Math.sin(-ang)*0.55,sh[2]+Math.cos(ang)*0.45];
+ const elb=lerp3([-0.19,1.42,sh[2]],hand,0.5);elb[1]+=0.06;limb([-0.19,1.42,sh[2]],elb,0.09,'#1f3a7a');limb(elb,hand,0.08,SKIN);if(ph<0.97)ball3(hand,0.045,'#fff');
+ ball3([0,1.6,sh[2]],0.1,SKIN);const cap=P(0,1.66,sh[2]);if(cap){g.fillStyle='#1f3a7a';g.beginPath();g.arc(cap[0],cap[1],0.105*cap[2],Math.PI,0);g.fill();g.fillRect(cap[0]-0.13*cap[2],cap[1]-0.01*cap[2],0.26*cap[2],0.03*cap[2])}}
+function drawBatter(){
+ /* 오른손 타자: 홈플레이트 왼쪽(3루 쪽)에 서서 +x(홈플레이트) 쪽을 봐요.
+    스윙은 위에서 보면 시계 반대 방향: 포수 쪽(뒤) → 홈플레이트 위(맞히는 순간) → 투수 쪽 → 몸 뒤로 감아요 */
+ const sw=swingAnim>0?(1-swingAnim):0;
+ const e1=x=>x<0?0:x>1?1:x*x*(3-2*x);
+ const c=0.45;/* 맞히는 순간 */const pre=e1(sw/c),post=e1((sw-c)/(1-c));
+ const rot=1.35*e1((sw-0.05)/0.55);/* 몸통 회전(라디안) */
+ const bx=-0.78,bz=0.02;
+ const R=(x,y,z)=>{const dx=x-bx,dz=z-bz,cs=Math.cos(rot),sn=Math.sin(rot);return[bx+dx*cs-dz*sn,y,bz+dx*sn+dz*cs]};
+ /* 다리: 앞발(투수 쪽)을 내딛어요 */const step=e1(sw/0.3)*0.12;
+ const fF=[-0.74,0,0.42+step],fB=[-0.8,0,-0.36],kF=[-0.68,0.47,0.36+step*0.8],kB=[-0.7,0.46,-0.26-rot*0.05],hF=R(-0.78,0.93,0.13),hB=R(-0.78,0.93,-0.1);
+ const sF=R(-0.76,1.42,0.19),sB=R(-0.76,1.42,-0.2),neck=R(-0.75,1.5,0),head=R(-0.72,1.63,0.02);
+ /* 손: 뒷어깨 위 → 홈플레이트 앞 → 왼쪽 어깨 위로 */
+ const H0=[-0.6,1.42,-0.22],H1=[-0.4,0.98,0.14],H2=[-0.88,1.38,0.32];const hand=sw<c?lerp3(H0,H1,pre):lerp3(H1,H2,post);
+ /* 배트 방향: φ = 0(포수 쪽) → 90°(홈플레이트 위, +x) → 290°(몸 뒤), 높이각 e */
+ const phi=(sw<c?8+82*pre:90+200*post)*Math.PI/180,el=(sw<c?58-62*pre:-4+44*post)*Math.PI/180;
+ const d=[Math.sin(phi)*Math.cos(el),Math.sin(el),-Math.cos(phi)*Math.cos(el)];const tip=[hand[0]+d[0]*0.86,hand[1]+d[1]*0.86,hand[2]+d[2]*0.86],knob=[hand[0]-d[0]*0.06,hand[1]-d[1]*0.06,hand[2]-d[2]*0.06];
+ const PANTS='#eef0f4',JER='#f6f6f8',TEAM='#b8262d',NAVY='#1a2a5a';
+ /* 앞다리(먼 쪽)부터 */
+ limb(hF,kF,0.17,PANTS);limb(kF,fF,0.14,PANTS);limb(fF,[fF[0]+0.12,0.03,fF[2]+0.02],0.1,'#1a1a1a');
+ /* 몸통 */
+ const hc=lerp3(hF,hB,0.5),sc=lerp3(sF,sB,0.5);limb(hc,[hc[0],0.82,hc[2]],0.34,PANTS);limb([hc[0]+0.02,1.0,hc[2]],[sc[0]+0.02,1.36,sc[2]],0.36,JER);quad([sF,sB,hB,hF],JER);limb(sB,sF,0.07,TEAM);limb(sB,sF,0.03,JER);quad([[hF[0],0.97,hF[2]],[hB[0],0.97,hB[2]],[hB[0],0.91,hB[2]],[hF[0],0.91,hF[2]]],NAVY);
+ const num=P(...lerp3(lerp3(sB,hB,0.35),lerp3(sF,hF,0.35),0.4));if(num&&rot<0.6){g.fillStyle=TEAM;g.font=`${Math.round(0.2*num[2])}px Jua,sans-serif`;g.textAlign='center';g.fillText('7',num[0],num[1]+0.07*num[2]);g.textAlign='left'}
+ /* 뒷다리 */
+ limb(hB,kB,0.18,PANTS);limb(kB,fB,0.15,PANTS);limb(fB,[fB[0]+0.12,0.03,fB[2]-0.04],0.1,'#1a1a1a');
+ /* 머리 · 헬멧 */
+ limb(neck,head,0.08,SKIN2);const hp=ball3(head,0.115,SKIN);if(hp){g.fillStyle=NAVY;g.beginPath();g.arc(hp[0],hp[1]-0.01*hp[2],0.125*hp[2],Math.PI*0.95,Math.PI*2.05);g.fill();g.beginPath();g.ellipse(hp[0]-0.06*hp[2],hp[1]+0.02*hp[2],0.07*hp[2],0.06*hp[2],0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(hp[0]-0.03*hp[2],hp[1]-0.08*hp[2],0.05*hp[2],0.025*hp[2],-0.4,0,7);g.fill()}
+ /* 팔: 두 어깨에서 손으로 */
+ for(const[shd,col]of[[sB,JER],[sF,JER]]){const el2=lerp3(shd,hand,0.5);el2[1]-=0.07;limb(shd,el2,0.085,col);limb(el2,hand,0.075,SKIN)}
+ /* 배트: 손잡이는 가늘고 끝은 굵게 */
+ const a=P(...knob),m=P(...lerp3(hand,tip,0.45)),b=P(...tip);if(a&&m&&b){g.lineCap='round';g.strokeStyle='#d8b07a';g.lineWidth=Math.max(2,0.035*(a[2]+m[2])/2);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(m[0],m[1]);g.stroke();g.lineWidth=Math.max(3,0.065*(m[2]+b[2])/2);g.strokeStyle='#c8955a';g.beginPath();g.moveTo(m[0],m[1]);g.lineTo(b[0],b[1]);g.stroke();
+  if(sw>0.3&&sw<0.7){g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=Math.max(4,0.12*b[2]);g.beginPath();g.moveTo(b[0],b[1]);const pb=P(hand[0]+Math.sin(phi-0.6)*0.86,hand[1],hand[2]-Math.cos(phi-0.6)*0.86);if(pb)g.lineTo(pb[0],pb[1]);g.stroke()}}
+ ball3(hand,0.05,'#2a2a2a')}
 
 /* ---------- 카드 ---------- */
 function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
