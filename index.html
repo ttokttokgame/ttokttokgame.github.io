@@ -256,6 +256,7 @@ const GAMES = [
   { t:'다트 501', d:'손가락으로 조준하고 위로 휙 던져요! 던지는 빠르기에 따라 다트가 떨어지는 포물선을 익히고, 301·501 경기에서 빼기와 마무리 계산으로 세 명의 상대를 이겨요.', tag:'물리 · 수학 · 스포츠', url:'darts.html', art:'darts' },
   { t:'물리 컬링', d:'빗자루로 조준하고 힘을 골라 스톤을 밀어요! 영미~ 닦으면 마찰이 줄어 더 멀리 가요. 회전으로 휘는 길과 충돌의 운동량을 배우며 세 팀과 토너먼트를 치러요.', tag:'물리 · 마찰 · 스포츠', url:'curling.html', art:'curling' },
   { t:'물리 농구 슛', d:'각도를 정하고 힘을 골라 슛! 자유투, 미드레인지, 3점 슛 콘테스트를 치르며 포물선과 공기 저항, 높게 던질수록 링이 넓어 보이는 이유를 배워요.', tag:'물리 · 포물선 · 스포츠', url:'basketball.html', art:'basketball' },
+  { t:'물리 스키 점프', d:'발판 끝에서 박차고, 몸을 숙여 바람을 타고, 텔레마크로 착지해요! 양력과 공기 저항, 맞바람이 오히려 도움이 되는 이유를 노멀 힐부터 스키 플라잉까지 배워요.', tag:'물리 · 양력 · 스포츠', url:'skijump.html', art:'skijump' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -293,7 +294,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
