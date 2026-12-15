@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>행성 팡</title>
-<meta name="description" content="같은 행성 3개를 한 줄로 맞춰 팡! 60초 안에 콤보를 이어 가며 수성부터 토성까지 진짜 행성 이야기를 배우는 3매치 퍼즐. 4개는 로켓, 5개는 블랙홀, ㄱ자는 초신성이 돼요.">
+<meta name="description" content="같은 행성 3개를 한 줄로 맞춰 팡! 60초 안에 콤보를 이어 가며 수성부터 천왕성까지 진짜 행성 이야기를 배우는 3매치 퍼즐. 4개는 로켓, 5개는 블랙홀, ㄱ자는 초신성이 돼요.">
 <meta property="og:title" content="행성 팡">
 <meta property="og:description" content="같은 행성 3개를 맞춰 팡! 60초 콤보 퍼즐로 배우는 태양계">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,7 +120,7 @@ body.fsOn{overflow:hidden}
 <li><strong>콤보:</strong> 터진 자리로 행성이 떨어지며 또 맞으면 콤보! 콤보가 이어질수록 점수가 커져요.</li>
 <li><strong>특수 행성:</strong> 4개를 맞추면 🚀 로켓(한 줄을 싹), ㄱ자나 T자로 맞추면 💥 초신성(주변 9칸), 5개를 맞추면 🌀 블랙홀이 생겨요. 블랙홀을 아무 행성과 바꾸면 그 행성을 판에서 모두 빨아들여요.</li>
 <li><strong>피버:</strong> 빠르게 많이 터뜨리면 피버 막대가 차고, 6초 동안 점수가 2배예요.</li>
-<li><strong>점점 어렵게:</strong> 처음엔 행성 5종류로 시작하고, 25초가 지나면 토성이 나타나 6종류가 돼요.</li>
+<li><strong>점점 어렵게:</strong> 처음엔 행성 5종류로 시작하고, 25초가 지나면 천왕성이 나타나 6종류가 돼요.</li>
 </ul>
 
 <h3>행성 이야기 (진짜 정보)</h3>
@@ -130,7 +130,7 @@ body.fsOn{overflow:hidden}
 <li><strong>지구:</strong> 표면에 액체 물 바다가 있는 행성이에요. 태양을 한 바퀴 도는 데 약 365일 걸려요.</li>
 <li><strong>화성:</strong> 흙 속 산화철(녹) 때문에 붉게 보여요. 태양계에서 가장 높은 화산인 올림푸스 산이 있어요.</li>
 <li><strong>목성:</strong> 가장 큰 행성으로, 지름이 지구의 약 11배예요. 대적점은 수백 년 동안 이어진 거대한 폭풍이에요.</li>
-<li><strong>토성:</strong> 고리는 얼음과 돌 조각으로 되어 있어요. 평균 밀도가 물보다 작은 행성이에요.</li>
+<li><strong>천왕성:</strong> 자전축이 약 98° 기울어 옆으로 누운 채 돌아요. 대기 속 메테인 때문에 청록색으로 보여요.</li>
 </ul>
 
 <h3>퍼즐 속 과학</h3>
@@ -160,12 +160,12 @@ const W=400,H=500;
 
 /* ---------- 행성 (진짜 정보) ---------- */
 const PL=[
- {n:'수성',c:'#a7a3a0',f:['태양에서 가장 가까운 행성이에요.','태양을 한 바퀴 도는 데 약 88일 걸려요.']},
- {n:'금성',c:'#f3d64e',f:['표면 온도가 약 460℃로 가장 뜨거운 행성이에요.','두꺼운 이산화탄소 대기가 열을 가둬요(온실 효과).']},
- {n:'지구',c:'#2f7fe0',f:['표면에 액체 물 바다가 있는 행성이에요.','태양을 한 바퀴 도는 데 약 365일 걸려요.']},
- {n:'화성',c:'#d2532c',f:['흙 속 산화철(녹) 때문에 붉게 보여요.','태양계에서 가장 높은 화산, 올림푸스 산이 있어요.']},
- {n:'목성',c:'#c98048',f:['가장 큰 행성으로, 지름이 지구의 약 11배예요.','대적점은 수백 년 동안 이어진 거대한 폭풍이에요.']},
- {n:'토성',c:'#d9bf94',f:['고리는 얼음과 돌 조각으로 되어 있어요.','평균 밀도가 물보다 작은 행성이에요.']}
+ {n:'수성',c:'#d6d6e2',f:['태양에서 가장 가까운 행성이에요.','태양을 한 바퀴 도는 데 약 88일 걸려요.']},
+ {n:'금성',c:'#ffd21a',f:['표면 온도가 약 460℃로 가장 뜨거운 행성이에요.','두꺼운 이산화탄소 대기가 열을 가둬요(온실 효과).']},
+ {n:'지구',c:'#1f6fff',f:['표면에 액체 물 바다가 있는 행성이에요.','태양을 한 바퀴 도는 데 약 365일 걸려요.']},
+ {n:'화성',c:'#ee2f2a',f:['흙 속 산화철(녹) 때문에 붉게 보여요.','태양계에서 가장 높은 화산, 올림푸스 산이 있어요.']},
+ {n:'목성',c:'#ff8a1a',f:['가장 큰 행성으로, 지름이 지구의 약 11배예요.','대적점은 수백 년 동안 이어진 거대한 폭풍이에요.']},
+ {n:'천왕성',c:'#2fd8c0',f:['자전축이 약 98° 기울어 옆으로 누운 채 돌아요.','대기 속 메테인 때문에 청록색으로 보여요.']}
 ];
 const N=8,CS=46,BX=(W-N*CS)/2,BY=92,GRAV=2600,SWAPV=CS/0.12,BH=9;
 const DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
@@ -180,11 +180,18 @@ const AU={c:null,on:store.get('snd',true)};
 function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
 function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
 function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
-const SCALE=[523,587,659,784,880,1047,1175,1319,1568];
-const SFX={swap:()=>tn(500,700,.08,'triangle',.05),bad:()=>tn(260,200,.15,'triangle',.06),pang:k=>{const f=SCALE[Math.min(SCALE.length-1,k)];tn(f,f*1.5,.12,'square',.05);nz(.12,.08,3000)},
- rocket:()=>{tn(300,1400,.3,'sawtooth',.05);nz(.3,.12,2500)},nova:()=>{nz(.5,.3,700);tn(200,60,.4,'sine',.12)},hole:()=>{tn(900,60,.8,'sine',.1);tn(1200,80,.8,'triangle',.05)},
- fever:()=>[659,784,988,1319].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.07)),tick:()=>tn(1000,1000,.05,'square',.04),end:()=>[784,659,523,1047].forEach((f,i)=>tn(f,f,.2,'square',.06,i*.14)),
- ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),hint:()=>tn(880,1320,.15,'sine',.05)};
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+function bub(f,t0,v){/* 뽁! 물방울 터지는 소리: 짧게 위로 튀는 음 */tn(f,f*1.9,.07,'sine',v||.12,t0);tn(f*2,f*3.2,.05,'triangle',(v||.12)*0.35,t0)}
+function bell(f,t0,v){tn(f,f,.25,'triangle',v||.06,t0);tn(f*2,f*2,.18,'sine',(v||.06)*0.5,t0);tn(f*3,f*3,.1,'sine',(v||.06)*0.25,t0)}
+const SFX={swap:()=>tn(700,1000,.06,'sine',.06),bad:()=>{tn(420,300,.08,'triangle',.07);tn(300,220,.1,'triangle',.06,.08)},
+ pang:k=>{const i=Math.min(SCALE.length-3,k),f=SCALE[i];bub(f,0,.13);bub(f*1.26,.05,.09);
+  if(k>=1){/* 콤보: 위로 올라가는 반짝 화음 */const ch=[SCALE[i],SCALE[i+1]||f*1.12,SCALE[i+2]||f*1.26];ch.forEach((x,j)=>bell(x*2,.08+j*.05,.05))}
+  if(k>=3){[1,1.25,1.5,2].forEach((m,j)=>bell(f*m*2,.25+j*.06,.045))}},
+ rocket:()=>{tn(400,2400,.25,'square',.04);[1568,2093,2637].forEach((f,i)=>bell(f,.05+i*.05,.04))},
+ nova:()=>{tn(160,50,.35,'sine',.18);[784,988,1175,1568].forEach((f,i)=>bell(f,.04+i*.04,.05))},
+ hole:()=>{tn(1400,80,.7,'sine',.09);[523,659,784,1047,1319,1568].forEach((f,i)=>bell(f,.3+i*.05,.04))},
+ fever:()=>[659,784,988,1319,1568].forEach((f,i)=>bell(f,i*.06,.07)),tick:()=>tn(1500,1500,.04,'square',.035),end:()=>[784,988,1175,1568].forEach((f,i)=>bell(f,i*.12,.07)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),hint:()=>bell(1319,0,.05)};
 $('bSnd').textContent=AU.on?'🔊':'🔇';
 $('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
 let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2000)}
@@ -283,7 +290,7 @@ function update(dt){
  if(state==='play'||state==='idle'||state==='swap'||state==='back'||state==='pop'||state==='fall'){
   if(state!=='intro'&&!ended){const before=Math.ceil(timeLeft);timeLeft=Math.max(0,timeLeft-dt);elapsed+=dt;if(timeLeft<=5&&Math.ceil(timeLeft)!==before&&timeLeft>0)SFX.tick()}
   if(feverT>0)feverT-=dt;else fever=Math.max(0,fever-7*dt);
-  if(types<6&&elapsed>=25){types=6;banner('🪐 토성 등장!','이제 행성이 6가지예요. 조금 더 어려워져요!',1800)}}
+  if(types<6&&elapsed>=25){types=6;banner('🪐 천왕성 등장!','이제 행성이 6가지예요. 조금 더 어려워져요!',1800)}}
  switch(state){
   case'idle':idleT+=dt;if(idleT>6&&!hint){hint=findMove()}
    if(timeLeft<=0)finalBonus();break;
@@ -322,18 +329,18 @@ function drawPlanet(x,t,sp){const cx=CS/2,cy=CS/2,R=CS*0.4;
  if(sp===3){/* 블랙홀 */const gr=x.createRadialGradient(cx,cy,2,cx,cy,R+3);gr.addColorStop(0,'#000');gr.addColorStop(0.55,'#05010f');gr.addColorStop(0.72,'#9b6bff');gr.addColorStop(0.85,'#ffcf3a');gr.addColorStop(1,'rgba(155,107,255,0)');x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R+3,0,7);x.fill();
   x.strokeStyle='rgba(255,220,140,.8)';x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,R+2,R*0.35,-0.4,0,7);x.stroke();x.fillStyle='#000';x.beginPath();x.arc(cx,cy,R*0.45,0,7);x.fill();return}
  const p=PL[t];
- if(t===5){x.strokeStyle='#c9a35a';x.lineWidth=4;x.beginPath();x.ellipse(cx,cy,R*1.18,R*0.38,-0.35,Math.PI,Math.PI*2);x.stroke()}
+ if(t===5){x.strokeStyle='rgba(200,255,250,.85)';x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,R*0.34,R*1.2,0.15,Math.PI*0.5,Math.PI*1.5);x.stroke()}
  const gr=x.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1,cx,cy,R);gr.addColorStop(0,'#fff');gr.addColorStop(0.18,shade(p.c,25));gr.addColorStop(1,shade(p.c,-35));
  x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
  x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
- if(t===0){x.fillStyle='rgba(80,70,70,.35)';for(const[a,b,r]of[[-8,6,4],[9,-7,3],[7,9,2.5],[-6,-10,2]]){x.beginPath();x.arc(cx+a,cy+b,r,0,7);x.fill()}}
+ if(t===0){x.fillStyle='rgba(90,90,120,.4)';for(const[a,b,r]of[[-8,6,4],[9,-7,3],[7,9,2.5],[-6,-10,2]]){x.beginPath();x.arc(cx+a,cy+b,r,0,7);x.fill()}}
  if(t===1){x.strokeStyle='rgba(255,255,230,.45)';x.lineWidth=3;for(const yy of[-8,0,8]){x.beginPath();x.moveTo(cx-R,cy+yy);x.quadraticCurveTo(cx,cy+yy-6,cx+R,cy+yy+2);x.stroke()}}
  if(t===2){x.fillStyle='#3fb35a';x.beginPath();x.ellipse(cx-7,cy-5,7,5,0.5,0,7);x.fill();x.beginPath();x.ellipse(cx+8,cy+7,6,4,-0.4,0,7);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(cx,cy-R+2,8,3,0,0,7);x.fill()}
  if(t===3){x.fillStyle='rgba(120,30,10,.35)';x.beginPath();x.ellipse(cx+6,cy-4,6,4,0.3,0,7);x.fill();x.beginPath();x.ellipse(cx-8,cy+8,5,3,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(cx,cy-R+1,6,2.5,0,0,7);x.fill()}
  if(t===4){x.fillStyle='rgba(140,80,40,.45)';for(const yy of[-11,-3,6,13]){x.fillRect(cx-R,cy+yy,R*2,3)}x.fillStyle='#c0482c';x.beginPath();x.ellipse(cx+7,cy+9,4.5,2.8,0,0,7);x.fill()}
- if(t===5){x.fillStyle='rgba(170,130,60,.35)';for(const yy of[-7,2]){x.fillRect(cx-R,cy+yy,R*2,3)}}
+ if(t===5){x.fillStyle='rgba(255,255,255,.25)';x.fillRect(cx-9,cy-R,4,R*2);x.fillRect(cx+6,cy-R,3,R*2)}
  x.restore();
- if(t===5){x.strokeStyle='#e8cc8a';x.lineWidth=4;x.beginPath();x.ellipse(cx,cy,R*1.18,R*0.38,-0.35,0,Math.PI);x.stroke()}
+ if(t===5){x.strokeStyle='rgba(200,255,250,.95)';x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,R*0.34,R*1.2,0.15,-Math.PI*0.5,Math.PI*0.5);x.stroke()}
  /* 얼굴 */
  x.fillStyle='#1c1540';x.beginPath();x.arc(cx-5,cy-1,2.3,0,7);x.arc(cx+5,cy-1,2.3,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx-4.3,cy-1.8,0.8,0,7);x.arc(cx+5.7,cy-1.8,0.8,0,7);x.fill();
  x.strokeStyle='#1c1540';x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.arc(cx,cy+3,3.4,0.2,Math.PI-0.2);x.stroke();
@@ -386,7 +393,7 @@ const QZ=[
  ['태양에서 가장 가까운 행성은?',['수성','금성','화성','지구'],'수성이 태양에 가장 가까워요. 태양을 약 88일에 한 바퀴 돌아요.'],
  ['표면이 가장 뜨거운 행성은?',['금성','수성','화성','목성'],'금성은 약 460℃로 가장 뜨거워요. 수성보다 멀지만 두꺼운 이산화탄소 대기가 열을 가둬요.'],
  ['화성이 붉게 보이는 까닭은?',['흙 속 산화철(녹) 때문에','불이 타고 있어서','태양에 가까워서','바다가 붉어서'],'화성 흙에 든 산화철, 곧 녹 때문에 붉게 보여요.'],
- ['토성의 고리는 무엇으로 되어 있을까요?',['얼음과 돌 조각','단단한 금속 판','빛','구름'],'토성 고리는 수많은 얼음과 돌 조각이 토성 둘레를 도는 거예요.'],
+ ['옆으로 누운 채 태양 둘레를 도는 행성은?',['천왕성','지구','목성','수성'],'천왕성은 자전축이 약 98° 기울어 옆으로 누워 굴러가듯 돌아요.'],
  ['지구가 태양을 한 바퀴 도는 데 걸리는 시간은?',['약 365일','약 24시간','약 30일','약 88일'],'지구는 약 365일에 태양을 한 바퀴 돌아요. 그게 1년이에요.'],
  ['목성의 지름은 지구의 약 몇 배일까요?',['약 11배','약 2배','약 100배','같다'],'목성 지름은 약 14만 km로, 지구(약 1만 2700km)의 약 11배예요.']
 ];
@@ -405,8 +412,8 @@ function intro(){
  });
 }
 function start(){timeLeft=60+bonusTime;newBoard();state='fall';ui();banner('행성 팡!','같은 행성 3개를 한 줄로! 밀거나 차례로 눌러요.',2000)}
-function diaSVG(){/* 지름 비율 (지구=1): 수성 0.38, 금성 0.95, 지구 1, 화성 0.53, 목성 11.2, 토성 9.45 */
- const D=[0.38,0.95,1,0.53,11.2,9.45],k=3.2;let x=8,out='';
+function diaSVG(){/* 지름 비율 (지구=1): 수성 0.38, 금성 0.95, 지구 1, 화성 0.53, 목성 11.2, 천왕성 4.0 */
+ const D=[0.38,0.95,1,0.53,11.2,4.0],k=3.2;let x=8,out='';
  D.forEach((d,i)=>{const r=Math.max(1.6,d*k);out+=`<circle cx="${x+Math.max(r,13)}" cy="${78-r}" r="${r}" fill="${PL[i].c}"/><text x="${x+Math.max(r,13)}" y="96" font-size="11" text-anchor="middle" fill="#1c1540">${PL[i].n}</text><text x="${x+Math.max(r,13)}" y="110" font-size="10" text-anchor="middle" fill="#5d567c">${d}</text>`;x+=Math.max(r*2+10,36)});
  return`<svg class="dia" viewBox="0 0 ${Math.ceil(x)} 120" role="img" aria-label="행성 크기 비교"><text x="6" y="12" font-size="11" fill="#5d567c">지름 비교 (지구 = 1)</text><g font-family="Jua">${out}</g></svg>`}
 function over(){
