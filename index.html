@@ -260,6 +260,7 @@ const GAMES = [
   { t:'수학 군대 방어전', d:'오른쪽 보급 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적 부대를 막아요! +와 × 중 무엇이 이득인지, 부딪히면 몇 명이 남는지 계산하며 싸우는 슈팅 게임.', tag:'수학 · 혼합 계산 · 슈팅', url:'army.html', art:'army' },
   { t:'물리 야구 홈런 더비', d:'직구, 커브, 슬라이더를 타이밍 맞춰 받아쳐요! 공이 휘는 마그누스 효과와 홈런이 잘 나오는 발사각을 배우며 잠실 규격 구장까지 넘겨 봐요.', tag:'물리 · 포물선 · 스포츠', url:'baseball.html', art:'baseball' },
   { t:'도미노 연쇄 반응', d:'도미노·판자·공을 놓고 톡 밀어서 금빛 종을 울리는 물리 퍼즐! 도미노 간격, 1.5배 큰 도미노도 넘어뜨리는 비밀, 지레와 경사면으로 에너지가 전해지는 걸 배워요.', tag:'물리 · 에너지 · 퍼즐', url:'domino.html', art:'domino' },
+  { t:'물리 테니스', d:'탑스핀·플랫·슬라이스로 받아쳐요! 클레이·하드·잔디 코트마다 다르게 튀는 공으로 마찰과 마그누스 효과를 배우고, 15·30·40 점수로 세 대회를 치러요.', tag:'물리 · 마찰 · 스포츠', url:'tennis.html', art:'tennis' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -297,7 +298,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
