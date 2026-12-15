@@ -98,11 +98,11 @@ body.fsOn{overflow:hidden}
   <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
   <div class="pop" id="pop"></div>
  </div>
- <div class="cbar"><button class="cb" id="bL">◀</button><button class="cb" id="bR">▶</button><span class="gap"></span><button class="cb" id="bDrift">🌀 드리프트<small>꾹 + 방향</small></button><button class="cb" id="bBoost">🚀 0</button></div>
+ <div class="cbar"><button class="cb" id="bL">◀</button><button class="cb" id="bR">▶</button><span class="gap"></span><button class="cb" id="bDrift">🌀 드리프트<small>커브에서 꾹!</small></button><button class="cb" id="bBoost">🚀 0</button></div>
  <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
  <div class="ov" id="ov"><div class="card" id="card"></div></div>
 </div>
-<p class="hint">카트는 저절로 달려요. 왼손으로 ◀ ▶ 를 눌러 방향을 틀고, 커브에서는 오른손으로 🌀 드리프트를 꾹 누른 채 방향을 틀어 미끄러지듯 돌아요. 드리프트로 아래 막대를 채우면 🚀 부스터가 생겨요. 키보드: ←→ 방향, Shift 드리프트, ↑ 부스터.</p>
+<p class="hint">카트는 저절로 달려요. 왼손으로 ◀ ▶ 를 눌러 방향을 틀고, 커브에서는 오른손으로 🌀 드리프트를 꾹 누르면 커브 쪽으로 미끄러지듯 돌아요. 드리프트로 아래 막대를 채우면 🚀 부스터가 생겨요. 키보드: ←→ 방향, Shift 드리프트, ↑ 부스터.</p>
 
 <div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
 <p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
@@ -121,7 +121,7 @@ body.fsOn{overflow:hidden}
 <ul>
 <li><strong>시작 문제:</strong> 운동과 힘에 관한 문제가 하나 나와요. 맞히면 🚀 부스터 1개를 들고 출발해요. 경주 중에는 문제가 나오지 않아요.</li>
 <li><strong>달리기:</strong> 카트는 저절로 앞으로 달려요. ◀ ▶ 로 방향만 틀면 돼요.</li>
-<li><strong>드리프트:</strong> 커브에서 🌀 를 꾹 누른 채 ◀ 나 ▶ 를 누르면 뒤가 미끄러지며 날카롭게 돌아요. 손을 떼면 다시 타이어가 길을 붙잡아요.</li>
+<li><strong>드리프트:</strong> 커브에서 🌀 를 꾹 누르면 커브 쪽으로 뒤가 미끄러지며 돌아요. 누른 채 ◀ ▶ 로 더 꺾거나 덜 꺾을 수 있어요. 미끄러지는 각도는 35°까지라 빙글빙글 돌지 않아요. 손을 떼면 다시 타이어가 길을 붙잡아요.</li>
 <li><strong>부스터:</strong> 드리프트를 하면 아래 파란 막대가 차고, 가득 차면 🚀 부스터가 1개 생겨요(최대 2개). 노란 화살표 발판을 밟아도 빨라져요.</li>
 <li><strong>출발 부스터:</strong> 'GO!'가 뜨는 순간 🚀 를 누르면 출발 부스터가 터져요.</li>
 <li><strong>잔디:</strong> 길 밖 잔디는 마찰이 커서 많이 느려져요.</li>
@@ -162,7 +162,7 @@ const TRACKS=[
  {name:'구불구불 계곡',pts:[[0,0],[90,-10],[140,30],[120,80],[60,70],[30,110],[70,160],[20,190],[-50,160],[-60,90],[-30,40]],pads:[0.08,0.45,0.75],laps:2},
  {name:'머리핀 시티',pts:[[0,0],[110,0],[140,30],[100,50],[40,50],[20,80],[60,110],[150,110],[170,150],[120,180],[-20,180],[-60,140],[-40,90],[-60,40],[-35,8]],pads:[0.05,0.42,0.68],laps:2}
 ];
-const RACES=[{name:'예선',ti:0,adv:3,ai:[0.8,0.84,0.88]},{name:'준결승',ti:1,adv:2,ai:[0.93,0.97,1.0]},{name:'결승',ti:2,adv:1,ai:[0.99,1.03,1.07]}];
+const RACES=[{name:'예선',ti:0,adv:3,ai:[0.8,0.84,0.88]},{name:'준결승',ti:1,adv:2,ai:[0.93,0.97,1.0]},{name:'결승',ti:2,adv:1,ai:[0.94,0.98,1.02]}];
 const RIVALS=[['번개 토끼','#3a7fd0'],['초록 거북','#2fbf71'],['노랑 병아리','#ffcf2e'],['보라 여우','#9a5ad0'],['주황 고양이','#ff8a2a'],['하늘 펭귄','#5ec8ff']];
 
 /* ---------- 트랙 만들기: 닫힌 캣멀-롬 곡선을 1m 간격으로 ---------- */
@@ -226,6 +226,18 @@ function engineSet(v,drift){if(!AU.eng)return;const t=AU.c.currentTime;const f=5
 const SFX={beep:f=>tn(f,f,.22,'square',.07),go:()=>{tn(880,880,.4,'square',.08);tn(1320,1320,.4,'square',.05)},boost:()=>{nz(.6,.25,1800);tn(200,900,.5,'sawtooth',.05)},get:()=>[880,1175,1568].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.06)),
  wall:()=>{nz(.25,.35,400);tn(120,60,.2,'sine',.12)},pass:()=>tn(660,990,.12,'triangle',.06),lap:()=>[784,988].forEach((f,i)=>tn(f,f,.2,'square',.05,i*.12)),pad:()=>tn(500,1400,.25,'triangle',.06),
  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06)};
+/* 배경 음악: 똑똑게임이 직접 만든 8비트 곡 (도·레·미·솔·라) */
+const MF=m=>440*Math.pow(2,(m-69)/12);
+const MEL=[76,79,81,79,76,74,72,74, 76,79,81,84,81,79,76,0, 74,76,79,76,74,72,69,72, 74,0,76,0,72,0,0,0,
+ 72,76,79,76,81,79,76,79, 84,83,81,79,76,79,81,0, 79,76,74,72,74,76,79,81, 79,0,76,0,72,0,72,0];
+const BAS=[48,48,43,43, 45,45,41,43, 41,41,48,48, 43,43,48,43, 45,45,40,40, 41,41,43,43, 41,41,43,43, 43,43,48,48];
+const MU2={next:0,step:0};
+function musicTick(){const c=AU.c;if(!c||!AU.on||state!=='race'){MU2.next=0;return}
+ const lastLap=me&&me.lap>=LAPS,sp=(lastLap?0.17:0.19);if(!MU2.next||MU2.next<c.currentTime-0.2){MU2.next=c.currentTime+0.05}
+ while(MU2.next<c.currentTime+0.25){const t=MU2.next-c.currentTime,i=MU2.step%64,m=MEL[i];
+  if(m)tn(MF(m),MF(m),sp*0.9,'square',.028,t);if(i%2===0){const b=BAS[(i>>1)%32];tn(MF(b),MF(b),sp*1.8,'triangle',.07,t)}
+  if(i%4===0)tn(150,45,.12,'sine',.1,t);if(i%2===1)hat(t);MU2.step++;MU2.next+=sp}}
+function hat(t0){const c=AU.c;const n=c.sampleRate*0.04|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=7000;gg.gain.value=0.04;s.connect(f);f.connect(gg);gg.connect(c.destination);s.start(c.currentTime+t0)}
 $('bSnd').textContent=AU.on?'🔊':'🔇';
 $('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
 let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2200)}
@@ -279,11 +291,14 @@ function drivePlayer(k,dt){
  const vmax=(onRoad?VMAX:VOFF)*(k.boostT>0?1.3:1);
  let a=(k.boostT>0?16:8)*(1-k.v/vmax);if(k.v>vmax)a=-(k.v-vmax)*(onRoad?1.2:2.5);
  /* 드리프트 시작·끝 */
- if(keys.d&&steer&&k.v>9&&!k.drift){k.drift=steer;k.dT=0}
+ if(keys.d&&k.v>8&&!k.drift){let dir=steer;if(!dir){let cs=0;for(let o=4;o<30;o++)cs+=TK.kap[(k.idx+o)%TK.L];dir=Math.abs(cs)>0.05?Math.sign(cs):(k.lastSteer||1)}
+  k.drift=dir;k.dT=0;k.th+=dir*0.22;pop('🌀 드리프트!','#9fe0ff',450)}
+ if(steer)k.lastSteer=steer;
  if(k.drift){k.dT+=dt;if(!keys.d||k.v<6){if(k.dT>0.35)stats.drifts++;k.drift=0}}
  k.under=false;
- if(k.drift){const dir=k.drift,yaw=(steer===dir?1.85:steer===-dir?0.75:1.3)*dir;k.th+=yaw*dt;
-  const slip=angN(k.th-k.ph);k.ph+=slip*Math.min(1,1.5*dt);/* 뒤가 미끄러지며 진행 방향은 천천히 따라와요 */
+ if(k.drift){const dir=k.drift,yaw=(steer===dir?1.7:steer===-dir?-0.5:0.5)*dir;k.th+=yaw*dt;
+  /* 뒤가 미끄러지는 각도는 35°까지만: 그 이상 돌지 않아요 */let slip=cl(angN(k.th-k.ph),-0.6,0.6);k.th=k.ph+slip;
+  k.ph+=slip*Math.min(1,1.8*dt);/* 진행 방향은 카트 머리를 천천히 따라와요 */
   a=a*0.25-1.4*Math.abs(Math.sin(slip))*2;k.gauge+=Math.abs(Math.sin(slip))*k.v*4.2*dt;stats.driftT+=dt;
   if(k.gauge>=100){k.gauge=0;if(k.boosts<2){k.boosts++;SFX.get();pop('🚀 부스터 +1','#ffcf2e',700)}}}
  else{/* 타이어가 붙잡을 수 있는 만큼만 돌아요: ω ≤ μg/v */const lim=MU*G/Math.max(k.v,3),want=steer*1.7;let yaw=cl(want,-lim,lim);
@@ -351,7 +366,7 @@ let cam={x:0,y:0,a:0};
 function render(){
  g.setTransform(DPR,0,0,DPR,0,0);
  if(!TK||!me){g.fillStyle='#6ec6ff';g.fillRect(0,0,W,H);g.fillStyle='#5bb04a';g.fillRect(0,HOR,W,H-HOR);return}
- const ta=me.th;cam.a=cam.a+angN(ta-cam.a)*Math.min(1,0.2);const fx=Math.cos(cam.a),fy=Math.sin(cam.a),rx=-fy,ry=fx;
+ const ta=me.ph+angN(me.th-me.ph)*0.35;cam.a=cam.a+angN(ta-cam.a)*0.12;const fx=Math.cos(cam.a),fy=Math.sin(cam.a),rx=-fy,ry=fx;
  cam.x=me.x-fx*BACK;cam.y=me.y-fy*BACK;
  /* 하늘 */
  const sk=g.createLinearGradient(0,0,0,HOR);sk.addColorStop(0,'#3aa0f0');sk.addColorStop(1,'#bfe6ff');g.fillStyle=sk;g.fillRect(0,0,W,HOR);
@@ -461,7 +476,7 @@ function resize(){
  const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
 }
 let last=0;
-function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);render();ui();requestAnimationFrame(loop)}
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);musicTick();render();ui();requestAnimationFrame(loop)}
 window.__kt={st:()=>({state,ri,T:+T.toFixed(1),lap:me&&me.lap,idx:me&&me.idx,L:TK&&TK.L,v:me&&+me.v.toFixed(1),d:me&&+me.d.toFixed(1),rank:me&&rankOf(me),boosts:me&&me.boosts,gauge:me&&Math.round(me.gauge)}),keys,useBoost,me:()=>me,TK:()=>TK,karts:()=>karts};
 $('bFs').onclick=async()=>{
  const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
