@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>톡톡 우주 날기</title>
+<meta name="description" content="톡톡 눌러 제트팩을 뿜으며 기둥 사이를 날아요! 달에서는 둥실둥실, 목성에서는 휙휙. 진짜 중력값(달 1.62, 화성 3.71, 지구 9.8, 목성 24.79m/s²)으로 바뀌는 비행에서 중력과 포물선을 배워요.">
+<meta property="og:title" content="톡톡 우주 날기">
+<meta property="og:description" content="달·화성·지구·목성, 중력이 바뀌면 나는 느낌도 달라져요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 우주 관제소처럼 "화성 도착! 중력이 지구의 0.38배예요"
+   IDEA: 행성마다 다른 하늘과 땅, 그 사이를 제트팩으로 나는 작은 우주인
+   COLOUR and TYPE: 우주 #0d1030 · 제트 불꽃 #ffb020 · 우주복 #f4f6ff · 강조 #ff6a3d / Jua + Noto Sans KR */
+:root{--bg:#eceefc;--panel:#fff;--line:#d6daf3;--ink:#161a40;--mut:#5a5f86;--acc:#ff6a3d;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #161a40;border-radius:18px;overflow:hidden;background:#0d1030;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:30%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(22,26,64,.88);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(26px,7.5vw,40px)/1.1 Jua,sans-serif;color:#ffb020;text-shadow:0 3px 0 #3a1a00,0 0 14px rgba(0,0,0,.4);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,8,24,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f1f2fd;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff8a5e,#ff6a3d);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a33a1a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a33a1a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.plan div{border-radius:10px;padding:6px 2px;text-align:center;background:#f1f2fd;font:400 14px Jua,sans-serif;color:var(--mut)}
+.plan div.w{background:#e3f4ea;color:#17703c}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#e2552a}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdeae4;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#161a40;border-top:2px solid #080a20;min-height:60px}
+.cb{flex:1;font:400 22px/1.1 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#3a1a00;background:#ffb020;box-shadow:0 3px 0 #a86a00;touch-action:none}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.8}
+.cb:active{transform:translateY(2px);box-shadow:0 1px 0 #a86a00}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#3a3f66}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>톡톡 <b>우주 날기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bJet">🔥 톡!<small>화면 아무 곳이나 눌러도 돼요</small></button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면이나 노란 버튼을 톡 누를 때마다 제트팩이 뿜어져 위로 솟아요. 가만히 있으면 중력이 아래로 끌어내려요. 기둥 사이 틈으로 빠져나가요. 키보드는 스페이스바예요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>톡톡 우주 날기, 이렇게 놀고 이렇게 배워요</h2>
+<p>제트팩을 멘 작은 우주인이 기둥 사이 틈을 지나며 날아가요. 기둥을 8개 지날 때마다 다음 행성으로 넘어가요. 지구 → 화성 → 달 → 목성 순서예요. 행성마다 중력이 달라서, 같은 '톡'이라도 나는 느낌이 완전히 달라요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 중력에 관한 문제가 하나 나와요. 맞히면 🛡️ 방패를 1개 받아요. 방패가 있으면 한 번 부딪혀도 괜찮아요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>날기:</strong> 화면이나 노란 버튼을 누를 때마다 제트팩이 뿜어져 위로 솟아요. 안 누르면 아래로 떨어져요.</li>
+<li><strong>행성마다 다른 느낌:</strong> 익숙한 지구에서 출발해요. 화성과 달에서는 둥실둥실 천천히 떨어져서 너무 자주 누르면 천장까지 솟아요. 마지막 목성에서는 금방 떨어져 재빨리 눌러야 하고, 기둥 틈도 조금씩 좁아져요.</li>
+<li><strong>별:</strong> 틈 사이 ⭐ 를 먹으면 점수를 더 받아요.</li>
+</ul>
+
+<h3>진짜 중력값</h3>
+<ul>
+<li><strong>달:</strong> 1.62m/s² (지구의 약 0.17배). 같은 높이를 떨어지는 데 지구보다 약 2.5배 오래 걸려요.</li>
+<li><strong>화성:</strong> 3.71m/s² (지구의 약 0.38배)</li>
+<li><strong>지구:</strong> 9.8m/s²</li>
+<li><strong>목성:</strong> 24.79m/s² (지구의 약 2.5배). 목성은 단단한 땅이 없는 가스 행성이라, 게임에서는 구름 위를 날아요.</li>
+</ul>
+
+<h3>게임 속 물리</h3>
+<ul>
+<li><strong>중력과 가속:</strong> 떨어질 때는 점점 빨라져요. 1초마다 빠르기가 중력값만큼 늘어나요.</li>
+<li><strong>포물선:</strong> 옆으로는 같은 빠르기로, 위아래로는 중력을 받으며 움직여서 길이 둥근 포물선이 돼요. 화면에 점선으로 보여 줘요.</li>
+<li><strong>제트팩의 세기:</strong> 이 게임의 제트팩은 어느 행성에서나 0.6m 솟도록 맞춰져 있어요. 같은 높이를 오르려면 중력이 클수록 더 세게 쏴야 해요(필요한 빠르기 = √(2 × 중력 × 높이)).</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 무게와 중력, 태양계 행성</li>
+<li><strong>중학 과학:</strong> 중력, 힘과 운동, 등가속도 운동</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 운동 에너지와 위치 에너지</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-jp-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-jp-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 물리: 1m = 100px ----------
+ 톡 → 위쪽 빠르기 v0 = √(2·g·h)  (어느 행성에서나 h = 0.6m 솟아요)
+ 떨어질 때 매초 빠르기가 g만큼 늘어요 */
+const PX=100,HOP=0.6,GROUND=H-60,CEIL=44;
+const PLANETS=[
+ {n:'지구',k:'earth',e:'🌍',g:9.8,vx:1.75,gap:1.9,space:2.3,sky:['#3a8ee0','#bfe6ff'],ground:'#5bb04a',g2:'#3f8a34',pill:['#8a96a8','#5c677a'],note:'우리가 사는 곳! 익숙한 느낌으로 출발'},
+ {n:'화성',k:'mars',e:'🔴',g:3.71,vx:1.6,gap:2.0,space:2.4,sky:['#3a1a1a','#c26a4a'],ground:'#c2552e',g2:'#8a3a1e',pill:['#b0563a','#7a3420'],note:'지구의 약 0.38배'},
+ {n:'달',k:'moon',e:'🌙',g:1.62,vx:1.5,gap:2.15,space:2.5,sky:['#05060f','#1a1c2e'],ground:'#b9b9c4',g2:'#8d8d9a',pill:['#9ea0b0','#6f7182'],note:'지구의 약 0.17배 · 둥실둥실!'},
+ {n:'목성',k:'jup',e:'🟠',g:24.79,vx:1.85,gap:1.9,space:2.3,sky:['#6a3a1a','#e0a060'],ground:'#d88a4a',g2:'#a8602e',pill:['#c27a48','#8a4a26'],note:'지구의 약 2.5배 · 빨리 떨어져요!'}
+];
+const PER=8;
+
+/* ---------- 상태 ---------- */
+let state='intro',pi=0,me=null,pillars=[],stars=[],parts=[],trail=[],score=0,passed=0,shield=0,clock=0,quizRes=null,best=store.get('best',0),camX=0,nextX=0,starN=0,reached=0,flaps=0,deadT=0,bgStars=[];
+for(let i=0;i<60;i++)bgStars.push([Math.random()*W,Math.random()*(GROUND-40),Math.random()*1.3+0.3,Math.random()*6]);
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={jet:()=>{nz(.14,.12,1800);tn(260,520,.08,'triangle',.04)},pass:k=>{const f=[784,880,988,1047,1175,1319,1397,1568][k%8];tn(f,f,.1,'square',.045);tn(f*1.5,f*1.5,.12,'sine',.03,.05)},star:()=>[1319,1760].forEach((f,i)=>tn(f,f,.1,'triangle',.06,i*.06)),
+ hit:()=>{nz(.4,.35,500);tn(200,60,.35,'sawtooth',.08)},shield:()=>{tn(600,1200,.2,'sine',.08);nz(.2,.1,3000)},planet:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.16,'triangle',.06,i*.09)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),end:()=>[523,440,349].forEach((f,i)=>tn(f,f*0.95,.22,'triangle',.07,i*.14))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2200)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffb020';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||800)}
+
+/* ---------- 게임 ---------- */
+const P=()=>PLANETS[pi];
+function start(){spawn.mid=0;pi=0;score=0;passed=0;starN=0;flaps=0;reached=0;pillars=[];stars=[];parts=[];trail=[];camX=0;nextX=W+120;
+ me={x:110,y:GROUND*0.45,vy:0,rot:0,inv:0};state='ready';
+ for(let i=0;i<4;i++)spawn();
+ banner(`${P().e} ${P().n}`,`중력 ${P().g}m/s² · ${P().note} 톡 눌러 출발!`,2600)}
+function spawn(){const cnt=pillarCount(),p=PLANETS[Math.min(3,Math.floor(cnt/PER))];/* 목성부터는 틈이 조금씩 좁아져요 */const gap=(Math.max(1.4,p.gap-Math.max(0,cnt-PER*4)*0.01)+(cnt>=PER&&cnt%PER<2?0.35:0))*PX;/* 새 행성 첫 두 기둥은 틈을 넓혀 적응할 시간을 줘요 */
+ /* 다음 틈까지 떨어질 수 있는 거리(½gt²)보다 너무 아래에 틈을 두지 않아요 */
+ const tA=(p.space-0.62)/p.vx,drop=Math.min(2.2,0.5*p.g*tA*tA*0.6)*PX,lo=CEIL+30+gap/2,hi=GROUND-30-gap/2,pm=spawn.mid||(lo+hi)/2;
+ const mid=rnd(Math.max(lo,pm-drop*1.2),Math.min(hi,pm+drop));spawn.mid=mid;
+ pillars.push({x:nextX,w:62,top:mid-gap/2,bot:mid+gap/2,done:false,pl:PLANETS.indexOf(p)});
+ if(Math.random()<0.55)stars.push({x:nextX+31,y:mid+rnd(-gap*0.25,gap*0.25),got:false});
+ nextX+=p.space*PX}
+let spawned=0;function pillarCount(){return spawned++}
+function jet(){au();if(!ov.hidden)return;$('ban').classList.remove('on');
+ if(state==='ready'){state='fly'}
+ if(state!=='fly')return;
+ me.vy=-Math.sqrt(2*P().g*HOP)*PX;flaps++;SFX.jet();
+ for(let i=0;i<8;i++)parts.push({x:me.x-10,y:me.y+12,vx:rnd(-60,20),vy:rnd(80,200),t:rnd(0.25,0.45),c:Math.random()<0.5?'#ffb020':'#ff6a3d',r:rnd(2,4)})}
+function update(dt){
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+ if(state==='ready'){me.y=GROUND*0.45+Math.sin(clock*3)*8;return}
+ if(state==='dead'){deadT+=dt;me.vy+=P().g*PX*dt;me.y=Math.min(GROUND-16,me.y+me.vy*dt);me.rot=Math.min(1.6,me.rot+dt*5);if(deadT>1.2&&state==='dead'){state='end';over()}return}
+ if(state!=='fly')return;
+ const pl=P(),gpx=pl.g*PX;
+ me.vy+=gpx*dt;me.y+=me.vy*dt;me.rot=cl(me.vy/(Math.sqrt(2*pl.g*HOP)*PX)*0.45,-0.45,0.9);
+ const vx=pl.vx*PX;camX+=vx*dt;
+ if(me.inv>0)me.inv-=dt;
+ trail.push([camX+me.x,me.y]);if(trail.length>60)trail.shift();
+ /* 기둥 */
+ while(nextX-camX<W+300)spawn();
+ pillars=pillars.filter(p=>p.x-camX>-100);stars=stars.filter(s=>s.x-camX>-50);
+ for(const p of pillars){const sx=p.x-camX;
+  if(!p.done&&sx+p.w<me.x-14){p.done=true;passed++;score+=10;SFX.pass(passed);
+   if(passed%PER===0&&pi<3){pi++;reached=pi;SFX.planet();const n=P();banner(`${n.e} ${n.n} 도착!`,`중력 ${n.g}m/s² · ${n.note}`,2600);score+=50}}
+  if(me.inv<=0&&me.x+13>sx&&me.x-13<sx+p.w&&(me.y-12<p.top||me.y+13>p.bot))hit()}
+ for(const s of stars){if(!s.got&&Math.hypot(s.x-camX-me.x,s.y-me.y)<24){s.got=true;starN++;score+=5;SFX.star();pop('+5 ⭐','#ffe066',400)}}
+ if(me.y+16>GROUND){me.y=GROUND-16;if(me.inv<=0)hit();else me.vy=-Math.sqrt(2*pl.g*HOP)*PX}
+ if(me.y-16<CEIL){me.y=CEIL+16;me.vy=Math.max(0,me.vy)}
+}
+function hit(){if(shield>0){shield--;me.inv=1.2;SFX.shield();pop('🛡️ 방패가 막았어요!','#7fd0ff',900);me.vy=-Math.sqrt(2*P().g*HOP)*PX;return}
+ state='dead';deadT=0;SFX.hit();me.vy=-150;for(let i=0;i<20;i++)parts.push({x:me.x,y:me.y,vx:rnd(-200,200),vy:rnd(-200,100),t:rnd(0.4,0.8),c:'#fff',r:rnd(2,4)})}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function render(){g.setTransform(DPR,0,0,DPR,0,0);const pl=P();
+ const sk=g.createLinearGradient(0,0,0,GROUND);sk.addColorStop(0,pl.sky[0]);sk.addColorStop(1,pl.sky[1]);g.fillStyle=sk;g.fillRect(0,0,W,H);
+ if(P().k!=='earth'){for(const s of bgStars){g.globalAlpha=(P().k==='moon'?0.9:0.35)*(0.5+0.5*Math.sin(clock*1.5+s[3]));g.fillStyle='#fff';g.beginPath();g.arc((s[0]-camX*0.05%W+W)%W,s[1],s[2],0,7);g.fill()}g.globalAlpha=1}
+ /* 하늘 장식 */
+ if(P().k==='moon'){g.fillStyle='#3a7fe0';g.beginPath();g.arc(320-camX*0.02%60,90,26,0,7);g.fill();g.fillStyle='#5bb04a';g.beginPath();g.ellipse(312-camX*0.02%60,84,9,12,0.4,0,7);g.fill()}
+ if(P().k==='earth'){g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const x=((i*150-camX*0.2)%600+600)%600-100;g.beginPath();g.ellipse(x,90+i*30%70,40,12,0,0,7);g.ellipse(x+25,82+i*30%70,26,12,0,0,7);g.fill()}}
+ if(P().k==='jup'){g.globalAlpha=0.35;for(let i=0;i<6;i++){g.fillStyle=i%2?'#f0c090':'#a8602e';g.fillRect(0,120+i*40+Math.sin(clock+i)*4,W,16)}g.globalAlpha=1;g.fillStyle='rgba(200,60,40,.6)';g.beginPath();g.ellipse(300-(camX*0.05%500),200,30,14,0,0,7);g.fill()}
+ if(P().k==='mars'){g.fillStyle='rgba(120,40,30,.5)';g.beginPath();g.moveTo(0,GROUND);for(let x=0;x<=W;x+=40)g.lineTo(x,GROUND-40-Math.abs(Math.sin((x+camX*0.3)/90))*50);g.lineTo(W,GROUND);g.fill()}
+ /* 포물선 자취 */
+ g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<trail.length;i+=3){const[x,y]=trail[i];g.beginPath();g.arc(x-camX,y,1.8,0,7);g.fill()}
+ /* 기둥 */
+ for(const p of pillars){const sx=p.x-camX,c=PLANETS[p.pl].pill;for(const[y0,y1]of[[CEIL-10,p.top],[p.bot,GROUND]]){const gr=g.createLinearGradient(sx,0,sx+p.w,0);gr.addColorStop(0,c[1]);gr.addColorStop(0.45,c[0]);gr.addColorStop(1,c[1]);g.fillStyle=gr;g.fillRect(sx,y0,p.w,y1-y0);
+   g.fillStyle='rgba(0,0,0,.18)';for(let yy=y0+12;yy<y1-6;yy+=22)g.fillRect(sx+6,yy,p.w-12,3)}
+  g.fillStyle=c[1];g.fillRect(sx-6,p.top-14,p.w+12,14);g.fillRect(sx-6,p.bot,p.w+12,14);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(sx-6,p.top-14,p.w+12,3);g.fillRect(sx-6,p.bot,p.w+12,3)}
+ /* 별 */
+ for(const s of stars){if(s.got)continue;const sx=s.x-camX,r=9+Math.sin(clock*6)*1.5;g.fillStyle='#ffe066';g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;g.lineTo(sx+Math.cos(a)*rr,s.y+Math.sin(a)*rr)}g.closePath();g.fill()}
+ /* 땅 */
+ g.fillStyle=pl.ground;g.fillRect(0,GROUND,W,H-GROUND);g.fillStyle=pl.g2;for(let x=-((camX)%40);x<W;x+=40)g.fillRect(x,GROUND,20,6);
+ if(P().k==='moon'){g.fillStyle='rgba(0,0,0,.15)';for(let i=0;i<5;i++){const x=((i*110-camX)%550+550)%550-50;g.beginPath();g.ellipse(x,GROUND+26,22,6,0,0,7);g.fill()}}
+ if(P().k==='jup'){g.fillStyle='rgba(255,240,220,.5)';for(let i=0;i<6;i++){const x=((i*90-camX*1.1)%540+540)%540-60;g.beginPath();g.ellipse(x,GROUND+14,40,9,0,0,7);g.fill()}}
+ /* 불꽃 */
+ for(const p of parts){g.globalAlpha=Math.min(1,p.t*3);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+ drawMe();
+ hud()}
+function drawMe(){g.save();g.translate(me.x,me.y);g.rotate(me.rot);if(me.inv>0&&Math.floor(clock*12)%2)g.globalAlpha=0.5;
+ /* 제트팩 */g.fillStyle='#8a90b0';g.fillRect(-20,-10,10,22);g.fillStyle='#5a6080';g.fillRect(-20,10,10,4);
+ if(state==='fly'&&me.vy<0){g.fillStyle='#ffb020';g.beginPath();g.moveTo(-19,14);g.lineTo(-15,26+Math.random()*10);g.lineTo(-11,14);g.fill()}
+ /* 몸 */g.fillStyle='#f4f6ff';g.beginPath();g.roundRect(-12,-8,22,24,7);g.fill();g.strokeStyle='#9aa0c8';g.lineWidth=1.5;g.stroke();
+ g.fillStyle='#ff6a3d';g.fillRect(-6,2,10,5);
+ /* 머리 */g.fillStyle='#f4f6ff';g.beginPath();g.arc(0,-14,13,0,7);g.fill();g.stroke();
+ g.fillStyle='#22305a';g.beginPath();g.ellipse(3,-14,8,6.5,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(5.5,-16.5,2.5,1.6,-0.4,0,7);g.fill();
+ /* 팔 다리 */g.strokeStyle='#f4f6ff';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(8,2);g.lineTo(15,me.vy<0?-4:8);g.moveTo(-4,16);g.lineTo(-8,24);g.moveTo(5,16);g.lineTo(7,25);g.stroke();
+ g.restore();
+ if(shield>0&&state!=='dead'){g.strokeStyle='rgba(127,208,255,.6)';g.lineWidth=2;g.beginPath();g.arc(me.x,me.y-2,26,0,7);g.stroke()}
+ /* 화살표: 중력(아래)과 빠르기 */
+ if(state==='fly'){const gl=Math.min(40,P().g*2.2);arrow(me.x+30,me.y,me.x+30,me.y+gl,'#ff8a8a');const vl=cl(-me.vy/12,-40,40);arrow(me.x+42,me.y,me.x+42,me.y-vl,'#9fe0ff')}}
+function arrow(x1,y1,x2,y2,c){if(Math.abs(y2-y1)<3)return;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const d=Math.sign(y2-y1);g.beginPath();g.moveTo(x2-4,y2-d*6);g.lineTo(x2+4,y2-d*6);g.lineTo(x2,y2);g.fill()}
+function hud(){g.fillStyle='rgba(8,10,30,.6)';g.fillRect(0,0,W,40);
+ g.fillStyle='#fff';g.font='26px Jua,sans-serif';g.fillText(score,12,30);
+ g.font='13px Jua,sans-serif';g.fillStyle='#ffb020';g.fillText(`${P().e} ${P().n} · 중력 ${P().g}m/s²`,80,18);
+ g.fillStyle='#cfd3f5';g.font='11px "Noto Sans KR",sans-serif';g.fillText(pi<3?`다음 행성까지 기둥 ${PER-(passed%PER)}개`:'마지막 행성! 끝까지 버텨요',80,33);
+ if(shield)g.fillText('🛡️'.repeat(shield),W-120,26);
+ /* 중력 비교 막대 */
+ const bx=W-14,by=GROUND-8;g.fillStyle='rgba(8,10,30,.45)';g.fillRect(bx-8,by-120,14,120);g.fillStyle='#ff8a8a';const hgt=cl(P().g/24.79,0.04,1)*116;g.fillRect(bx-6,by-hgt-2,10,hgt);
+ g.save();g.translate(bx-12,by-60);g.rotate(-Math.PI/2);g.fillStyle='rgba(255,255,255,.8)';g.font='10px Jua,sans-serif';g.textAlign='center';g.fillText('중력 크기',0,0);g.restore();g.textAlign='left';
+ if(state==='ready'){g.fillStyle='rgba(8,10,30,.6)';g.beginPath();g.roundRect(W/2-90,GROUND-90,180,40,12);g.fill();g.fillStyle='#fff';g.font='18px Jua,sans-serif';g.textAlign='center';g.fillText('👆 톡 눌러 출발!',W/2,GROUND-63);g.textAlign='left'}}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['달의 중력은 지구의 약 몇 배일까요?',['약 1/6배','약 2배','똑같다','약 10배'],'달의 중력은 1.62m/s²로 지구(9.8)의 약 6분의 1이에요. 그래서 달에서는 껑충 뛰어올라요.'],
+ ['중력이 가장 큰 행성은?',['목성','지구','화성','수성'],'목성의 중력은 24.79m/s²로 지구의 약 2.5배예요.'],
+ ['물체가 떨어질 때 빠르기는 어떻게 될까요?',['점점 빨라진다','항상 같다','점점 느려진다','멈췄다 떨어진다'],'중력이 계속 당겨서 1초마다 빠르기가 중력값만큼 늘어나요.'],
+ ['공을 옆으로 던지면 어떤 모양의 길로 날아갈까요?',['둥근 포물선','곧은 직선','동그라미','지그재그'],'옆으로는 같은 빠르기, 아래로는 중력 때문에 점점 빨라져서 둥근 포물선을 그려요.'],
+ ['같은 몸무게라도 달에서 재면 저울 숫자는?',['작아진다','커진다','똑같다','0이 된다'],'달은 중력이 약해서 저울을 누르는 힘이 지구의 약 6분의 1이에요. 몸의 양(질량)은 그대로예요.'],
+ ['지구의 중력 가속도는 약 얼마일까요?',['9.8m/s²','1m/s²','98m/s²','0.98m/s²'],'지구에서는 떨어지는 물체의 빠르기가 1초마다 약 9.8m/s씩 늘어요.']
+];
+let qBag=[];
+function intro(){state='intro';shield=0;pi=0;me={x:110,y:GROUND*0.45,vy:0,rot:0,inv:0};pillars=[];stars=[];trail=[];camX=0;spawned=0;
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>톡톡 우주 날기</h2><p>톡 눌러 제트팩을 뿜고, 기둥 틈을 지나 지구 → 화성 → 달 → 목성까지! 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🚀 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();shield=right?1:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🛡️ <b>방패 1개</b>! 한 번 부딪혀도 괜찮아요.':'다음엔 맞혀서 방패를 받아 봐요.'}</p><button class="go" id="goPlay">발사!</button>`;
+  $('goPlay').onclick=()=>{hide();spawned=0;start()};
+ });
+}
+function diaSVG(){/* 1초 동안 떨어지는 거리 d = ½gt² */const D=PLANETS.map(p=>({n:p.n,d:0.5*p.g}));const mx=12.4;
+ return`<svg class="dia" viewBox="0 0 340 170" role="img" aria-label="행성별 1초 동안 떨어지는 거리"><rect width="340" height="170" rx="10" fill="#161a40"/><text x="12" y="20" font-family="Jua" font-size="12" fill="#cfd3f5">1초 동안 떨어지는 거리 (½ × 중력 × 1초²)</text>
+ ${D.map((x,i)=>{const h=x.d/mx*110;const cx=50+i*78;return`<rect x="${cx-16}" y="${150-h}" width="32" height="${h}" rx="5" fill="${PLANETS[i].ground}"/><text x="${cx}" y="${144-h}" font-family="Jua" font-size="12" fill="#fff" text-anchor="middle">${x.d.toFixed(2)}m</text><text x="${cx}" y="165" font-family="Jua" font-size="12" fill="#cfd3f5" text-anchor="middle">${x.n}</text>`}).join('')}</svg>`}
+function over(){SFX.end();const S2=score;const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('jetpack',S2);
+ show(`<h2>🚀 ${S2.toLocaleString()}점${nb?' ✨ 최고 기록!':''}</h2><p>기둥 ${passed}개 통과 · ⭐ ${starN}개 · 톡 ${flaps}번 · ${P().n}까지 갔어요 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="plan">${PLANETS.map((p,i)=>`<div class="${i<=pi?'w':''}">${p.e} ${p.n}<br>${p.g}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 날기!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>중력</b> 떨어질수록 빨라져요. 1초마다 빠르기가 중력값만큼 늘어나요. 그래서 목성에서는 금방 떨어져요.</li><li><b>포물선</b> 옆으로는 같은 빠르기, 위아래로는 중력을 받아 둥근 길을 그려요. 날아온 점선이 바로 그 길이에요.</li><li><b>제트팩의 세기</b> 같은 0.6m를 솟으려면 중력이 클수록 더 세게 쏴야 해요. 달에서는 초속 1.4m, 목성에서는 초속 5.5m가 필요해요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`톡톡 우주 날기 ${S2.toLocaleString()}점! ${P().n}까지 날아갔어 🚀 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('jetpack',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'))}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/jetpack.html';
+ try{if(navigator.share){await navigator.share({title:'톡톡 우주 날기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 입력 · 루프 ---------- */
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jet()});
+$('bJet').addEventListener('pointerdown',e=>{e.preventDefault();jet()});
+addEventListener('keydown',e=>{if(e.repeat)return;if((e.key===' '||e.key==='ArrowUp')&&ov.hidden){e.preventDefault();jet()}});
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);render();requestAnimationFrame(loop)}
+window.__jp={st:()=>({state,pi,score,passed,y:me&&Math.round(me.y),vy:me&&Math.round(me.vy)}),jet,pillars:()=>pillars,camX:()=>camX,me:()=>me};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="jetpack"></script>
+</body>
+</html>

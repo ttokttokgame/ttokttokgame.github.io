@@ -285,6 +285,7 @@ const GAMES = [
   { t:'물리 수영', d:'박자 맞춰 팔을 젓고, 숨 쉬고, 벽을 차고 턴! 물을 밀면 몸이 나가는 작용·반작용, 빨라질수록 4배로 커지는 물의 저항, 물속 글라이드와 15m 규칙을 배우며 금메달에 도전해요.', tag:'물리 · 저항 · 스포츠', url:'swim.html', art:'swim' },
   { t:'행성 팡', d:'같은 행성 3개를 한 줄로 맞춰 팡! 60초 동안 콤보를 이어 가며 🚀 로켓, 💥 초신성, 🌀 블랙홀을 만들고, 터뜨릴 때마다 수성부터 천왕성까지 진짜 행성 이야기를 배워요.', tag:'과학 · 태양계 · 퍼즐', url:'planetpang.html', art:'planetpang' },
   { t:'물리 카트 레이싱', d:'카트 뒤에서 달리는 레이싱! 커브에선 드리프트로 미끄러지듯 돌고, 모은 부스터로 쭉 추월해요. 바깥으로 밀리는 관성, 타이어가 붙잡는 마찰, 빠를수록 4배로 커지는 힘을 세 서킷에서 배워요.', tag:'물리 · 관성 · 레이싱', url:'kart.html', art:'kart' },
+  { t:'톡톡 우주 날기', d:'톡톡 눌러 제트팩을 뿜으며 기둥 틈을 지나요! 지구 → 화성 → 달 → 목성, 진짜 중력값에 따라 둥실둥실하다가 휙휙 떨어져요. 중력과 포물선을 몸으로 배워요.', tag:'물리 · 중력 · 아케이드', url:'jetpack.html', art:'jetpack' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -322,7 +323,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -456,7 +457,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
     sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim'],
     puzzle:['marble','element','arrow','stack','mines','domino','bubble','sling','planetpang'],
     arcade:['word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d'],
-    ride:['physics-drive','runner','volcano','flag','lander','kart'],
+    ride:['physics-drive','runner','volcano','flag','lander','kart','jetpack'],
     grow:['farm','fishing','dino'],
     multi:['territory','cell'],
   };
