@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>지진 버티기 건축가</title>
+<meta name="description" content="대각선 버팀대와 고무 받침으로 건물을 튼튼하게 만들고 지진을 버텨요! 땅이 점점 세게 흔들려도 무너지지 않으면 성공. 삼각형 구조가 튼튼한 까닭, 내진 설계와 면진, 공진을 배우는 지구과학·물리 게임.">
+<meta property="og:title" content="지진 버티기 건축가">
+<meta property="og:description" content="버팀대와 고무 받침으로 지진을 버텨요! 내진 설계를 배우는 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 재난 대비 훈련 교관처럼 "흔들려도 버텨라! 삼각형이 지켜 줘요!"
+   IDEA: 옆에서 본 건물 뼈대, 아래 흔들리는 땅, 빨간 버팀대가 만드는 삼각형
+   COLOUR and TYPE: 하늘 #bfe0f5 · 땅 #8a6a4a · 콘크리트 #9aa3ad · 버팀대 #e8452c · 고무 #2a2a2a · 강조 #ffb020 / Jua + Noto Sans KR */
+:root{--bg:#f2efe8;--panel:#fff;--line:#e2dccf;--ink:#2a2418;--mut:#6a604e;--acc:#e8452c;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #2a2418;border-radius:18px;overflow:hidden;background:#bfe0f5;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:18%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(42,36,24,.88);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(28px,8vw,46px)/1.1 Jua,sans-serif;color:#ffb020;text-shadow:0 3px 0 #2a2418,0 0 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(20,16,8,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(10,6,2,.45)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f8f5ee;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff6a5a,#e8452c);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #8a1a12}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1a12}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f8f5ee;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f8f5ee;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#e8452c}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdebe6;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#2a2418;border-top:2px solid #140f06;min-height:64px}
+.cb{flex:1;font:400 17px/1.1 Jua,sans-serif;border:0;border-radius:14px;padding:6px 2px;cursor:pointer;color:#fff;background:#5a4a34;box-shadow:0 3px 0 #33281a;touch-action:manipulation}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb.on{background:#e8452c;box-shadow:0 3px 0 #8a1a12}
+.cb:disabled{opacity:.45}
+#bGo{flex:1.3;color:#3a1a00;background:#ffb020;box-shadow:0 3px 0 #a86a00;font-size:19px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#4a4232}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>지진 버티기 <b>건축가</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bBrace">✖ 버팀대<small>칸을 눌러 넣기</small></button><button class="cb" id="bRubber">⚫ 고무 받침<small>땅 흔들림 덜 받기</small></button><button class="cb" id="bGo">🌋 지진 시작!</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">건물의 칸(층과 층 사이 네모)을 톡 누르면 대각선 버팀대가 들어가 삼각형이 돼요. 한 번 더 누르면 빠져요. ⚫ 고무 받침은 건물 밑에 깔려 땅의 흔들림을 덜 받게 해요. 돈(🪙)을 아껴 쓰고 🌋 지진 시작! 20초 동안 무너지지 않으면 성공이에요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>지진 버티기 건축가, 이렇게 놀고 이렇게 배워요</h2>
+<p>나는 마을의 건축가예요. 지진이 오기 전에 건물을 튼튼하게 고쳐 놓아야 해요. 받은 돈으로 버팀대와 고무 받침을 사서 넣고, 지진을 시작해요. 땅은 점점 세게 흔들려요. 20초 동안 건물이 무너지지 않으면 성공이에요. 2층 집, 4층 학교, 6층 아파트 순서로 어려워져요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 지진과 건물에 관한 문제가 하나 나와요. 맞히면 단계마다 🪙 2개를 더 받아요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>버팀대 (🪙1):</strong> 층과 층 사이 네모 칸을 누르면 대각선 버팀대가 들어가요. 네모가 삼각형 두 개로 나뉘어 잘 찌그러지지 않아요.</li>
+<li><strong>고무 받침 (🪙3):</strong> 건물 밑에 두꺼운 고무를 깔아요. 땅이 빠르게 흔들려도 건물은 천천히 조금만 움직여요.</li>
+<li><strong>지진 시작:</strong> 땅이 흔들리기 시작해 20초 동안 점점 세져요. 빨갛게 변하는 기둥은 곧 부러질 것 같은 곳이에요.</li>
+<li><strong>점수:</strong> 버티면 성공! 남은 돈과 건물이 덜 흔들린 만큼 점수를 더 받아요.</li>
+</ul>
+
+<h3>지진 속 과학</h3>
+<ul>
+<li><strong>삼각형은 튼튼해요:</strong> 네모는 옆에서 밀면 평행사변형으로 쉽게 찌그러져요. 대각선을 넣어 삼각형으로 만들면 세 변의 길이가 그대로인 한 모양이 바뀌지 않아요. 다리, 철탑, 지붕에도 삼각형이 많은 까닭이에요.</li>
+<li><strong>내진과 면진:</strong> 건물 자체를 튼튼하게 만드는 것이 내진, 건물과 땅 사이에 고무 같은 장치를 넣어 흔들림이 덜 전해지게 하는 것이 면진이에요.</li>
+<li><strong>공진:</strong> 건물마다 잘 흔들리는 박자가 있어요. 땅이 그 박자로 흔들리면 흔들림이 점점 커져요. 높은 건물은 천천히, 낮은 건물은 빠르게 흔들리는 걸 좋아해요.</li>
+<li><strong>규모:</strong> 지진의 에너지 크기를 나타내는 숫자예요. 규모가 1 커지면 에너지는 약 32배가 돼요. 우리나라에서 계기로 관측한 가장 큰 지진은 2016년 경주 지진(규모 5.8)이에요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 지진과 화산, 지진이 났을 때 안전하게 대처하기</li>
+<li><strong>중학 과학:</strong> 지권의 변화, 판의 운동과 지진, 힘과 구조</li>
+<li><strong>고등 지구과학·물리:</strong> 지진파, 진동과 공진</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-qk-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-qk-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+const M=window.Matter;
+
+/* ---------- 단계 ---------- */
+const GROUND=440,FH=50,BAY=64,QT=20;let GK=0.05,AMPK=0.9;
+const STAGES=[
+ {n:'🏠 2층 집',floors:2,bays:2,coins:3,mag:[4.5,5.6],f:2.2,intro:'네모 칸을 눌러 대각선 버팀대를 넣어요. 삼각형이 건물을 지켜 줘요!'},
+ {n:'🏫 4층 학교',floors:4,bays:2,coins:6,mag:[5,6.6],f:1.7,intro:'높아졌어요. 아래층일수록 힘을 많이 받아요. 고무 받침도 써 봐요!'},
+ {n:'🏢 6층 아파트',floors:6,bays:2,coins:9,mag:[5.5,7.4],f:1.25,intro:'높은 건물은 느린 흔들림에 크게 흔들려요(공진). 버팀대와 고무 받침을 잘 나눠 써요.'}
+];
+
+/* ---------- 상태 ---------- */
+let state='intro',si=0,eng=null,nodes=[],members=[],ghost=[],ground=null,slab=null,braces=new Set(),rubber=false,coins=0,bonus=0,T=0,shakeX=0,clock=0,quizRes=null,best=store.get('best',0),history=[],score=0,maxDrift=0,parts=[],broken=0,crackT=0,
+ stats={braces:0,rubbers:0,maxMag:0};
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true),rb:null,rg:null};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+function rumble(v){const c=AU.c;if(!c)return;if(!AU.rb){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*0.97+(Math.random()*2-1)*0.03;a[i]=l*8}const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const gg=c.createGain();gg.gain.value=0;s.connect(f);f.connect(gg);gg.connect(c.destination);s.start();AU.rb=s;AU.rg=gg}AU.rg.gain.setTargetAtTime(AU.on?v:0,c.currentTime,0.1)}
+const SFX={place:()=>{tn(500,700,.08,'square',.05);nz(.06,.1,2000)},remove:()=>tn(500,300,.08,'triangle',.05),snap:()=>{nz(.25,.35,1400);tn(300,80,.2,'sawtooth',.07)},crash:()=>{nz(1.2,.5,500);tn(120,40,.8,'sawtooth',.08)},
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'triangle',.07,i*.1)),no:()=>tn(300,180,.3,'sawtooth',.06),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},siren:()=>{for(let i=0;i<3;i++){tn(700,1000,.35,'sawtooth',.03,i*.7);tn(1000,700,.35,'sawtooth',.03,i*.7+.35)}}};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au();if(!AU.on)rumble(0)};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffb020';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||900)}
+
+/* ---------- 건물 만들기 ----------
+ 마디(작은 공) 사이를 기둥·보(막대)로 이어요. 네모 칸에는 아주 약한 '이음 힘'만 있어서
+ 옆으로 밀면 찌그러지기 쉬워요. 대각선 버팀대를 넣으면 삼각형이 되어 단단해져요. */
+const S=()=>STAGES[si];
+const nodeAt=(i,j)=>nodes[j*(S().bays+1)+i];
+function x0(){return W/2-S().bays*BAY/2}
+function build(){const st=S();if(eng)M.Engine.clear(eng);eng=M.Engine.create();eng.constraintIterations=8;eng.positionIterations=8;eng.velocityIterations=6;eng.gravity.y=1;
+ nodes=[];members=[];ghost=[];broken=0;maxDrift=0;parts=[];storyGone=[];storyAng=[];
+ const cols=st.bays+1;
+ for(let j=0;j<=st.floors;j++)for(let i=0;i<cols;i++){const b=M.Bodies.circle(x0()+i*BAY,GROUND-14-j*FH,5,{frictionAir:0.012,friction:0.4,collisionFilter:{group:-1},density:j===0?0.02:0.012});b.fl=j;nodes.push(b)}
+ const link=(a,b,k,kind,dmp)=>{const c=M.Constraint.create({bodyA:a,bodyB:b,stiffness:k,damping:dmp||0.02});c.kind=kind;c.rest=c.length;return c};
+ for(let j=0;j<=st.floors;j++)for(let i=0;i<cols;i++){
+  if(i<cols-1)members.push(link(nodeAt(i,j),nodeAt(i+1,j),0.9,'beam'));
+  if(j<st.floors){members.push(link(nodeAt(i,j),nodeAt(i,j+1),0.9,'col'));
+   if(i<cols-1){/* 이음 힘(약해요) */ghost.push(link(nodeAt(i,j),nodeAt(i+1,j+1),GK,'ghost',0.05),link(nodeAt(i+1,j),nodeAt(i,j+1),GK,'ghost',0.05));
+    if(braces.has(`${i},${j}`)){members.push(link(nodeAt(i,j),nodeAt(i+1,j+1),0.85,'brace'),link(nodeAt(i+1,j),nodeAt(i,j+1),0.85,'brace'))}}}}
+ /* 바닥판과 땅 */
+ ground=M.Bodies.rectangle(W/2,GROUND+30,W*2,60,{isStatic:true,friction:1});
+ const sw=st.bays*BAY+30;slab=M.Bodies.rectangle(W/2,GROUND-4,sw,8,{isStatic:true,collisionFilter:{group:-1}});slab.sx=0;slab.sv=0;
+ const tie=[];for(let i=0;i<cols;i++){const n=nodeAt(i,0);tie.push(M.Constraint.create({bodyA:slab,pointA:{x:n.position.x-slab.position.x,y:n.position.y-slab.position.y},bodyB:n,stiffness:1,damping:0.1}))}
+  M.Composite.add(eng.world,[ground,slab,...nodes,...members,...ghost,...tie]);
+ for(let i=0;i<20;i++)M.Engine.update(eng,1000/60)}
+
+/* ---------- 지진 ---------- */
+const magAt=t=>{const[a,b]=S().mag;return a+(b-a)*cl(t/QT,0,1)};
+/* 규모가 1 커지면 땅이 흔들리는 폭이 약 10배 — 게임에서는 보기 좋게 줄여서 써요 */
+const ampAt=t=>AMPK*Math.pow(10,(magAt(t)-5)*0.42)*cl(t/1.5,0,1);
+let storyGone=[],storyAng=[];
+function breakStory(j){for(const c of members)if(!c.gone&&c.kind==='col'&&c.bodyA.fl===j){c.gone=true;M.Composite.remove(eng.world,c);broken++}for(const gh of ghost)if(gh.bodyA.fl===j){M.Composite.remove(eng.world,gh)}SFX.snap();SFX.crash();const y=GROUND-14-j*FH-FH/2;for(let i=0;i<14;i++)parts.push({x:W/2+rnd(-60,60),y,vx:rnd(-90,90),vy:rnd(-140,0),t:1,c:'#9aa3ad'})}
+function startQuake(){if(state!=='build')return;au();state='quake';T=0;shakeX=0;build();SFX.siren();banner('🌋 지진!','땅이 흔들려요! 20초 동안 버텨요.',1600);ui()}
+function stepQuake(dt){const st=S();T+=dt;const steps=2;
+ for(let s=0;s<steps;s++){const t=T-dt+dt*(s+1)/steps;const A=ampAt(t),w=2*Math.PI*st.f*(1+0.08*Math.sin(t*0.7));const x=A*Math.sin(w*t)+A*0.35*Math.sin(w*1.9*t+1);const vx=(x-shakeX)/(dt/steps);
+  M.Body.setPosition(ground,{x:W/2+x,y:GROUND+30});M.Body.setVelocity(ground,{x:vx,y:0});shakeX=x;
+  /* 바닥판: 보통은 땅과 똑같이 흔들리고, 고무 받침이면 말랑한 용수철처럼 천천히 따라가요(2초에 한 번 꼴로 흔들리는 용수철) */
+  const h=dt/steps;let nx;if(rubber){const k=(2*Math.PI*0.5)**2,c=2*0.25*(2*Math.PI*0.5);const a=-k*(slab.sx-x)-c*(slab.sv-vx);slab.sv+=a*h;slab.sx+=slab.sv*h;nx=slab.sx}else{slab.sv=vx;slab.sx=x;nx=x}
+  M.Body.setPosition(slab,{x:W/2+nx,y:GROUND-4});M.Body.setVelocity(slab,{x:slab.sv,y:0});
+  M.Engine.update(eng,1000*h);
+  /* 층이 옆으로 너무 기울면(버팀대 없는 칸) 기둥이 부러져요 */
+  for(let j=0;j<st.floors;j++){if(storyGone[j])continue;const lo=nodes.filter(n=>n.fl===j),hi=nodes.filter(n=>n.fl===j+1);const d=(hi.reduce((a,n)=>a+n.position.x,0)/hi.length-lo.reduce((a,n)=>a+n.position.x,0)/lo.length)/FH;storyAng[j]=d;
+   const nb=[...braces].filter(k=>k.endsWith(','+j)).length;const lim=nb?0.3:0.17;if(Math.abs(d)>lim){storyGone[j]=true;breakStory(j)}}
+  /* 막대가 너무 늘거나 줄면 부러져요 */
+  for(const c of members){if(c.gone)continue;const a=c.bodyA.position,b=c.bodyB.position,L=Math.hypot(a.x-b.x,a.y-b.y),e=L/c.rest-1;c.strain=e;const lim=c.kind==='brace'?0.045:0.07;
+   if(Math.abs(e)>lim){c.gone=true;M.Composite.remove(eng.world,c);broken++;SFX.snap();for(let i=0;i<6;i++)parts.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:rnd(-80,80),vy:rnd(-120,20),t:0.8,c:c.kind==='brace'?'#e8452c':'#9aa3ad'});
+    if(c.kind!=='brace'){/* 기둥·보가 부러지면 그 칸의 이음 힘도 약해져요 */for(const gh of ghost)if(!gh.gone&&(gh.bodyA===c.bodyA||gh.bodyA===c.bodyB||gh.bodyB===c.bodyA||gh.bodyB===c.bodyB)){gh.stiffness*=0.3}}}}}
+ /* 흔들림(층 사이 기울기) 재기 */const top=nodes.filter(n=>n.fl===st.floors),base=nodes.filter(n=>n.fl===0);const dx=top.reduce((a,n)=>a+n.position.x,0)/top.length-base.reduce((a,n)=>a+n.position.x,0)/base.length;maxDrift=Math.max(maxDrift,Math.abs(dx)/(st.floors*FH));
+ stats.maxMag=Math.max(stats.maxMag,magAt(T));
+ rumble(cl(ampAt(T)/6,0,0.35));
+ /* 무너졌나? 지붕이 많이 내려앉거나 많이 부러지면 무너진 거예요 */
+ const topY=top.reduce((a,n)=>a+n.position.y,0)/top.length,ideal=GROUND-14-st.floors*FH;const fallen=topY-ideal>FH*0.7||broken>members.length*0.35;
+ if(fallen&&state==='quake'){state='fail';rumble(0);SFX.crash();pop('와르르…','#ff9a8a',1400);setTimeout(()=>stageEnd(false),2000)}
+ if(T>=QT&&state==='quake'){state='ok';rumble(0);SFX.win();pop('버텼다!','#7fe0a0',1400);setTimeout(()=>stageEnd(true),1600)}}
+function stageEnd(ok){const st=S();if(ok){const gain=300+coins*60+Math.round((1-Math.min(1,maxDrift*6))*200)-broken*15;score+=Math.max(100,gain)}history[si]={ok,mag:magAt(Math.min(T,QT)),drift:maxDrift,broken};state='card';
+ show(`<h2>${ok?`🎉 ${st.n} 지진을 버텼어요!`:`😢 ${st.n}이 무너졌어요`}</h2><p>${ok?`규모 ${st.mag[1].toFixed(1)}까지 버팀`:`규모 ${magAt(T).toFixed(1)}에서 무너짐`} · 부러진 막대 ${broken}개 · 가장 크게 기울어진 정도 ${(maxDrift*100).toFixed(1)}% · 남은 🪙 ${coins} · 점수 ${score}</p>
+ <div class="fact">📘 ${ok?['네모에 대각선을 넣으면 삼각형이 되어 찌그러지지 않아요. 그래서 다리와 철탑에는 삼각형이 많아요.','고무 받침은 땅의 빠른 흔들림을 덜 전해 줘요. 이것을 면진이라고 해요.','높은 건물은 느린 흔들림과 박자가 맞아 크게 흔들려요(공진). 버팀대와 고무 받침을 함께 쓰면 잘 버텨요.'][si]:'어느 칸이 먼저 부러졌나요? 아래층일수록 위층 무게와 흔들림을 모두 받아요. 아래층부터 버팀대를 넣어 봐요.'}</div>
+ <button class="go" id="gNext">${ok?(si<2?'다음 건물 ▶':'결과 보기'):'다시 고쳐 짓기'}</button>${ok?'':'<button class="sec" id="gQuit" style="margin-top:8px">그만하고 결과 보기</button>'}`);
+ $('gNext').onclick=()=>{hide();if(ok){if(si<2)loadStage(si+1);else over(true)}else{retry()}};if(!ok)$('gQuit').onclick=()=>{hide();over(false)}}
+function retry(){state='build';T=0;shakeX=0;build();banner('다시 고쳐 짓기','버팀대를 옮기거나 더 넣어 봐요.',1800);ui()}
+function loadStage(i){si=i;braces=new Set();rubber=false;coins=S().coins+bonus;T=0;shakeX=0;state='build';build();banner(S().n,S().intro,3200);ui()}
+function toggleBrace(i,j){if(state!=='build')return;const k=`${i},${j}`;if(braces.has(k)){braces.delete(k);coins++;SFX.remove()}else{if(coins<1){pop('🪙 이 모자라요','#ff9a8a',600);SFX.no();return}braces.add(k);coins--;stats.braces++;SFX.place()}build();ui()}
+function toggleRubber(){au();if(state!=='build')return;if(rubber){rubber=false;coins+=3;SFX.remove()}else{if(coins<3){pop('🪙 3개가 필요해요','#ff9a8a',700);SFX.no();return}rubber=true;coins-=3;stats.rubbers++;SFX.place();banner('','⚫ 고무 받침: 땅이 빠르게 흔들려도 건물은 천천히 조금만 움직여요(면진).',2200)}build();ui()}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function render(){g.setTransform(DPR,0,0,DPR,0,0);const st=S();
+ const sk=g.createLinearGradient(0,0,0,GROUND);sk.addColorStop(0,'#8ec8f0');sk.addColorStop(1,'#e6f3fb');g.fillStyle=sk;g.fillRect(0,0,W,H);
+ /* 먼 산과 집들 (지진 때 살짝 흔들려요) */const jx=state==='quake'?shakeX*0.3:0;
+ g.fillStyle='#b8d0c0';g.beginPath();g.moveTo(0,GROUND);for(let x=0;x<=W;x+=20)g.lineTo(x+jx,GROUND-60-Math.abs(Math.sin(x/70))*50);g.lineTo(W,GROUND);g.fill();
+ g.fillStyle='#d8e0e8';for(const[x,h]of[[30,70],[60,50],[330,90],[365,60]])g.fillRect(x+jx,GROUND-h,26,h);
+ if(!eng)return;
+ /* 땅 */const gx=ground.position.x-W/2;g.fillStyle='#7aa85a';g.fillRect(0,GROUND,W,8);g.fillStyle='#8a6a4a';g.fillRect(0,GROUND+8,W,H-GROUND);g.fillStyle='rgba(0,0,0,.12)';for(let x=-40;x<W+40;x+=40)g.fillRect(x+gx%40,GROUND+20+((x/40)%2)*14,20,5);
+ if(state==='quake'||state==='fail'){g.strokeStyle='rgba(40,20,10,.5)';g.lineWidth=2;g.beginPath();g.moveTo(W/2-120+gx,GROUND+8);g.lineTo(W/2-100+gx,GROUND+30);g.lineTo(W/2-112+gx,GROUND+48);g.moveTo(W/2+130+gx,GROUND+8);g.lineTo(W/2+118+gx,GROUND+36);g.stroke()}
+ /* 바닥판 · 고무 받침 */const sp=slab.position,sw=st.bays*BAY+30;g.save();g.translate(sp.x,sp.y);g.rotate(slab.angle);g.fillStyle='#6a6e76';g.fillRect(-sw/2,-4,sw,8);g.restore();
+ if(rubber){g.fillStyle='#2a2a2a';for(let i=0;i<=st.bays;i++){const x=sp.x-st.bays*BAY/2+i*BAY;g.beginPath();g.roundRect(x-9,sp.y+4,18,GROUND-sp.y-2,4);g.fill();g.fillStyle='#4a4a4a';g.fillRect(x-9,sp.y+8,18,2);g.fillRect(x-9,sp.y+13,18,2);g.fillStyle='#2a2a2a'}}
+ /* 벽(칸) — 창문 있는 패널 */
+ for(let j=0;j<st.floors;j++)for(let i=0;i<st.bays;i++){const a=nodeAt(i,j).position,b=nodeAt(i+1,j).position,c=nodeAt(i+1,j+1).position,d=nodeAt(i,j+1).position;
+  g.fillStyle=['#f4e6c8','#e8d8f0','#d8ecf4'][si];g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.lineTo(d.x,d.y);g.closePath();g.fill();
+  const cx=(a.x+b.x+c.x+d.x)/4,cy=(a.y+b.y+c.y+d.y)/4;g.fillStyle='rgba(120,180,230,.75)';g.fillRect(cx-12,cy-9,24,16);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(cx-12,cy-9,24,3);
+  if(state==='build'){const k=`${i},${j}`;if(!braces.has(k)){g.strokeStyle='rgba(232,69,44,.35)';g.setLineDash([4,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(c.x,c.y);g.moveTo(b.x,b.y);g.lineTo(d.x,d.y);g.stroke();g.setLineDash([])}}}
+ /* 막대: 기둥·보는 회색, 버팀대는 빨강. 많이 늘어나면 빨갛게 */
+ for(const c of members){if(c.gone)continue;const a=c.bodyA.position,b=c.bodyB.position,e=c.kind==='col'?Math.abs(storyAng[c.bodyA.fl]||0)/0.17:Math.abs(c.strain||0)/0.045;
+  g.strokeStyle=c.kind==='brace'?'#e8452c':e>0.6?`rgb(${150+105*e|0},${160-120*e|0},${170-130*e|0})`:'#8a939d';g.lineWidth=c.kind==='brace'?4:c.kind==='col'?8:7;g.lineCap='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+ for(const n of nodes){g.fillStyle='#5a626c';g.beginPath();g.arc(n.position.x,n.position.y,4,0,7);g.fill()}
+ /* 지붕 */const tl=nodeAt(0,st.floors).position,tr=nodeAt(st.bays,st.floors).position;g.fillStyle=['#c8503a','#3a6ac8','#5a5a6a'][si];g.beginPath();g.moveTo(tl.x-10,tl.y);g.lineTo(tr.x+10,tr.y);g.lineTo((tl.x+tr.x)/2,tl.y-(si===0?34:10));g.closePath();g.fill();
+ for(const p of parts){p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=6;p.t-=1/60;g.globalAlpha=Math.max(0,p.t);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;parts=parts.filter(p=>p.t>0);
+ hud()}
+function hud(){const st=S();g.fillStyle='rgba(42,36,24,.82)';g.fillRect(0,0,W,42);g.fillStyle='#ffb020';g.font='15px Jua,sans-serif';g.fillText(`${st.n} · ${si+1}/3`,10,17);
+ g.fillStyle='#f2ead8';g.font='12px "Noto Sans KR",sans-serif';g.fillText(`🪙 ${coins} · 버팀대 ${braces.size}칸${rubber?' · 고무 받침':''}`,10,34);
+ if(state==='quake'||state==='ok'||state==='fail'){const m=magAt(Math.min(T,QT));g.textAlign='right';g.font='22px Jua,sans-serif';g.fillStyle=m>6.5?'#ff6a5a':m>5.5?'#ffb020':'#fff';g.fillText(`규모 ${m.toFixed(1)}`,W-92,30);g.textAlign='left';
+  const ph=cl(T/QT,0,1);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(10,48,W-20,8);g.fillStyle='#ffb020';g.fillRect(10,48,(W-20)*ph,8);g.fillStyle='#2a2418';g.font='11px Jua,sans-serif';g.fillText(`${Math.max(0,QT-T).toFixed(0)}초 남음 · 부러진 막대 ${broken}`,12,72)}
+ else if(state==='build'){g.textAlign='right';g.font='13px Jua,sans-serif';g.fillStyle='#fff';g.fillText(`예상 최대 규모 ${st.mag[1].toFixed(1)}`,W-92,26);g.textAlign='left'}}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['네모 모양 틀에 대각선을 하나 넣으면 왜 튼튼해질까요?',['삼각형이 되어 모양이 잘 안 바뀌어서','무게가 가벼워져서','색이 바뀌어서','바람을 막아서'],'삼각형은 세 변의 길이가 그대로면 모양이 바뀌지 않아요. 그래서 다리와 철탑에 삼각형이 많아요.'],
+ ['건물과 땅 사이에 고무 같은 장치를 넣어 흔들림을 덜 받게 하는 방법은?',['면진','내진','방수','단열'],'땅의 흔들림이 건물로 덜 전해지게 하는 것을 면진이라고 해요. 건물을 튼튼하게 만드는 건 내진이에요.'],
+ ['우리나라에서 계기로 관측한 가장 큰 지진은?',['2016년 경주 지진(규모 5.8)','2017년 포항 지진(규모 7.5)','2010년 서울 지진(규모 6.0)','아직 한 번도 없다'],'2016년 9월 경주 지진이 규모 5.8로 가장 커요. 2017년 포항 지진은 규모 5.4였어요.'],
+ ['지진이 나서 실내에 있을 때 가장 먼저 할 일은?',['튼튼한 탁자 아래로 들어가 머리를 보호한다','엘리베이터를 탄다','창가로 간다','바로 밖으로 뛰어나간다'],'흔들릴 때는 탁자 아래에서 머리를 보호하고, 흔들림이 멈추면 계단으로 넓은 곳에 대피해요.'],
+ ['땅이 건물이 잘 흔들리는 박자와 같은 박자로 흔들리면?',['흔들림이 점점 커진다(공진)','흔들림이 멈춘다','건물이 가벼워진다','아무 일도 없다'],'박자가 맞으면 그네를 계속 밀어 주듯 흔들림이 점점 커져요. 이것을 공진이라고 해요.'],
+ ['지진의 규모가 1 커지면 에너지는 약 몇 배가 될까요?',['약 32배','2배','10배','100배'],'규모가 1 커지면 에너지는 약 32배, 2 커지면 약 1000배가 돼요.']
+];
+let qBag=[];
+function intro(){state='intro';si=0;history=[];score=0;braces=new Set();rubber=false;stats={braces:0,rubbers:0,maxMag:0};build();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>지진 버티기 건축가</h2><p>버팀대와 고무 받침으로 건물을 고쳐 짓고 지진을 버텨요! 2층 집 → 4층 학교 → 6층 아파트. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🏗️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();bonus=right?2:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🪙 단계마다 <b>2개 더</b> 받아요!':'다음엔 맞혀서 🪙 를 더 받아 봐요.'}</p><button class="go" id="goPlay">건축 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();loadStage(0)};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 150" role="img" aria-label="네모와 삼각형 구조"><rect width="340" height="150" rx="10" fill="#f8f5ee"/>
+ <g stroke="#8a939d" stroke-width="6" stroke-linecap="round" fill="none"><path d="M30 120 L110 120 M30 120 L55 40 L135 40 L110 120"/><path d="M200 120 L280 120 L280 40 L200 40 Z"/></g><path d="M200 120 L280 40" stroke="#e8452c" stroke-width="5"/>
+ <path d="M140 80 L170 80" stroke="#2a2418" stroke-width="3" marker-end="url(#q)"/><defs><marker id="q" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2a2418"/></marker></defs>
+ <g font-family="Jua" font-size="12" fill="#2a2418"><text x="30" y="142">네모: 밀면 찌그러져요</text><text x="196" y="142">삼각형: 모양이 그대로!</text><text x="10" y="18">옆으로 미는 힘(지진)을 받으면</text></g></svg>`}
+function over(win){state='end';rumble(0);const ok=history.filter(h=>h&&h.ok).length;const S2=Math.max(0,score+(win?500:0));const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('quake',S2);
+ show(`<h2>${win?'🏆 세 건물 모두 지켰어요!':'🏗️ 건축 끝!'} ${S2.toLocaleString()}점${nb?' ✨':''}</h2><p>버틴 건물 ${ok}/3 · 넣은 버팀대 ${stats.braces}칸 · 고무 받침 ${stats.rubbers}번 · 가장 센 지진 규모 ${stats.maxMag.toFixed(1)} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${STAGES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.n}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 짓기!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 과학</p>${diaSVG()}
+ <ul class="learn"><li><b>삼각형 구조</b> 네모는 밀면 찌그러지지만, 삼각형은 모양이 그대로예요.</li><li><b>내진과 면진</b> 건물을 튼튼하게(내진), 땅과 건물 사이에 고무를 넣어 흔들림을 덜 받게(면진).</li><li><b>공진</b> 박자가 맞으면 흔들림이 커져요. 높은 건물은 느린 흔들림에 약해요.</li><li><b>규모</b> 1 커지면 에너지는 약 32배. 우리나라 최대는 2016년 경주 지진(규모 5.8).</li><li><b>지진이 나면</b> 탁자 아래에서 머리를 보호하고, 멈추면 계단으로 넓은 곳에 대피해요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`지진 버티기 건축가 ${S2.toLocaleString()}점! 건물 ${ok}채를 지켰어 🏗️ 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('quake',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'))}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/quake.html';
+ try{if(navigator.share){await navigator.share({title:'지진 버티기 건축가',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 입력 ---------- */
+function ui(){const b=state==='build';$('bBrace').disabled=!b;$('bRubber').disabled=!b;$('bGo').disabled=!b;$('bRubber').classList.toggle('on',rubber);$('bRubber').querySelector('small').textContent=rubber?'깔았어요 · 다시 누르면 빼기':'🪙3 · 흔들림 덜 받기'}
+$('bBrace').onclick=()=>{au();banner('','건물의 네모 칸을 톡 누르면 버팀대가 들어가요(🪙1). 다시 누르면 빠져요.',2200)};
+$('bRubber').onclick=toggleRubber;$('bGo').onclick=startQuake;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();au();$('ban').classList.remove('on');if(state!=='build')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ const st=S();for(let j=0;j<st.floors;j++)for(let i=0;i<st.bays;i++){const a=nodeAt(i,j).position,c=nodeAt(i+1,j+1).position;if(x>a.x&&x<c.x&&y<a.y&&y>c.y){toggleBrace(i,j);return}}});
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-68)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++){if(state==='quake'||state==='ok'||state==='fail'){if(state==='quake')stepQuake(dt);else{M.Engine.update(eng,1000*dt)}}}render();requestAnimationFrame(loop)}
+/* 테스트용: 화면 없이 지진을 끝까지 돌려 봐요 */
+function simulate(st_i,bset,rub){si=st_i;braces=new Set(bset);rubber=rub;build();state='quake';T=0;shakeX=0;while(state==='quake'&&T<QT+0.1)stepQuake(1/60);const r={ok:state==='ok',T:+T.toFixed(1),broken,drift:+maxDrift.toFixed(3)};state='build';return r}
+window.__qk={st:()=>({state,si,T:+T.toFixed(1),coins,broken,braces:[...braces],rubber}),simulate,toggleBrace,toggleRubber,startQuake};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="quake"></script>
+</body>
+</html>
