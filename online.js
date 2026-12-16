@@ -28,6 +28,42 @@ if(['home','about','privacy'].indexOf(page)<0){
     r=[page].concat(r.filter(x=>x!==page)).slice(0,4);localStorage.setItem('ttkRecent',JSON.stringify(r));}catch(e){}
 }
 
+
+/* ---------- 지금 접속한 사람 창: 모든 페이지 한쪽에 늘 떠 있어요 (별명과 하고 있는 게임만, 채팅 없음) ---------- */
+const TITLES={"marble": "구슬 블록", "physics-drive": "물리 드라이빙 3D", "word": "다국어 단어 벽돌깨기", "starswarm-history": "스타 스웜 한국사", "human-vs-robot": "인간 vs 로봇 전쟁", "sling": "행성 새총 대작전", "element": "별빛 원소 합치기", "arrow": "화살표 탈출 좌표 퍼즐", "farm": "햇살 과학 농장", "territory": "넓이 대작전 땅따먹기", "cell": "세포 진화 대작전", "runner": "맞춤법 달리기", "rhythm": "구구단 리듬 톡톡", "rhythm3d": "구구단 리듬 톡톡 3D", "tower": "셈셈 타워 디펜스", "immune": "백혈구 서바이벌", "stack": "하늘까지 탑 쌓기", "bubble": "10 만들기 버블팡", "wordsnake": "영어 단어 꼬리잡기", "flag": "세계 국기 비행", "otter": "거품 수달 대모험", "sky": "번개 비행대", "mole": "충치균 뿅망치", "bee": "꿀벌 미로 대작전", "pool": "물리 포켓볼", "carom": "물리 사구 당구", "golf": "물리 미니골프 3D", "bowling": "물리 볼링 3D", "fishing": "바다 낚시 도감", "lander": "우주 착륙선", "volcano": "화산 탐험 레이싱", "dino": "공룡 발굴 도감", "archery": "물리 양궁", "penalty": "물리 승부차기", "mines": "논리 지뢰찾기", "pingpong": "물리 탁구", "darts": "다트 501", "curling": "물리 컬링", "basketball": "물리 농구 슛", "skijump": "물리 스키 점프", "army": "수학 군대 방어전", "baseball": "물리 야구 홈런 더비", "domino": "도미노 연쇄 반응", "tennis": "물리 테니스", "shorttrack": "물리 쇼트트랙", "volleyball": "물리 배구", "swim": "물리 수영", "planetpang": "행성 팡", "kart": "물리 카트 레이싱", "jetpack": "톡톡 우주 날기", "crossing": "고슴이 길 건너기", "dash": "다람이 점프 대시", "frog": "개굴이 점프 모험", "soccer": "물리 미니 축구", "weather": "구름 마법사 날씨 게임", "quake": "지진 버티기 건축가", "airhockey": "물리 에어하키", "dodgeball": "물리 피구", "basewar": "물리 기지 전쟁", "slice": "물리 과일 썰기"};
+const PW={open:null,data:{}};
+function pwInit(){if(document.getElementById('ttkPeople'))return;
+  const st=document.createElement('style');st.textContent=`
+#ttkPeople{position:fixed;right:0;top:34%;z-index:40;font-family:"Noto Sans KR",system-ui,sans-serif}
+#ttkPeople .tab{display:flex;flex-direction:column;align-items:center;gap:2px;background:#16203a;color:#fff;border:0;border-radius:12px 0 0 12px;padding:8px 6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);font:700 13px "Noto Sans KR",sans-serif}
+#ttkPeople .tab b{font:400 17px Jua,sans-serif;color:#7fe0a0}
+#ttkPeople .pan{position:absolute;right:0;top:0;width:min(250px,78vw);max-height:60vh;overflow:auto;background:#fff;color:#16203a;border-radius:14px 0 0 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:10px 10px 8px}
+#ttkPeople .pan h4{margin:0 0 6px;font:400 17px Jua,sans-serif;display:flex;align-items:center;gap:6px}
+#ttkPeople .pan h4 button{margin-left:auto;border:0;background:#eef2fa;border-radius:8px;cursor:pointer;font-size:13px;padding:2px 8px}
+#ttkPeople ul{list-style:none;margin:0;padding:0}
+#ttkPeople li{display:flex;flex-direction:column;padding:5px 6px;border-radius:8px;font-size:13px;line-height:1.35}
+#ttkPeople li+li{border-top:1px solid #eef2fa}
+#ttkPeople li.me{background:#eaf3ff}
+#ttkPeople li a{color:#2f7fe0;text-decoration:none;font-size:12px}
+#ttkPeople .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fbf71;margin-right:5px;vertical-align:middle}
+#ttkPeople small{display:block;color:#7a8499;font-size:11px;margin-top:6px}
+body.fsOn #ttkPeople,body.fs #ttkPeople{display:none}
+@media (min-width:1180px){#ttkPeople{top:90px}}`;document.head.appendChild(st);
+  const box=document.createElement('div');box.id='ttkPeople';document.body.appendChild(box);
+  let o=null;try{o=localStorage.getItem('ttkPeopleOpen');}catch(e){}
+  PW.open=o===null?window.innerWidth>=1180:o==='1';pwDraw();}
+function pwDraw(){const box=document.getElementById('ttkPeople');if(!box)return;const now=Date.now();
+  const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'}));
+  list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
+  const n=Math.max(list.length,1);
+  if(!PW.open){box.innerHTML=`<button class="tab" title="지금 접속한 사람"><span>👥</span><b>${n}</b><span>접속</span></button>`;box.firstChild.onclick=()=>{PW.open=true;try{localStorage.setItem('ttkPeopleOpen','1')}catch(e){}pwDraw()};return}
+  const row=p=>{const t=p.g==='home'?'첫 화면':p.g==='about'||p.g==='privacy'?'둘러보는 중':(TITLES[p.g]||p.g);const link=TITLES[p.g]&&p.g!==page?`<a href="${p.g==='word'?'word':p.g}.html">▶ ${esc(t)} 하러 가기</a>`:'';
+    return`<li class="${p.u===api.uid?'me':''}"><span><span class="dot"></span><b>${esc(p.n)}</b>${p.u===api.uid?' (나)':''}</span><span style="color:#56627a">${esc(t)}${p.g!=='home'&&TITLES[p.g]?' 하는 중':''}</span>${link}</li>`};
+  box.innerHTML=`<div class="pan"><h4>👥 지금 접속 ${n}명<button aria-label="접기">접기</button></h4><ul>${list.slice(0,40).map(row).join('')||'<li>나 혼자 있어요</li>'}</ul><small>별명과 하고 있는 게임만 보여요. 채팅은 없어요.</small></div>`;
+  box.querySelector('h4 button').onclick=()=>{PW.open=false;try{localStorage.setItem('ttkPeopleOpen','0')}catch(e){}pwDraw()};}
+api._pw=d=>{PW.data=d;pwDraw()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pwInit);else pwInit();
+
 function setCount(n){document.querySelectorAll('[data-online-count]').forEach(el=>{el.textContent=n;});document.querySelectorAll('[data-online]').forEach(el=>{el.hidden=false;});}
 
 Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-database.js')]).then(([A,U,D])=>{
@@ -39,9 +75,9 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
     const me=D.ref(db,'presence/'+user.uid);
     D.onValue(D.ref(db,'.info/connected'),s=>{
       if(s.val()!==true)return;
-      D.onDisconnect(me).remove().then(()=>D.set(me,{g:page,t:Date.now()}));
+      D.onDisconnect(me).remove().then(()=>D.set(me,{g:page,t:Date.now()})).then(()=>D.update(me,{n:api.nick})).catch(()=>{});
     });
-    D.onValue(D.ref(db,'presence'),s=>{setCount(s.exists()?Object.keys(s.val()).length:1);});
+    D.onValue(D.ref(db,'presence'),s=>{setCount(s.exists()?Object.keys(s.val()).length:1);PW.data=s.val()||{};pwDraw();});
     const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10); /* 한국 날짜 */
     /* 오늘 방문자: 어느 페이지든 기기당 하루 1번만 +1 */
     let lv=null;try{lv=localStorage.getItem('ttkVisit');}catch(e){}
