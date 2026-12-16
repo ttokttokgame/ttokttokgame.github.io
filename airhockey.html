@@ -26,6 +26,11 @@ header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
 .fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 .tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+#qcBtn{position:absolute;left:30px;top:58px;z-index:9;font:400 18px Jua,sans-serif;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(8,10,30,.7);color:#fff;cursor:pointer}
+#qcBtn[hidden],#qcPan[hidden],#qcB[hidden]{display:none}
+#qcPan{position:absolute;left:8px;right:8px;top:104px;z-index:9;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:rgba(8,10,30,.88);border-radius:14px;padding:8px}
+#qcPan button{font:700 15px "Noto Sans KR",sans-serif;min-height:40px;border:0;border-radius:10px;background:#fff;color:#0c1638;cursor:pointer}
+#qcB{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:9;background:#fff;color:#0c1638;font:700 15px "Noto Sans KR",sans-serif;border-radius:16px;padding:6px 14px;box-shadow:0 6px 16px rgba(0,0,0,.35);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
 .ban{position:absolute;left:50%;top:40%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
 .ban.on{opacity:1;transform:translate(-50%,0)}
@@ -99,6 +104,7 @@ body.fsOn{overflow:hidden}
  </div>
  <div class="cbar"><span class="tip">👆 테이블 아래쪽을 누른 채 끌면 파란 채가 따라와요. 빠르게 휘둘러 치면 퍽도 빨라져요!</span><button class="cb" id="bSmash">⚡ 스매시<small id="smN">0번</small></button></div>
  <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <button id="qcBtn" hidden aria-label="정해진 말 보내기">💬</button><div id="qcPan" hidden></div><div id="qcB" hidden></div>
  <div class="ov" id="ov"><div class="card" id="card"></div></div>
 </div>
 <p class="hint">손가락(또는 마우스)으로 내 쪽 테이블을 누른 채 끌면 파란 채가 손가락을 따라와요. 퍽을 쳐서 위쪽 빨간 골에 넣어요. 먼저 5점을 내면 이겨요. ⚡ 스매시를 켜면 다음에 칠 때 퍽이 아주 빨라져요.</p>
@@ -117,7 +123,7 @@ body.fsOn{overflow:hidden}
 <p>오락실에서 인기 많은 에어하키를 손가락 하나로 해요. 테이블 아래쪽이 내 자리예요. 파란 채로 납작한 퍽을 쳐서 위쪽 상대 골에 넣으면 1점! 먼저 5점을 내면 이겨요. 예선, 준결승, 결승 상대를 차례로 이기면 우승이에요.</p>
 
 <h3>친구와 온라인 대전</h3>
-<p>처음 화면의 <strong>👥 친구와 온라인 대전</strong>을 누르면 지금 에어하키에 들어와 있는 사람 목록이 나와요. <strong>👋 같이 하자</strong>를 누르면 상대 화면에 신청이 가고, 상대가 <strong>수락</strong>하면 바로 시작해요. 싫으면 <strong>거절</strong>할 수 있고, 20초 동안 대답이 없으면 신청이 저절로 취소돼요. 이름은 자동으로 만든 별명만 보이고, 채팅은 없어요. 둘 다 자기 골대가 아래쪽에 보이고, 먼저 5점을 내면 이겨요. 같이 한 뒤 <strong>⭐ 게임 친구 맺기</strong>를 누르면, 다음에 그 친구가 들어왔을 때 알려 주고 목록 맨 위에 보여 줘요. 게임 친구는 이 기기에만 저장되고 별명만 보여요.</p>
+<p>처음 화면의 <strong>👥 친구와 온라인 대전</strong>을 누르면 지금 에어하키에 들어와 있는 사람 목록이 나와요. <strong>👋 같이 하자</strong>를 누르면 상대 화면에 신청이 가고, 상대가 <strong>수락</strong>하면 바로 시작해요. 싫으면 <strong>거절</strong>할 수 있고, 20초 동안 대답이 없으면 신청이 저절로 취소돼요. 이름은 자동으로 만든 별명만 보이고, 채팅은 없어요. 둘 다 자기 골대가 아래쪽에 보이고, 먼저 5점을 내면 이겨요. 같이 한 뒤 <strong>⭐ 게임 친구 맺기</strong>를 누르면, 다음에 그 친구가 들어왔을 때 알려 주고 목록 맨 위에 보여 줘요. 게임 친구는 이 기기에만 저장되고 별명만 보여요. 대전 중에는 왼쪽 아래 <strong>💬</strong> 버튼으로 '좋은 경기!', '한 판 더?' 같은 정해진 말 8가지만 보낼 수 있어요(직접 쓰는 채팅은 없어요).</p>
 
 <h3>하는 방법</h3>
 <ul>
@@ -423,6 +429,7 @@ function netWait(){const url=`https://ttokttokgame.com/airhockey.html?room=${NET
 function netRecv(all){if(!NET.on)return;const be=NET.be;let o=null;for(const[u,v]of Object.entries(all))if(u!==be.uid&&v&&v.r!==NET.role){o=v;NET.oppU=u}
  if(!o){if(NET.started&&!NET.ending)netGone();return}
  NET.opp=o;NET.oppName=o.n||'친구';NET.seen=be.now();
+ if(o.qc&&o.qc.ts>qcSeen){const first=!qcSeen;qcSeen=o.qc.ts;if(!first||be.now()-o.qc.ts<4000)qcShow(NET.oppName,o.qc.i)}
  if(o.mx!==undefined){const[x,y]=toC(o.mx,o.my);NET.oppT={x,y};const[vx,vy]=toCV(o.mvx||0,o.mvy||0);NET.oppV={x:vx,y:vy}}
  if(!NET.started){if((o.rd||1)===NET.rd&&o.st!=='end')netStart();return}
  if((o.rd||1)!==NET.rd||!puck)return;
@@ -462,6 +469,14 @@ function netEnd(){if(!NET.on)return;const win=score[0]>score[1];win?SFX.win():SF
  $('rm').onclick=()=>{NET.rd++;NET.started=false;NET.be.update(NET.code,{rd:NET.rd,st:'wait',hs:0,ack:0,s0:0,s1:0});show(`<h2>🔁 다시 대결</h2><p>${esc(NET.oppName)}의 대답을 기다리는 중…</p><button class="sec" id="lv2">나가기</button>`);$('lv2').onclick=intro;if(NET.opp&&NET.opp.rd===NET.rd&&NET.opp.st!=='end')netStart()};
  $('lv').onclick=intro}
 function netGone(){if(!NET.on||NET.ending)return;NET.ending=true;state='card';show(`<h2>상대가 나갔어요</h2><p>${score[0]} : ${score[1]}에서 연결이 끊겼어요.</p><button class="go" id="lv">처음으로</button>`);$('lv').onclick=intro}
+/* 정해진 말만 보내요 (직접 쓰는 채팅은 없어요) */
+const QC=['👋 안녕!','👍 좋은 경기!','😮 와, 대단해!','😅 아깝다!','🔥 한 판 더?','👏 잘했어!','😂 ㅋㅋㅋ','🙏 고마워!'];
+let qcLast=0,qcSeen=0,qcH=0;
+$('qcPan').innerHTML=QC.map((t,i)=>`<button data-q="${i}">${t}</button>`).join('');
+$('qcBtn').onclick=()=>{$('qcPan').hidden=!$('qcPan').hidden};
+$('qcPan').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!NET.on||!NET.be)return;const n=NET.be.now();if(n-qcLast<1500)return;qcLast=n;NET.be.update(NET.code,{qc:{i:+b.dataset.q,ts:n}});qcShow('나',+b.dataset.q);$('qcPan').hidden=true});
+function qcShow(who,i){const e=$('qcB');e.textContent=`${who}: ${QC[i]||''}`;e.hidden=false;clearTimeout(qcH);qcH=setTimeout(()=>{e.hidden=true},2600);if(who!=='나')tn(880,1320,.08,'triangle',.05)}
+setInterval(()=>{const on=NET.on&&!!NET.opp;$('qcBtn').hidden=!on;if(!on)$('qcPan').hidden=true},500);
 function netLeave(){try{NET.be&&NET.be.leave(NET.code)}catch(e){}NET.on=false;NET.started=false;online=false}
 setInterval(()=>{if(NET.on&&NET.started&&!NET.ending&&NET.be&&NET.be.now()-NET.seen>8000)netGone();if(NET.on&&state!=='play'&&NET.be)NET.be.update(NET.code,{ts:NET.be.now()})},2000);
 
