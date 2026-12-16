@@ -173,7 +173,8 @@ body.fs .fsExit{display:block;position:absolute;top:calc(env(safe-area-inset-top
 <p>1단계를 꼭 깨지 않아도 원하는 단계부터 바로 할 수 있어요. 단계마다 몇 개를 배웠는지 기록되고, 300개를 다 배우면 별(★)이 붙어요. 기록은 이 기기에 저장돼요.</p>
 <h4>재미 요소</h4>
 <ul>
-<li><b>❓ 퀴즈 벽돌</b>: 깨면 뜻 네 개 중 정답을 골라요. 맞히면 보너스 점수, 틀리면 '틀린 단어 복습'에 모아둬요.</li>
+<li><b>🔩 쇠벽과 동굴</b>: 판마다 벽돌 모양이 바뀌어요. 회색 쇠벽은 깨지지 않아요. 쇠벽 동굴의 작은 구멍으로 공을 넣으면 안에서 튕기며 한꺼번에 와르르 깨요.</li>
+<li><b>📝 판 끝 퀴즈</b>: 경기 중에는 멈추지 않아요. 한 판을 다 깨면 방금 깬 단어 2개의 뜻을 골라요. 맞히면 보너스 점수, 틀리면 '틀린 단어 복습'에 모아둬요.</li>
 <li><b>⚪ 공 추가 벽돌</b>: 깨면 공이 세 개로 늘어나요.</li>
 <li><b>↔ 받침대 벽돌</b>: 깨면 10초 동안 받침대가 길어져요.</li>
 <li><b>단단한 벽돌</b>: 테두리가 은색인 벽돌은 두 번 맞혀야 깨져요. 단계가 올라갈수록 많아지고, 공은 빨라지고 받침대는 짧아져요.</li>
@@ -261,31 +262,49 @@ function dailyWords(){
   while(out.length<COLS*ROWS&&used.size<all.length){const i=Math.floor(rnd()*all.length);if(!used.has(i)){used.add(i);out.push(all[i]);}}
   return out;
 }
-function pickWords(){
-  if(mode==='review')return shuf(wrongList()).slice(0,COLS*ROWS);
-  if(mode==='daily')return dailyWords();
+/* 벽돌 모양: 8칸(반 벽돌) 격자. w- 단어 벽돌, s 쇠벽(안 깨짐), . 빈칸 */
+const LAYOUTS=[
+ ['w-w-w-w-','w-w-w-w-','w-w-w-w-'],
+ ['...w-...','..w-w-..','.w-w-w-.','w-w-w-w-'],
+ ['ssssssss','sw-w-w-s','sw-w-w-s','s......s','sss.ssss','........','w-....w-'],
+ ['w-w-w-w-','w-w-w-w-','.ssssss.','........','...w-...'],
+ ['w-..w-..','..w-..w-','w-..w-..','..w-..w-','w-..w-..'],
+ ['ssssssss','sw-ssw-s','sw-ssw-s','sw-ssw-s','s.ssss.s','........','..w-w-..'],
+ ['w-w-....','..w-w-..','....w-w-','..w-w-..','w-w-....'],
+ ['..w-w-..','w-....w-','w-.ss.w-','w-....w-','..w-w-..'],
+ ['w-w-w-w-','w-w-w-w-','ss.ss.ss','........','..w-w-..'],
+ ['...w-...','w-....w-','.w-..w-.','..w-w-..','...w-...','s......s']
+];
+let forceL=-1;
+function curLayout(){if(forceL>=0)return LAYOUTS[forceL];if(mode==='stage'&&level===1&&round===1)return LAYOUTS[0];return LAYOUTS[(level*3+round)%LAYOUTS.length];}
+function pickWords(n){
+  n=n||COLS*ROWS;
+  if(mode==='review')return shuf(wrongList()).slice(0,n);
+  if(mode==='daily')return dailyWords().slice(0,n);
   const items=WORDS[level-1].items,seen=seenOf(level);
-  return shuf(items.filter(w=>!seen.includes(idOf(w)))).concat(shuf(items.filter(w=>seen.includes(idOf(w))))).slice(0,COLS*ROWS);
+  return shuf(items.filter(w=>!seen.includes(idOf(w)))).concat(shuf(items.filter(w=>seen.includes(idOf(w))))).slice(0,n);
 }
 function buildLevel(){
-  const set=pickWords();
-  bricks=[];const x0=(W-(COLS*BW+(COLS-1)*GAP))/2;
-  set.forEach((w,i)=>{const r=Math.floor(i/COLS),c=i%COLS;bricks.push({x:x0+c*(BW+GAP),y:TOP+r*(BH+GAP),en:w[0],ko:w[1],id:idOf(w),col:COLORS[(r+c)%COLORS.length],alive:true});});
-  if(mode==='review'){bricks.forEach(b=>b.quiz=true);return;}
-  const idx=shuf(bricks.map((_,i)=>i));
-  if(idx[0]!==undefined)bricks[idx[0]].item='multi';
-  if(idx[1]!==undefined)bricks[idx[1]].item='wide';
-  if(idx[2]!==undefined)bricks[idx[2]].quiz=true;
-  if(idx[3]!==undefined)bricks[idx[3]].quiz=true;
+  const L=curLayout(),HC=(BW+GAP)/2,RH=BH+GAP,x0=(W-(COLS*BW+(COLS-1)*GAP))/2;
+  const slots=[];bricks=[];
+  L.forEach((row,r)=>{for(let c=0;c<8;c++){const ch=row[c];
+    if(ch==='w')slots.push([x0+c*HC,TOP+r*RH,r,c]);
+    else if(ch==='s')bricks.push({x:x0+c*HC-GAP/2,y:TOP+r*RH-GAP/2,w:HC,h:RH,steel:true,alive:true});}});
+  const set=pickWords(slots.length);
+  set.forEach((w,i)=>{const[x,y,r,c]=slots[i];bricks.push({x,y,w:BW,h:BH,en:w[0],ko:w[1],id:idOf(w),col:COLORS[(r+c)%COLORS.length],alive:true});});
+  const words=bricks.filter(b=>!b.steel);
+  const idx=shuf(words.map((_,i)=>i));
+  if(idx[0]!==undefined)words[idx[0]].item='multi';
+  if(idx[1]!==undefined)words[idx[1]].item='wide';
   /* 단단한 벽돌: 두 번 맞혀야 깨짐. 판·단계가 올라갈수록 늘어남 */
   const tough=Math.min(5,(round-1)+Math.floor(effLevel()/3));
-  idx.slice(4,4+tough).forEach(i=>{bricks[i].hp=2;});
+  idx.slice(2,2+tough).forEach(i=>{words[i].hp=2;});
 }
 function effLevel(){return mode==='stage'?level:mode==='daily'?5:3;}
 function padBase(){return Math.max(70,100-effLevel()*3);}
 function resetBall(){pad.w=padBase();wideT=0;ball={x:pad.x,y:pad.y-12,r:9,vx:0,vy:0,stuck:true};balls=[ball];combo=0;}
 /* 속도: 1단계 5 → 10단계 약 12.7 (2.5배). 판이 지날수록 +4%(최대 8판), 그 판에서 벽돌을 깰수록 +1.5%씩 */
-function speed(){const broken=bricks.filter(b=>!b.alive).length;const base=5*(1+(effLevel()-1)*0.17);return Math.min(base*(1+Math.min(round-1,8)*0.04)*(1+broken*0.015),15);}
+function speed(){const broken=bricks.filter(b=>!b.alive&&!b.steel).length;const base=5*(1+(effLevel()-1)*0.17);return Math.min(base*(1+Math.min(round-1,8)*0.04)*(1+broken*0.015),15);}
 function launch(){if(!ball.stuck)return;const a=(-Math.PI/2)+(Math.random()-.5)*0.8,s=speed();ball.vx=Math.cos(a)*s;ball.vy=Math.sin(a)*s;ball.stuck=false;}
 function newRun(m,n){mode=m;level=n||1;round=1;score=0;lives=3;bestCombo=0;quizRight=0;quizTotal=0;pad={x:W/2,y:H-48,w:PADW,h:16};buildLevel();resetBall();hud();}
 
@@ -379,18 +398,16 @@ function hit(b){
   burst(b.x+BW/2,b.y+BH/2,b.col,14,6);
   if(mode==='stage')markSeen(level,b.id);
   if(!learned.some(w=>w[0]===b.en)){learned.push([b.en,b.ko]);renderLearned();}
-  if(!b.quiz)showCard(b.en,b.ko);
+  showCard(b.en,b.ko);
   if(b.item==='multi'){
     const s=speed();[-.6,.6].forEach(o=>{const a=-Math.PI/2+o;balls.push({x:b.x+BW/2,y:b.y+BH+12,r:9,vx:Math.cos(a)*s,vy:Math.abs(Math.sin(a)*s),stuck:false});});
     banner(T('multi'));setTimeout(()=>sfx('bonus'),120);burst(b.x+BW/2,b.y+BH/2,'#FFC531',24,8);
   }
   if(b.item==='wide'){pad.w=WIDEW;wideT=10000;banner(T('wide'));setTimeout(()=>sfx('bonus'),120);}
-  if(b.quiz){quiz(b);return;}
-  pops.push({en:b.en,ko:b.ko,t:0,col:b.col});if(pops.length>3)pops.shift();
   speakWord(b.en,b.ko);
   afterHit();
 }
-function afterHit(){if(bricks.length&&bricks.every(x=>!x.alive))roundClear();}
+function afterHit(){const ws=bricks.filter(x=>!x.steel);if(ws.length&&ws.every(x=>!x.alive))endQuiz();}
 
 /* ===== 퀴즈 벽돌 ===== */
 function quizChoices(b){
@@ -399,7 +416,10 @@ function quizChoices(b){
   for(const w of shuf(pool)){if(!used.has(w[1])){used.add(w[1]);wrong.push(w[1]);}if(wrong.length>=3)break;}
   return shuf([b.ko].concat(wrong));
 }
-function quiz(b){
+/* 판이 끝나면 이번 판 단어로 퀴즈 (경기 중에는 멈추지 않아요) */
+function endQuiz(){state='between';const ws=shuf(bricks.filter(x=>!x.steel)).slice(0,mode==='review'?3:2);let i=0;
+  const nx=()=>{if(i<ws.length)quiz(ws[i++],nx);else roundClear();};setTimeout(nx,500);}
+function quiz(b,done){
   state='quiz';quizTotal++;
   const ch=quizChoices(b);
   showOv(`<p class="qtag">${esc(T('quizTag'))}</p><h2 class="qword">${esc(b.en)}</h2><p>${esc(T('quizQ'))}</p><div class="quiz">${ch.map((c,i)=>`<button data-q="${i}">${esc(c)}</button>`).join('')}</div><button class="sub" id="qlisten">${esc(T('listen'))}</button>`);
@@ -412,7 +432,7 @@ function quiz(b){
     if(ok){quizRight++;const m=addPoints(50*effLevel());sfx('bonus');banner(T('correct',{p:50*effLevel()*m}));if(mode==='review')removeWrong(b.en);}
     else{sfx('wrong');addWrong([b.en,b.ko]);combo=0;banner(T('wrongMsg'),1800);}
     showCard(b.en,b.ko);speakWord(b.en,b.ko,false);
-    setTimeout(()=>{hideOv();state='play';last=0;afterHit();},ok?900:1700);
+    setTimeout(()=>{done();},ok?900:1700);
   }));
 }
 
@@ -534,10 +554,12 @@ function stepBall(ball,k){
     }
     for(const b of bricks){
       if(!b.alive)continue;
-      const nx=Math.max(b.x,Math.min(ball.x,b.x+BW)),ny=Math.max(b.y,Math.min(ball.y,b.y+BH));
+      const nx=Math.max(b.x,Math.min(ball.x,b.x+b.w)),ny=Math.max(b.y,Math.min(ball.y,b.y+b.h));
       const dx=ball.x-nx,dy=ball.y-ny;
       if(dx*dx+dy*dy<=ball.r*ball.r){
         if(Math.abs(dx)>Math.abs(dy))ball.vx=dx>0?Math.abs(ball.vx):-Math.abs(ball.vx);else ball.vy=dy>0?Math.abs(ball.vy):-Math.abs(ball.vy);
+        if(dx===0&&dy===0){ball.vy=Math.abs(ball.vy);ball.y=b.y+b.h+ball.r;}
+        if(b.steel){sfx('wall');burst(nx,ny,'#cfd6e4',3,3);break;}
         hit(b);if(state!=='play')return false;break;
       }
     }
@@ -554,7 +576,12 @@ function draw(dt){
   cx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<40;i++){cx.fillRect((i*97)%W,(i*53)%H,2,2);}
   cx.textAlign='center';cx.textBaseline='middle';
   const pulse=.5+.5*Math.sin(performance.now()/200);
-  for(const b of bricks){if(!b.alive)continue;
+  for(const b of bricks){if(!b.steel)continue;
+    const sg=cx.createLinearGradient(0,b.y,0,b.y+b.h);sg.addColorStop(0,'#9aa3b8');sg.addColorStop(1,'#5d6478');cx.fillStyle=sg;cx.fillRect(b.x,b.y,b.w,b.h);
+    cx.strokeStyle='rgba(20,22,40,.55)';cx.lineWidth=1.5;cx.strokeRect(b.x+.75,b.y+.75,b.w-1.5,b.h-1.5);
+    cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(b.x+3,b.y+3,b.w-6,3);
+    cx.fillStyle='#3d4356';for(const[a,c]of[[7,9],[b.w-7,9],[7,b.h-8],[b.w-7,b.h-8]]){cx.beginPath();cx.arc(b.x+a,b.y+c,2.2,0,7);cx.fill();}}
+  for(const b of bricks){if(!b.alive||b.steel)continue;
     cx.fillStyle='rgba(0,0,0,.35)';rr(b.x,b.y+4,BW,BH,9);cx.fill();
     cx.fillStyle=b.col;rr(b.x,b.y,BW,BH,9);cx.fill();
     cx.fillStyle='rgba(255,255,255,.35)';rr(b.x+4,b.y+3,BW-8,8,4);cx.fill();
@@ -568,7 +595,7 @@ function draw(dt){
   }
   for(const p of parts){p.t+=dt;p.x+=p.vx;p.y+=p.vy;p.vy+=.25;cx.globalAlpha=Math.max(0,1-p.t/700);cx.fillStyle=p.col;cx.fillRect(p.x,p.y,5,5);}
   cx.globalAlpha=1;parts=parts.filter(p=>p.t<700);
-  pops.forEach((p,idx)=>{p.t+=dt;const a=Math.min(1,p.t/150)*Math.max(0,1-(p.t-2300)/400),h=62,y=TOP+3*(BH+GAP)+48+idx*(h+8)-Math.min(p.t,600)*0.01;
+  if(false)pops.forEach((p,idx)=>{p.t+=dt;const a=Math.min(1,p.t/150)*Math.max(0,1-(p.t-2300)/400),h=62,y=TOP+3*(BH+GAP)+48+idx*(h+8)-Math.min(p.t,600)*0.01;
     cx.globalAlpha=Math.max(0,a)*.92;cx.save();cx.translate(W/2,y);
     cx.fillStyle='#FFFDF6';rr(-120,-h/2,240,h,12);cx.fill();cx.fillStyle=p.col;rr(-120,-h/2,8,h,4);cx.fill();
     cx.fillStyle='#1C1D2B';fitFont(p.en,24,14,210,'700 #px Fredoka, sans-serif');cx.fillText(p.en,4,-10);
@@ -646,6 +673,7 @@ function applyUI(){
 setLang(load('ttkTgt','en'),load('ttkMean',load('ttkLangPicked',0)?'ko':defaultMean()),false);
 pad={x:W/2,y:H-48,w:PADW,h:16};buildLevel();resetBall();
 if(load('ttkLangPicked',0)||load('wordSeen',null))menu();else langPicker(true);
+window.__wd={st:()=>({state,lives,quizTotal,left:bricks.filter(b=>!b.steel&&b.alive).length,balls,pad,round}),setL:k=>{forceL=k},start:()=>{hideOv();newRun('stage',2);state='play';last=0},launch:()=>launch(),step:d=>step(d),N:LAYOUTS.length};
 requestAnimationFrame(loop);
 }
 </script>

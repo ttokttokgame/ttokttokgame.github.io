@@ -13,7 +13,7 @@ ko: {
 <p>1단계를 꼭 깨지 않아도 원하는 단계부터 바로 할 수 있어요. 단계마다 몇 개를 배웠는지 기록되고, 300개를 다 배우면 별(★)이 붙어요. 기록은 이 기기에 저장돼요.</p>
 <h4>재미 요소</h4>
 <ul>
-<li><b>❓ 퀴즈 벽돌</b>: 깨면 뜻 네 개 중 정답을 골라요. 맞히면 보너스 점수, 틀리면 '틀린 단어 복습'에 모아둬요.</li>
+<li><b>🔩 쇠벽과 동굴</b>: 판마다 벽돌 모양이 바뀌어요. 회색 쇠벽은 깨지지 않아요. 쇠벽 동굴의 작은 구멍으로 공을 넣으면 안에서 튕기며 한꺼번에 와르르 깨요.</li><li><b>📝 판 끝 퀴즈</b>: 경기 중에는 멈추지 않아요. 한 판을 다 깨면 방금 깬 단어 2개의 뜻을 골라요. 맞히면 보너스 점수, 틀리면 '틀린 단어 복습'에 모아둬요.</li>
 <li><b>⚪ 공 추가 벽돌</b>: 깨면 공이 세 개로 늘어나요.</li>
 <li><b>↔ 받침대 벽돌</b>: 깨면 10초 동안 받침대가 길어져요.</li>
 <li><b>단단한 벽돌</b>: 테두리가 은색인 벽돌은 두 번 맞혀야 깨져요. 단계가 올라갈수록 많아지고, 공은 빨라지고 받침대는 짧아져요.</li>
@@ -42,7 +42,7 @@ en: {
 <p>You don't have to clear level 1 first. The game records how many words you've learned in each level, and a star (★) appears when you finish all 300. Progress is saved on this device.</p>
 <h4>Fun features</h4>
 <ul>
-<li><b>❓ Quiz brick</b>: pick the right meaning out of four. Correct answers earn bonus points; wrong ones go to your review list.</li>
+<li><b>🔩 Steel walls and caves</b>: the brick layout changes every round. Grey steel never breaks. Sneak the ball through a cave's small hole and it bounces around inside, smashing everything.</li><li><b>📝 End-of-round quiz</b>: play never stops mid-round. After you clear a round, pick the meaning of 2 words you just broke. Correct answers earn bonus points; wrong ones go to your review list.</li>
 <li><b>⚪ Multi-ball brick</b>: turns your ball into three.</li>
 <li><b>↔ Paddle brick</b>: makes the paddle longer for 10 seconds.</li>
 <li><b>Tough bricks</b>: silver-edged bricks need two hits. Higher levels bring more of them, a faster ball and a shorter paddle.</li>
@@ -71,7 +71,7 @@ ja: {
 <p>レベル1をクリアしなくても、好きなレベルからすぐ遊べます。レベルごとに覚えた数が記録され、300語すべて覚えると星（★）が付きます。記録はこの端末に保存されます。</p>
 <h4>楽しい要素</h4>
 <ul>
-<li><b>❓ クイズブロック</b>：4つの意味から正解を選びます。正解でボーナス、間違えると「間違えた単語の復習」に入ります。</li>
+<li><b>🔩 鉄の壁と洞窟</b>：ラウンドごとにブロックの形が変わります。灰色の鉄の壁は壊れません。洞窟の小さな穴にボールを入れると、中で跳ね回って一気に壊れます。</li><li><b>📝 ラウンド後クイズ</b>：プレイ中は止まりません。ラウンドをクリアすると、壊した単語2つの意味を選びます。正解でボーナス、間違えると「間違えた単語の復習」に入ります。</li>
 <li><b>⚪ ボール追加ブロック</b>：ボールが3つに増えます。</li>
 <li><b>↔ パドルブロック</b>：10秒間パドルが長くなります。</li>
 <li><b>硬いブロック</b>：銀色の縁のブロックは2回当てないと壊れません。レベルが上がるほど増え、ボールは速く、パドルは短くなります。</li>
@@ -100,7 +100,7 @@ zh: {
 <p>不用先通过第1级，可以直接从想玩的等级开始。每个等级会记录学了多少个，300个全部学完会得到一颗星（★）。记录保存在这台设备上。</p>
 <h4>趣味元素</h4>
 <ul>
-<li><b>❓ 测验砖块</b>：从四个意思中选出正确答案。答对加分，答错会放进"错词复习"。</li>
+<li><b>🔩 铁墙和洞穴</b>：每一局砖块的形状都不同。灰色铁墙打不碎。把球从洞穴的小洞打进去，球会在里面来回弹，一下子打碎很多砖块。</li><li><b>📝 局末测验</b>：游戏中不会停下来。打完一局后，选出刚打碎的2个单词的意思。答对加分，答错会放进"错词复习"。</li>
 <li><b>⚪ 加球砖块</b>：小球变成三个。</li>
 <li><b>↔ 挡板砖块</b>：挡板变长10秒。</li>
 <li><b>坚硬砖块</b>：银色边框的砖块要打两次才会碎。等级越高越多，球越快，挡板越短。</li>
@@ -129,7 +129,7 @@ vi: {
 <p>Không cần qua cấp 1 trước, bạn có thể chơi ngay cấp mình muốn. Mỗi cấp ghi lại số từ đã học, học đủ 300 từ sẽ được một ngôi sao (★). Tiến độ được lưu trên thiết bị này.</p>
 <h4>Điểm thú vị</h4>
 <ul>
-<li><b>❓ Gạch câu đố</b>: chọn nghĩa đúng trong bốn đáp án. Đúng được điểm thưởng, sai sẽ vào danh sách ôn tập.</li>
+<li><b>🔩 Tường thép và hang</b>: mỗi màn hình dạng gạch lại khác. Tường thép xám không vỡ. Đưa bóng qua lỗ nhỏ của hang, bóng sẽ nảy bên trong và phá vỡ hàng loạt.</li><li><b>📝 Câu đố cuối màn</b>: khi chơi không bị dừng. Phá xong một màn, hãy chọn nghĩa của 2 từ vừa phá. Đúng được điểm thưởng, sai sẽ vào danh sách ôn tập.</li>
 <li><b>⚪ Gạch thêm bóng</b>: bóng tăng lên thành ba quả.</li>
 <li><b>↔ Gạch thanh đỡ</b>: thanh đỡ dài ra trong 10 giây.</li>
 <li><b>Gạch cứng</b>: gạch viền bạc cần đánh hai lần mới vỡ. Cấp càng cao càng nhiều, bóng nhanh hơn và thanh đỡ ngắn hơn.</li>
@@ -158,7 +158,7 @@ ru: {
 <p>Не обязательно проходить первый уровень. Для каждого уровня записывается, сколько слов вы выучили, а за все 300 слов ставится звезда (★). Прогресс хранится на этом устройстве.</p>
 <h4>Что интересного</h4>
 <ul>
-<li><b>❓ Кирпичик-викторина</b>: выберите правильный перевод из четырёх. За верный ответ — бонус, ошибки попадают в повторение.</li>
+<li><b>🔩 Стальные стены и пещеры</b>: в каждом раунде кирпичи выстроены по-новому. Серая сталь не разбивается. Загоните мяч в маленькое отверстие пещеры — он будет отскакивать внутри и разобьёт всё сразу.</li><li><b>📝 Викторина после раунда</b>: игра не останавливается посреди раунда. После раунда выберите перевод 2 только что разбитых слов. За верный ответ — бонус, ошибки попадают в повторение.</li>
 <li><b>⚪ Кирпичик «ещё мячи»</b>: мячей становится три.</li>
 <li><b>↔ Кирпичик платформы</b>: платформа удлиняется на 10 секунд.</li>
 <li><b>Прочные кирпичики</b>: с серебряной рамкой, разбиваются с двух ударов. Чем выше уровень, тем их больше, мяч быстрее, а платформа короче.</li>
@@ -187,7 +187,7 @@ fr: {
 <p>Inutile de finir le niveau 1 d'abord. Le jeu note combien de mots vous avez appris dans chaque niveau, et une étoile (★) apparaît quand les 300 sont appris. La progression est enregistrée sur cet appareil.</p>
 <h4>Les petits plus</h4>
 <ul>
-<li><b>❓ Brique quiz</b> : choisissez le bon sens parmi quatre. Bonne réponse = points bonus ; les erreurs vont dans la révision.</li>
+<li><b>🔩 Murs d'acier et grottes</b> : la forme des briques change à chaque manche. L'acier gris ne casse jamais. Faites passer la balle par le petit trou d'une grotte : elle rebondit à l'intérieur et casse tout.</li><li><b>📝 Quiz de fin de manche</b> : le jeu ne s'arrête jamais en pleine partie. Après chaque manche, choisissez le sens de 2 mots que vous venez de casser. Bonne réponse = points bonus ; les erreurs vont dans la révision.</li>
 <li><b>⚪ Brique multi-balles</b> : vous avez trois balles.</li>
 <li><b>↔ Brique raquette</b> : la raquette s'allonge pendant 10 secondes.</li>
 <li><b>Briques solides</b> : bordées d'argent, il faut les toucher deux fois. Plus le niveau monte, plus il y en a, la balle accélère et la raquette raccourcit.</li>
