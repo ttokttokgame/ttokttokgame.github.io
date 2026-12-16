@@ -32,7 +32,7 @@ if(['home','about','privacy'].indexOf(page)<0){
 /* ---------- 지금 접속한 사람 창: 모든 페이지 한쪽에 늘 떠 있어요 (별명과 하고 있는 게임만, 채팅 없음) ---------- */
 const TITLES={"marble": "구슬 블록", "physics-drive": "물리 드라이빙 3D", "word": "다국어 단어 벽돌깨기", "starswarm-history": "스타 스웜 한국사", "human-vs-robot": "인간 vs 로봇 전쟁", "sling": "행성 새총 대작전", "element": "별빛 원소 합치기", "arrow": "화살표 탈출 좌표 퍼즐", "farm": "햇살 과학 농장", "territory": "넓이 대작전 땅따먹기", "cell": "세포 진화 대작전", "runner": "맞춤법 달리기", "rhythm": "구구단 리듬 톡톡", "rhythm3d": "구구단 리듬 톡톡 3D", "tower": "셈셈 타워 디펜스", "immune": "백혈구 서바이벌", "stack": "하늘까지 탑 쌓기", "bubble": "10 만들기 버블팡", "wordsnake": "영어 단어 꼬리잡기", "flag": "세계 국기 비행", "otter": "거품 수달 대모험", "sky": "번개 비행대", "mole": "충치균 뿅망치", "bee": "꿀벌 미로 대작전", "pool": "물리 포켓볼", "carom": "물리 사구 당구", "golf": "물리 미니골프 3D", "bowling": "물리 볼링 3D", "fishing": "바다 낚시 도감", "lander": "우주 착륙선", "volcano": "화산 탐험 레이싱", "dino": "공룡 발굴 도감", "archery": "물리 양궁", "penalty": "물리 승부차기", "mines": "논리 지뢰찾기", "pingpong": "물리 탁구", "darts": "다트 501", "curling": "물리 컬링", "basketball": "물리 농구 슛", "skijump": "물리 스키 점프", "army": "수학 군대 방어전", "baseball": "물리 야구 홈런 더비", "domino": "도미노 연쇄 반응", "tennis": "물리 테니스", "shorttrack": "물리 쇼트트랙", "volleyball": "물리 배구", "swim": "물리 수영", "planetpang": "행성 팡", "kart": "물리 카트 레이싱", "jetpack": "톡톡 우주 날기", "crossing": "고슴이 길 건너기", "dash": "다람이 점프 대시", "frog": "개굴이 점프 모험", "soccer": "물리 미니 축구", "weather": "구름 마법사 날씨 게임", "quake": "지진 버티기 건축가", "airhockey": "물리 에어하키", "dodgeball": "물리 피구", "basewar": "물리 기지 전쟁", "slice": "물리 과일 썰기"};
 const PW={open:null,data:{}};
-function pwInit(){if(document.getElementById('ttkPeople'))return;
+function pwInit(){if(page==='home'||document.getElementById('ttkPeople'))return;
   const st=document.createElement('style');st.textContent=`
 #ttkPeople{position:fixed;right:0;top:34%;z-index:40;font-family:"Noto Sans KR",system-ui,sans-serif}
 #ttkPeople .tab{display:flex;flex-direction:column;align-items:center;gap:2px;background:#16203a;color:#fff;border:0;border-radius:12px 0 0 12px;padding:8px 6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);font:700 13px "Noto Sans KR",sans-serif}
@@ -52,7 +52,10 @@ body.fsOn #ttkPeople,body.fs #ttkPeople{display:none}
   const box=document.createElement('div');box.id='ttkPeople';document.body.appendChild(box);
   let o=null;try{o=localStorage.getItem('ttkPeopleOpen');}catch(e){}
   PW.open=o===null?window.innerWidth>=1180:o==='1';pwDraw();}
-function pwDraw(){const box=document.getElementById('ttkPeople');if(!box)return;const now=Date.now();
+function heroNow(){const el=document.querySelector('[data-people-now]');if(!el)return;
+  const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'}));list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
+  el.innerHTML=list.length?list.slice(0,60).map(p=>{const t=p.g==='home'?'첫 화면':(TITLES[p.g]||'둘러보는 중');return`<span class="pc${p.u===api.uid?' me':''}">${esc(p.n)}${p.u===api.uid?' (나)':''} <i>${esc(t)}</i></span>`}).join(''):'<span class="pc">나 혼자 있어요</span>'}
+function pwDraw(){heroNow();if(page==='home')return;const box=document.getElementById('ttkPeople');if(!box)return;const now=Date.now();
   const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'}));
   list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
   const n=Math.max(list.length,1);
@@ -90,6 +93,12 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
       document.querySelectorAll('[data-visit-count]').forEach(el=>{el.textContent=n.toLocaleString();});
       document.querySelectorAll('[data-visit]').forEach(el=>{el.hidden=false;});
     },()=>{});
+    /* 오늘 다녀간 사람: 별명만 (순위표와 같은 자리에 하루치로 저장) */
+    let vc=1;try{const k='ttkViews-'+day;vc=(Number(localStorage.getItem(k))||0)+1;localStorage.setItem(k,vc);}catch(e){}
+    D.set(D.ref(db,'scores/visit-'+day+'/'+user.uid),{n:api.nick,s:vc,t:Date.now()}).catch(()=>{});
+    const tEl=document.querySelector('[data-people-today]');
+    if(tEl){D.onValue(D.query(D.ref(db,'scores/visit-'+day),D.orderByChild('t'),D.limitToLast(80)),s=>{const rows=[];s.forEach(c=>{rows.push({id:c.key,...c.val()});});rows.sort((a,b)=>b.t-a.t);
+      tEl.innerHTML=rows.length?rows.map(r=>{const d=new Date(r.t+9*36e5);const hm=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');return`<span class="pc${r.id===api.uid?' me':''}">${esc(r.n)}${r.id===api.uid?' (나)':''} <i>${hm}</i></span>`}).join(''):'<span class="pc">아직 없어요</span>';},()=>{tEl.innerHTML='<span class="pc">불러오지 못했어요</span>';});}
     /* 인기 순위용: 게임 페이지를 열면 기기당 하루 1번만 +1 */
     if(['home','about','privacy'].indexOf(page)<0){
       const k='ttkPlay-'+page;
