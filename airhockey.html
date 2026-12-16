@@ -117,7 +117,7 @@ body.fsOn{overflow:hidden}
 <p>오락실에서 인기 많은 에어하키를 손가락 하나로 해요. 테이블 아래쪽이 내 자리예요. 파란 채로 납작한 퍽을 쳐서 위쪽 상대 골에 넣으면 1점! 먼저 5점을 내면 이겨요. 예선, 준결승, 결승 상대를 차례로 이기면 우승이에요.</p>
 
 <h3>친구와 온라인 대전</h3>
-<p>처음 화면의 <strong>👥 친구와 온라인 대전</strong>을 누르면 지금 에어하키에 들어와 있는 사람 목록이 나와요. <strong>👋 같이 하자</strong>를 누르면 상대 화면에 신청이 가고, 상대가 <strong>수락</strong>하면 바로 시작해요. 싫으면 <strong>거절</strong>할 수 있고, 20초 동안 대답이 없으면 신청이 저절로 취소돼요. 이름은 자동으로 만든 별명만 보이고, 채팅은 없어요. 둘 다 자기 골대가 아래쪽에 보이고, 먼저 5점을 내면 이겨요.</p>
+<p>처음 화면의 <strong>👥 친구와 온라인 대전</strong>을 누르면 지금 에어하키에 들어와 있는 사람 목록이 나와요. <strong>👋 같이 하자</strong>를 누르면 상대 화면에 신청이 가고, 상대가 <strong>수락</strong>하면 바로 시작해요. 싫으면 <strong>거절</strong>할 수 있고, 20초 동안 대답이 없으면 신청이 저절로 취소돼요. 이름은 자동으로 만든 별명만 보이고, 채팅은 없어요. 둘 다 자기 골대가 아래쪽에 보이고, 먼저 5점을 내면 이겨요. 같이 한 뒤 <strong>⭐ 게임 친구 맺기</strong>를 누르면, 다음에 그 친구가 들어왔을 때 알려 주고 목록 맨 위에 보여 줘요. 게임 친구는 이 기기에만 저장되고 별명만 보여요.</p>
 
 <h3>하는 방법</h3>
 <ul>
@@ -358,7 +358,11 @@ function onlineMenu(code){state='menu';
  lobbyStart().then(()=>lobbyDraw());
  if(code)netJoin(code)}
 /* ---------- 대기실: 지금 에어하키에 있는 사람 · 같이 하자 · 수락/거절 ---------- */
-const LOB={on:false,list:[],inv:null,handled:{},prev:null,timer:0};
+const LOB={on:false,list:[],inv:null,handled:{},prev:null,timer:0,onl:{}};
+/* 게임 친구: 같이 한 사람을 이 기기에 저장해요(별명만, 연락처 없음) */
+const friends=()=>store.get('friends',[]);const isFriend=u=>friends().some(f=>f.u===u);
+function addFriend(u,n){const f=friends().filter(x=>x.u!==u);f.unshift({u,n});store.set('friends',f.slice(0,30));lobbyDraw()}
+function delFriend(u){store.set('friends',friends().filter(x=>x.u!==u));lobbyDraw()}
 async function lobbyStart(){if(LOB.on)return;const be=NET.be||await netBackend().catch(()=>null);if(!be)return;NET.be=be;
  try{await be.set('lobby',{n:nick(),ts:be.now(),busy:0});LOB.on=true;be.listen('lobby',lobbyRecv)}catch(e){nst(String(e&&e.message||e).includes('ermission')?'온라인 대전 준비 중이에요. 잠시 뒤에 다시 해 주세요.':'연결하지 못했어요.')}}
 setInterval(()=>{if(LOB.on&&NET.be)NET.be.update('lobby',{ts:NET.be.now(),busy:NET.started&&!NET.ending?1:0})},4000);
@@ -367,11 +371,20 @@ function lobbyRecv(all){const be=NET.be;const me_=be.uid,now=be.now();
  for(const p of LOB.list){const v=p.v;
   /* 나에게 온 신청 */if(v.inv&&v.inv.to===me_&&now-v.inv.ts<20000&&!LOB.handled[v.inv.ts]){LOB.handled[v.inv.ts]=1;gotInvite(p.u,p.n,v.inv)}
   /* 내 신청에 대한 거절 */if(v.rej&&LOB.inv&&v.rej.to===me_&&v.rej.code===LOB.inv.code&&!LOB.handled['r'+v.rej.ts]){LOB.handled['r'+v.rej.ts]=1;invFail(`${p.n}님이 거절했어요.`)}}
+ /* 게임 친구가 들어오면 알려 줘요 */
+ const now2={};for(const p of LOB.list)now2[p.u]=1;for(const f of friends()){if(now2[f.u]&&!LOB.onl[f.u]&&LOB.ready&&!(NET.started&&!NET.ending)){const p=LOB.list.find(x=>x.u===f.u);banner('',`⭐ 게임 친구 ${p?p.n:f.n}님이 들어왔어요!`,2600)}}
+ LOB.onl=now2;LOB.ready=true;
+ for(const f of friends()){const p=LOB.list.find(x=>x.u===f.u);if(p&&p.n!==f.n){const all2=friends();all2.find(x=>x.u===f.u).n=p.n;store.set('friends',all2)}}
  lobbyDraw()}
 function lobbyDraw(){const el=$('plist');if(!el)return;if(!LOB.on){el.innerHTML='<li class="empty">연결하는 중…</li>';return}
- if(!LOB.list.length){el.innerHTML='<li class="empty">지금은 에어하키에 다른 사람이 없어요. 카톡으로 친구를 불러 보세요!</li>';return}
- el.innerHTML=LOB.list.map(p=>`<li><span class="nm">🏒 ${esc(p.n)}</span>${p.busy?'<span style="color:var(--mut)">게임 중</span>':`<button class="sec" data-u="${p.u}" style="width:auto;min-height:32px;padding:0 12px">👋 같이 하자</button>`}</li>`).join('');
- el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>invite(b.dataset.u))}
+ const fr=friends(),fu=new Set(fr.map(f=>f.u));const list=LOB.list.slice().sort((a,b)=>(fu.has(b.u)?1:0)-(fu.has(a.u)?1:0));
+ const btn=p=>p.busy?'<span style="color:var(--mut)">게임 중</span>':`<button class="sec" data-u="${p.u}" style="width:auto;min-height:32px;padding:0 12px">👋 같이 하자</button>`;
+ let h=list.map(p=>`<li${fu.has(p.u)?' class="me"':''}><span class="nm">${fu.has(p.u)?'⭐':'🏒'} ${esc(p.n)}</span>${btn(p)}</li>`).join('');
+ if(!list.length)h='<li class="empty">지금은 에어하키에 다른 사람이 없어요. 카톡으로 친구를 불러 보세요!</li>';
+ const off=fr.filter(f=>!LOB.list.some(p=>p.u===f.u));
+ if(off.length)h+=`<li class="empty" style="margin-top:6px">⭐ 내 게임 친구 (지금 없음)</li>`+off.map(f=>`<li><span class="nm" style="color:var(--mut)">⭐ ${esc(f.n)}</span><button class="sec" data-del="${f.u}" style="width:auto;min-height:28px;padding:0 10px;font-size:12px">친구 끊기</button></li>`).join('');
+ el.innerHTML=h;
+ el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>invite(b.dataset.u));el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delFriend(b.dataset.del))}
 async function invite(u){const p=LOB.list.find(x=>x.u===u);if(!p||LOB.inv)return;const be=NET.be;
  let code=null;for(let k=0;k<6&&!code;k++){const c=String(1000+Math.floor(Math.random()*9000));try{const v=await be.read(c);if(!Object.values(v).some(o=>fresh(o,be)))code=c}catch(e){return netErr(e)}}
  if(!code){nst('잠시 뒤 다시 눌러 주세요.');return}
@@ -384,7 +397,7 @@ function invFail(msg){clearInterval(LOB.timer);if(!LOB.inv)return;LOB.inv=null;N
 function gotInvite(u,n,inv){const be=NET.be;
  if(NET.started&&!NET.ending||LOB.prev){be.update('lobby',{rej:{to:u,code:inv.code,ts:be.now()}});return}
  const wasPlay=state==='play';LOB.prev={st:state,html:ov.hidden?null:card.innerHTML};if(wasPlay)state='paused';SFX.ok();
- show(`<h2>👋 같이 하자!</h2><p><b>${esc(n)}</b>님이 물리 에어하키를 같이 하자고 해요.</p><p class="st" id="gT">20초 안에 골라 주세요.</p><div class="btnrow"><button class="go" id="ac">수락</button><button class="sec" id="dc">거절</button></div>`);
+ show(`<h2>👋 같이 하자!</h2><p>${isFriend(u)?'⭐ 게임 친구 ':''}<b>${esc(n)}</b>님이 물리 에어하키를 같이 하자고 해요.</p><p class="st" id="gT">20초 안에 골라 주세요.</p><div class="btnrow"><button class="go" id="ac">수락</button><button class="sec" id="dc">거절</button></div>`);
  let left=Math.max(1,Math.round(20-(be.now()-inv.ts)/1000));const t=setInterval(()=>{left--;const e=$('gT');if(e)e.textContent=`${left}초 안에 골라 주세요.`;if(left<=0){clearInterval(t);decline()}},1000);
  const decline=()=>{clearInterval(t);be.update('lobby',{rej:{to:u,code:inv.code,ts:be.now()}});const pv=LOB.prev;LOB.prev=null;if(pv.st==='play'){hide();state='play';last=0}else if(pv.html){card.innerHTML=pv.html;state=pv.st;if(pv.st==='intro')intro();else if(pv.st==='menu')onlineMenu()}else{hide();state=pv.st}};
  $('dc').onclick=decline;$('ac').onclick=()=>{clearInterval(t);LOB.prev=null;if(NET.on)netLeave();netJoin(inv.code)}}
@@ -407,7 +420,7 @@ function netWait(){const url=`https://ttokttokgame.com/airhockey.html?room=${NET
  <button class="sec" id="shr" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 방 코드 보내기</button><button class="sec" id="lv" style="margin-top:8px">나가기</button>`);
  $('shr').onclick=async()=>{const t=`물리 에어하키 한판 붙자! 🏒 방 코드 ${NET.code}`;try{if(navigator.share){await navigator.share({title:'물리 에어하키',text:t,url});return}}catch(e){return}try{await navigator.clipboard.writeText(t+'\n'+url);$('shr').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){}};
  $('lv').onclick=intro}
-function netRecv(all){if(!NET.on)return;const be=NET.be;let o=null;for(const[u,v]of Object.entries(all))if(u!==be.uid&&v&&v.r!==NET.role)o=v;
+function netRecv(all){if(!NET.on)return;const be=NET.be;let o=null;for(const[u,v]of Object.entries(all))if(u!==be.uid&&v&&v.r!==NET.role){o=v;NET.oppU=u}
  if(!o){if(NET.started&&!NET.ending)netGone();return}
  NET.opp=o;NET.oppName=o.n||'친구';NET.seen=be.now();
  if(o.mx!==undefined){const[x,y]=toC(o.mx,o.my);NET.oppT={x,y};const[vx,vy]=toCV(o.mvx||0,o.mvy||0);NET.oppV={x:vx,y:vy}}
@@ -444,7 +457,8 @@ function netEnd(){if(!NET.on)return;const win=score[0]>score[1];win?SFX.win():SF
  const rec=store.get('online',{w:0,l:0});win?rec.w++:rec.l++;store.set('online',rec);
  show(`<h2>${win?'🏆 이겼어요!':'😭 졌어요'} ${score[0]} : ${score[1]}</h2><p>vs ${esc(NET.oppName)} · 온라인 전적 ${rec.w}승 ${rec.l}패</p>
  <div class="fact">📘 퍽은 방장 휴대폰이 계산해서 인터넷으로 보내요. 신호가 오가는 데 아주 조금 시간이 걸려서, 상대 채는 살짝 늦게 보여요.</div>
- <button class="go" id="rm">🔁 다시 대결</button><button class="sec" id="lv" style="margin-top:8px">나가기</button>`);
+ <button class="go" id="rm">🔁 다시 대결</button>${NET.oppU&&!isFriend(NET.oppU)?'<button class="sec" id="fr" style="margin-top:8px">⭐ 게임 친구 맺기</button>':''}<button class="sec" id="lv" style="margin-top:8px">나가기</button>`);
+ if($('fr'))$('fr').onclick=()=>{addFriend(NET.oppU,NET.oppName);$('fr').textContent=`⭐ ${NET.oppName}님과 게임 친구가 됐어요`;$('fr').disabled=true};
  $('rm').onclick=()=>{NET.rd++;NET.started=false;NET.be.update(NET.code,{rd:NET.rd,st:'wait',hs:0,ack:0,s0:0,s1:0});show(`<h2>🔁 다시 대결</h2><p>${esc(NET.oppName)}의 대답을 기다리는 중…</p><button class="sec" id="lv2">나가기</button>`);$('lv2').onclick=intro;if(NET.opp&&NET.opp.rd===NET.rd&&NET.opp.st!=='end')netStart()};
  $('lv').onclick=intro}
 function netGone(){if(!NET.on||NET.ending)return;NET.ending=true;state='card';show(`<h2>상대가 나갔어요</h2><p>${score[0]} : ${score[1]}에서 연결이 끊겼어요.</p><button class="go" id="lv">처음으로</button>`);$('lv').onclick=intro}
