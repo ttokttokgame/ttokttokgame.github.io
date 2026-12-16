@@ -292,7 +292,7 @@ const GAMES = [
   { t:'물리 미니 축구', d:'3대3 미니 축구 경기! 화면을 끌어 달리고 패스와 슛으로 골을 넣어요. 벽에 맞고 튕기는 공(반사), 굴러가며 느려지는 공(마찰), 세게 찰수록 빨라지는 슛(충격량)을 진짜 물리로 배워요.', tag:'물리 · 반사 · 스포츠', url:'soccer.html', art:'soccer' },
   { t:'구름 마법사 날씨 게임', d:'바다에서 피어오른 수증기를 바람으로 모아 구름을 키우고, 목마른 마을과 논에 비를 내려요. 봄·여름·겨울 하루씩! 물의 순환, 높을수록 추워지는 기온, 산을 넘으며 오는 비와 녹는 눈을 배워요.', tag:'지구과학 · 날씨 · 물의 순환', url:'weather.html', art:'weather' },
   { t:'지진 버티기 건축가', d:'빈 땅에 방을 하나씩 쌓아 내 건물을 짓고, 버팀대와 고무 받침으로 튼튼하게! 점점 세지는 지진을 20초 버텨요. 삼각형 구조, 내진과 면진, 공진, 지진의 규모를 배워요.', tag:'지구과학 · 지진 · 구조', url:'quake.html', art:'quake' },
-  { t:'물리 에어하키', d:'손가락으로 채를 끌어 퍽을 탁! 오락실 인기 에어하키를 3단계 상대와 겨뤄요. 공기 쿠션이라 잘 안 멈추는 퍽(마찰), 벽에서 튕기는 반사, 빠르게 휘두를수록 빨라지는 퍽(운동량)을 배워요.', tag:'물리 · 운동량 · 아케이드', url:'airhockey.html', art:'airhockey' },
+  { t:'물리 에어하키', d:'손가락으로 채를 끌어 퍽을 탁! 오락실 인기 에어하키를 3단계 상대와 겨루고, 방 코드로 친구와 온라인 대전도 해요. 공기 쿠션이라 잘 안 멈추는 퍽(마찰), 벽에서 튕기는 반사, 빠르게 휘두를수록 빨라지는 퍽(운동량)을 배워요.', tag:'물리 · 운동량 · 아케이드', url:'airhockey.html', art:'airhockey' },
   { t:'물리 피구', d:'던지고, 피하고, 잡아라! 위에서 내려다본 체육관에서 3단계 상대 팀과 피구 대결. 움직이는 친구를 맞히려면 갈 곳을 내다봐야 해요(시간 = 거리 ÷ 빠르기). 포물선, 바운드, 충격량을 배워요.', tag:'물리 · 포물선 · 스포츠', url:'dodgeball.html', art:'dodgeball' },
   { t:'물리 기지 전쟁', d:'일꾼이 캐 온 광물로 병사·탱크·비행기를 뽑아 상대 기지를 부수는 전략 게임! 병사는 비행기에, 비행기는 탱크에, 탱크는 병사에 강해요. 포물선을 그리는 포탄과 앞으로 날아가며 떨어지는 폭탄으로 포물선 운동과 관성을 배워요.', tag:'물리 · 포물선 · 전략', url:'basewar.html', art:'basewar' },
   { t:'물리 과일 썰기', d:'휙휙 튀어 오르는 과일을 손가락으로 쓱 그어 썰어요! 폭탄은 피하고 한 번에 여러 개 썰면 콤보. 과일이 꼭대기에서 멈칫하는 순간을 노리면 꼭대기 컷 보너스. 진짜 중력으로 날아가는 포물선과 중력 가속도를 배워요.', tag:'물리 · 포물선 · 아케이드', url:'slice.html', art:'slice' },
@@ -469,7 +469,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
     arcade:['word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice'],
     ride:['physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
     grow:['farm','fishing','dino','weather'],
-    multi:['territory','cell'],
+    multi:['territory','cell','airhockey'],
   };
   const LIST = [
     ['all','✨ 전체'],['new','🆕 새로 나온'],['sport','⚽ 스포츠'],['puzzle','🧩 퍼즐'],
