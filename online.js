@@ -55,6 +55,10 @@ body.fsOn #ttkPeople,body.fs #ttkPeople{display:none}
 function heroNow(){const el=document.querySelector('[data-people-now]');if(!el)return;
   const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'}));list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
   el.innerHTML=list.length?list.slice(0,60).map(p=>{const t=p.g==='home'?'첫 화면':(TITLES[p.g]||'둘러보는 중');return`<span class="pc${p.u===api.uid?' me':''}">${esc(p.n)}${p.u===api.uid?' (나)':''} <i>${esc(t)}</i></span>`}).join(''):'<span class="pc">나 혼자 있어요</span>'}
+function todayDraw(all){const el=document.querySelector('[data-people-today]');if(!el)return;
+  const d0=new Date(Date.now()+9*36e5);d0.setUTCHours(0,0,0,0);const start=d0.getTime()-9*36e5;
+  const rows=Object.entries(all).map(([u,v])=>({u,n:(v&&v.n)||'손님',t:(v&&(v.off||v.t))||0,on:v&&!v.off})).filter(r=>r.t>=start&&r.n!=='손님');rows.sort((a,b)=>(b.on-a.on)||(b.t-a.t));
+  el.innerHTML=rows.length?rows.slice(0,80).map(r=>{const d=new Date(r.t+9*36e5);const hm=r.on?'접속 중':String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');return`<span class="pc${r.u===api.uid?' me':''}">${esc(r.n)}${r.u===api.uid?' (나)':''} <i>${hm}</i></span>`}).join(''):'<span class="pc">아직 없어요</span>'}
 function pwDraw(){heroNow();if(page==='home')return;const box=document.getElementById('ttkPeople');if(!box)return;const now=Date.now();
   const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'}));
   list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
@@ -78,9 +82,11 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
     const me=D.ref(db,'presence/'+user.uid);
     D.onValue(D.ref(db,'.info/connected'),s=>{
       if(s.val()!==true)return;
-      D.onDisconnect(me).remove().then(()=>D.set(me,{g:page,t:Date.now()})).then(()=>D.update(me,{n:api.nick})).catch(()=>{});
+      /* 나가도 지우지 않고 '나간 시각'만 남겨요 → 오늘 다녀간 사람 목록에 써요 */const put=()=>D.set(me,{g:page,t:Date.now(),n:api.nick}).catch(()=>D.set(me,{g:page,t:Date.now()}).catch(()=>{}));
+      D.onDisconnect(me).update({off:D.serverTimestamp()}).then(put).catch(()=>D.onDisconnect(me).remove().then(put).catch(()=>{}));
     });
-    D.onValue(D.ref(db,'presence'),s=>{setCount(s.exists()?Object.keys(s.val()).length:1);PW.data=s.val()||{};pwDraw();});
+    D.onValue(D.ref(db,'presence'),s=>{const all=s.val()||{},on={};for(const k in all){const v=all[k];if(v&&!v.off)on[k]=v;}
+      setCount(Math.max(1,Object.keys(on).length));PW.data=on;pwDraw();todayDraw(all);});
     const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10); /* 한국 날짜 */
     /* 오늘 방문자: 어느 페이지든 기기당 하루 1번만 +1 */
     let lv=null;try{lv=localStorage.getItem('ttkVisit');}catch(e){}
@@ -93,12 +99,6 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
       document.querySelectorAll('[data-visit-count]').forEach(el=>{el.textContent=n.toLocaleString();});
       document.querySelectorAll('[data-visit]').forEach(el=>{el.hidden=false;});
     },()=>{});
-    /* 오늘 다녀간 사람: 별명만 (순위표와 같은 자리에 하루치로 저장) */
-    let vc=1;try{const k='ttkViews-'+day;vc=(Number(localStorage.getItem(k))||0)+1;localStorage.setItem(k,vc);}catch(e){}
-    D.set(D.ref(db,'scores/visit-'+day+'/'+user.uid),{n:api.nick,s:vc,t:Date.now()}).catch(()=>{});
-    const tEl=document.querySelector('[data-people-today]');
-    if(tEl){D.onValue(D.query(D.ref(db,'scores/visit-'+day),D.orderByChild('t'),D.limitToLast(80)),s=>{const rows=[];s.forEach(c=>{rows.push({id:c.key,...c.val()});});rows.sort((a,b)=>b.t-a.t);
-      tEl.innerHTML=rows.length?rows.map(r=>{const d=new Date(r.t+9*36e5);const hm=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');return`<span class="pc${r.id===api.uid?' me':''}">${esc(r.n)}${r.id===api.uid?' (나)':''} <i>${hm}</i></span>`}).join(''):'<span class="pc">아직 없어요</span>';},()=>{tEl.innerHTML='<span class="pc">불러오지 못했어요</span>';});}
     /* 인기 순위용: 게임 페이지를 열면 기기당 하루 1번만 +1 */
     if(['home','about','privacy'].indexOf(page)<0){
       const k='ttkPlay-'+page;
