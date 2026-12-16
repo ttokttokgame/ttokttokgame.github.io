@@ -275,7 +275,7 @@ const LAYOUTS=[
  ['w-w-w-w-','w-w-w-w-','ss.ss.ss','........','..w-w-..'],
  ['...w-...','w-....w-','.w-..w-.','..w-w-..','...w-...','s......s']
 ];
-let forceL=-1;
+let forceL=-1,flts=[];
 function curLayout(){if(forceL>=0)return LAYOUTS[forceL];if(mode==='stage'&&level===1&&round===1)return LAYOUTS[0];return LAYOUTS[(level*3+round)%LAYOUTS.length];}
 function pickWords(n){
   n=n||COLS*ROWS;
@@ -399,6 +399,8 @@ function hit(b){
   if(mode==='stage')markSeen(level,b.id);
   if(!learned.some(w=>w[0]===b.en)){learned.push([b.en,b.ko]);renderLearned();}
   showCard(b.en,b.ko);
+  /* 깬 자리에서 뜻이 살짝 떠올라요 (경기는 안 멈춰요) */
+  flts.push({x:b.x+b.w/2,y:b.y+b.h/2,en:b.en,ko:b.ko,t:0,col:b.col});if(flts.length>4)flts.shift();
   if(b.item==='multi'){
     const s=speed();[-.6,.6].forEach(o=>{const a=-Math.PI/2+o;balls.push({x:b.x+BW/2,y:b.y+BH+12,r:9,vx:Math.cos(a)*s,vy:Math.abs(Math.sin(a)*s),stuck:false});});
     banner(T('multi'));setTimeout(()=>sfx('bonus'),120);burst(b.x+BW/2,b.y+BH/2,'#FFC531',24,8);
@@ -595,6 +597,12 @@ function draw(dt){
   }
   for(const p of parts){p.t+=dt;p.x+=p.vx;p.y+=p.vy;p.vy+=.25;cx.globalAlpha=Math.max(0,1-p.t/700);cx.fillStyle=p.col;cx.fillRect(p.x,p.y,5,5);}
   cx.globalAlpha=1;parts=parts.filter(p=>p.t<700);
+  flts.forEach(f=>{f.t+=dt;const a=Math.min(1,f.t/120)*Math.max(0,1-(f.t-1500)/400),y=f.y-Math.min(f.t,1900)*0.02;
+    cx.globalAlpha=Math.max(0,a);cx.font='700 16px Fredoka, sans-serif';const w1=cx.measureText(f.en).width;cx.font='17px Jua, sans-serif';const w2=cx.measureText(f.ko).width;
+    const bw=Math.min(W-8,w1+w2+32),bx=Math.max(4,Math.min(W-4-bw,f.x-bw/2));
+    cx.fillStyle='rgba(255,253,246,.95)';rr(bx,y-14,bw,28,14);cx.fill();cx.fillStyle=f.col;rr(bx,y-14,6,28,3);cx.fill();
+    cx.textAlign='left';cx.fillStyle='#1C1D2B';cx.font='700 16px Fredoka, sans-serif';cx.fillText(f.en,bx+12,y+1);cx.fillStyle='#d6336c';cx.font='17px Jua, sans-serif';cx.fillText(f.ko,bx+20+w1,y+1);cx.textAlign='center';});
+  cx.globalAlpha=1;flts=flts.filter(f=>f.t<1900);
   if(false)pops.forEach((p,idx)=>{p.t+=dt;const a=Math.min(1,p.t/150)*Math.max(0,1-(p.t-2300)/400),h=62,y=TOP+3*(BH+GAP)+48+idx*(h+8)-Math.min(p.t,600)*0.01;
     cx.globalAlpha=Math.max(0,a)*.92;cx.save();cx.translate(W/2,y);
     cx.fillStyle='#FFFDF6';rr(-120,-h/2,240,h,12);cx.fill();cx.fillStyle=p.col;rr(-120,-h/2,8,h,4);cx.fill();
