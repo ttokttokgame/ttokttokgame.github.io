@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 피구</title>
+<meta name="description" content="공을 던져 상대를 맞히고, 날아오는 공은 피하거나 타이밍 맞춰 잡아요! 움직이는 친구를 맞히려면 갈 곳을 내다보고 던져야 해요. 포물선, 빠르기와 시간, 바운드를 배우는 체육관 피구 게임.">
+<meta property="og:title" content="물리 피구">
+<meta property="og:description" content="던지고, 피하고, 잡아라! 포물선과 예측을 배우는 피구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 체육 시간 친구처럼 "피해! 잡았다! 아웃~!"
+   IDEA: 위에서 내려다본 체육관 나무 바닥, 빨간 고무공과 그림자
+   COLOUR and TYPE: 바닥 #d9a86a · 선 #fff · 우리 팀 #2f7fe0 · 상대 #ff7a2e · 공 #e8352a / Jua + Noto Sans KR */
+:root{--bg:#fbf3e6;--panel:#fff;--line:#eedcc0;--ink:#2a1e10;--mut:#6a5a44;--acc:#2f7fe0;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #2a1e10;border-radius:18px;overflow:hidden;background:#c8904e;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:36%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(42,30,16,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(30px,9vw,50px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #2a1e10,0 0 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(20,14,6,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(10,6,2,.45)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#fdf6ea;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#4a9aff,#2f7fe0);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a4a8a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1a4a8a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#fdf6ea;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#fdf6ea;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#2f7fe0}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6f0fd;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:8px;padding:8px;background:#2a1e10;border-top:2px solid #140e06;min-height:64px}
+.cb{flex:1;font:400 22px/1.1 Jua,sans-serif;border:0;border-radius:14px;padding:6px 2px;cursor:pointer;color:#3a1a00;background:#ffd23a;box-shadow:0 3px 0 #b08a10;touch-action:none}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.8}
+.cb.on{filter:brightness(1.15);transform:translateY(2px);box-shadow:0 1px 0 #b08a10}
+.cb.catch{background:#2fd07a;box-shadow:0 3px 0 #13804a;color:#06301a}
+.tip{flex:1.2;color:#f2e2c8;font:700 12px/1.4 "Noto Sans KR",sans-serif;display:flex;align-items:center;padding:0 4px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#4a3a28}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>피구</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><span class="tip" id="tip">👆 코트를 누른 채 끌면 노란 동그라미 친구가 달려요</span><button class="cb" id="bAct"><span id="aLab">🧤 잡기</span><small id="aSub">공이 오는 순간 톡!</small></button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">코트를 누른 채 끌면 노란 동그라미가 있는 우리 편(파랑)이 달려요. 공을 가지면 🎯 던지기를 꾹 눌렀다 떼서 던져요. 상대가 던진 공은 피하거나, 공이 몸에 닿기 직전에 🧤 잡기를 눌러 잡아요. 잡으면 던진 상대가 아웃이에요! 키보드: 방향키 달리기, 스페이스 던지기·잡기.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 피구, 이렇게 놀고 이렇게 배워요</h2>
+<p>위에서 내려다본 체육관 코트에서 우리 팀(파랑)과 상대 팀(주황)이 피구를 해요. 땅에 닿기 전의 공에 맞으면 아웃! 상대 팀을 모두 아웃시키면 이겨요. 예선, 준결승, 결승을 이기면 우승이에요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 운동과 힘에 관한 문제가 하나 나와요. 맞히면 경기마다 우리 팀이 4명으로 시작해요(못 맞히면 3명). 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>달리기:</strong> 코트를 누른 채 끌면 노란 동그라미 친구가 그쪽으로 달려요. 가운데 선은 넘을 수 없어요.</li>
+<li><strong>던지기:</strong> 공을 가지면 🎯 던지기를 꾹 눌렀다 떼요. 오래 누를수록 빠르지만 조금 빗나가기 쉬워요. 끌던 방향 쪽에 있는 상대를 노려요.</li>
+<li><strong>피하기와 잡기:</strong> 상대가 던진 공은 옆으로 피하거나, 몸에 닿기 직전에 🧤 잡기를 눌러 잡아요. 잡으면 던진 상대가 아웃! 너무 빠른 공은 잡기 어려워요.</li>
+<li><strong>땅에 닿은 공:</strong> 바닥에 한 번 튄 공은 맞아도 괜찮아요. 우리 쪽에 떨어진 공은 우리가 주워요.</li>
+</ul>
+
+<h3>피구 속 물리</h3>
+<ul>
+<li><strong>내다보고 던지기:</strong> 공이 날아가는 데에도 시간이 걸려요(시간 = 거리 ÷ 빠르기). 그동안 친구는 움직이니까, 친구가 갈 곳을 내다보고 던져야 맞아요. 이 게임은 그 계산을 대신해 주지만, 빠르게 던질수록 덜 내다봐도 돼요.</li>
+<li><strong>포물선:</strong> 던진 공은 중력 때문에 둥근 포물선을 그리며 떨어져요. 느리게 던지면 높이 띄워야 닿고, 빠르게 던지면 거의 곧게 날아가요. 바닥의 그림자와 공 사이 거리가 공의 높이예요.</li>
+<li><strong>바운드:</strong> 공이 바닥에 튀면 빠르기가 확 줄어요. 고무공이 바닥을 누르며 에너지를 잃기 때문이에요.</li>
+<li><strong>잡기:</strong> 공을 잡을 때 팔을 몸 쪽으로 당기면 공이 멈추는 시간이 길어져서 손이 덜 아파요(충격량).</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 빠르기, 속력 = 거리 ÷ 시간</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 중력</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 운동량과 충격량</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-db-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-db-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 코트 (m): 가로 9m × 세로 12m, 우리 팀은 아래 절반 ---------- */
+const CW=9,CL=12,S=36,OX=(W-CW*S)/2,OY=H-CL*S-12,MID=CL/2,G=9.8,PRAD=0.35;
+const X=x=>OX+x*S,Y=y=>OY+y*S;
+const MATCHES=[{name:'예선',team:'새싹반',col:'#ff7a2e',n:3,sk:0.5},{name:'준결승',team:'번개반',col:'#9a5ad0',n:4,sk:0.75},{name:'결승',team:'챔피언반',col:'#e8352a',n:4,sk:0.95}];
+
+/* ---------- 상태 ---------- */
+let state='intro',mi=0,P=[],ball=null,ctrl=null,myN=3,clock=0,quizRes=null,best=store.get('best',0),history=[],parts=[],joy=null,keys={},charge=-1,catchT=0,T=0,
+ stats={throws:0,hits:0,catches:0,dodges:0,outs:0,maxV:0};
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={throw:p=>{nz(.15,.08+p*.1,1500);tn(300,700,.1,'triangle',.04)},bounce:v=>{tn(180,90,.12,'sine',.08+cl(v/20,0,1)*.08);nz(.05,.08,600)},hit:()=>{tn(260,120,.2,'square',.07);nz(.15,.25,900)},catch:()=>{nz(.08,.25,700);[784,1047].forEach((f,i)=>tn(f,f,.1,'triangle',.07,.05+i*.07))},
+ out:()=>[523,392,262].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.08)),myOut:()=>[392,311,247].forEach((f,i)=>tn(f,f*0.95,.2,'triangle',.08,i*.12)),whistle:()=>{tn(2600,2500,.25,'square',.05);tn(2600,2500,.4,'square',.05,.3)},
+ win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tn(f,f,.15,'square',.055,i*.09)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),whoosh:()=>nz(.2,.06,2500)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2200)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||800)}
+
+/* ---------- 선수 ---------- */
+function mkP(team,i,n){const x=CW*(i+1)/(n+1),y=team===0?CL-2.2-(i%2)*1.2:2.2+(i%2)*1.2;return{team,x,y,vx:0,vy:0,dx:0,dy:team===0?-1:1,out:false,outT:0,cd:0,think:0,tx:x,ty:y,num:i+1,hold:0}}
+function startMatch(){const m=MATCHES[mi];P=[];for(let i=0;i<myN;i++)P.push(mkP(0,i,myN));for(let i=0;i<m.n;i++){const p=mkP(1,i,m.n);p.sk=m.sk;P.push(p)}
+ ctrl=P[0];ball={x:CW/2,y:MID+1.2,z:0.2,vx:0,vy:0,vz:0,st:'dead',owner:null,thrower:null,bounced:true};state='play';T=0;charge=-1;SFX.whistle();
+ banner(`${m.name} vs ${m.team}`,mi===0?'공을 주워 🎯 꾹 눌렀다 떼서 던져요! 날아오는 공은 피하거나 🧤 로 잡아요.':mi===1?'상대가 4명! 잡으면 던진 상대가 아웃이에요.':'결승! 챔피언반은 빠르고 정확해요.',2800);ui()}
+const alive=t=>P.filter(p=>p.team===t&&!p.out);
+const dist=(a,b)=>hyp(a.x-b.x,a.y-b.y);
+
+/* ---------- 던지기: 날아가는 동안 상대가 움직일 곳을 내다봐요 ----------
+ 시간 t = 거리 ÷ 빠르기, 그동안 중력이 끌어내리니 처음에 위로 조금 던져 올려요: vz = (끝높이 − 처음높이 + ½·g·t²) ÷ t */
+function throwBall(p,target,power){const v=11+power*11;let tx=target.x,ty=target.y;for(let k=0;k<3;k++){const t=hyp(tx-p.x,ty-p.y)/v;tx=target.x+target.vx*t*0.85;ty=target.y+target.vy*t*0.85}
+ const err=(Math.random()-0.5)*(0.06+power*0.12)*(p.team===0?1:1.6-p.sk);let dx=tx-p.x,dy=ty-p.y;const d=hyp(dx,dy)||1;const a=Math.atan2(dy,dx)+err;const t=d/v;
+ const z0=1.5,z1=1.0;ball.st='fly';ball.id=(ball.id||0)+1;ball.owner=null;ball.thrower=p;ball.team=p.team;ball.bounced=false;ball.x=p.x+Math.cos(a)*0.4;ball.y=p.y+Math.sin(a)*0.4;ball.z=z0;ball.vx=Math.cos(a)*v;ball.vy=Math.sin(a)*v;ball.vz=(z1-z0+0.5*G*t*t)/t;ball.v0=v;
+ p.cd=0.5;SFX.throw(power);if(p.team===1&&target.team===0)ctrl=target;if(p.team===0){stats.throws++;stats.maxV=Math.max(stats.maxV,v)}}
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t-=dt}parts=parts.filter(q=>q.t>0);
+ if(state!=='play')return;T+=dt;
+ if(charge>=0)charge=Math.min(1,charge+dt/0.9);if(catchT>0)catchT-=dt;
+ /* 내가 움직일 친구: 우리 팀이 공을 가지면 그 친구, 아니면 공에 가장 가까운 친구(공이 우리 쪽에 있을 때) */
+ const mine=alive(0);if(!mine.length)return;if(ctrl&&ctrl.out)ctrl=mine[0];
+ if(ball.owner&&ball.owner.team===0)ctrl=ball.owner;
+ else if(ball.st==='dead'&&ball.y>MID){const near=mine.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);if(dist(near,ball)<dist(ctrl,ball)-1)ctrl=near}
+ let jx=0,jy=0;if(joy&&joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=hyp(dx,dy);if(d>6){jx=dx/d*Math.min(1,d/40);jy=dy/d*Math.min(1,d/40)}}
+ const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(kx||ky){const d=hyp(kx,ky);jx=kx/d;jy=ky/d}
+ for(const p of P){if(p.out){p.outT+=dt;continue}if(p.cd>0)p.cd-=dt;
+  let wx=0,wy=0,sp=p.team===0?5.2:4.2+p.sk*1.4;
+  if(p===ctrl){wx=jx;wy=jy}else[wx,wy]=ai(p,dt);
+  if(ball.owner===p)sp*=0.8;
+  const acc=30*dt;p.vx+=cl(wx*sp-p.vx,-acc,acc);p.vy+=cl(wy*sp-p.vy,-acc,acc);
+  p.x=cl(p.x+p.vx*dt,0.35,CW-0.35);p.y=p.team===0?cl(p.y+p.vy*dt,MID+0.4,CL-0.35):cl(p.y+p.vy*dt,0.35,MID-0.4);
+  const v=hyp(p.vx,p.vy);if(v>0.5){p.dx=p.vx/v;p.dy=p.vy/v}}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.out||b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);if(d<0.7&&d>0.01){const k=(0.7-d)/2;a.x-=dx/d*k;a.y-=dy/d*k;b.x+=dx/d*k;b.y+=dy/d*k}}
+ stepBall(dt);
+ if(!alive(1).length){state='after';setTimeout(()=>endMatch(true),1200);SFX.whistle()}else if(!alive(0).length){state='after';setTimeout(()=>endMatch(false),1200);SFX.whistle()}
+ ui()}
+function stepBall(dt){const b=ball;
+ if(b.owner){const o=b.owner;b.x=o.x+o.dx*0.35;b.y=o.y+o.dy*0.35;b.z=1.1;if(o.team===1){o.hold+=dt}return}
+ const steps=4,h=dt/steps;
+ for(let s=0;s<steps;s++){b.vz-=G*h;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
+  /* 벽 */if(b.x<0.15){b.x=0.15;b.vx=-b.vx*0.5}if(b.x>CW-0.15){b.x=CW-0.15;b.vx=-b.vx*0.5}if(b.y<0.15){b.y=0.15;b.vy=-b.vy*0.5}if(b.y>CL-0.15){b.y=CL-0.15;b.vy=-b.vy*0.5}
+  /* 바닥에 튀면 빠르기가 확 줄어요 */if(b.z<=0.11){b.z=0.11;if(b.vz<-1.2){SFX.bounce(-b.vz);b.vz=-b.vz*0.45}else b.vz=0;b.vx*=0.6;b.vy*=0.6;if(b.st==='fly'){b.st='dead';b.bounced=true}}
+  if(b.st==='fly'){/* 맞았나? (몸 높이 1.8m 아래) */for(const p of P){if(p.out||p.team===b.team)continue;if(hyp(p.x-b.x,p.y-b.y)<PRAD+0.12&&b.z<1.8){
+    /* 잡기: 우리 친구는 🧤 타이밍, 상대는 실력과 공 빠르기에 따라 */const v=hyp(b.vx,b.vy);
+    const tryCatch=p.team===0?(p===ctrl&&catchT>0):(Math.random()<cl(p.sk*0.5-(v-12)*0.05,0.03,0.5));
+    if(tryCatch&&v<(p.team===0?21:23)){caught(p);return}
+    hitP(p);return}}}}
+ if(b.st==='dead'){/* 굴러가다 멈춰요 */b.vx*=1-1.8*dt;b.vy*=1-1.8*dt;
+  for(const p of P){if(p.out||p.cd>0)continue;if(hyp(p.x-b.x,p.y-b.y)<0.55&&b.z<1.3){/* 자기 쪽 공만 주워요 */if((p.team===0)===(b.y>MID)){b.owner=p;b.st='held';p.hold=0;b.vx=b.vy=b.vz=0;if(p.team===0)ctrl=p;return}}}}}
+function hitP(p){const b=ball;p.out=true;p.outT=0;SFX.hit();const v=hyp(b.vx,b.vy);b.vx=-b.vx*0.25+rnd(-1,1);b.vy=-b.vy*0.25+rnd(-1,1);b.vz=2;b.st='dead';b.bounced=true;
+ for(let i=0;i<12;i++)parts.push({x:p.x,y:p.y,vx:rnd(-3,3),vy:rnd(-3,3),t:0.6,c:p.team===0?'#7ab8ff':MATCHES[mi].col});
+ if(p.team===1){stats.hits++;SFX.out();pop('아웃!','#ffd23a',700)}else{stats.outs++;SFX.myOut();pop(p===ctrl?'맞았어요…':'친구가 아웃!','#ff9a8a',700)}}
+function caught(p){const b=ball,thr=b.thrower;b.owner=p;b.st='held';b.vx=b.vy=b.vz=0;p.hold=0;SFX.catch();
+ if(p.team===0){stats.catches++;pop('잡았다!','#7fe0a0',800);banner('','공을 잡으면 던진 상대가 아웃이에요!',1500)}else pop('상대가 잡았어요!','#ff9a8a',800);
+ if(thr&&!thr.out){thr.out=true;thr.outT=0;if(thr.team===1)stats.hits++;else stats.outs++}}
+
+/* ---------- AI ---------- */
+function ai(p,dt){const b=ball,own=p.team,opp=1-own;
+ const steer=(tx,ty,slow)=>{const dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy);if(d<0.15)return[0,0];const k=slow&&d<1?d:1;return[dx/d*k,dy/d*k]};
+ /* 날아오는 공 피하기 */
+ if(b.st==='fly'&&b.team===opp){const v=hyp(b.vx,b.vy)||1,ux=b.vx/v,uy=b.vy/v;const rx=p.x-b.x,ry=p.y-b.y,along=rx*ux+ry*uy;if(along>0){const lat=rx*-uy+ry*ux;if(Math.abs(lat)<1.1){/* 던질 때마다 한 번만 '피할까?' 정하고, 반응하는 데 시간이 걸려요 */if(p.seen!==b.id){p.seen=b.id;const sk=own===1?p.sk:0.5;p.willDodge=Math.random()<0.2+sk*0.45;p.react=0.32-sk*0.18}
+   p.react-=dt;if(p.willDodge&&p.react<=0){const s=lat>=0?1:-1;return[-uy*s,ux*s]}}}}
+ /* 공 가진 AI: 앞으로 나가서 던져요 */
+ if(b.owner===p){const targets=alive(opp);if(!targets.length)return[0,0];const ty=own===1?MID-1:MID+1;
+  if(own===1&&p.hold>0.6+(1-p.sk)*1.2&&p.cd<=0){const t=targets.reduce((a,c)=>dist(c,p)+rnd(0,2)<dist(a,p)?c:a);throwBall(p,t,cl(0.4+p.sk*0.5+rnd(-0.15,0.15),0,1));return[0,0]}
+  if(own===0&&p.hold>0.6&&p.cd<=0){const t=targets[0];throwBall(p,t,0.6);return[0,0]}
+  return steer(cl(p.x+rnd(-0.5,0.5),1,CW-1),ty,true)}
+ /* 우리 쪽에 떨어진 공 줍기 */
+ if(b.st==='dead'&&((own===0)===(b.y>MID))){const mates=alive(own).filter(q=>q!==ctrl||own===1);const near=mates.reduce((a,c)=>dist(c,b)<dist(a,b)?c:a,mates[0]);if(near===p)return steer(b.x,b.y)}
+ /* 상대가 공을 들고 있으면 뒤로 물러나 흩어져요 */
+ const home=own===0?CL-1.6-(p.num%2)*1.6:1.6+(p.num%2)*1.6;const sx=CW*(p.num)/(alive(own).length+1);
+ if(b.owner&&b.owner.team===opp){const away=p.x<b.owner.x?-1:1;return steer(cl(p.x+away*1.5,0.6,CW-0.6),home,true)}
+ return steer(sx+Math.sin(clock*0.7+p.num)*1.2,home+(own===0?-1:1)*0.6,true)}
+
+/* ---------- 입력 ---------- */
+function holding(){return ball&&ball.owner===ctrl}
+function actDown(){au();if(state!=='play')return;$('ban').classList.remove('on');if(holding()){charge=0;return}catchT=0.32;$('bAct').classList.add('on')}
+function actUp(){$('bAct').classList.remove('on');if(charge<0)return;const c=charge;charge=-1;if(!holding()||state!=='play')return;
+ /* 끌던 방향(또는 보는 방향) 쪽에 있는 상대를 노려요 */const opp=alive(1);if(!opp.length)return;let dx=ctrl.dx,dy=ctrl.dy;if(joy&&joy.on){const jx=joy.x-joy.ox,jy=joy.y-joy.oy,d=hyp(jx,jy);if(d>8){dx=jx/d;dy=jy/d}}
+ const best=opp.reduce((a,o)=>{const ox=o.x-ctrl.x,oy=o.y-ctrl.y,d=hyp(ox,oy)||1,sc=(ox*dx+oy*dy)/d*3-d*0.15;return sc>a.sc?{o,sc}:a},{o:opp[0],sc:-1e9}).o;
+ throwBall(ctrl,best,c)}
+function ui(){const h=holding();$('aLab').textContent=h?'🎯 던지기':'🧤 잡기';$('aSub').textContent=h?'꾹 눌렀다 떼기 · 길게 = 빠르게':'공이 오는 순간 톡!';$('bAct').classList.toggle('catch',!h);
+ $('tip').textContent=h?'👆 끈 방향 쪽 상대를 노려요':ball&&ball.st==='fly'&&ball.team===1?'⚠️ 공이 와요! 피하거나 잡아요':'👆 코트를 누른 채 끌면 노란 동그라미 친구가 달려요'}
+$('bAct').addEventListener('pointerdown',e=>{e.preventDefault();try{$('bAct').setPointerCapture(e.pointerId)}catch(_){}actDown()});
+$('bAct').addEventListener('pointerup',e=>{e.preventDefault();actUp()});$('bAct').addEventListener('pointercancel',()=>{charge=-1});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();au();$('ban').classList.remove('on');const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;joy={on:true,id:e.pointerId,ox:x,oy:y,x,y};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!joy||joy.id!==e.pointerId)return;const r=cv.getBoundingClientRect();joy.x=(e.clientX-r.left)/r.width*W;joy.y=(e.clientY-r.top)/r.height*H});
+const jUp=e=>{if(joy&&joy.id===e.pointerId)joy=null};cv.addEventListener('pointerup',jUp);cv.addEventListener('pointercancel',jUp);
+addEventListener('keydown',e=>{if(!ov.hidden)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;e.preventDefault()}if(e.key===' '&&!e.repeat){e.preventDefault();actDown()}});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))keys[e.key]=false;if(e.key===' ')actUp()});
+addEventListener('blur',()=>{keys={};joy=null;charge=-1});
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function render(){g.setTransform(DPR,0,0,DPR,0,0);
+ g.fillStyle='#a87040';g.fillRect(0,0,W,H);
+ /* 나무 바닥 */for(let i=0;i<CW*2;i++){g.fillStyle=i%2?'#d9a86a':'#d29e5e';g.fillRect(X(i*0.5),Y(0),0.5*S,CL*S)}
+ g.strokeStyle='rgba(120,70,30,.18)';g.lineWidth=1;for(let y=0;y<CL;y+=1.3){g.beginPath();g.moveTo(X(0),Y(y));g.lineTo(X(CW),Y(y));g.stroke()}
+ g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(X(0),Y(0),CW*S,CL*S);g.beginPath();g.moveTo(X(0),Y(MID));g.lineTo(X(CW),Y(MID));g.stroke();g.lineWidth=2;g.beginPath();g.arc(X(CW/2),Y(MID),1.2*S,0,7);g.stroke();
+ g.fillStyle='rgba(47,127,224,.08)';g.fillRect(X(0),Y(MID),CW*S,MID*S);g.fillStyle='rgba(255,122,46,.08)';g.fillRect(X(0),Y(0),CW*S,MID*S);
+ if(!ball)return;
+ /* 날아가는 공의 길 미리 보기 (던지기 직후) */
+ if(ball.st==='fly'){g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([3,5]);g.lineWidth=2;g.beginPath();let x=ball.x,y=ball.y,z=ball.z,vx=ball.vx,vy=ball.vy,vz=ball.vz;g.moveTo(X(x),Y(y));for(let i=0;i<30&&z>0.1;i++){vz-=G*0.03;x+=vx*0.03;y+=vy*0.03;z+=vz*0.03;g.lineTo(X(x),Y(y))}g.stroke();g.setLineDash([])}
+ /* 아웃된 친구 (흐리게 코트 밖으로) */
+ const m=MATCHES[mi];const list=P.slice().sort((a,b)=>a.y-b.y);
+ for(const p of list){const col=p.team===0?'#2f7fe0':m.col;let x=X(p.x),y=Y(p.y),al=1;if(p.out){al=Math.max(0.25,1-p.outT*1.5);const k=Math.min(1,p.outT/0.8);x+=(p.team===0?1:-1)*k*0;y+=(p.team===0?1:-1)*k*(p.team===0?(CL-p.y+0.6)*S:(p.y+0.6)*S)}
+  g.globalAlpha=al;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+2,y+5,12,6,0,0,7);g.fill();
+  if(p===ctrl&&!p.out){g.strokeStyle='#ffd23a';g.lineWidth=3;g.beginPath();g.arc(x,y,20,0,7);g.stroke()}
+  const ang=Math.atan2(p.dy,p.dx);g.save();g.translate(x,y);g.rotate(ang);g.scale(1.3,1.3);const run=hyp(p.vx,p.vy)>0.8?Math.sin(clock*16+p.num)*3:0;
+  g.fillStyle='#333';g.beginPath();g.ellipse(-3+run,-5,3.5,2.6,0,0,7);g.ellipse(-3-run,5,3.5,2.6,0,0,7);g.fill();
+  g.fillStyle=col;g.beginPath();g.ellipse(0,0,7,12,0,0,7);g.fill();g.fillStyle='#f2c8a0';g.beginPath();g.arc(1,0,5.5,0,7);g.fill();g.fillStyle=p.team===0?'#3a2a1a':'#1a1a1a';g.beginPath();g.arc(-0.5,0,5,Math.PI*0.5,Math.PI*1.5);g.fill();
+  g.restore();g.fillStyle='#fff';g.font='10px Jua,sans-serif';g.textAlign='center';g.fillText(p.out?'OUT':p.num,x,y-19);g.textAlign='left';g.globalAlpha=1}
+ /* 공: 그림자는 바닥에, 공은 높이만큼 위에 */
+ const bx=X(ball.x),by=Y(ball.y),bz=ball.z;g.fillStyle=`rgba(0,0,0,${0.35-Math.min(0.2,bz*0.06)})`;g.beginPath();g.ellipse(bx+2,by+3,7+bz*1.2,4+bz*0.6,0,0,7);g.fill();
+ const r=7+bz*2.2,ry=by-bz*S*0.45;g.fillStyle='#e8352a';g.beginPath();g.arc(bx,ry,r,0,7);g.fill();g.strokeStyle='rgba(120,0,0,.5)';g.lineWidth=1.5;g.beginPath();g.arc(bx,ry,r*0.7,-0.6+clock*4,1.2+clock*4);g.stroke();g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(bx-r*0.35,ry-r*0.35,r*0.3,0,7);g.fill();
+ for(const q of parts){g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c;g.fillRect(X(q.x)-2,Y(q.y)-2,4,4)}g.globalAlpha=1;
+ /* 조이스틱 */if(joy&&joy.on){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;g.beginPath();g.arc(joy.ox,joy.oy,40,0,7);g.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=hyp(dx,dy),k=d>40?40/d:1;g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(joy.ox+dx*k,joy.oy+dy*k,14,0,7);g.fill()}
+ /* 던질 힘 */if(charge>=0&&ctrl){const x=X(ctrl.x)+20,y=Y(ctrl.y)-24;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(x,y,10,36);g.fillStyle=charge>0.8?'#ff6a3a':'#ffd23a';g.fillRect(x+2,y+34-32*charge,6,32*charge);g.fillStyle='#fff';g.font='10px Jua,sans-serif';g.fillText(`시속 ${Math.round((11+charge*11)*3.6)}km`,x+13,y+22)}
+ if(catchT>0&&ctrl){g.strokeStyle='#2fd07a';g.lineWidth=3;g.beginPath();g.arc(X(ctrl.x),Y(ctrl.y),22,0,7);g.stroke()}
+ hud()}
+function hud(){const m=MATCHES[mi];g.fillStyle='rgba(42,30,16,.85)';g.fillRect(0,0,W,40);g.font='14px Jua,sans-serif';g.fillStyle='#ffd23a';g.fillText(`${m.name} · ${m.team}`,10,17);
+ g.font='12px "Noto Sans KR",sans-serif';g.fillStyle='#f2e2c8';g.fillText(`우리 ${alive(0).length}명 · 상대 ${alive(1).length}명`,10,33);
+ g.textAlign='right';for(let i=0;i<P.length;i++){}const a0=alive(0).length,a1=alive(1).length;g.font='20px sans-serif';g.fillText('🔵'.repeat(a0),W-96,22);g.font='12px sans-serif';g.fillText('🟠'.repeat(a1),W-96,36);g.textAlign='left';
+ if(ball.st==='fly'){const v=hyp(ball.vx,ball.vy);g.fillStyle='rgba(42,30,16,.6)';g.fillRect(10,H-30,150,22);g.fillStyle='#fff';g.font='12px Jua,sans-serif';g.fillText(`공 시속 ${Math.round(v*3.6)}km · 높이 ${ball.z.toFixed(1)}m`,16,H-14)}}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function endMatch(win){const m=MATCHES[mi];state='card';const last=mi===MATCHES.length-1;history.push({win,left:alive(0).length});win?SFX.win():SFX.myOut();
+ show(`<h2>${win?(last?'🏆 우승!!':'🎉 이겼어요!'):'😭 졌어요'}</h2><p>${m.name} vs ${m.team} · 남은 우리 팀 ${alive(0).length}명</p>
+ <div class="brk">${MATCHES.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name}</div>`).join('')}</div>
+ <div class="fact">📘 ${['공이 날아가는 데도 시간이 걸려요(시간 = 거리 ÷ 빠르기). 그동안 친구가 움직이니, 갈 곳을 내다보고 던져야 맞아요.','던진 공은 중력 때문에 포물선을 그려요. 바닥 그림자와 공 사이가 공의 높이예요. 빠른 공은 거의 곧게 날아가요.','공을 잡을 때 팔을 몸 쪽으로 당기면 멈추는 시간이 길어져 손이 덜 아파요(충격량).'][mi]}</div>
+ <button class="go" id="gNext">${win&&!last?'다음 경기 ▶':win?'결과 보기':'다시 도전'}</button>${win?'':'<button class="sec" id="gQuit" style="margin-top:8px">그만하고 결과 보기</button>'}`);
+ $('gNext').onclick=()=>{hide();if(win&&!last){mi++;startMatch()}else if(win)over(true);else{history.pop();startMatch()}};if(!win)$('gQuit').onclick=()=>{hide();over(false)}}
+const QZ=[
+ ['시속 36km로 던진 공은 1초에 몇 m를 갈까요?',['10m','36m','3.6m','100m'],'36000m ÷ 3600초 = 1초에 10m예요. km/h를 3.6으로 나누면 m/s가 돼요.'],
+ ['달려가는 친구를 공으로 맞히려면 어디로 던져야 할까요?',['친구가 갈 곳','친구가 지금 있는 곳','친구 뒤쪽','하늘 높이'],'공이 날아가는 동안 친구가 움직이니까, 친구가 갈 곳을 내다보고 던져요.'],
+ ['던진 공이 둥글게 휘어 떨어지는 길을 무엇이라고 할까요?',['포물선','직선','원','지그재그'],'앞으로는 계속 나아가고, 아래로는 중력이 끌어당겨 둥근 포물선을 그려요.'],
+ ['공을 잡을 때 팔을 몸 쪽으로 당기면 덜 아픈 까닭은?',['공이 멈추는 시간이 길어져서','공이 가벼워져서','공이 느려지지 않아서','손이 커져서'],'멈추는 시간이 길수록 손이 받는 힘이 작아져요. 이것이 충격량의 원리예요.'],
+ ['고무공이 바닥에 튄 뒤 처음보다 낮게 튀어 오르는 까닭은?',['부딪힐 때 에너지를 조금 잃어서','중력이 사라져서','공이 무거워져서','바닥이 공을 당겨서'],'부딪힐 때 공이 찌그러지며 열과 소리로 에너지를 잃어서 조금씩 낮게 튀어요.'],
+ ['10m 떨어진 친구에게 초속 20m로 공을 던지면 몇 초 만에 도착할까요?',['0.5초','2초','10초','200초'],'시간 = 거리 ÷ 빠르기 = 10 ÷ 20 = 0.5초예요.']
+];
+let qBag=[];
+function intro(){state='intro';mi=0;history=[];P=[];ball={x:CW/2,y:MID+1.2,z:0.2,vx:0,vy:0,vz:0,st:'dead'};stats={throws:0,hits:0,catches:0,dodges:0,outs:0,maxV:0};
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 피구</h2><p>던지고, 피하고, 잡아라! 상대 팀을 모두 아웃시키면 승리. 예선 · 준결승 · 결승! 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🔴 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();myN=right?4:3;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🔵 경기마다 우리 팀 <b>4명</b>으로 시작해요!':'우리 팀 3명으로 시작해요. 다음엔 맞혀서 4명으로!'}</p><button class="go" id="goPlay">경기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();startMatch()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 160" role="img" aria-label="움직이는 친구를 맞히는 법"><rect width="340" height="160" rx="10" fill="#d9a86a"/>
+ <circle cx="40" cy="120" r="12" fill="#2f7fe0"/><circle cx="230" cy="40" r="12" fill="#ff7a2e" opacity=".45"/><circle cx="290" cy="40" r="12" fill="#ff7a2e"/>
+ <path d="M230 40 L282 40" stroke="#2a1e10" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#d)"/><path d="M52 112 Q170 10 282 44" fill="none" stroke="#e8352a" stroke-width="3"/>
+ <defs><marker id="d" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2a1e10"/></marker></defs>
+ <g font-family="Jua" font-size="12" fill="#2a1e10"><text x="196" y="72">공이 가는 동안 친구도 움직여요</text><text x="14" y="148">시간 = 거리 ÷ 빠르기 → 갈 곳을 내다보고 던져요</text></g></svg>`}
+function over(champ){state='end';const wins=history.filter(h=>h.win).length;const S2=Math.max(0,wins*500+(champ?800:0)+stats.hits*80+stats.catches*120-stats.outs*20);const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('dodgeball',S2);
+ show(`<h2>${champ?'🏆 피구 우승!':'🔴 대회 끝!'} ${S2.toLocaleString()}점${nb?' ✨':''}</h2><p>던지기 ${stats.throws}번 · 맞힌 상대 ${stats.hits}명 · 잡기 ${stats.catches}번 · 아웃된 우리 팀 ${stats.outs}명 · 가장 빠른 공 시속 ${Math.round(stats.maxV*3.6)}km · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${MATCHES.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 하기!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>시간 = 거리 ÷ 빠르기</b> 공이 날아가는 동안 친구도 움직여요. 갈 곳을 내다보고 던져요.</li><li><b>포물선</b> 중력 때문에 공은 둥글게 휘어 떨어져요. 그림자와 공 사이가 높이예요.</li><li><b>바운드</b> 바닥에 튀면 에너지를 잃어 느려지고 낮아져요.</li><li><b>충격량</b> 팔을 당기며 잡으면 멈추는 시간이 길어져 덜 아파요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 피구 ${S2.toLocaleString()}점! ${champ?'우승 🏆':''} 상대 ${stats.hits}명 아웃 🔴 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('dodgeball',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'))}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/dodgeball.html';
+ try{if(navigator.share){await navigator.share({title:'물리 피구',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-68)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);render();requestAnimationFrame(loop)}
+window.__db={st:()=>({state,mi,me:alive(0).length,opp:alive(1).length,ball:ball&&[ball.st,+ball.x.toFixed(1),+ball.y.toFixed(1),+ball.z.toFixed(1)],ctrl:ctrl&&[+ctrl.x.toFixed(1),+ctrl.y.toFixed(1)]}),setJoy:(x,y)=>{joy={on:true,ox:200,oy:250,x:200+x*40,y:250+y*40}},stopJoy:()=>{joy=null},actDown,actUp,setCharge:c=>{charge=c}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;keys={};joy=null});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="dodgeball"></script>
+</body>
+</html>
