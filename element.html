@@ -96,7 +96,7 @@ body.fsOn{overflow:hidden}
  <button class="zap" id="bZap" hidden>⚡ 지우기 <span id="zapN">0</span></button>
  <div class="ov" id="ov"><div class="card" id="card"></div></div>
 </div>
-<p class="hint">손가락(마우스)을 좌우로 움직여 위치를 고르고, 떼면 원소가 떨어져요. 같은 원소끼리 닿으면 저절로 합쳐져 다음 원소가 돼요. ⚡ 지우기는 원소 하나를 없애 줘요.</p>
+<p class="hint">손가락(마우스)을 좌우로 움직여 위치를 고르고, 떼면 원소가 떨어져요. 같은 원소끼리 닿으면 저절로 합쳐져 다음 원소가 돼요. ⚡ 지우기는 원소 하나를 없애 줘요. 철(Fe)까지 만들면 우승! 빨리 만들수록 보너스가 커요. 원소가 빨간 선을 2초 넘게 넘으면 끝나요.</p>
 
 <div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
 <p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
@@ -294,11 +294,11 @@ function removeBall(b){M.Composite.remove(world,b);const i=balls.indexOf(b);if(i
 
 /* ---------- 상태 ---------- */
 let state='intro',now=0,balls=[],mergeQ=[],parts=[],texts=[],score=0,best=store.get('best',0),cur=0,nxt=0,aimX=W/2,canDrop=0,zaps=0,zapMode=false;
-let dangerT=0,shake=0,combo=0,comboT=0,made={},maxLv=0,quizRes=null,banner=null,dropped=0,supers=0;
+let won=false,t0=0,dangerT=0,shake=0,combo=0,comboT=0,made={},maxLv=0,quizRes=null,banner=null,dropped=0,supers=0;
 function pick(){const r=Math.random();return r<.38?0:r<.66?1:r<.84?2:r<.95?3:4}
 function newGame(){
  for(const b of balls.slice())removeBall(b);balls=[];mergeQ=[];parts=[];texts=[];
- score=0;dangerT=0;shake=0;combo=0;comboT=0;made={};maxLv=0;banner=null;dropped=0;supers=0;zapMode=false;
+ score=0;won=false;t0=0;dangerT=0;shake=0;combo=0;comboT=0;made={};maxLv=0;banner=null;dropped=0;supers=0;zapMode=false;
  cur=pick();nxt=pick();cur=Math.min(cur,1);aimX=W/2;canDrop=0;
 }
 function setZap(){$('zapN').textContent=zaps;$('bZap').disabled=zaps<=0;$('bZap').classList.toggle('on',zapMode);$('bZap').hidden=state!=='play'}
@@ -352,6 +352,9 @@ function doMerges(){
   made[n]=(made[n]||0)+1;
   burst(x,y,EL[n].c,10+n*2,2+n*.3);sfx('merge',n);if(n>=8)shake=Math.max(shake,n);
   texts.push({x,y:y-EL[n].r,t:`${EL[lv].s}+${EL[lv].s}→${EL[n].s}${combo>1?`  콤보 ${combo}`:''}`,life:1});
+  if(n===TOP&&!won){won=true;const sec=(now-t0)/1000,bonus=Math.max(0,Math.round((900-sec)*20));score+=5000+bonus;shake=26;sfx('super');
+   burst(x,y,'#fff6c2',70,9);burst(x,y,'#d9733f',60,7);texts.push({x,y:y-60,t:`철 완성! +${(5000+bonus).toLocaleString()}`,life:1.8,big:1});
+   banner={t:'🏆 철까지 만들었어요!',f:'별 속 핵융합은 철에서 멈춰요. 별의 일생을 끝까지 따라갔어요!',life:3};state='won';zapMode=false;setZap();setTimeout(()=>gameOver(true),2200)}
   if(n>maxLv){maxLv=n;if(n>=2){banner={t:`새 원소! ${EL[n].n}(${EL[n].s}) 원자번호 ${EL[n].z}`,f:EL[n].f,life:3.4};sfx('new')}}
  }
  mergeQ=[];
@@ -434,18 +437,19 @@ function intro(){
   const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
   sfx(right?'ok':'no');zaps=right?3:1;quizRes={q:q[0],a:q[1][0],ok:right,exp:q[2]};
   $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">⚡ 지우기 <b>${zaps}개</b>를 받았어요.</p><button class="go" id="goPlay">시작!</button>`;
-  $('goPlay').onclick=()=>{hide();state='play';canDrop=now+250;setZap()};
+  $('goPlay').onclick=()=>{hide();state='play';t0=now;canDrop=now+250;setZap()};
  });
 }
-function gameOver(){
- state='over';zapMode=false;setZap();sfx('over');
+function gameOver(win){
+ if(state==='over')return;state='over';zapMode=false;setZap();sfx('over');
  const nb=score>best;if(nb){best=score;store.set('best',best)}
  const L=[];
  for(let i=1;i<=TOP;i++)if(made[i])L.push(`<li><b>${EL[i].n}(${EL[i].s}) · 원자번호 ${EL[i].z}</b> ×${made[i]} — ${esc(EL[i].f)}</li>`);
  if(made.super)L.push(`<li><b>초신성</b> ×${made.super} — ${esc(SUPER_FACT)}</li>`);
  if(!L.length)L.push('<li>이번 판에는 새 원소를 만들지 못했어요. 같은 원소끼리 가까이 떨어뜨려 보세요.</li>');
  if(quizRes)L.push(`<li><b>시작 문제</b> ${esc(quizRes.q)} → <b>${esc(quizRes.a)}</b>. ${esc(quizRes.exp)}</li>`);
- show(`<h2>별이 가득 찼어요!</h2><p>점수 <b style="color:#fff">${score.toLocaleString()}</b>${nb?' · <b style="color:var(--acc)">최고 기록!</b>':` · 최고 ${best.toLocaleString()}`}</p>
+ const sec=Math.round((now-t0)/1000);
+ show(`<h2>${win?'🏆 철까지 완성! 별의 일생 끝!':'별이 가득 찼어요!'}</h2>${win?`<p>${Math.floor(sec/60)}분 ${sec%60}초 만에 수소에서 철까지 올라갔어요. 빨리 만들수록 보너스가 커요!</p>`:''}<p>점수 <b style="color:#fff">${score.toLocaleString()}</b>${nb?' · <b style="color:var(--acc)">최고 기록!</b>':` · 최고 ${best.toLocaleString()}`}</p>
  <div class="big" id="bigEl"><div><strong>가장 무거운 원소: ${EL[maxLv].n}(${EL[maxLv].s})</strong><span>원자번호 ${EL[maxLv].z} · 사다리 ${maxLv+1}/13칸${supers?` · 초신성 ${supers}번`:''}</span></div></div>
  <div class="btnrow"><button class="go" id="eRe">다시 하기</button></div>
  <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 이번 판에 만든 원소</p><ul class="learn">${L.join('')}</ul>
