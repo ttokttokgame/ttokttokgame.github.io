@@ -117,7 +117,7 @@ body.fsOn{overflow:hidden}
 <p>오락실에서 인기 많은 에어하키를 손가락 하나로 해요. 테이블 아래쪽이 내 자리예요. 파란 채로 납작한 퍽을 쳐서 위쪽 상대 골에 넣으면 1점! 먼저 5점을 내면 이겨요. 예선, 준결승, 결승 상대를 차례로 이기면 우승이에요.</p>
 
 <h3>친구와 온라인 대전</h3>
-<p>처음 화면의 <strong>👥 친구와 온라인 대전</strong>을 누르고 방을 만들면 숫자 4자리 방 코드가 나와요. 친구는 같은 화면에서 코드를 넣거나, 카톡으로 받은 링크를 누르면 바로 들어와요. 둘 다 자기 골대가 아래쪽에 보이고, 먼저 5점을 내면 이겨요. 퍽은 방장 휴대폰이 계산해서 보내고, 친구가 퍽을 치는 순간은 친구 휴대폰이 바로 계산해요.</p>
+<p>처음 화면의 <strong>👥 친구와 온라인 대전</strong>을 누르면 지금 에어하키에 들어와 있는 사람 목록이 나와요. <strong>👋 같이 하자</strong>를 누르면 상대 화면에 신청이 가고, 상대가 <strong>수락</strong>하면 바로 시작해요. 싫으면 <strong>거절</strong>할 수 있고, 20초 동안 대답이 없으면 신청이 저절로 취소돼요. 이름은 자동으로 만든 별명만 보이고, 채팅은 없어요. 둘 다 자기 골대가 아래쪽에 보이고, 먼저 5점을 내면 이겨요.</p>
 
 <h3>하는 방법</h3>
 <ul>
@@ -335,23 +335,59 @@ async function netBackend(){if(window.__mockNet)return window.__mockNet;
  if(!window.TTK||!TTK.ready)await new Promise((res,rej)=>{const t=setTimeout(()=>rej('timeout'),7000);document.addEventListener('ttk-ready',()=>{clearTimeout(t);res()},{once:true})});
  const B='https://www.gstatic.com/firebasejs/10.12.2/';const[A,D]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-database.js')]);
  const db=D.getDatabase(A.getApp()),uid=TTK.uid;let tOff=0;D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>{tOff=s.val()||0});
- const mine=c=>D.ref(db,`hockey/${c}/p/${uid}`);let unsub=null;
+ const mine=c=>D.ref(db,`hockey/${c}/p/${uid}`);const unsub={};
  return{uid,now:()=>Date.now()+tOff,
   read:async c=>{const s=await D.get(D.ref(db,`hockey/${c}/p`));return s.val()||{}},
   set:async(c,o)=>{await D.set(mine(c),o);D.onDisconnect(mine(c)).remove()},
   update:(c,o)=>D.update(mine(c),o).catch(()=>{}),
-  listen:(c,cb)=>{unsub=D.onValue(D.ref(db,`hockey/${c}/p`),s=>cb(s.val()||{}))},
-  leave:c=>{try{unsub&&unsub()}catch(e){}D.remove(mine(c)).catch(()=>{})}}}
+  listen:(c,cb)=>{try{unsub[c]&&unsub[c]()}catch(e){}unsub[c]=D.onValue(D.ref(db,`hockey/${c}/p`),s=>cb(s.val()||{}))},
+  leave:c=>{try{unsub[c]&&unsub[c]()}catch(e){}delete unsub[c];D.remove(mine(c)).catch(()=>{})}}}
 const nick=()=>(window.TTK&&TTK.nick)||'친구';
 /* 방장은 아래쪽 기준. 상대 화면은 180° 돌려서 보여 줘요(서로 내 골대가 아래). */
 const toC=(x,y)=>NET.role?[W-x,TOP+BOT-y]:[x,y],toCV=(vx,vy)=>NET.role?[-vx,-vy]:[vx,vy];
 function onlineMenu(code){state='menu';
- show(`<h2>👥 친구와 온라인 대전</h2><p>한 사람이 방을 만들고, 다른 사람이 방 코드 4자리를 넣어요. 먼저 5점!</p>
- <button class="go" id="mk">방 만들기</button>
- <input class="code" id="cIn" inputmode="numeric" maxlength="4" placeholder="0000" value="${code||''}"><button class="sec" id="jn" style="margin-top:8px">코드로 들어가기</button>
- <p class="st" id="nst"></p><button class="sec" id="bk" style="margin-top:8px">← 혼자 하기</button>`);
+ show(`<h2>👥 친구와 온라인 대전</h2><p>지금 에어하키에 들어와 있는 사람이에요. <b>👋 같이 하자</b>를 누르면 상대 화면에 신청이 가고, 상대가 수락하면 바로 시작해요. 먼저 5점!</p>
+ <ul class="rank" id="plist"><li class="empty">찾는 중…</li></ul>
+ <p class="st" id="nst"></p>
+ <button class="sec" id="callF" style="margin-top:8px;background:#fee500;border-color:#fee500;color:#191919">카톡으로 친구 부르기</button>
+ <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-size:14px">방 코드로 하기</summary>
+ <button class="sec" id="mk" style="margin-top:8px">방 만들기</button><input class="code" id="cIn" inputmode="numeric" maxlength="4" placeholder="0000" value="${code||''}"><button class="sec" id="jn" style="margin-top:8px">코드로 들어가기</button></details>
+ <button class="sec" id="bk" style="margin-top:8px">← 혼자 하기</button>`);
  $('mk').onclick=()=>netCreate();$('jn').onclick=()=>{const c=($('cIn').value||'').replace(/\D/g,'');if(c.length!==4){$('nst').textContent='숫자 4자리를 넣어 주세요.';return}netJoin(c)};$('bk').onclick=intro;
+ $('callF').onclick=async()=>{const url='https://ttokttokgame.com/airhockey.html',t='물리 에어하키 같이 하자! 🏒 들어와서 "친구와 온라인 대전"을 누르면 내가 신청할게';try{if(navigator.share){await navigator.share({title:'물리 에어하키',text:t,url});return}}catch(e){return}try{await navigator.clipboard.writeText(t+'\n'+url);$('callF').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){}};
+ lobbyStart().then(()=>lobbyDraw());
  if(code)netJoin(code)}
+/* ---------- 대기실: 지금 에어하키에 있는 사람 · 같이 하자 · 수락/거절 ---------- */
+const LOB={on:false,list:[],inv:null,handled:{},prev:null,timer:0};
+async function lobbyStart(){if(LOB.on)return;const be=NET.be||await netBackend().catch(()=>null);if(!be)return;NET.be=be;
+ try{await be.set('lobby',{n:nick(),ts:be.now(),busy:0});LOB.on=true;be.listen('lobby',lobbyRecv)}catch(e){nst(String(e&&e.message||e).includes('ermission')?'온라인 대전 준비 중이에요. 잠시 뒤에 다시 해 주세요.':'연결하지 못했어요.')}}
+setInterval(()=>{if(LOB.on&&NET.be)NET.be.update('lobby',{ts:NET.be.now(),busy:NET.started&&!NET.ending?1:0})},4000);
+function lobbyRecv(all){const be=NET.be;const me_=be.uid,now=be.now();
+ LOB.list=Object.entries(all).filter(([u,v])=>u!==me_&&v&&now-(v.ts||0)<15000).map(([u,v])=>({u,n:v.n||'친구',busy:!!v.busy,v}));
+ for(const p of LOB.list){const v=p.v;
+  /* 나에게 온 신청 */if(v.inv&&v.inv.to===me_&&now-v.inv.ts<20000&&!LOB.handled[v.inv.ts]){LOB.handled[v.inv.ts]=1;gotInvite(p.u,p.n,v.inv)}
+  /* 내 신청에 대한 거절 */if(v.rej&&LOB.inv&&v.rej.to===me_&&v.rej.code===LOB.inv.code&&!LOB.handled['r'+v.rej.ts]){LOB.handled['r'+v.rej.ts]=1;invFail(`${p.n}님이 거절했어요.`)}}
+ lobbyDraw()}
+function lobbyDraw(){const el=$('plist');if(!el)return;if(!LOB.on){el.innerHTML='<li class="empty">연결하는 중…</li>';return}
+ if(!LOB.list.length){el.innerHTML='<li class="empty">지금은 에어하키에 다른 사람이 없어요. 카톡으로 친구를 불러 보세요!</li>';return}
+ el.innerHTML=LOB.list.map(p=>`<li><span class="nm">🏒 ${esc(p.n)}</span>${p.busy?'<span style="color:var(--mut)">게임 중</span>':`<button class="sec" data-u="${p.u}" style="width:auto;min-height:32px;padding:0 12px">👋 같이 하자</button>`}</li>`).join('');
+ el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>invite(b.dataset.u))}
+async function invite(u){const p=LOB.list.find(x=>x.u===u);if(!p||LOB.inv)return;const be=NET.be;
+ let code=null;for(let k=0;k<6&&!code;k++){const c=String(1000+Math.floor(Math.random()*9000));try{const v=await be.read(c);if(!Object.values(v).some(o=>fresh(o,be)))code=c}catch(e){return netErr(e)}}
+ if(!code){nst('잠시 뒤 다시 눌러 주세요.');return}
+ try{await netEnter(code,0,true)}catch(e){return netErr(e)}
+ const ts=be.now();LOB.inv={to:u,code,ts};be.update('lobby',{inv:{to:u,code,ts}});
+ show(`<h2>👋 신청했어요</h2><p><b>${esc(p.n)}</b>님에게 같이 하자고 했어요. 수락하면 바로 시작해요.</p><p class="st" id="invT">20초 기다리는 중…</p><button class="sec" id="cx">취소</button>`);
+ $('cx').onclick=()=>invFail('');let left=20;clearInterval(LOB.timer);LOB.timer=setInterval(()=>{left--;const e=$('invT');if(e)e.textContent=`${left}초 기다리는 중…`;if(NET.started){clearInterval(LOB.timer);invDone()}else if(left<=0)invFail('대답이 없어요. 다른 사람에게 신청해 보세요.')},1000)}
+function invDone(){LOB.inv=null;NET.be.update('lobby',{inv:null})}
+function invFail(msg){clearInterval(LOB.timer);if(!LOB.inv)return;LOB.inv=null;NET.be.update('lobby',{inv:null});if(NET.on&&!NET.started)netLeave();onlineMenu();if(msg)nst(msg)}
+function gotInvite(u,n,inv){const be=NET.be;
+ if(NET.started&&!NET.ending||LOB.prev){be.update('lobby',{rej:{to:u,code:inv.code,ts:be.now()}});return}
+ const wasPlay=state==='play';LOB.prev={st:state,html:ov.hidden?null:card.innerHTML};if(wasPlay)state='paused';SFX.ok();
+ show(`<h2>👋 같이 하자!</h2><p><b>${esc(n)}</b>님이 물리 에어하키를 같이 하자고 해요.</p><p class="st" id="gT">20초 안에 골라 주세요.</p><div class="btnrow"><button class="go" id="ac">수락</button><button class="sec" id="dc">거절</button></div>`);
+ let left=Math.max(1,Math.round(20-(be.now()-inv.ts)/1000));const t=setInterval(()=>{left--;const e=$('gT');if(e)e.textContent=`${left}초 안에 골라 주세요.`;if(left<=0){clearInterval(t);decline()}},1000);
+ const decline=()=>{clearInterval(t);be.update('lobby',{rej:{to:u,code:inv.code,ts:be.now()}});const pv=LOB.prev;LOB.prev=null;if(pv.st==='play'){hide();state='play';last=0}else if(pv.html){card.innerHTML=pv.html;state=pv.st;if(pv.st==='intro')intro();else if(pv.st==='menu')onlineMenu()}else{hide();state=pv.st}};
+ $('dc').onclick=decline;$('ac').onclick=()=>{clearInterval(t);LOB.prev=null;if(NET.on)netLeave();netJoin(inv.code)}}
 function nst(t){const e=$('nst');if(e)e.textContent=t}
 async function getBE(){if(NET.be)return NET.be;nst('연결하는 중…');try{NET.be=await netBackend();return NET.be}catch(e){nst('인터넷 연결을 확인해 주세요. 온라인 대전에 연결하지 못했어요.');return null}}
 const fresh=(o,be)=>o&&be.now()-(o.ts||0)<9000;
@@ -364,8 +400,8 @@ async function netJoin(c){const be=await getBE();if(!be)return;let v={};try{v=aw
  if(others.length>=2||others.some(([u,o])=>o.r===1)){nst('방이 꽉 찼어요.');return}
  try{await netEnter(c,1)}catch(e){netErr(e)}}
 function netErr(e){nst(String(e&&e.message||e).includes('ermission')?'온라인 대전 준비 중이에요. 잠시 뒤에 다시 해 주세요.':'연결하지 못했어요. 다시 눌러 주세요.')}
-async function netEnter(c,role){const be=NET.be;Object.assign(NET,{on:true,code:c,role,opp:null,oppName:'',hs:0,lastHs:0,rd:1,started:false,ending:false,seen:be.now()});
- await be.set(c,{r:role,n:nick(),ts:be.now(),rd:1,st:'wait',hs:0,ack:0,s0:0,s1:0});if(role===0)netWait();else show(`<h2>👥 방 ${c}</h2><p>방장을 기다리는 중…</p>`);be.listen(c,netRecv)}
+async function netEnter(c,role,quiet){const be=NET.be;Object.assign(NET,{on:true,code:c,role,opp:null,oppName:'',hs:0,lastHs:0,rd:1,started:false,ending:false,seen:be.now()});
+ await be.set(c,{r:role,n:nick(),ts:be.now(),rd:1,st:'wait',hs:0,ack:0,s0:0,s1:0});if(role===0){if(!quiet)netWait()}else show(`<h2>👥 방 ${c}</h2><p>방장을 기다리는 중…</p>`);be.listen(c,netRecv)}
 function netWait(){const url=`https://ttokttokgame.com/airhockey.html?room=${NET.code}`;
  show(`<h2>👥 방을 만들었어요</h2><p>친구에게 이 코드를 알려 주세요.</p><div class="bigcode">${NET.code}</div><p class="st">친구가 들어오면 바로 시작해요.</p>
  <button class="sec" id="shr" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 방 코드 보내기</button><button class="sec" id="lv" style="margin-top:8px">나가기</button>`);
@@ -387,7 +423,7 @@ function netRecv(all){if(!NET.on)return;const be=NET.be;let o=null;for(const[u,v
   if(op>score[1]&&state==='play'){score[1]=op;stats.against++;SFX.lose();pop('실점…','#ff8a9a',900);trail=[]}
   netCheckEnd()}}
 function wallClamp(){puck.x=cl(puck.x,L+PR,R-PR);const inG=Math.abs(puck.x-CX)<GW/2;puck.y=cl(puck.y,inG?TOP-PR:TOP+PR,inG?BOT+PR:BOT-PR)}
-function netStart(){NET.started=true;online=true;NET.ending=false;score=[0,0];smash=2;smashOn=false;stats={hits:0,maxV:0,walls:0,smashes:0,saves:0,goals:0,against:0};NET.hs=0;NET.lastHs=0;
+function netStart(){if(LOB.inv)invDone();NET.started=true;online=true;NET.ending=false;score=[0,0];smash=2;smashOn=false;stats={hits:0,maxV:0,walls:0,smashes:0,saves:0,goals:0,against:0};NET.hs=0;NET.lastHs=0;
  me={x:CX,y:BOT-70,vx:0,vy:0,tx:CX,ty:BOT-70};ai={x:CX,y:TOP+70,vx:0,vy:0,tx:CX,ty:TOP+70};
  puck={x:CX,y:NET.role===0?CY+60:CY-60,vx:0,vy:0};trail=[];serveT=1.5;hide();state='play';NET.be.update(NET.code,{st:'play',hs:0,ack:0,s0:0,s1:0});
  banner(`vs ${NET.oppName}`,'온라인 대전! 먼저 5점. ⚡ 스매시 2번',2400);ui()}
@@ -429,7 +465,7 @@ $('bFs').onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
 document.addEventListener('visibilitychange',()=>{last=0});
 addEventListener('resize',resize);
-resize();intro();{const rm=new URLSearchParams(location.search).get('room');if(rm&&/^\d{4}$/.test(rm))onlineMenu(rm)}requestAnimationFrame(loop);
+resize();intro();{const rm=new URLSearchParams(location.search).get('room');if(rm&&/^\d{4}$/.test(rm))onlineMenu(rm)}setTimeout(()=>lobbyStart(),1500);requestAnimationFrame(loop);
 </script>
 <script src="online.js" data-page="airhockey"></script>
 </body>
