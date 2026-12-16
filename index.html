@@ -292,6 +292,7 @@ const GAMES = [
   { t:'물리 미니 축구', d:'3대3 미니 축구 경기! 화면을 끌어 달리고 패스와 슛으로 골을 넣어요. 벽에 맞고 튕기는 공(반사), 굴러가며 느려지는 공(마찰), 세게 찰수록 빨라지는 슛(충격량)을 진짜 물리로 배워요.', tag:'물리 · 반사 · 스포츠', url:'soccer.html', art:'soccer' },
   { t:'구름 마법사 날씨 게임', d:'바다에서 피어오른 수증기를 바람으로 모아 구름을 키우고, 목마른 마을과 논에 비를 내려요. 봄·여름·겨울 하루씩! 물의 순환, 높을수록 추워지는 기온, 산을 넘으며 오는 비와 녹는 눈을 배워요.', tag:'지구과학 · 날씨 · 물의 순환', url:'weather.html', art:'weather' },
   { t:'지진 버티기 건축가', d:'빈 땅에 방을 하나씩 쌓아 내 건물을 짓고, 버팀대와 고무 받침으로 튼튼하게! 점점 세지는 지진을 20초 버텨요. 삼각형 구조, 내진과 면진, 공진, 지진의 규모를 배워요.', tag:'지구과학 · 지진 · 구조', url:'quake.html', art:'quake' },
+  { t:'물리 에어하키', d:'손가락으로 채를 끌어 퍽을 탁! 오락실 인기 에어하키를 3단계 상대와 겨뤄요. 공기 쿠션이라 잘 안 멈추는 퍽(마찰), 벽에서 튕기는 반사, 빠르게 휘두를수록 빨라지는 퍽(운동량)을 배워요.', tag:'물리 · 운동량 · 아케이드', url:'airhockey.html', art:'airhockey' },
 ];
 const OX = [
   ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
@@ -329,7 +330,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake']);
+const SHOTS=new Set(['marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -460,7 +461,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
 /* 게임 찾기·장르 */
 (() => {
   const G = {
-    sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer'],
+    sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer','airhockey'],
     puzzle:['marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake'],
     arcade:['word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d'],
     ride:['physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
