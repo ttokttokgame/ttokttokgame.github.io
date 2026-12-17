@@ -122,6 +122,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .rankbox .bar{grid-column:2/4;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
 .rankbox .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6b57,#ffd43b)}
 .rankbox .ct{font-size:13px;font-weight:700;color:var(--sub)}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.rtabs button{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:6px 14px;font:400 16px "Jua",sans-serif;cursor:pointer}
+.rtabs button.on{background:#ff6b57;border-color:#ff6b57;color:#fff}
+.rtabs button[hidden]{display:none}
 </style>
 <script>
 /* 카톡 안에서 열면 크롬·사파리 같은 외부 브라우저로 자동으로 넘김 (카톡 브라우저는 음성 읽기를 막음) */
@@ -214,7 +218,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <section class="band" id="rank" hidden style="padding-top:0">
   <div class="in">
     <h2>🏆 인기 게임 순위</h2>
-    <p class="lead">방문자들이 가장 많이 한 게임이에요. 실시간으로 바뀌어요.</p>
+    <p class="lead" id="ranklead">방문자들이 가장 오래 붙잡고 한 게임이에요. 매일 밤 12시에 마감해요.</p>
+    <div class="rtabs" id="rtabs"><button data-m="day">어제 마감</button><button data-m="month">최근 30일</button><button data-m="all">누적 방문</button></div>
     <div class="rankbox"><ol id="ranklist"></ol></div>
   </div>
 </section>
@@ -523,22 +528,49 @@ $('grid').innerHTML = GAMES.map(g => g.soon
   $('recentlist').innerHTML = list.map(g => `<a href="${esc(g.url)}">${thumb(g.art)}<span class="nm">${esc(g.t)}</span></a>`).join('');
   $('recent').hidden = false;
 })();
-/* 인기 게임 순위: 기기당 하루 1번 방문을 센 값 */
-function showRank(plays) {
-  const rows = GAMES.filter(g => !g.soon)
-    .map(g => ({ g, k: g.url.replace('.html', ''), n: Number(plays[g.url.replace('.html', '')]) || 0 }))
-    .filter(r => r.n > 0).sort((a, b) => b.n - a.n);
+/* 인기 게임 순위: 어제 마감(체류 시간) · 최근 30일 · 누적 방문 */
+const RK = { plays: {}, stay: {}, mode: null, picked: false };
+const kst = d => new Date(Date.now() + 9 * 36e5 - d * 864e5).toISOString().slice(0, 10);
+const fmtMin = sec => sec >= 3600 ? (sec / 3600).toFixed(1).replace('.0', '') + '시간' : Math.max(1, Math.round(sec / 60)) + '분';
+function stayRows(days) {
+  const sum = {};
+  days.forEach(d => { const o = RK.stay[d] || {}; for (const k in o) { const v = o[k] || {}; sum[k] = sum[k] || { s: 0, n: 0 }; sum[k].s += Number(v.s) || 0; sum[k].n += Number(v.n) || 0; } });
+  return GAMES.filter(g => !g.soon).map(g => { const k = g.url.replace('.html', ''), v = sum[k] || { s: 0, n: 0 }; return { g, k, v: v.s, n: v.n }; })
+    .filter(r => r.v >= 60).sort((a, b) => b.v - a.v);
+}
+function rankRows(m) {
+  if (m === 'day') return stayRows([kst(1)]);
+  if (m === 'month') return stayRows(Array.from({ length: 30 }, (_, i) => kst(i + 1)));
+  return GAMES.filter(g => !g.soon).map(g => { const k = g.url.replace('.html', ''); return { g, k, v: Number(RK.plays[k]) || 0 }; })
+    .filter(r => r.v > 0).sort((a, b) => b.v - a.v);
+}
+function drawRank() {
+  const ok = { day: rankRows('day').length >= 3, month: rankRows('month').length >= 3, all: rankRows('all').length >= 3 };
+  document.querySelectorAll('#rtabs button').forEach(b => b.hidden = !ok[b.dataset.m]);
+  if (!RK.picked || !ok[RK.mode]) RK.mode = ok.day ? 'day' : ok.month ? 'month' : ok.all ? 'all' : null;
   document.querySelectorAll('.hot').forEach(e => e.remove());
-  if (rows.length < 3) { $('rank').hidden = true; return; }
-  const top = rows[0].n, showNum = top >= 50;
-  $('ranklist').innerHTML = rows.slice(0, 5).map((r, i) => `<li><a href="${esc(r.g.url)}"><span class="md">${['🥇','🥈','🥉'][i] || (i + 1)}</span><span class="nm">${esc(r.g.t)}</span><span class="ct">${showNum ? r.n.toLocaleString() + '명' : '바로 하기 →'}</span><span class="bar"><i style="width:${Math.max(6, Math.round(r.n / top * 100))}%"></i></span></a></li>`).join('');
+  if (!RK.mode) { $('rank').hidden = true; return; }
+  const m = RK.mode, rows = rankRows(m), top = rows[0].v;
+  document.querySelectorAll('#rtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const y = new Date(Date.now() + 9 * 36e5 - 864e5);
+  $('ranklead').textContent = m === 'day' ? `${y.getUTCMonth() + 1}월 ${y.getUTCDate()}일 하루 동안 방문자들이 가장 오래 한 게임이에요. 매일 밤 12시에 마감해요.`
+    : m === 'month' ? '최근 30일 동안 방문자들이 가장 오래 한 게임이에요. 매일 밤 12시에 마감해요.'
+    : '처음부터 지금까지 가장 많은 사람이 해 본 게임이에요.';
+  const ct = r => m === 'all' ? (top >= 50 ? r.v.toLocaleString() + '명' : '바로 하기 →')
+    : `${fmtMin(r.v)}${r.n ? ` · 판당 ${fmtMin(r.v / r.n)}` : ''}`;
+  $('ranklist').innerHTML = rows.slice(0, 5).map((r, i) => `<li><a href="${esc(r.g.url)}"><span class="md">${['🥇','🥈','🥉'][i] || (i + 1)}</span><span class="nm">${esc(r.g.t)}</span><span class="ct">${ct(r)}</span><span class="bar"><i style="width:${Math.max(6, Math.round(r.v / top * 100))}%"></i></span></a></li>`).join('');
   rows.slice(0, 3).forEach((r, i) => {
     const card = document.querySelector(`.game[data-key="${r.k}"]`);
     if (card) card.insertAdjacentHTML('afterbegin', `<span class="hot r${i + 1}">🔥 인기 ${i + 1}위</span>`);
   });
   $('rank').hidden = false;
 }
-document.addEventListener('ttk-ready', () => { if (window.TTK && TTK.watchPlays) TTK.watchPlays(showRank); });
+document.querySelectorAll('#rtabs button').forEach(b => b.onclick = () => { RK.mode = b.dataset.m; RK.picked = true; drawRank(); });
+document.addEventListener('ttk-ready', () => {
+  if (!window.TTK) return;
+  if (TTK.watchPlays) TTK.watchPlays(p => { RK.plays = p; drawRank(); });
+  if (TTK.watchStay) TTK.watchStay(st => { RK.stay = st; drawRank(); });
+});
 
 
 /* 오늘의 문제 */

@@ -71,6 +71,19 @@ function pwDraw(){heroNow();if(page==='home')return;const box=document.getElemen
 api._pw=d=>{PW.data=d;pwDraw()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pwInit);else pwInit();
 
+function stayStart(D,db){
+  let acc=0,tot=0,counted=false,lastAct=Date.now();
+  const kday=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+  ['pointerdown','keydown','touchstart','mousemove','wheel','deviceorientation'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now();},{passive:true}));
+  setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastAct<120000){acc++;tot++;}},1000);
+  const flush=()=>{if(acc<1)return;const add=Math.min(acc,120);acc=0;
+    const upd={s:D.increment(add)};
+    if(!counted&&tot>=10){counted=true;upd.n=D.increment(1);} /* 10초 넘게 한 판만 1판으로 셈 */
+    D.update(D.ref(db,'stay/'+kday()+'/'+page),upd).catch(()=>{});};
+  setInterval(flush,30000);
+  addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+}
 function setCount(n){document.querySelectorAll('[data-online-count]').forEach(el=>{el.textContent=n;});document.querySelectorAll('[data-online]').forEach(el=>{el.hidden=false;});}
 
 Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-database.js')]).then(([A,U,D])=>{
@@ -108,6 +121,8 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
           .then(r=>{if(r.committed){try{localStorage.setItem(k,day);}catch(e){}}}).catch(()=>{});
       }
     }
+    /* 체류 시간: 게임 화면을 보고 있는 동안만 초를 모아 30초마다 올려요 (2분 동안 손대지 않으면 멈춤) */
+    if(['home','about','privacy'].indexOf(page)<0)stayStart(D,db);
     document.dispatchEvent(new CustomEvent('ttk-ready'));
   });
   U.signInAnonymously(auth).catch(()=>{});
@@ -133,6 +148,10 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
       rows.sort((a,b)=>b.s-a.s);
       el.innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===api.uid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.n)}${r.id===api.uid?' (나)':''}</span><b>${Number(r.s).toLocaleString()}</b></li>`).join(''):'<li class="empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</li>';
     },()=>{el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';});
+  };
+  /* 일일 마감 인기 순위: stay/날짜/게임 = {s: 모은 초, n: 판 수} 최근 31일 */
+  api.watchStay=function(cb){
+    return D.onValue(D.query(D.ref(db,'stay'),D.orderByKey(),D.limitToLast(31)),s=>cb(s.val()||{}),()=>cb({}));
   };
   /* 인기 순위 보기: {게임이름: 횟수} */
   api.watchPlays=function(cb){
