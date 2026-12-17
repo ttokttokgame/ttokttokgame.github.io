@@ -126,6 +126,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .rtabs button{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:6px 14px;font:400 16px "Jua",sans-serif;cursor:pointer}
 .rtabs button.on{background:#ff6b57;border-color:#ff6b57;color:#fff}
 .rtabs button[hidden]{display:none}
+.quick{margin:16px 0 0;max-width:520px}.quick[hidden]{display:none!important}
+.quick b{display:block;font:400 17px "Jua",sans-serif;margin:0 0 8px}
+#quicklist{display:grid;gap:8px}
+#quicklist a{display:flex;align-items:center;gap:10px;background:#1d2340;color:#fff;text-decoration:none;border-radius:16px;padding:12px 14px;font:400 19px "Jua",sans-serif;box-shadow:0 4px 0 rgba(29,35,64,.25)}
+#quicklist a span.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quicklist a i{font-style:normal;font-size:14px;color:#ffd43b}
+#quicklist a:active{transform:translateY(2px)}
 </style>
 <script>
 /* 카톡 안에서 열면 크롬·사파리 같은 외부 브라우저로 자동으로 넘김 (카톡 브라우저는 음성 읽기를 막음) */
@@ -162,6 +169,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
       <p>설치도, 가입도 없이 바로 하는 두뇌·상식 미니게임 모음이에요. 쉬는 시간 5분이면 충분해요.</p>
       <a class="cta" href="#games">게임 고르기 →</a>
       <div class="chips"><span>무료</span><span>가입 없음</span><span>폰에서 바로</span></div>
+      <div class="quick" id="quick" hidden><b>🔥 지금 인기 TOP 3 · 바로 하기</b><div id="quicklist"></div></div>
       <p data-online hidden style="display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:15px"><span style="width:9px;height:9px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25)"></span> 지금 <b data-online-count>-</b>명이 접속해 있어요</p>
       <p data-visit hidden style="display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:15px">👀 오늘 <b data-visit-count>-</b>명이 다녀갔어요</p>
       <div id="heroPeople" style="margin-top:12px;background:rgba(255,255,255,.72);border-radius:16px;padding:10px 12px;max-width:34em">
@@ -549,7 +557,7 @@ function drawRank() {
   document.querySelectorAll('#rtabs button').forEach(b => b.hidden = !ok[b.dataset.m]);
   if (!RK.picked || !ok[RK.mode]) RK.mode = ok.day ? 'day' : ok.month ? 'month' : ok.all ? 'all' : null;
   document.querySelectorAll('.hot').forEach(e => e.remove());
-  if (!RK.mode) { $('rank').hidden = true; return; }
+  if (!RK.mode) { $('rank').hidden = true; $('quick').hidden = true; return; }
   const m = RK.mode, rows = rankRows(m), top = rows[0].v;
   document.querySelectorAll('#rtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   const y = new Date(Date.now() + 9 * 36e5 - 864e5);
@@ -564,6 +572,10 @@ function drawRank() {
     if (card) card.insertAdjacentHTML('afterbegin', `<span class="hot r${i + 1}">🔥 인기 ${i + 1}위</span>`);
   });
   $('rank').hidden = false;
+  /* 첫 화면 위쪽 1~3등 바로 하기: 탭과 상관없이 어제 마감 → 30일 → 누적 순으로 */
+  const qm = ok.day ? 'day' : ok.month ? 'month' : 'all';
+  $('quicklist').innerHTML = rankRows(qm).slice(0, 3).map((r, i) => `<a href="${esc(r.g.url)}">${['🥇','🥈','🥉'][i]}<span class="nm">${esc(r.g.t)}</span><i>바로 하기 ▶</i></a>`).join('');
+  $('quick').hidden = false;
 }
 document.querySelectorAll('#rtabs button').forEach(b => b.onclick = () => { RK.mode = b.dataset.m; RK.picked = true; drawRank(); });
 document.addEventListener('ttk-ready', () => {
