@@ -375,8 +375,13 @@ const LOB={on:false,list:[],inv:null,handled:{},prev:null,timer:0,onl:{}};
 const friends=()=>store.get('friends',[]);const isFriend=u=>friends().some(f=>f.u===u);
 function addFriend(u,n){const f=friends().filter(x=>x.u!==u);f.unshift({u,n});store.set('friends',f.slice(0,30));lobbyDraw()}
 function delFriend(u){store.set('friends',friends().filter(x=>x.u!==u));lobbyDraw()}
-async function lobbyStart(){if(LOB.on)return;const be=NET.be||await netBackend().catch(()=>null);if(!be)return;NET.be=be;
- try{await be.set('lobby',{n:nick(),ts:be.now(),busy:0});LOB.on=true;be.listen('lobby',lobbyRecv)}catch(e){nst(String(e&&e.message||e).includes('ermission')?'온라인 대전 준비 중이에요. 잠시 뒤에 다시 해 주세요.':'연결하지 못했어요.')}}
+/* 연결이 늦거나 실패해도 5초마다 다시 시도해요 (예전엔 한 번 실패하면 계속 '연결하는 중…'에 멈췄어요) */
+async function lobbyStart(){if(LOB.on||LOB.busy)return;LOB.busy=true;
+ const be=NET.be||await netBackend().catch(()=>null);
+ if(!be){LOB.busy=false;LOB.err='net';lobbyDraw();setTimeout(lobbyStart,5000);return}NET.be=be;
+ try{await be.set('lobby',{n:nick(),ts:be.now(),busy:0});LOB.on=true;LOB.err='';be.listen('lobby',lobbyRecv)}
+ catch(e){LOB.err=String(e&&e.message||e).includes('ermission')?'perm':'net';nst(LOB.err==='perm'?'온라인 대전 준비 중이에요. 잠시 뒤에 다시 해 주세요.':'연결하지 못했어요.');setTimeout(lobbyStart,LOB.err==='perm'?15000:5000)}
+ LOB.busy=false;lobbyDraw()}
 setInterval(()=>{if(LOB.on&&NET.be)NET.be.update('lobby',{ts:NET.be.now(),busy:NET.started&&!NET.ending?1:0})},4000);
 function lobbyRecv(all){const be=NET.be;const me_=be.uid,now=be.now();
  LOB.list=Object.entries(all).filter(([u,v])=>u!==me_&&v&&now-(v.ts||0)<15000).map(([u,v])=>({u,n:v.n||'친구',busy:!!v.busy,v}));
@@ -388,7 +393,7 @@ function lobbyRecv(all){const be=NET.be;const me_=be.uid,now=be.now();
  LOB.onl=now2;LOB.ready=true;
  for(const f of friends()){const p=LOB.list.find(x=>x.u===f.u);if(p&&p.n!==f.n){const all2=friends();all2.find(x=>x.u===f.u).n=p.n;store.set('friends',all2)}}
  lobbyDraw()}
-function lobbyDraw(){const n=LOB.list.length;$('bLob').textContent=`👥 ${LOB.on?n:'-'}`;const ln=$('lobbyN');if(ln)ln.textContent=LOB.on?`${n}명`:'연결하는 중…';for(const id of['plist','plist2'])lobbyDrawTo($(id))}
+function lobbyDraw(){const n=LOB.list.length;$('bLob').textContent=`👥 ${LOB.on?n:'-'}`;const ln=$('lobbyN');if(ln)ln.textContent=LOB.on?`${n}명`:LOB.err==='perm'?'온라인 준비 중':LOB.err?'다시 연결하는 중…':'연결하는 중…';for(const id of['plist','plist2'])lobbyDrawTo($(id))}
 function lobbyDrawTo(el){if(!el)return;if(!LOB.on){el.innerHTML='<li class="empty">연결하는 중…</li>';return}
  const fr=friends(),fu=new Set(fr.map(f=>f.u));const list=LOB.list.slice().sort((a,b)=>(fu.has(b.u)?1:0)-(fu.has(a.u)?1:0));
  const btn=p=>p.busy?'<span style="color:var(--mut)">게임 중</span>':`<button class="sec" data-u="${p.u}" style="width:auto;min-height:32px;padding:0 12px">👋 같이 하자</button>`;
