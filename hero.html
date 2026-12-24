@@ -240,15 +240,16 @@ function drawBG(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0
  ctx.fillStyle='#232a55';for(const b of city){ctx.fillRect(b.x-off*.3,GROUND-b.h*.7-30,b.w,b.h*.7+30)}
  for(const b of city){const x=b.x-off*.6;ctx.fillStyle='#151a3a';ctx.fillRect(x,GROUND-b.h,b.w,b.h);ctx.fillStyle='#ffd86b';for(let yy=GROUND-b.h+10;yy<GROUND-10;yy+=16)for(let xx=x+6;xx<x+b.w-6;xx+=12)if(((xx*7+yy*3)|0)%5<2)ctx.fillRect(xx,yy,5,7)}
  ctx.fillStyle='#2b2f45';ctx.fillRect(0,GROUND,W,H-GROUND);ctx.fillStyle='#ffd24a';for(let x=-(S.t*40%40);x<W;x+=40)ctx.fillRect(x,GROUND+12,20,3)}
-function drawHero(){const x=S.x,y=S.y,f=S.face,bob=Math.sin(S.t*6)*2;ctx.save();ctx.translate(x,y+bob);ctx.scale(1.4,1.4);if(S.inv>0&&Math.floor(S.t*20)%2)ctx.globalAlpha=.4;
+function drawHero(){const x=S.x,y=S.y,f=S.face,sp0=Math.hypot(S.vx,S.vy),kt=Math.max(0,Math.min(1,(sp0-30)/120));let ta=kt>0?Math.atan2(S.vy,S.vx)+Math.PI/2:0;if(ta>Math.PI)ta-=2*Math.PI;S.tilt=(S.tilt||0)+((ta*kt)-(S.tilt||0))*.25;S.kfly=(S.kfly||0)+(kt-(S.kfly||0))*.2;const kf=S.kfly,bob=Math.sin(S.t*6)*2*(1-kf);ctx.save();ctx.translate(x,y+bob);ctx.rotate(S.tilt);ctx.scale(1.4,1.4);if(S.inv>0&&Math.floor(S.t*20)%2)ctx.globalAlpha=.4;
  // cape
- const sp=Math.hypot(S.vx,S.vy),flow=Math.min(1,sp/200);ctx.fillStyle='#ff7b00';ctx.beginPath();ctx.moveTo(-6*f,-14);ctx.quadraticCurveTo(-26*f,-4+Math.sin(S.t*12)*4,-(28+flow*14)*f,10+Math.sin(S.t*10)*5);ctx.lineTo(-4*f,8);ctx.closePath();ctx.fill();
+ const sp=Math.hypot(S.vx,S.vy),flow=Math.min(1,sp/200);const L=(u,v)=>u+(v-u)*kf;ctx.fillStyle='#ff7b00';ctx.beginPath();ctx.moveTo(L(-6*f,-6),-14);ctx.quadraticCurveTo(L(-26*f,-10+Math.sin(S.t*14)*5),L(-4+Math.sin(S.t*12)*4,18),L(-(28+flow*14)*f,Math.sin(S.t*12)*7),L(10+Math.sin(S.t*10)*5,40+flow*8));ctx.lineTo(L(-4*f,6),L(8,26));ctx.closePath();ctx.fill();
+ if(kf>.6&&S.dash<=0){ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.5;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*7,30);ctx.lineTo(i*7,44+Math.random()*10);ctx.stroke()}}
  if(S.dash>0){ctx.strokeStyle='#ffd24a88';ctx.lineWidth=3;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(-f*10*i-10*f,-6+i*5);ctx.lineTo(-f*10*i-30*f,-6+i*5);ctx.stroke()}}
  // body
  ctx.fillStyle='#2ec4b6';ctx.beginPath();ctx.roundRect(-8,-12,16,22,6);ctx.fill();ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(-5,0);ctx.lineTo(0,-2);ctx.lineTo(-2,6);ctx.lineTo(5,-3);ctx.lineTo(0,-1);ctx.closePath();ctx.fill();
  ctx.fillStyle='#1b7f78';ctx.fillRect(-7,9,5,9);ctx.fillRect(2,9,5,9);
  // arm (punch pose when dashing)
- ctx.fillStyle='#2ec4b6';if(S.dash>0){ctx.fillRect(f>0?6:-22,-8,16,6);ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.arc(f*22,-5,5,0,7);ctx.fill()}else{ctx.fillRect(f>0?5:-9,-9,4,13)}
+ ctx.fillStyle='#2ec4b6';if(kf>.5){ctx.fillRect(-2,-44,5,22);ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.arc(.5,-46,4.5,0,7);ctx.fill()}else if(S.dash>0){ctx.fillRect(f>0?6:-22,-8,16,6);ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.arc(f*22,-5,5,0,7);ctx.fill()}else{ctx.fillRect(f>0?5:-9,-9,4,13)}
  // head
  ctx.fillStyle='#ffd7b5';ctx.beginPath();ctx.arc(0,-20,8,0,7);ctx.fill();ctx.fillStyle='#2b2d42';ctx.beginPath();ctx.arc(0,-24,8,Math.PI,0);ctx.fill();
  // glasses
