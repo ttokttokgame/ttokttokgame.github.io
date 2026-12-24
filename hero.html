@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑맨 하늘 영웅 - 레이저와 주먹으로 로봇 군단 물리치기</title>
+<meta name="description" content="안경 쓴 영웅 똑똑맨이 되어 도시 하늘을 자유롭게 날며 안경 레이저를 쏘고 주먹 돌진으로 로봇 군단과 거대 보스를 물리치는 무료 액션 게임이에요. 웨이브마다 능력을 골라 강해지고, 빛과 힘의 과학을 배워요.">
+<meta property="og:title" content="똑똑맨 하늘 영웅 - 레이저와 주먹으로 도시를 지켜라">
+<meta property="og:description" content="날아다니며 레이저 쏘고 주먹으로 로봇을 부숴요!">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#14213d;--ink:#1a1f2b;--bg:#eef2f8;--acc:#ff7b00}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#14213d;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:760px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 6px 0 #070d1d;user-select:none;-webkit-user-select:none}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 250px}}
+.keys{font:13px "Noto Sans KR",sans-serif;color:#cfd8ea;background:#0003;border-radius:12px;padding:8px 10px;line-height:1.6}
+.keys b{color:#ffd24a;font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0a1024d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #9a4a00}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+#lvGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
+#lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
+#lvGrid small{display:block;font-size:10px;color:#c07a10}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑맨 <b>하늘 영웅</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox">
+  <canvas id="board" width="1280" height="800" aria-label="똑똑맨 하늘 전투"></canvas>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="keys"><b>📱 폰</b> 왼쪽 화면을 끌면 날아가요 · 오른쪽 <b>🔴 레이저</b> 꾹 · <b>👊 주먹</b> 톡<br><b>⌨️ PC</b> 방향키/WASD 이동 · <b>J</b>/스페이스 레이저 · <b>K</b> 주먹 돌진</div>
+  <div class="row ctl"><button id="pauseBtn">⏸ 잠깐 멈춤</button><button id="restart">🔄 처음부터</button></div>
+  <div class="score">최고 기록 <b id="best">0</b>웨이브 · 최고 점수 <b id="bestS">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">도시를 지켰어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 출동 ▶</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">레이저는 오래 쏘면 뜨거워져요(과열). 방패 로봇은 레이저를 막으니 주먹 돌진으로 부숴요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑맨 하늘 영웅, 이렇게 하고 이렇게 배워요</h2>
+<p>안경을 쓴 우리 동네 영웅 똑똑맨이 되어 도시 하늘을 지켜요. 하늘을 자유롭게 날면서 안경에서 나오는 레이저를 쏘고, 주먹 돌진으로 로봇 군단을 물리쳐요. 다섯 번째 웨이브마다 거대 로봇 보스가 나타나요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>날기:</strong> 폰은 화면 왼쪽을 손가락으로 끌면 그 방향으로 날아가요. PC는 방향키나 WASD를 써요.</li>
+<li><strong>안경 레이저:</strong> 🔴 버튼(또는 J·스페이스)을 꾹 누르면 가까운 로봇을 향해 레이저가 나가요. 오래 쏘면 열이 올라 과열되니 잠깐씩 쉬어 주세요.</li>
+<li><strong>주먹 돌진:</strong> 👊 버튼(또는 K)을 누르면 순간적으로 돌진해 강한 한 방! 돌진하는 동안은 공격을 맞지 않아요.</li>
+<li><strong>방패 로봇:</strong> 앞쪽 방패로 레이저를 막아요. 주먹 돌진으로 방패째 부수거나 뒤로 돌아가 쏘세요.</li>
+<li><strong>시민 구조:</strong> 가끔 떨어지는 시민을 날아가서 받으면 체력이 회복되고 보너스 점수를 받아요.</li>
+<li><strong>능력 고르기:</strong> 웨이브를 깰 때마다 능력 카드 3장 중 하나를 골라 점점 강해져요.</li>
+</ul>
+<h3>놀면서 배우는 빛과 힘</h3>
+<ul>
+<li><strong>레이저:</strong> 빛을 한 방향, 한 색깔로 모아 곧게 쏘는 빛이에요. 그래서 멀리 가도 잘 퍼지지 않아요.</li>
+<li><strong>빛의 속도:</strong> 빛은 1초에 약 30만 km를 가요. 지구를 1초에 7바퀴 반이나 돌 수 있는 속도예요.</li>
+<li><strong>작용과 반작용:</strong> 주먹으로 밀면 상대도 나를 같은 힘으로 밀어요. 그래서 세게 부딪치면 서로 튕겨 나가요.</li>
+<li><strong>관성:</strong> 움직이던 것은 계속 움직이려 해요. 날다가 손을 떼도 조금 더 미끄러지는 이유예요.</li>
+<li><strong>열과 냉각:</strong> 에너지를 많이 쓰면 열이 나요. 기계도 과열되면 쉬면서 식혀야 해요.</li>
+</ul>
+<p>똑똑맨은 이 게임만의 영웅이에요. 실제 만화나 영화 캐릭터와는 관계없어요.</p>
+</article>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const store={get(k,d){try{const v=localStorage.getItem('hero-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hero-'+k,JSON.stringify(v))}catch(e){}}};
+const cv=$('board'),ctx=cv.getContext('2d'),W=640,H=400,GROUND=372;
+const FACTS=['레이저는 빛을 한 방향·한 색깔로 모아 곧게 쏘는 빛이에요. 그래서 멀리 가도 잘 퍼지지 않아요.','빛은 1초에 약 30만 km를 가요. 지구를 1초에 7바퀴 반 도는 속도예요.','주먹으로 밀면 상대도 나를 같은 힘으로 밀어요. 이것이 작용·반작용 법칙이에요.','움직이던 물체는 계속 움직이려 해요. 이것을 관성이라고 해요. 손을 떼도 똑똑맨이 조금 더 미끄러지는 이유예요.','에너지를 많이 쓰면 열이 나요. 컴퓨터도 레이저도 과열되면 쉬면서 식혀야 해요.','LASER는 "자극 방출에 의한 빛의 증폭"이라는 영어 낱말의 첫 글자를 모은 말이에요.','같은 힘이라도 가벼운 물체가 더 빨리 움직여요. 힘 = 질량 × 가속도(F=ma)예요.','지구에서 떨어지는 물체는 1초마다 속도가 초속 약 9.8m씩 빨라져요. 그래서 떨어지는 시민을 빨리 받아야 해요!','빛은 거울에 부딪히면 들어온 각도와 같은 각도로 튕겨 나가요(반사의 법칙).','안경 렌즈는 빛을 꺾어서(굴절) 망막에 상이 또렷하게 맺히게 해 줘요. 똑똑맨 안경의 비밀!','공기 속을 빠르게 날면 공기가 반대로 미는 힘(공기 저항)을 받아요. 비행기 날개가 매끈한 이유예요.','소리는 1초에 약 340m, 빛은 30만 km를 가요. 번개가 번쩍한 뒤 천둥이 늦게 들리는 이유예요.'];
+const UPS=[{k:'pow',n:'🔴 레이저 강화',d:'레이저 피해 +30%'},{k:'cool',n:'❄️ 냉각 장치',d:'레이저 과열 −30%'},{k:'fist',n:'👊 강철 주먹',d:'돌진 피해 +50%'},{k:'heal',n:'💚 응급 회복',d:'체력 40 회복'},{k:'maxhp',n:'🛡️ 강화 슈트',d:'최대 체력 +25'},{k:'dashcd',n:'⚡ 연속 돌진',d:'돌진 대기 시간 −30%'},{k:'speed',n:'💨 초고속 비행',d:'나는 속도 +20%'},{k:'pierce',n:'✨ 관통 레이저',d:'레이저가 2마리까지 뚫어요'},{k:'magnet',n:'🧲 구조 자석',d:'시민·회복 아이템을 멀리서 끌어와요'}];
+let S,best=store.get('best',0),bestS=store.get('bestS',0),paused=false,state='title',cards=[],shake=0,t0=performance.now(),flash=0;
+const keys={},pads={};let joy=null,laserBtn=false,punchQ=false;
+function say(h){$('msg').innerHTML=h}
+function newGame(){S={x:120,y:200,vx:0,vy:0,face:1,hp:100,max:100,heat:0,over:false,dash:0,dashCd:0,inv:0,wave:0,score:0,en:[],shots:[],parts:[],items:[],texts:[],pow:1,cool:1,fist:1,dashMul:1,spd:1,pierce:1,magnet:0,saved:0,kills:0,spawnLeft:0,spawnT:0,boss:null,laserOn:false,beam:null,t:0,overheat:false,waveT:0};
+ $('best').textContent=best;$('bestS').textContent=bestS;nextWave()}
+function nextWave(){S.wave++;S.waveT=0;const w=S.wave;if(w%5===0){S.spawnLeft=0;spawnBoss();say(`<strong>⚠️ ${w}웨이브: 거대 로봇 보스 등장!</strong><br>빨갛게 빛나는 가슴 코어를 노려요. 미사일은 주먹 돌진으로 피해요!`)}else{S.spawnLeft=4+Math.floor(w*1.6);say(`<strong>🦸 ${w}웨이브 출동!</strong><br>${w===1?'왼쪽 화면을 끌어 날고, 🔴 레이저를 꾹! 👊 주먹으로 돌진!':w===2?'🛡️ 방패 로봇은 레이저를 막아요. 주먹 돌진으로 부숴요!':'💡 '+FACTS[(w-1)%FACTS.length]}`)}S.spawnT=1.2;tune([523,659,784],.08,.12,'square',.03)}
+function spawn(){const w=S.wave,r=Math.random(),side=Math.random()<.5?-1:1;let e;
+ const x=side<0?-30:W+30,y=40+Math.random()*260;
+ if(w>=3&&r<.18)e={k:'tank',x:side<0?-40:W+40,y:GROUND-14,hp:7+w*.6,r:20,sp:28,fire:2};
+ else if(w>=2&&r<.38)e={k:'shield',x,y,hp:5+w*.5,r:16,sp:55,fire:3};
+ else if(r<.62)e={k:'rocket',x,y,hp:3+w*.3,r:13,sp:90+w*4,fire:99};
+ else e={k:'drone',x,y,hp:2+w*.35,r:13,sp:60,fire:1.5+Math.random()*1.5};
+ e.hp*=1+S.wave*.04;e.max=e.hp;e.ph=Math.random()*6;e.vx=0;e.vy=0;e.hit=0;e.face=side<0?1:-1;S.en.push(e)}
+function spawnBoss(){const w=S.wave,e={k:'boss',x:W+80,y:170,hp:110+w*16,r:46,sp:40,fire:2,ph:0,vx:0,vy:0,hit:0,face:-1,pat:0,patT:3};e.max=e.hp;S.en.push(e);S.boss=e}
+function addText(x,y,t,c){S.texts.push({x,y,t,c:c||'#fff',life:1})}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*7,v=40+Math.random()*160;S.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.4+Math.random()*.5,c})}}
+function hurt(d){if(S.inv>0||S.dash>0)return;S.hp-=d*(1+S.wave*.07);S.inv=.7;shake=.25;flash=.15;snd(140,.25,'sawtooth',.05,-60);if(S.hp<=0)gameOver()}
+function kill(e){S.score+=e.k==='boss'?1000:e.k==='tank'?60:e.k==='shield'?50:e.k==='rocket'?30:20;S.kills++;burst(e.x,e.y,e.k==='boss'?'#ffb703':'#9aa7b8',e.k==='boss'?60:18);knock(.4,500,.12);snd(90,.3,'square',.04,-40);
+ if(Math.random()<(e.k==='boss'?1:.12))S.items.push({k:'heal',x:e.x,y:e.y,vy:0,life:8});
+ if(e.k!=='boss'&&Math.random()<.1)S.items.push({k:'citizen',x:e.x,y:e.y,vy:0,life:9});
+ if(e.k==='boss'){S.boss=null;shake=.8;addText(e.x,e.y-60,'보스 격파! +1000','#ffd24a')}}
+function hitEnemy(e,d,fromX){if(e.k==='shield'&&!S.dash&&Math.sign(fromX-e.x)===e.face&&e.shield!==false){e.hit=.1;if(Math.random()<.3)burst(e.x+e.face*14,e.y,'#8ecae6',2);return false}
+ e.hp-=d;e.hit=.12;if(e.hp<=0){S.en=S.en.filter(x=>x!==e);kill(e)}return true}
+function dirToNearest(){let best=null,bd=1e9;for(const e of S.en){const d=Math.hypot(e.x-S.x,e.y-S.y);if(d<bd&&e.x>-20&&e.x<W+20){bd=d;best=e}}return best}
+function update(dt){S.t+=dt;S.waveT+=dt;
+ // input
+ let ix=0,iy=0;if(keys.ArrowLeft||keys.a)ix--;if(keys.ArrowRight||keys.d)ix++;if(keys.ArrowUp||keys.w)iy--;if(keys.ArrowDown||keys.s)iy++;
+ if(joy){ix=joy.dx;iy=joy.dy}const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
+ const acc=900*S.spd,maxv=230*S.spd;
+ if(S.dash>0){S.dash-=dt}else{S.vx+=ix*acc*dt;S.vy+=iy*acc*dt;const sp=Math.hypot(S.vx,S.vy);if(sp>maxv){S.vx*=maxv/sp;S.vy*=maxv/sp}S.vx*=Math.pow(.08,dt);S.vy*=Math.pow(.08,dt)}
+ if(Math.abs(ix)>.2)S.face=Math.sign(ix);
+ S.x=Math.max(16,Math.min(W-16,S.x+S.vx*dt));S.y=Math.max(20,Math.min(GROUND-18,S.y+S.vy*dt));
+ S.inv-=dt;S.dashCd-=dt;
+ if(punchQ){punchQ=false;if(S.dashCd<=0){let dx=ix,dy=iy;if(Math.hypot(dx,dy)<.2){const n=dirToNearest();if(n){dx=n.x-S.x;dy=n.y-S.y}else{dx=S.face;dy=0}}const l=Math.hypot(dx,dy)||1;S.vx=dx/l*620;S.vy=dy/l*620;S.dash=.22;S.dashCd=.9*S.dashMul;S.dashHit=new Set();if(Math.abs(dx)>.1)S.face=Math.sign(dx);knock(.35,900,.08);snd(220,.15,'square',.04,300)}}
+ if(S.dash>0){for(const e of [...S.en]){if(S.dashHit.has(e))continue;if(Math.hypot(e.x-S.x,e.y-S.y)<e.r+18){S.dashHit.add(e);const dmg=6*S.fist;if(e.k==='shield'&&e.shield!==false){e.shield=false;addText(e.x,e.y-24,'방패 파괴!','#8ecae6')}hitEnemy(e,dmg,S.x);e.vx+=S.vx*.5;e.vy+=S.vy*.5;shake=.15;burst(e.x,e.y,'#ffd24a',10);addText(e.x,e.y-20,'쾅!','#ffd24a');knock(.5,300,.1)}}
+  for(const b of S.shots)if(b.enemy&&Math.hypot(b.x-S.x,b.y-S.y)<26){b.dead=1;burst(b.x,b.y,'#ffd24a',4)}}
+ // laser
+ const want=(keys.j||keys[' ']||laserBtn)&&!S.overheat;S.beam=null;
+ if(want){S.heat=Math.min(100,S.heat+dt*34*S.cool);if(S.heat>=100){S.overheat=true;say('<strong>🔥 과열!</strong><br>레이저가 식을 때까지 잠깐 기다려요. 그동안 주먹 돌진!');snd(180,.4,'sawtooth',.04,-100)}
+  const ex=S.x+S.face*6,ey=S.y-13;let tgt=dirToNearest(),ang;if(tgt){ang=Math.atan2(tgt.y-ey,tgt.x-ex);if(Math.cos(ang)*S.face<-.2)S.face=Math.sign(Math.cos(ang))}else ang=S.face>0?0:Math.PI;
+  const cx=Math.cos(ang),cy=Math.sin(ang);let len=800,hits=[];
+  for(const e of S.en){const px=e.x-ex,py=e.y-ey,proj=px*cx+py*cy;if(proj<0)continue;const perp=Math.abs(px*cy-py*cx);if(perp<e.r)hits.push([proj,e])}
+  hits.sort((a,b)=>a[0]-b[0]);let n=0;for(const[p,e]of hits){if(n>=S.pierce)break;const ok=hitEnemy(e,dt*16*S.pow,ex);len=p;n++;if(!ok){break}if(Math.random()<.3)burst(e.x,e.y,'#ff5d5d',1)}
+  S.beam={x:ex,y:ey,cx,cy,len:Math.min(len,800)};if(Math.random()<.25)snd(880+Math.random()*200,.05,'sawtooth',.012)}
+ else{S.heat=Math.max(0,S.heat-dt*(S.overheat?38:28));if(S.overheat&&S.heat<=30){S.overheat=false;say('<strong>❄️ 레이저 냉각 완료!</strong><br>다시 쏠 수 있어요.')}}
+ // spawn
+ if(S.spawnLeft>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.spawnLeft--;S.spawnT=Math.max(.35,1.4-S.wave*.06)*(.6+Math.random()*.8)}}
+ // enemies
+ for(const e of S.en){e.ph+=dt;e.hit-=dt;e.fire-=dt;const dx=S.x-e.x,dy=S.y-e.y,d=Math.hypot(dx,dy)||1;
+  if(e.k==='drone'){e.vx+=((dx/d)*e.sp-e.vx)*dt*1.5;e.vy+=((dy/d)*e.sp*.6+Math.sin(e.ph*3)*40-e.vy)*dt*1.5;if(d<120){e.vx-=dx/d*80*dt*4}if(e.fire<=0){e.fire=(2+Math.random()*1.5)/(1+S.wave*.04);shoot(e,140+S.wave*4)}}
+  else if(e.k==='rocket'){if(e.ph<1.2){e.vx+=(dx/d*30-e.vx)*dt*2;e.vy+=(dy/d*30-e.vy)*dt*2}else{if(!e.lock){e.lock=1;e.lx=dx/d;e.ly=dy/d}e.vx=e.lx*e.sp*2.2;e.vy=e.ly*e.sp*2.2}if(d<e.r+16){hurt(14);S.en=S.en.filter(x=>x!==e);burst(e.x,e.y,'#fb8500',14);knock(.5,400,.1)}if(e.x<-80||e.x>W+80||e.y<-80||e.y>H+80){e.ph=0;e.lock=0;e.x=Math.max(-20,Math.min(W+20,e.x));e.y=Math.max(20,Math.min(GROUND-20,e.y))}}
+  else if(e.k==='shield'){e.face=Math.sign(dx)||1;e.vx+=((dx/d)*e.sp-e.vx)*dt;e.vy+=((dy/d)*e.sp-e.vy)*dt;if(d<150)e.vx-=dx/d*60*dt*3;if(e.fire<=0){e.fire=2.6;shoot(e,160)}}
+  else if(e.k==='tank'){const tx=Math.max(30,Math.min(W-30,S.x+(e.x<S.x?-160:160)));e.vx+=(Math.sign(tx-e.x)*e.sp-e.vx)*dt;e.vy=0;e.y=GROUND-14;if(e.fire<=0){e.fire=2.2;for(const a of[-.25,0,.25]){const an=Math.atan2(dy,dx)+a;S.shots.push({x:e.x,y:e.y-14,vx:Math.cos(an)*150,vy:Math.sin(an)*150,enemy:1,r:5})}snd(300,.1,'square',.02,-100)}}
+  else if(e.k==='boss'){bossAI(e,dt,dx,dy,d)}
+  e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=Math.pow(.6,dt);e.vy*=Math.pow(.6,dt);if(e.k!=='tank'&&e.k!=='rocket'){e.y=Math.max(20,Math.min(GROUND-20,e.y))}if(e.x>20&&e.x<W-20)e.in=1;if(e.in&&e.k!=='rocket'){e.x=Math.max(14,Math.min(W-14,e.x))}else if(e.k!=='rocket'&&!e.in){e.vx+=(W/2-e.x)*dt*.8}
+  if(e.k!=='rocket'&&e.k!=='boss'&&d<e.r+14&&S.dash<=0)hurt(8)}
+ // shots
+ for(const b of S.shots){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.homing){const dx=S.x-b.x,dy=S.y-b.y,d=Math.hypot(dx,dy)||1;b.vx+=dx/d*160*dt;b.vy+=dy/d*160*dt;const sp=Math.hypot(b.vx,b.vy);b.vx*=170/sp;b.vy*=170/sp;b.life=(b.life||4)-dt;if(b.life<=0)b.dead=1}
+  if(b.enemy&&Math.hypot(b.x-S.x,b.y-S.y)<b.r+12){b.dead=1;hurt(b.dmg||9);burst(b.x,b.y,'#fb8500',6)}
+  if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30)b.dead=1}
+ S.shots=S.shots.filter(b=>!b.dead);
+ // items
+ for(const it of S.items){it.vy=Math.min(it.k==='citizen'?70:90,it.vy+120*dt);if(S.magnet){const dx=S.x-it.x,dy=S.y-it.y,d=Math.hypot(dx,dy);if(d<160){it.x+=dx/d*200*dt;it.y+=dy/d*200*dt}}it.y+=it.vy*dt;it.life-=dt;
+  if(Math.hypot(it.x-S.x,it.y-S.y)<24){it.dead=1;if(it.k==='heal'){S.hp=Math.min(S.max,S.hp+20);addText(it.x,it.y-16,'체력 +20','#80ed99');tune([660,880],.06,.1)}else{S.saved++;S.hp=Math.min(S.max,S.hp+10);S.score+=150;addText(it.x,it.y-16,'시민 구조! +150','#ffd24a');tune([523,659,784,1046],.06,.1)}}
+  if(it.y>GROUND-6){if(it.k==='citizen'&&!it.landed){it.landed=1;it.vy=0;it.y=GROUND-6;it.life=Math.min(it.life,2.5)}else it.y=GROUND-6}
+  if(it.life<=0)it.dead=1}
+ S.items=S.items.filter(i=>!i.dead);
+ if(Math.random()<dt*.06&&S.en.length)S.items.push({k:'citizen',x:60+Math.random()*(W-120),y:-10,vy:0,life:10});
+ for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=200*dt;p.life-=dt}S.parts=S.parts.filter(p=>p.life>0);
+ for(const t of S.texts){t.y-=30*dt;t.life-=dt}S.texts=S.texts.filter(t=>t.life>0);
+ shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);
+ // wave clear
+ if(S.spawnLeft<=0&&!S.en.length&&S.waveT>1){S.score+=100*S.wave;if(S.wave>best){best=S.wave;store.set('best',best)}if(S.score>bestS){bestS=S.score;store.set('bestS',bestS)}$('best').textContent=best;$('bestS').textContent=bestS;
+  state='cards';const pool=UPS.filter(u=>!(u.k==='pierce'&&S.pierce>=3)&&!(u.k==='magnet'&&S.magnet));cards=[];while(cards.length<3){const u=pool[Math.floor(Math.random()*pool.length)];if(!cards.includes(u))cards.push(u)}
+  say(`<strong>✅ ${S.wave}웨이브 클리어!</strong><br>능력 카드 하나를 골라요.<br><small>💡 ${FACTS[S.wave%FACTS.length]}</small>`);tune([523,659,784,1046],.09,.16)}}
+function shoot(e,sp){const dx=S.x-e.x,dy=S.y-e.y,d=Math.hypot(dx,dy)||1;S.shots.push({x:e.x,y:e.y,vx:dx/d*sp,vy:dy/d*sp,enemy:1,r:5});snd(500,.06,'square',.015,-200)}
+function bossAI(e,dt,dx,dy,d){e.face=Math.sign(dx)||-1;const tx=e.pat===2?e.x:Math.max(380,Math.min(560,W-90)),ty=e.pat===2?GROUND-60:120+Math.sin(e.ph*.8)*70;e.vx+=(tx-e.x)*dt*1.2;e.vy+=(ty-e.y)*dt*1.2;e.patT-=dt;
+ if(e.patT<=0){e.pat=(e.pat+1)%3;e.patT=e.pat===0?3.2:e.pat===1?3:2.6;e.fire=.3;if(e.pat===2)addText(e.x,e.y-70,'쿵! 지면 강타','#ff5d5d')}
+ if(e.pat===0&&e.fire<=0){e.fire=.18;const a=Math.atan2(dy,dx)+Math.sin(e.ph*5)*.5;S.shots.push({x:e.x-30,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,enemy:1,r:5})}
+ if(e.pat===1&&e.fire<=0){e.fire=.9;for(const s of[-1,1])S.shots.push({x:e.x,y:e.y-30,vx:-60,vy:s*90,enemy:1,r:7,homing:1,dmg:12,life:4.5});snd(200,.2,'sawtooth',.03,200)}
+ if(e.pat===2&&e.fire<=0&&e.y>GROUND-90){e.fire=1.1;shake=.3;for(let i=0;i<10;i++){const a=Math.PI+i/9*Math.PI;S.shots.push({x:e.x,y:GROUND-20,vx:Math.cos(a)*160,vy:Math.sin(a)*160,enemy:1,r:6})}knock(.6,200,.15)}
+ if(d<e.r+16&&S.dash<=0)hurt(15)}
+function pickCard(i){const u=cards[i];if(!u)return;if(u.k==='pow')S.pow*=1.3;if(u.k==='cool')S.cool*=.7;if(u.k==='fist')S.fist*=1.5;if(u.k==='heal')S.hp=Math.min(S.max,S.hp+40);if(u.k==='maxhp'){S.max+=25;S.hp+=25}if(u.k==='dashcd')S.dashMul*=.7;if(u.k==='speed')S.spd*=1.2;if(u.k==='pierce')S.pierce++;if(u.k==='magnet')S.magnet=1;
+ S.ups=(S.ups||[]).concat([u.n]);state='play';nextWave()}
+function gameOver(){S.over=true;state='over';if(S.score>bestS){bestS=S.score;store.set('bestS',bestS)}$('bestS').textContent=bestS;
+ $('oT').textContent='똑똑맨이 쓰러졌어요…';$('oS').innerHTML=`<b>${S.wave}웨이브</b>까지 지켰어요 · 점수 ${S.score.toLocaleString()}<br>로봇 ${S.kills}대 격파 · 시민 ${S.saved}명 구조<br>최고 기록 ${best}웨이브`;
+ $('oTip').innerHTML='<b>💡 빛과 힘 상식</b><br>'+FACTS[Math.floor(Math.random()*FACTS.length)];snd(200,.6,'sawtooth',.05,-150);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},700)}
+/* ---------- drawing ---------- */
+let city=null;
+function makeCity(){city=[];let x=0;while(x<W+60){const w=30+Math.random()*50,h=80+Math.random()*170;city.push({x,w,h,win:[]});x+=w+4}}
+function drawBG(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1b3a');g.addColorStop(.6,'#3a3f8f');g.addColorStop(1,'#f28f3b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#fff';for(let i=0;i<40;i++){ctx.globalAlpha=.3+.5*Math.abs(Math.sin(S.t*.8+i));ctx.fillRect((i*137)%W,(i*53)%150,1.5,1.5)}ctx.globalAlpha=1;
+ ctx.fillStyle='#ffe8b0';ctx.beginPath();ctx.arc(520,70,26,0,7);ctx.fill();
+ if(!city)makeCity();const off=(S.t*6)%60;
+ ctx.fillStyle='#232a55';for(const b of city){ctx.fillRect(b.x-off*.3,GROUND-b.h*.7-30,b.w,b.h*.7+30)}
+ for(const b of city){const x=b.x-off*.6;ctx.fillStyle='#151a3a';ctx.fillRect(x,GROUND-b.h,b.w,b.h);ctx.fillStyle='#ffd86b';for(let yy=GROUND-b.h+10;yy<GROUND-10;yy+=16)for(let xx=x+6;xx<x+b.w-6;xx+=12)if(((xx*7+yy*3)|0)%5<2)ctx.fillRect(xx,yy,5,7)}
+ ctx.fillStyle='#2b2f45';ctx.fillRect(0,GROUND,W,H-GROUND);ctx.fillStyle='#ffd24a';for(let x=-(S.t*40%40);x<W;x+=40)ctx.fillRect(x,GROUND+12,20,3)}
+function drawHero(){const x=S.x,y=S.y,f=S.face,bob=Math.sin(S.t*6)*2;ctx.save();ctx.translate(x,y+bob);ctx.scale(1.4,1.4);if(S.inv>0&&Math.floor(S.t*20)%2)ctx.globalAlpha=.4;
+ // cape
+ const sp=Math.hypot(S.vx,S.vy),flow=Math.min(1,sp/200);ctx.fillStyle='#ff7b00';ctx.beginPath();ctx.moveTo(-6*f,-14);ctx.quadraticCurveTo(-26*f,-4+Math.sin(S.t*12)*4,-(28+flow*14)*f,10+Math.sin(S.t*10)*5);ctx.lineTo(-4*f,8);ctx.closePath();ctx.fill();
+ if(S.dash>0){ctx.strokeStyle='#ffd24a88';ctx.lineWidth=3;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(-f*10*i-10*f,-6+i*5);ctx.lineTo(-f*10*i-30*f,-6+i*5);ctx.stroke()}}
+ // body
+ ctx.fillStyle='#2ec4b6';ctx.beginPath();ctx.roundRect(-8,-12,16,22,6);ctx.fill();ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(-5,0);ctx.lineTo(0,-2);ctx.lineTo(-2,6);ctx.lineTo(5,-3);ctx.lineTo(0,-1);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1b7f78';ctx.fillRect(-7,9,5,9);ctx.fillRect(2,9,5,9);
+ // arm (punch pose when dashing)
+ ctx.fillStyle='#2ec4b6';if(S.dash>0){ctx.fillRect(f>0?6:-22,-8,16,6);ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.arc(f*22,-5,5,0,7);ctx.fill()}else{ctx.fillRect(f>0?5:-9,-9,4,13)}
+ // head
+ ctx.fillStyle='#ffd7b5';ctx.beginPath();ctx.arc(0,-20,8,0,7);ctx.fill();ctx.fillStyle='#2b2d42';ctx.beginPath();ctx.arc(0,-24,8,Math.PI,0);ctx.fill();
+ // glasses
+ ctx.strokeStyle='#111';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(f*2-1,-20,2.6,0,7);ctx.moveTo(f*2+6.2,-20);ctx.arc(f*2+5,-20,2.6,0,7);ctx.stroke();
+ ctx.fillStyle=S.beam?'#ff3b3b':'#8ecae6';ctx.beginPath();ctx.arc(f*2-1,-20,1.8,0,7);ctx.arc(f*2+5,-20,1.8,0,7);ctx.fill();
+ ctx.restore()}
+function drawEnemy(e){ctx.save();ctx.translate(e.x,e.y);const hc=e.hit>0;
+ if(e.k==='drone'){ctx.fillStyle=hc?'#fff':'#8d99ae';ctx.beginPath();ctx.ellipse(0,0,13,8,0,0,7);ctx.fill();ctx.fillStyle='#ef233c';ctx.beginPath();ctx.arc(0,0,3.5,0,7);ctx.fill();ctx.strokeStyle='#adb5bd';ctx.lineWidth=2;const r=Math.sin(e.ph*40)*8;ctx.beginPath();ctx.moveTo(-14,-9);ctx.lineTo(-14+r,-9);ctx.moveTo(14,-9);ctx.lineTo(14-r,-9);ctx.stroke()}
+ if(e.k==='rocket'){const a=Math.atan2(e.vy,e.vx);ctx.rotate(a);ctx.fillStyle=hc?'#fff':'#d62828';ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-10,-7);ctx.lineTo(-10,7);ctx.closePath();ctx.fill();if(e.lock){ctx.fillStyle='#ffb703';ctx.beginPath();ctx.moveTo(-10,-4);ctx.lineTo(-22-Math.random()*8,0);ctx.lineTo(-10,4);ctx.fill()}}
+ if(e.k==='shield'){ctx.fillStyle=hc?'#fff':'#5c677d';ctx.beginPath();ctx.roundRect(-11,-15,22,30,6);ctx.fill();ctx.fillStyle='#ffd24a';ctx.fillRect(-6,-8,12,4);if(e.shield!==false){ctx.strokeStyle='#8ecae6';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.face*4,0,20,-1.1*1,1.1,e.face<0);ctx.stroke()}}
+ if(e.k==='tank'){ctx.fillStyle=hc?'#fff':'#495057';ctx.beginPath();ctx.roundRect(-22,-10,44,20,5);ctx.fill();ctx.fillStyle='#343a40';ctx.fillRect(-18,8,36,6);ctx.save();ctx.rotate(Math.atan2(S.y-e.y,S.x-e.x));ctx.fillStyle='#6c757d';ctx.fillRect(0,-3,22,6);ctx.restore();ctx.fillStyle='#ef233c';ctx.beginPath();ctx.arc(0,-6,4,0,7);ctx.fill()}
+ if(e.k==='boss'){ctx.fillStyle=hc?'#ddd':'#3d405b';ctx.beginPath();ctx.roundRect(-40,-50,80,90,14);ctx.fill();ctx.fillStyle='#2b2d42';ctx.fillRect(-52,-36,14,50);ctx.fillRect(38,-36,14,50);ctx.fillRect(-30,40,18,18);ctx.fillRect(12,40,18,18);
+  ctx.fillStyle='#e9c46a';ctx.fillRect(-26,-42,52,14);ctx.fillStyle='#ef233c';ctx.fillRect(-20,-38,14,6);ctx.fillRect(6,-38,14,6);const pulse=.6+.4*Math.sin(S.t*8);ctx.fillStyle=`rgba(255,${60+80*pulse|0},60,1)`;ctx.beginPath();ctx.arc(0,0,12+pulse*3,0,7);ctx.fill();ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(-3,-3,4,0,7);ctx.fill()}
+ ctx.restore();
+ if(e.k!=='boss'&&e.hp<e.max){ctx.fillStyle='#0008';ctx.fillRect(e.x-14,e.y-e.r-9,28,4);ctx.fillStyle='#80ed99';ctx.fillRect(e.x-14,e.y-e.r-9,28*Math.max(0,e.hp/e.max),4)}}
+function drawUI(){ // hp & heat
+ ctx.fillStyle='#0008';ctx.beginPath();ctx.roundRect(10,10,190,40,8);ctx.fill();ctx.font='bold 11px Jua,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText('체력',18,22);ctx.fillText(S.overheat?'과열!':'레이저 열',18,40);
+ ctx.fillStyle='#333';ctx.fillRect(70,17,120,9);ctx.fillRect(70,35,120,9);ctx.fillStyle=S.hp/S.max<.3?'#ef233c':'#80ed99';ctx.fillRect(70,17,120*Math.max(0,S.hp/S.max),9);ctx.fillStyle=S.overheat?'#ef233c':S.heat>70?'#fb8500':'#ffd24a';ctx.fillRect(70,35,120*S.heat/100,9);
+ ctx.textAlign='right';ctx.font='bold 16px Jua,sans-serif';ctx.fillStyle='#ffd24a';ctx.fillText(`${S.wave}웨이브 · ${S.score.toLocaleString()}점`,W-12,22);ctx.font='12px Jua,sans-serif';ctx.fillStyle='#fff';ctx.fillText(`남은 로봇 ${S.spawnLeft+S.en.length} · 구조 ${S.saved}명`,W-12,40);
+ if(S.boss){const b=S.boss;ctx.fillStyle='#0009';ctx.fillRect(170,H-24,300,12);ctx.fillStyle='#ef233c';ctx.fillRect(170,H-24,300*Math.max(0,b.hp/b.max),12);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 10px Jua,sans-serif';ctx.fillText('거대 로봇 보스',320,H-18)}
+ // touch controls
+ if(touchUI){ctx.globalAlpha=.85;btn(LB.x,LB.y,LB.r,laserBtn?'#ff3b3b':'#ff3b3b99','🔴',S.overheat?'과열':'레이저');btn(PB.x,PB.y,PB.r,S.dashCd>0?'#ffffff44':'#ffd24acc','👊',S.dashCd>0?'':'주먹');ctx.globalAlpha=1;
+  if(joy){ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox,joy.oy,36,0,7);ctx.stroke();ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(joy.ox+joy.dx*36,joy.oy+joy.dy*36,16,0,7);ctx.fill()}}}
+function btn(x,y,r,c,ic,l){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${r*.7|0}px serif`;ctx.fillStyle='#000';ctx.fillText(ic,x,y-4);ctx.font='bold 10px Jua,sans-serif';ctx.fillStyle='#fff';ctx.fillText(l,x,y+r*.55)}
+const LB={x:588,y:330,r:40},PB={x:510,y:358,r:30};let touchUI=matchMedia('(pointer:coarse)').matches;
+function draw(){ctx.setTransform(2,0,0,2,0,0);if(shake>0)ctx.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);drawBG();
+ for(const it of S.items){ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';if(it.k==='citizen'&&!it.landed){ctx.fillText('🪂',it.x,it.y-18)}ctx.fillText(it.k==='heal'?'💚':it.landed?'🙋':'🧑',it.x,it.y)}
+ for(const e of S.en)drawEnemy(e);
+ if(S.beam){const b=S.beam;const g=ctx.createLinearGradient(b.x,b.y,b.x+b.cx*b.len,b.y+b.cy*b.len);ctx.lineCap='round';for(const[w,c]of[[10,'#ff3b3b33'],[5,'#ff3b3baa'],[2,'#fff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.cx*b.len,b.y+b.cy*b.len);ctx.stroke()}}
+ drawHero();
+ for(const b of S.shots){ctx.fillStyle=b.homing?'#fb8500':'#ff5d5d';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,7);ctx.fill()}
+ for(const p of S.parts){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+ for(const t of S.texts){ctx.globalAlpha=Math.max(0,t.life);ctx.font='bold 14px Jua,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000a';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+ if(flash>0){ctx.fillStyle=`rgba(255,0,0,${flash*1.5})`;ctx.fillRect(0,0,W,H)}
+ drawUI();
+ if(state==='title'){ctx.fillStyle='#000a';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ffd24a';ctx.font='bold 40px Jua,sans-serif';ctx.fillText('똑똑맨 하늘 영웅',W/2,140);ctx.fillStyle='#fff';ctx.font='17px Jua,sans-serif';ctx.fillText('안경 레이저 🔴 · 주먹 돌진 👊 · 로봇 군단을 막아라!',W/2,180);ctx.font='bold 22px Jua,sans-serif';ctx.fillStyle='#80ed99';ctx.fillText(touchUI?'화면을 톡 눌러 출동!':'클릭하거나 아무 키나 눌러 출동!',W/2,240);ctx.font='13px Jua,sans-serif';ctx.fillStyle='#cfd8ea';ctx.fillText(touchUI?'왼쪽 끌기: 날기 · 오른쪽 🔴 꾹: 레이저 · 👊 톡: 돌진':'방향키/WASD 날기 · J/스페이스 레이저 · K 주먹 돌진',W/2,275)}
+ if(state==='cards'){ctx.fillStyle='#000b';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ffd24a';ctx.font='bold 26px Jua,sans-serif';ctx.fillText(`${S.wave}웨이브 클리어! 능력을 골라요`,W/2,70);
+  cards.forEach((u,i)=>{const x=60+i*180,y=110,w=160,h=180;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.fillStyle='#14213d';ctx.font='bold 18px Jua,sans-serif';ctx.fillText(u.n,x+w/2,y+60);ctx.font='13px Jua,sans-serif';ctx.fillStyle='#555';ctx.fillText(u.d,x+w/2,y+100);ctx.fillStyle='#ff7b00';ctx.beginPath();ctx.roundRect(x+30,y+130,w-60,32,10);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px Jua,sans-serif';ctx.fillText(`${i+1} 선택`,x+w/2,y+147)});
+  ctx.fillStyle='#cfd8ea';ctx.font='12px Jua,sans-serif';ctx.fillText('카드를 누르거나 숫자키 1·2·3',W/2,320)}
+ if(paused&&state==='play'){ctx.fillStyle='#000a';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 30px Jua,sans-serif';ctx.fillText('⏸ 잠깐 멈춤',W/2,H/2)}}
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='play'&&!paused&&!S.over)update(dt);else if(state!=='play')S.t+=dt*.5;draw();requestAnimationFrame(loop)}
+/* ---------- input ---------- */
+function toLocal(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+const ptr=new Map();
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch')touchUI=true;const p=toLocal(e);
+ if(state==='title'){state='play';say('<strong>🦸 출동!</strong><br>로봇들이 몰려와요!');return}
+ if(state==='cards'){cards.forEach((u,i)=>{const x=60+i*180;if(p.x>x&&p.x<x+160&&p.y>110&&p.y<290)pickCard(i)});return}
+ if(state!=='play')return;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+ if(touchUI&&Math.hypot(p.x-LB.x,p.y-LB.y)<LB.r+8){ptr.set(e.pointerId,'laser');laserBtn=true;return}
+ if(touchUI&&Math.hypot(p.x-PB.x,p.y-PB.y)<PB.r+8){ptr.set(e.pointerId,'punch');punchQ=true;return}
+ if(touchUI&&p.x<W*.62){ptr.set(e.pointerId,'joy');joy={ox:p.x,oy:p.y,dx:0,dy:0};return}
+ if(!touchUI){ptr.set(e.pointerId,'mouse');laserBtn=true}},{passive:false});
+cv.addEventListener('pointermove',e=>{const k=ptr.get(e.pointerId);if(k==='joy'&&joy){const p=toLocal(e);let dx=(p.x-joy.ox)/36,dy=(p.y-joy.oy)/36;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.dx=dx;joy.dy=dy}});
+const up=e=>{const k=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(k==='joy')joy=null;if(k==='laser'||k==='mouse')laserBtn=[...ptr.values()].some(v=>v==='laser'||v==='mouse')};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&document.activeElement===document.body)e.preventDefault();
+ if(state==='title'){state='play';touchUI=false;return}if(state==='cards'&&['1','2','3'].includes(k)){pickCard(+k-1);return}
+ if(k==='k'&&!keys.k)punchQ=true;if(k==='p'||k==='Escape')paused=!paused;keys[k]=true});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;laserBtn=false;joy=null});
+$('pauseBtn').onclick=()=>{if(state==='play'){paused=!paused;$('pauseBtn').textContent=paused?'▶ 계속':'⏸ 잠깐 멈춤'}};
+$('restart').onclick=()=>{$('over').classList.remove('on');newGame();state='title';paused=false};
+$('again').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/hero.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑맨 하늘 영웅',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑맨 하늘 영웅으로 ${S.wave}웨이브까지 도시를 지켰어요! 점수 ${S.score.toLocaleString()}점. 너도 해 봐!`);
+window.__hr={get S(){return S},get state(){return state},set state(v){state=v},update,pickCard,get cards(){return cards},keys,setLaser:v=>{laserBtn=v},punch:()=>{punchQ=true}};
+newGame();say('<strong>🦸 똑똑맨 출동 준비!</strong><br>안경에서 레이저를 쏘고, 주먹으로 돌진해 로봇 군단을 막아요. 화면을 눌러 시작!');requestAnimationFrame(loop);
+}
+</script>
+<script src="online.js" data-page="hero"></script>
+</body>
+</html>
