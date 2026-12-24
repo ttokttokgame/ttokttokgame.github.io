@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>무술왕 대격돌 - 1대1 격투 게임</title>
+<meta name="description" content="태권도, 무에타이, 카포에이라, 쿵푸, 권투, 씨름! 세계 무술가 여섯 명 중 한 명을 골라 1대1로 겨루는 격투 게임이에요. 연속기와 필살기로 무술왕에 도전하고, 한 컴퓨터에서 둘이 대결할 수도 있어요.">
+<meta property="og:title" content="무술왕 대격돌">
+<meta property="og:description" content="세계 무술가 여섯 명, 1대1 진검승부! 연속기와 필살기로 무술왕이 되어 보세요">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--bg:#1a1020;--red:#ff3b3b;--gold:#ffc53a;--blue:#36a3ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1080px;margin:0 auto;padding:12px max(2vw,10px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+header h1{font:400 clamp(24px,5.6vw,40px)/1.05 "Black Han Sans",Jua,sans-serif;margin:0;color:var(--gold)}
+header a{margin-left:auto;color:#d8cfe0;font-size:14px;text-decoration:none}
+#wrap{position:relative;border-radius:16px;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:none}
+#cv{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+@media(max-width:700px) and (orientation:portrait){#cv{aspect-ratio:1/.86}}
+#pad{display:none;background:linear-gradient(#2a1a33,#170d1d);padding:12px 12px 16px;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
+.touch #pad{display:flex}.touch.idle #pad{display:none}
+#stick{width:148px;height:148px;border-radius:50%;background:radial-gradient(circle,#47335a,#2b1c38);border:3px solid #6b4f85;position:relative;flex:none;touch-action:none}
+#knob{position:absolute;left:44px;top:44px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b9a5cf);box-shadow:0 5px 0 #0006}
+.btns{display:grid;grid-template-columns:repeat(2,78px);gap:9px;touch-action:none}
+.btns button{height:70px;border:0;border-radius:20px;font:20px Jua,sans-serif;color:#fff;box-shadow:0 6px 0 #0007;touch-action:none;padding:0}
+.btns button.dn{transform:translateY(5px);box-shadow:0 1px 0 #0007;filter:brightness(1.25)}
+#bL{background:#2f8df0}#bH{background:#f08a24}#bS{background:#8d4de8}#bU{background:#5a4b63}#bU.rdy{background:#ff2f4a;animation:pl .5s infinite alternate}
+@keyframes pl{to{box-shadow:0 6px 0 #0007,0 0 22px #ff5a6c}}
+#top{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:3}#top button{width:44px;height:44px;border:0;border-radius:12px;background:#0008;color:#fff;font-size:19px;cursor:pointer}
+.idle #top .g{display:none}
+.touch #top{bottom:auto;top:52px}.touch #top button{width:40px;height:40px}
+@media(max-width:500px){.touch:not(.fs) #pad{padding-right:46px}.touch:not(.fs) #stick{width:132px;height:132px}.touch:not(.fs) #knob{left:36px;top:36px}.touch:not(.fs) .btns{grid-template-columns:repeat(2,72px)}.touch:not(.fs) .btns button{font-size:18px}}
+#wrap.fs{position:fixed;inset:0;z-index:9500;border-radius:0;display:flex;flex-direction:column}#wrap.fs #cv{flex:1;height:0;aspect-ratio:auto}
+@media(orientation:landscape){#wrap.fs #pad{position:absolute;left:0;right:0;bottom:0;background:none;padding:0 18px 12px;pointer-events:none;opacity:.78}#wrap.fs #pad>*{pointer-events:auto}#wrap.fs.touch #top{bottom:auto;top:46px;right:auto;left:50%;transform:translateX(-50%)}}
+.ov{position:absolute;inset:0;display:none;z-index:5;overflow-y:auto;background:#12081ae6;padding:14px;touch-action:pan-y}.ov.on{display:flex}
+.card{margin:auto;width:min(660px,100%);text-align:center}
+.card h2{font:400 clamp(28px,7vw,52px)/1.08 "Black Han Sans",Jua,sans-serif;margin:0 0 6px;color:var(--gold)}
+.card p{margin:4px 0 10px}
+.b{font:21px Jua,sans-serif;border:0;border-radius:14px;padding:11px 22px;min-height:52px;margin:4px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 5px 0 #8c1420}
+.b.s{background:#4a3560;box-shadow:0 5px 0 #281a38;font-size:18px}.b.k{background:#fee500;color:#191919;box-shadow:0 5px 0 #a89500;font-size:18px}
+.ros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.ros button{border:3px solid #ffffff22;border-radius:14px;background:#2b1b39;color:#fff;padding:0 0 7px;cursor:pointer;font:17px/1.25 Jua,sans-serif;overflow:hidden}.ros canvas{display:block;width:100%;aspect-ratio:1/.86}.ros small{display:block;font:13px "Noto Sans KR",sans-serif;color:#d5c6e4}
+.ros button.on{border-color:var(--gold);background:#4c2f1d}.ros button.on2{border-color:var(--blue)}.ros button:disabled{opacity:.45}
+@media(max-width:719px){.idle .ov.on{position:relative;inset:auto;background:linear-gradient(#2a1636,#140a1c);padding:16px 10px 18px}.idle #cv,.idle #top{display:none!important}.ros canvas{aspect-ratio:1/.72;object-fit:cover}.ros button{font-size:16px}}
+@media(min-width:720px){.ros{grid-template-columns:repeat(7,1fr)}.ros small{font-size:12px}.card.w{width:min(960px,100%)}}
+.inf{background:#ffffff14;border-radius:12px;padding:9px 13px;font-size:15px;min-height:72px}.inf b{color:var(--gold)}
+.tip{background:#fff;color:#2a1a33;border-radius:14px;padding:12px 15px;text-align:left;font-size:15.5px;margin:10px 0}.tip b{color:#b3261e}
+.seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.seg button{font:16px Jua,sans-serif;border:2px solid #ffffff40;background:none;color:#fff;border-radius:11px;padding:7px 13px;min-height:44px;cursor:pointer}.seg button.on{background:var(--gold);color:#2a1a10;border-color:var(--gold)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rank{list-style:none;padding:0;margin:0 auto 10px;max-width:340px;font-size:15px}.rank li{padding:3px 0;border-bottom:1px dashed #fff3}
+.endad{font-size:12px;color:#c9bcd4;margin-top:12px}
+.hint{text-align:center;color:#d8cfe0;font-size:14px;margin:10px 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;color:#241a2c;border-radius:18px;padding:22px 20px}.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:24px 0 8px;color:#b3261e}.guide li,.guide p{line-height:1.75}.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>무술왕 대격돌</h1><a href="./">← 똑똑게임</a></header>
+<div id="wrap" class="idle">
+ <canvas id="cv" aria-label="격투 경기장"></canvas>
+ <div id="pad"><div id="stick"><div id="knob"></div></div><div class="btns"><button id="bL">주먹</button><button id="bH">발차기</button><button id="bS">기술</button><button id="bU">필살</button></div></div>
+ <div id="top"><button class="g" id="bP" aria-label="잠깐 멈춤">⏸</button><button id="bM" aria-label="소리">🔊</button><button id="bF" aria-label="전체 화면">⛶</button></div>
+ <div class="ov on" id="home"><div class="card w">
+  <h2>누구로 싸울까요?</h2>
+  <div class="ros" id="ros"></div>
+  <div class="inf" id="inf"></div>
+  <div class="seg" id="mode"><button data-m="cup" class="on">🏆 무술왕 대회</button><button data-m="two">👥 둘이서 대결</button><button data-m="watch">📺 구경하기</button></div>
+  <button class="b" id="go">경기 시작!</button>
+  <p id="best" style="font-size:14px"></p>
+ </div></div>
+ <div class="ov" id="vs"><div class="card"><h2 id="vT"></h2><p id="vS"></p><div class="tip" id="vTip"></div><button class="b" id="vGo">다음 상대!</button> <button class="b s" id="vQ">그만하기</button></div></div>
+ <div class="ov" id="pause"><div class="card"><h2>잠깐 멈춤</h2><div class="tip" id="pTip"></div><button class="b" id="pGo">계속 싸우기</button> <button class="b s" id="pQ">그만하기</button></div></div>
+ <div class="ov" id="over"><div class="card"><h2 id="oT"></h2><p id="oS"></p><div class="tip" id="oTip"></div><button class="b" id="again">다시 도전!</button> <button class="b s" id="oHome">선수 바꾸기</button> <button class="b k" id="share">카톡으로 자랑하기</button><p style="margin:12px 0 2px">순위표 (상위 10명)</p><ol class="rank" id="rank"></ol><div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div></div></div>
+</div>
+<p class="hint">주먹을 연달아 누르면 연속기! 상대 반대쪽으로 당기면 막아요. 컴퓨터: 방향키나 WASD로 움직이고 J 주먹 · K 발차기 · L 기술 · I 필살기</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+<article class="guide">
+<h2>무술왕 대격돌, 이렇게 싸워요</h2>
+<p>세계 여러 나라의 무술가 여섯 명이 한자리에 모였어요. 마음에 드는 선수를 골라 일곱 명의 상대를 차례로 꺾으면 무술왕이 돼요. 한 경기는 두 판을 먼저 이기면 끝나고, 상대는 갈수록 조금씩 강해져요.</p>
+<h3>조작</h3>
+<ul>
+<li><strong>연속기:</strong> 주먹을 연달아 누르면 주먹 세 번이 이어져요. 맞는 순간 발차기, 기술, 필살기를 차례로 누르면 끊기지 않고 연결돼요. 주먹 → 주먹 → 발차기 → 기술 → 필살이 기본이에요.</li>
+<li><strong>막기:</strong> 상대 반대쪽으로 당기면 막아요. 앉은 채 당기면 아래쪽 공격까지 막아요. 가만히 서 있어도 가끔은 스스로 막아 줘요.</li>
+<li><strong>잡기:</strong> 상대에게 바짝 붙어 앞으로 밀며 주먹을 누르면 던져요. 막고만 있는 상대에게 잘 통해요.</li>
+<li><strong>점프와 앉기:</strong> 위로 밀면 점프, 아래로 밀면 앉아요. 점프하며 때리거나, 앉아서 발차기로 다리를 걸 수 있어요. 앉으면 높은 주먹을 피해요.</li>
+<li><strong>대시:</strong> 같은 방향을 빠르게 두 번 밀면 휙 다가가거나 물러나요.</li>
+<li><strong>강한 기술:</strong> 아래에서 앞으로 굴리고 주먹을 누르면 더 센 기술이 나가요.</li>
+<li><strong>필살기:</strong> 때리고 맞을 때마다 차는 노란 막대가 가득 차면 쓸 수 있어요.</li>
+<li><strong>둘이서 대결:</strong> 컴퓨터 한 대로 해요. 1번 선수는 WASD와 F·G·H·R, 2번 선수는 방향키와 쉼표·마침표·빗금(/)·L을 써요.</li>
+</ul>
+<h3>여섯 가지 무술 이야기</h3>
+<ul>
+<li><strong>태권도:</strong> 한국에서 시작된 무술이에요. 발차기 기술이 발달했고, 2000년 시드니 올림픽부터 정식 종목이 됐어요.</li>
+<li><strong>무에타이:</strong> 태국의 전통 무술이에요. 두 주먹, 두 팔꿈치, 두 무릎, 두 발을 써서 '여덟 개의 무기'라고 불러요.</li>
+<li><strong>카포에이라:</strong> 브라질에서 아프리카계 사람들이 이어 온 무술이에요. 음악에 맞춰 춤추듯 움직여요. 2014년 유네스코 인류무형문화유산에 올랐어요.</li>
+<li><strong>쿵푸:</strong> 중국 무술을 흔히 부르는 말이에요. 본래는 오랜 시간 노력해서 얻은 솜씨라는 뜻이에요.</li>
+<li><strong>권투:</strong> 주먹만 쓰는 경기예요. 고대 그리스 올림픽에서도 겨뤘어요.</li>
+<li><strong>씨름:</strong> 샅바를 잡고 상대를 넘어뜨리는 우리 민속놀이예요. 2018년에 남북이 함께 유네스코 인류무형문화유산에 올렸어요.</li>
+</ul>
+<p>※ 게임 속 인물과 기술은 모두 지어낸 것이에요. 실제 무술은 상대를 존중하는 마음이 먼저예요. 친구에게 따라 하면 다칠 수 있어요.</p>
+</article>
+</div>
+<script src="fighter.js"></script>
+<script src="online.js" data-page="fighter"></script>
+</body>
+</html>
