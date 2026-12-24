@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>똑똑 칼 던지기</title>
+<meta name="description" content="빙글빙글 도는 통나무에 칼을 톡톡 던져 꽂는 무료 게임이에요. 이미 꽂힌 칼에 맞으면 끝! 사과를 맞히면 보너스, 5판마다 보스 통나무가 나와요. 판을 깰 때마다 나이테와 원·각도, 360°의 유래 같은 상식을 배워요.">
+<meta property="og:title" content="똑똑 칼 던지기">
+<meta property="og:description" content="톡! 도는 통나무에 칼을 꽂아라. 꽂힌 칼에 맞으면 끝!">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#2b1f3a;--ink:#1a1f2b;--bg:#f3eef8;--acc:#ff5a4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:620px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#2b1f3a;border-radius:20px;padding:10px;user-select:none;-webkit-user-select:none}
+#game{display:block;width:100%;max-width:min(100%,46vh*1.0);aspect-ratio:3/4;margin:0 auto;border-radius:14px;touch-action:none;cursor:pointer;max-height:74vh}
+@media(max-width:600px){#game{max-width:100%}}
+#msg{margin-top:8px;background:#fff;border-radius:12px;padding:8px 12px;font-size:15px;min-height:46px}
+#msg strong{color:#d1443a;font:400 17px Jua,sans-serif}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#160f22d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:18px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 10px}
+.big{font:400 44px/1 Jua,sans-serif;color:var(--acc)}
+.tipbox{text-align:left;font-size:14px;background:#f5f0fa;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 21px Jua,sans-serif;border:0;border-radius:12px;padding:10px 22px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #a8322a}
+.score{font-size:14px;color:#667;margin-top:6px}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#d1443a}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>칼 던지기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <canvas id="game" width="600" height="800" aria-label="칼 던지기 게임 화면"></canvas>
+ <div id="msg"><strong>화면을 톡 누르면 칼이 날아가요!</strong> 이미 꽂힌 칼에 맞지 않게 타이밍을 노려요.</div>
+ <div class="ov on" id="start"><div class="card">
+  <h2>🔪 똑똑 칼 던지기</h2>
+  <p>빙글빙글 도는 통나무에<br><b>칼을 모두 꽂으면</b> 다음 판!</p>
+  <div class="tipbox">👆 화면 아무 데나 톡 = 칼 던지기 (스페이스도 돼요)<br>❌ 이미 꽂힌 칼에 맞으면 끝나요<br>🍎 통나무의 사과를 맞히면 보너스 점수<br>👑 5판마다 회전이 까다로운 보스 통나무!</div>
+  <button class="b" id="go">시작!</button>
+  <p class="score">최고 기록: <b id="bestS">-</b></p>
+ </div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">칼끼리 부딪쳤어요!</h2>
+  <div class="big" id="oM">0점</div>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 하기</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">통나무가 반대로 돌거나 멈칫할 때가 기회예요. 꽂힌 칼 사이의 빈자리가 아래로 올 때 던져 보세요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 칼 던지기, 이렇게 하고 이렇게 배워요</h2>
+<p>화면 위쪽의 통나무가 빙글빙글 돌아요. 화면을 누르면 아래에서 칼이 날아가 통나무에 꽂혀요. 판마다 정해진 개수의 칼을 모두 꽂으면 통나무가 쪼개지며 다음 판으로 가요. 그런데 이미 꽂혀 있는 칼에 부딪치면 게임이 끝나요!</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>던지기:</strong> 화면 아무 데나 톡! 컴퓨터는 스페이스나 클릭으로 던져요.</li>
+<li><strong>사과:</strong> 통나무 가장자리의 사과를 맞히면 보너스 점수예요.</li>
+<li><strong>회전:</strong> 판이 올라갈수록 통나무가 빨라지고, 반대로 돌거나 갑자기 멈칫해요.</li>
+<li><strong>보스:</strong> 5판마다 단단한 보스 통나무가 나와요. 깨면 큰 점수!</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>원과 각도:</strong> 원 한 바퀴는 360°예요. 칼 12개를 똑같은 간격으로 꽂으면 칼 사이는 360 ÷ 12 = 30°예요. 판을 깰 때마다 꽂은 칼의 평균 간격을 알려 줘요.</li>
+<li><strong>360°의 유래:</strong> 옛 바빌로니아 사람들이 60씩 묶어 세는 수를 썼고, 1년을 약 360일로 보았던 데서 왔다는 이야기가 있어요.</li>
+<li><strong>나무와 나이테:</strong> 나이테 한 줄은 한 해 동안 자란 흔적이에요. 나이테로 나무의 나이와 옛날 날씨까지 알 수 있어요.</li>
+<li><strong>집중력과 타이밍:</strong> 회전 속도를 보고 알맞은 순간을 고르는 감각이 자라요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(v=.25,f=800,d=.2,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={throw:()=>noise(.15,3000,.06),thunk:()=>{noise(.5,700,.09);snd(140,.08,'triangle',.06,-40)},clang:()=>{snd(1900,.35,'square',.04,-300);snd(1300,.4,'triangle',.05,-500,.02)},apple:()=>{noise(.3,2500,.08);tune([988,1318],.05,.1,'square',.03)},brk:()=>{noise(.7,500,.5);tune([523,659,784,1046],.06,.12,'square',.035)},boss:()=>tune([392,523,659,784,1046,1318],.08,.16,'square',.045)};
+
+const W=600,H=800,CX=300,CY=330,R=100,KL=124;
+const TIPS=[
+ '원 한 바퀴는 <b>360°</b>예요. 옛 바빌로니아 사람들이 60씩 묶어 세는 수를 썼고, 1년을 약 360일로 봤던 데서 왔다는 이야기가 있어요.',
+ '나이테 한 줄은 나무가 <b>한 해 동안 자란 흔적</b>이에요. 따뜻하고 비가 많던 해에는 나이테가 넓어서 옛날 날씨까지 알 수 있어요.',
+ '원의 둘레는 지름의 약 <b>3.14배</b>예요. 이 수를 원주율(π, 파이)이라고 하고, 끝없이 이어지는 수예요.',
+ '세계에서 가장 오래 산 나무 중 하나인 미국의 브리슬콘 소나무는 <b>4800살</b>이 넘었어요.',
+ '원 위의 점들을 똑같은 간격으로 놓으면 정다각형이 돼요. 점 6개를 이으면 <b>정육각형</b>, 점 12개면 정십이각형!',
+ '피자를 8조각으로 똑같이 자르면 한 조각의 각도는 360 ÷ 8 = <b>45°</b>예요.',
+ '바퀴가 둥근 건 중심에서 테두리까지 거리가 어디나 같아서예요. 그래서 굴러가도 높이가 변하지 않아요.',
+ '시계의 큰 숫자 사이는 360 ÷ 12 = <b>30°</b>예요. 3시일 때 두 바늘 사이는 90°, 직각이에요.',
+ '나무를 세로로 쪼개기 쉬운 건 나무 속 섬유(물관과 체관)가 위아래로 길게 늘어서 있어서예요.'];
+const store={get(k,d){try{const v=localStorage.getItem('knife-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('knife-'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',{s:0,st:0});
+let stage,score,rot,spd,t,stuck,apples,knivesLeft,flying,state='idle',broken,bounce,pattern,shake=0,lastT=0,clearT=0,applesHit=0,thrown=0;
+
+/* ---------- 판 만들기 ---------- */
+function setupStage(){const boss=stage%5===0;const n=Math.min(5+Math.floor(stage/2),boss?10:9);knivesLeft=n;
+ stuck=[];apples=[];flying=null;broken=null;bounce=null;t=0;rot=Math.random()*Math.PI*2;
+ const pre=stage<=1?0:Math.min(3,Math.floor((stage-1)/3)+(boss?1:0));
+ for(let i=0;i<pre;i++){let a,ok=false;for(let tr=0;tr<40&&!ok;tr++){a=Math.random()*Math.PI*2;ok=stuck.every(s=>angDiff(s,a)>0.6)}if(ok)stuck.push(a)}
+ const na=Math.random()<.6?1+(Math.random()<.3?1:0):0;for(let i=0;i<na;i++){let a;for(let tr=0;tr<40;tr++){a=Math.random()*Math.PI*2;if(stuck.every(s=>angDiff(s,a)>.4)&&apples.every(p=>angDiff(p,a)>.5))break}apples.push(a)}
+ const base=1.4+Math.min(2.2,stage*0.11);
+ const types=boss?['wobble','reverse','stopgo']:stage<3?['const']:stage<6?['const','wobble']:['const','wobble','reverse','stopgo'];
+ pattern={type:types[Math.random()*types.length|0],base,dir:Math.random()<.5?1:-1,phase:Math.random()*6};
+ state='play';say(boss?`<strong>👑 보스 통나무! (${stage}판)</strong> 회전이 까다로워요. 칼 ${n}개를 꽂아요!`:`<strong>${stage}판</strong> 칼 ${n}개를 꽂아요!${pre?` 이미 꽂힌 칼 ${pre}개를 조심!`:''}`);if(boss)SFX.boss()}
+function angDiff(a,b){let d=Math.abs(((a-b)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);return d}
+function speedAt(tt){const p=pattern,b=p.base*p.dir;
+ if(p.type==='const')return b;
+ if(p.type==='wobble')return b*(0.55+0.75*Math.sin(tt*1.6+p.phase)**2);
+ if(p.type==='reverse'){const k=Math.sin(tt*0.9+p.phase);return b*1.2*(Math.abs(k)<.2?k*5:Math.sign(k))}
+ if(p.type==='stopgo'){const c=(tt+p.phase)%2.2;return c<1.5?b*1.5:b*0.1}return b}
+
+/* ---------- 진행 ---------- */
+function newGame(){stage=1;score=0;applesHit=0;thrown=0;$('start').classList.remove('on');$('over').classList.remove('on');setupStage()}
+function throwKnife(){if(state!=='play'||flying||knivesLeft<=0)return;flying={y:H-150,v:2300};knivesLeft--;thrown++;SFX.throw()}
+function update(dt){t+=dt;
+ if(state==='play'||state==='clear'){spd=speedAt(t);rot+=spd*dt}
+ if(flying&&state==='play'){flying.y-=flying.v*dt;const tipY=flying.y-KL*0.5;
+  if(tipY<=CY+R){// 닿음
+   const rel=((Math.PI/2-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+   const hit=stuck.find(s=>angDiff(s,rel)<0.17);
+   if(hit){state='fail';SFX.clang();shake=.35;bounce={x:CX,y:CY+R+KL*0.5,vx:(Math.random()<.5?-1:1)*380,vy:-200,a:0,va:(Math.random()<.5?-1:1)*12};flying=null;setTimeout(gameOver,1100);return}
+   stuck.push(rel);flying=null;score++;SFX.thunk();shake=.12;
+   const ap=apples.findIndex(p=>angDiff(p,rel)<0.22);if(ap>=0){apples.splice(ap,1);score+=3;applesHit++;SFX.apple();pop('+3 🍎')}
+   if(knivesLeft<=0){state='clear';clearT=0;const boss=stage%5===0;score+=boss?10:2;SFX.brk();
+    const gap=Math.round(360/stuck.length);broken={t:0,pieces:[0,1,2,3].map(i=>({a:i*Math.PI/2+rot,vx:Math.cos(i*Math.PI/2+.7)*260,vy:-180-Math.random()*120,r:0,vr:(Math.random()-.5)*8})),knives:stuck.map(s=>({a:s+rot,vx:(Math.random()-.5)*500,vy:-200-Math.random()*300,r:0,vr:(Math.random()-.5)*14}))};
+    say(`<strong>${boss?'👑 보스 격파! +10':'통나무 쪼개기 성공! +2'}</strong> 칼 ${stuck.length}개를 꽂았어요. 똑같은 간격이라면 칼 사이는 360° ÷ ${stuck.length} = 약 ${gap}°예요.<br>${TIPS[(stage-1)%TIPS.length]}`)}}}
+ if(state==='clear'){clearT+=dt;if(broken){broken.t+=dt;for(const p of [...broken.pieces,...broken.knives]){p.vy+=900*dt;p.r+=p.vr*dt;p.x=(p.x||0)+p.vx*dt;p.y=(p.y||0)+p.vy*dt}}if(clearT>1.6){stage++;setupStage()}}
+ if(bounce){bounce.vy+=1200*dt;bounce.x+=bounce.vx*dt;bounce.y+=bounce.vy*dt;bounce.a+=bounce.va*dt}
+ if(shake>0)shake-=dt;for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1)}
+let pops=[];function pop(txt){pops.push({txt,t:0})}
+function gameOver(){state='over';const isBest=score>best.s;if(isBest)best={s:score,st:Math.max(stage,best.st)};else if(stage>best.st)best.st=stage;store.set('best',best);
+ $('oM').textContent=score+'점';$('oS').innerHTML=`<b>${stage}판</b>까지 왔어요 · 던진 칼 ${thrown}개 · 사과 ${applesHit}개${isBest&&score>0?'<br>🎉 최고 기록!':''}<br><small>최고 ${best.s}점 · 최고 ${best.st}판</small>`;
+ $('oTip').innerHTML='<b>원과 나무 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];$('bestS').textContent=`${best.s}점 · ${best.st}판`;
+ $('over').classList.add('on');adFrame($('endAd'))}
+function say(h){$('msg').innerHTML=h}
+
+/* ---------- 그리기 ---------- */
+const cv=$('game'),g=cv.getContext('2d');let sc=1;
+function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr);if(w&&Math.abs(cv.width-w)>4){cv.width=w;cv.height=Math.round(w*H/W)}sc=cv.width/W}
+new ResizeObserver(fit).observe(cv);
+function knife(x,y,ang,alpha=1){g.save();g.translate(x,y);g.rotate(ang);g.globalAlpha=alpha;
+ // 손잡이 쪽이 +y, 칼끝이 -y
+ g.fillStyle='#e9eef4';g.beginPath();g.moveTo(-9,-KL*0.5+24);g.lineTo(0,-KL*0.5);g.lineTo(9,-KL*0.5+24);g.lineTo(9,8);g.lineTo(-9,8);g.closePath();g.fill();
+ g.fillStyle='#b9c4d0';g.fillRect(1,-KL*0.5+20,8,28+KL*0.2);
+ g.fillStyle='#ffd24a';g.fillRect(-14,8,28,9);
+ g.fillStyle='#8b4a2b';g.beginPath();g.roundRect(-8,17,16,KL*0.5-17,6);g.fill();g.fillStyle='#6b3520';g.fillRect(-8,30,16,4);g.fillRect(-8,46,16,4);g.restore()}
+function draw(){g.setTransform(sc,0,0,sc,0,0);
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3a2a55');bg.addColorStop(1,'#1d1530');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ if(shake>0)g.translate((Math.random()-.5)*14*shake/.3,(Math.random()-.5)*14*shake/.3);
+ if(state==='idle'&&stuck===undefined)return;
+ // 상단: 점수·판
+ g.textAlign='left';g.textBaseline='middle';g.font='400 44px Jua,sans-serif';g.fillStyle='#fff';g.fillText(score,24,44);g.textAlign='center';
+ const boss=stage%5===0;
+ for(let i=0;i<5;i++){const s=Math.floor((stage-1)/5)*5+1+i,x=W-190+i*36,y=36;g.fillStyle=s<stage?'#ffd24a':s===stage?'#fff':'#ffffff33';if(i===4){g.font='22px sans-serif';g.fillText('👑',x,y)}else{g.beginPath();g.arc(x,y,8,0,7);g.fill()}}
+ g.font='400 22px Jua,sans-serif';g.fillStyle=boss?'#ffd24a':'#cbb8f0';g.fillText(boss?`보스 ${stage}판`:`${stage}판`,W-118,68);
+ // 통나무
+ if(!broken){for(const s of stuck){const a=s+rot;knife(CX+Math.cos(a)*(R+KL*0.5-18),CY+Math.sin(a)*(R+KL*0.5-18),a-Math.PI/2)}
+  g.save();g.translate(CX,CY);g.rotate(rot);
+  const lg=g.createRadialGradient(0,0,10,0,0,R);lg.addColorStop(0,boss?'#d9a35a':'#e8b878');lg.addColorStop(1,boss?'#8a5a2a':'#b07840');g.fillStyle=lg;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.strokeStyle=boss?'#5a3416':'#7a4a22';g.lineWidth=7;g.beginPath();g.arc(0,0,R-3,0,7);g.stroke();
+  g.strokeStyle='rgba(110,60,25,.35)';g.lineWidth=2.5;for(let r=16;r<R-12;r+=14){g.beginPath();g.arc(3*Math.sin(r),2*Math.cos(r),r,0,7);g.stroke()}
+  g.fillStyle='rgba(110,60,25,.5)';g.beginPath();g.arc(0,0,6,0,7);g.fill();
+  if(boss){g.fillStyle='#ffd24a';for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.arc(Math.cos(a)*(R-22),Math.sin(a)*(R-22),5,0,7);g.fill()}}
+  g.restore();
+  for(const p of apples){const a=p+rot,x=CX+Math.cos(a)*(R+14),y=CY+Math.sin(a)*(R+14);g.font='34px sans-serif';g.save();g.translate(x,y);g.rotate(a+Math.PI/2);g.fillText('🍎',0,0);g.restore()}}
+ else{for(const p of broken.pieces){g.save();g.translate(CX+p.x,CY+p.y);g.rotate(p.a+p.r);g.fillStyle='#c48a4e';g.beginPath();g.moveTo(0,0);g.arc(0,0,R,0,Math.PI/2);g.closePath();g.fill();g.restore()}
+  for(const k of broken.knives){knife(CX+Math.cos(k.a)*(R+50)+k.x,CY+Math.sin(k.a)*(R+50)+k.y,k.a+Math.PI/2+k.r,Math.max(0,1-broken.t))}}
+ // 날아가는 칼
+ if(flying)knife(CX,flying.y,0);
+ else if(state==='play'&&knivesLeft>0)knife(CX,H-150,0);
+ if(bounce)knife(bounce.x,bounce.y,bounce.a);
+ // 남은 칼
+ for(let i=0;i<knivesLeft+(flying?0:0);i++){const y=H-40-i*30;g.save();g.translate(40,y);g.fillStyle=i<knivesLeft-1||!(!flying&&state==='play')?'#e9eef4':'#ffd24a';g.fillRect(-3,-13,6,16);g.fillStyle='#8b4a2b';g.fillRect(-4,4,8,10);g.restore()}
+ g.font='400 18px Jua,sans-serif';g.fillStyle='#cbb8f0';g.textAlign='left';g.fillText('남은 칼',18,H-40-Math.max(0,knivesLeft)*30-6);
+ for(const p of pops){g.globalAlpha=1-p.t;g.font='400 38px Jua,sans-serif';g.fillStyle='#ffd24a';g.textAlign='center';g.fillText(p.txt,CX,CY+R+60-p.t*60);g.globalAlpha=1}
+}
+function loop(ts){const dt=Math.min(.033,(ts-lastT)/1000||0);lastT=ts;if(state!=='idle'&&state!=='over')update(dt);else if(state==='over'&&bounce)update(dt);if(stuck)draw();requestAnimationFrame(loop)}
+
+cv.addEventListener('pointerdown',e=>{e.preventDefault();throwKnife()});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if($('start').classList.contains('on')||$('over').classList.contains('on'))newGame();else throwKnife()}});
+$('go').onclick=newGame;$('again').onclick=newGame;$('bestS').textContent=best.s?`${best.s}점 · ${best.st}판`:'-';
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/knifehit.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 칼 던지기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 칼 던지기에서 ${stage}판까지 가서 ${score}점! 너는 몇 판까지 갈 수 있어?`);
+window.__kh={get state(){return state},get stage(){return stage},get score(){return score},get rot(){return rot},get stuck(){return stuck},get flying(){return flying},get left(){return knivesLeft},throwKnife,newGame,safe:()=>{const rel=((Math.PI/2-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return stuck.every(s=>angDiff(s,rel)>0.36)}};
+stage=1;score=0;stuck=[];apples=[];knivesLeft=7;rot=0;pattern={type:'const',base:1,dir:1,phase:0};
+fit();requestAnimationFrame(loop);
+}
+</script>
+<script src="online.js" data-page="knifehit"></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>도미노 연쇄 반응</title>
+<meta name="description" content="도미노, 판자, 공을 놓아 줄줄이 넘어가게 해서 종을 울리는 물리 퍼즐! 도미노 간격, 자기보다 1.5배 큰 도미노도 넘어뜨리는 비밀, 위치 에너지와 지레의 원리를 배워요.">
+<meta property="og:title" content="도미노 연쇄 반응">
+<meta property="og:description" content="톡! 줄줄이 넘어가서 땡! 에너지 전달을 배우는 도미노 퍼즐">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 실험실 선생님처럼 "자, 이제 톡 밀어 볼까?"
+   IDEA: 따뜻한 나무 방, 알록달록 도미노가 줄지어 넘어가 금빛 종을 울려요
+   COLOUR and TYPE: 벽 #f6ecd9 · 나무 선반 #a8703a · 도미노 빨강·파랑·노랑·초록 · 종 #ffc21a / Jua + Noto Sans KR */
+:root{--bg:#f4efe6;--panel:#fff;--line:#e4dccd;--ink:#2a2233;--mut:#6a6070;--acc:#e0652a;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #3a2a1a;border-radius:18px;overflow:hidden;background:#f6ecd9;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(40,25,10,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:13%;transform:translate(-50%,-6px);z-index:5;width:min(90%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(58,42,26,.88);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.pop{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(32px,10vw,52px)/1.1 Jua,sans-serif;color:#ffc21a;text-shadow:0 3px 0 #6a3a00,0 0 16px rgba(0,0,0,.3);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(30,20,10,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(20,10,0,.45)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f7f2ea;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f08a4a,#e0652a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #8a3a10}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3a10}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f7f2ea;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.stars{font-size:30px;letter-spacing:4px;margin:2px 0 4px}
+.lvgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.lvgrid div{text-align:center;border-radius:10px;padding:6px 2px;background:#f7f2ea;font:400 13px Jua,sans-serif;color:var(--mut)}
+.lvgrid div.d{background:#fff3d6;color:#8a5a00}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#c0521a}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff0e0;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#3a2a1a;border-top:2px solid #1a1008;min-height:58px}
+.cb{flex:1;font:400 17px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#6a5040;box-shadow:0 3px 0 #2a1a10}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+#bRun{flex:1.6;background:#1f8a4c;box-shadow:0 3px 0 #0e4a28}
+#bRun.stop{background:#d8323a;box-shadow:0 3px 0 #7a1418}
+#bHint{flex:none;padding:6px 10px;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+.cb:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#443a4a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>도미노 <b>연쇄 반응</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bReset">↺ 처음<small>놓은 것 모두 빼기</small></button><button class="cb" id="bRun">▶ 톡! 출발<small>첫 도미노를 밀어요</small></button><button class="cb" id="bHint">💡 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">아래 상자에서 도미노·판자·공을 끌어다 놓아요. 놓은 판자를 톡 누르면 기울기가 바뀌고, 도미노나 공을 톡 누르면 다시 상자로 돌아가요. 다 놓았으면 초록 버튼으로 출발! 종이 울리면 성공이에요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>도미노 연쇄 반응, 이렇게 놀고 이렇게 배워요</h2>
+<p>줄지어 선 도미노와 공, 시소가 이어져서 마지막에 금빛 종을 울려야 해요. 그런데 중간중간 빈자리가 있어요. 아래 상자에 있는 도미노와 판자, 공을 알맞은 자리에 놓고 첫 도미노를 톡 밀면, 진짜 물리 계산대로 줄줄이 넘어가요. 모두 8단계예요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 에너지와 도미노에 관한 문제가 하나 나와요. 맞히면 '💡 힌트'를 3번 받아요. 힌트를 누르면 놓아야 할 자리가 잠깐 반투명하게 보여요. 퍼즐 중에는 문제가 나오지 않아요.</li>
+<li><strong>놓기:</strong> 화면 아래 상자에서 부품을 끌어다 놓아요. 도미노는 손을 뗀 자리 아래 바닥이나 선반에 저절로 세워져요.</li>
+<li><strong>고치기:</strong> 놓은 판자를 톡 누르면 15°씩 기울기가 바뀌어요. 도미노와 공은 톡 누르면 상자로 돌아가요. 끌면 옮길 수 있어요.</li>
+<li><strong>출발:</strong> 초록 버튼을 누르면 첫 도미노를 톡 밀어요. 종이 울리면 성공! 실패하면 그대로 고쳐서 다시 해요.</li>
+<li><strong>별:</strong> 한 번에 성공하면 별 3개, 두 번째는 2개, 그 뒤엔 1개예요.</li>
+</ul>
+
+<h3>도미노 속 물리</h3>
+<ul>
+<li><strong>위치 에너지:</strong> 서 있는 도미노는 무게중심이 높아서 위치 에너지를 품고 있어요. 살짝만 밀어도 넘어지면서 그 에너지가 움직임으로 바뀌고, 다음 도미노를 밀어요.</li>
+<li><strong>간격:</strong> 도미노 사이가 도미노 높이보다 멀면 닿지 않아요. 너무 가까우면 힘을 충분히 못 모아요. 높이의 절반쯤 떨어뜨리면 잘 넘어가요.</li>
+<li><strong>점점 큰 도미노:</strong> 도미노 하나는 자기보다 약 1.5배 큰 도미노도 넘어뜨릴 수 있어요. 그래서 작은 도미노로 시작해 점점 큰 도미노로 이어 가면, 처음보다 엄청나게 큰 것도 쓰러뜨릴 수 있어요.</li>
+<li><strong>지레(시소):</strong> 받침점 한쪽에 무거운 것이 떨어지면 반대쪽이 들려 올라가요.</li>
+<li><strong>경사면:</strong> 비스듬한 판자는 떨어지는 공의 방향을 바꿔 원하는 곳으로 굴려 보내요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 무게, 지레와 수평 잡기, 에너지와 생활</li>
+<li><strong>중학 과학:</strong> 역학적 에너지 전환과 보존</li>
+<li><strong>고등 물리:</strong> 무게중심과 돌림힘, 충돌과 운동량</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-dom-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-dom-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,D2R=Math.PI/180;
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500,GY=430,TRAY=446;
+const {Engine,Bodies,Body,Composite,Constraint,Events}=window.Matter||{};
+
+/* ---------- 부품 ---------- */
+const PART={domino:{w:10,h:50,n:'도미노'},big:{w:12,h:80,n:'큰 도미노'},plank:{w:100,h:8,n:'판자'},ball:{r:12,n:'공'}};
+/* ---------- 단계 ----------
+ s: 고정된 선반 [가운데x, 가운데y, 너비, 높이, 기울기°]
+ d: 미리 선 도미노 [x, 바닥y, 너비, 높이]
+ b: 공 [x, y, 반지름]   see: 시소 [받침x, 받침y, 길이]   goal: 종 [x, y]
+ inv: 상자에 든 부품   sol: 정답 예시 (힌트) */
+const LV=[
+ {name:'첫 도미노',inv:{domino:3},s:[],d:[[60,GY,10,50],[90,GY,10,50],[120,GY,10,50],[150,GY,10,50],[270,GY,10,50],[300,GY,10,50],[330,GY,10,50]],goal:[372,GY-16],
+  sol:[['domino',185,GY],['domino',215,GY],['domino',245,GY]],tip:'빈자리에 도미노 3개를 같은 간격으로 세워 봐요.',
+  fact:'서 있는 도미노는 무게중심이 높아 위치 에너지를 품고 있어요. 톡 밀면 그 에너지가 움직임으로 바뀌어 다음 도미노를 밀어요.'},
+ {name:'최대 간격',inv:{domino:3},s:[],d:[[50,GY,10,50],[80,GY,10,50],[110,GY,10,50],[290,GY,10,50],[320,GY,10,50]],goal:[362,GY-16],
+  sol:[['domino',155,GY],['domino',200,GY],['domino',245,GY]],tip:'도미노 높이(50)보다 멀면 닿지 않아요. 3개로 넓은 빈자리를 메워요.',
+  fact:'도미노 사이가 도미노 높이보다 멀면 쓰러져도 닿지 않아요. 이번엔 높이의 약 0.9배 간격까지 벌려야 했어요.'},
+ {name:'점점 커지는 도미노',inv:{big:1},s:[],d:[[40,GY,6,30],[62,GY,8,42],[92,GY,10,59],[220,GY,16,116]],goal:[328,GY-34],
+  sol:[['big',145,GY]],tip:'59짜리 도미노 다음에 80짜리 큰 도미노를 놓아 116짜리를 넘어뜨려요.',
+  fact:'도미노 하나는 자기보다 약 1.5배 큰 도미노도 넘어뜨릴 수 있어요. 30 → 42 → 59 → 80 → 116처럼 1.4배씩 키우면 맨 처음보다 4배 큰 도미노도 쓰러져요.'},
+ {name:'선반 위의 공',inv:{plank:1},s:[[100,300,180,12,0],[340,GY-6,120,12,0]],d:[[30,294,10,50],[60,294,10,50],[90,294,10,50],[120,294,10,50],[150,294,10,50]],b:[[180,282,12]],pit:[200,280],goal:[372,GY-24],
+  sol:[['plank',235,345,25]],tip:'공이 떨어질 곳에 판자를 비스듬히 놓아 오른쪽으로 굴려 보내요.',
+  fact:'비스듬한 판자(경사면)는 떨어지는 공의 방향을 바꿔 줘요. 높이에서 얻은 에너지가 옆으로 굴러가는 빠르기로 바뀌어요.'},
+ {name:'시소 지레',inv:{ball:1},s:[[90,250,120,12,0]],d:[],see:[230,GY-30,170],goal:[314,358],
+  sol:[['ball',165,120]],tip:'무거운 공을 시소 왼쪽 위에서 떨어뜨려요. 받침점 반대쪽이 들려 올라가 종을 쳐요.',start:'drop',
+  fact:'시소는 받침점을 가운데 둔 지레예요. 한쪽에 무거운 공이 떨어지면 받침점을 중심으로 돌면서 반대쪽이 들려 올라가요. 받침점 오른쪽에 떨어뜨리면 거꾸로 오른쪽이 내려가요.'},
+ {name:'공 배달',inv:{domino:2},s:[[70,230,140,12,0],[190,372,170,10,22]],d:[[15,224,10,50],[45,224,10,50],[75,224,10,50],[105,224,10,50],[300,GY,10,50]],b:[[128,212,12]],goal:[384,390],
+  sol:[['domino',330,GY],['domino',358,GY]],tip:'공이 경사로를 굴러 내려와 도미노를 쳐요. 그 뒤 빈자리에 도미노 2개를 세워 종까지 이어요.',
+  fact:'선반 위 공은 도미노에 밀려 떨어지면서 위치 에너지를 빠르기로 바꿔요. 경사로를 굴러 내려온 공은 아래 도미노를 넘어뜨릴 만큼 큰 운동 에너지를 갖게 돼요.'},
+ {name:'경사로 릴레이',inv:{plank:2},s:[[70,140,150,10,18]],d:[],b:[[30,112,12]],pit:[120,300],goal:[372,GY-16],start:'ball',
+  sol:[['plank',170,220,20],['plank',250,300,20]],tip:'공이 지그재그로 내려오게 판자 두 개를 엇갈려 놓아요.',
+  fact:'경사면은 공이 떨어지는 빠르기를 조금씩 나눠서 옆으로 보내요. 판자를 여러 개 쓰면 공의 길을 원하는 대로 바꿀 수 있어요.'},
+ {name:'대연쇄',inv:{domino:2,plank:1},s:[[75,250,150,12,0]],d:[[12,244,10,50],[40,244,10,50],[126,244,10,50]],b:[[141,232,12]],pit:[135,205],see:[290,GY-30,170],goal:[371,360],
+  sol:[['domino',70,244],['domino',98,244],['plank',190,340,30]],tip:'선반 위 빈자리 2곳에 도미노를 세우고, 떨어지는 공이 시소 왼쪽에 떨어지도록 판자를 비스듬히 놓아요.',
+  fact:'도미노 → 공 → 경사면 → 시소 → 종! 에너지는 모양만 바꿔 가며 끝까지 전해져요. 이렇게 여러 장치를 이어 일을 하는 기계를 루브 골드버그 장치라고 불러요.'}
+];
+
+/* ---------- 상태 ---------- */
+let state='intro',li=0,placed=[],engine=null,world=null,bodies=[],tries=0,stars=store.get('stars',[]),clock=0,quizRes=null,best=store.get('best',0),hints=0,hintT=0,runT=0,goalHit=false,quietT=0,ring=0,dragging=null,used=0;
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+let clickGate=0;
+const SFX={click:v=>{if(clock-clickGate<0.03)return;clickGate=clock;tn(1800-v*600,900,.03,'square',.03+v*0.04)},place:()=>tn(500,700,.06,'triangle',.06),bell:()=>[1047,1568,2093].forEach((f,i)=>{tn(f,f*0.995,1.4,'sine',.09,i*.02)}),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),fail:()=>tn(300,200,.3,'triangle',.06),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2600)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffc21a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1200)}
+
+/* ---------- 세계 만들기 ---------- */
+const COLS=['#e8452c','#2f7fe0','#ffb020','#2f9e5a','#c03fd6'];
+function build(){
+ const L=LV[li];Matter.Resolver._restingThresh=0.05;Matter.Resolver._restingThreshTangent=0.05;engine=Engine.create();engine.gravity.y=1;engine.gravity.scale=0.002;engine.positionIterations=10;engine.velocityIterations=8;world=engine.world;bodies=[];goalHit=false;
+ const add=(b,info)=>{b.info=info;Composite.add(world,b);bodies.push(b);return b};
+ /* 바닥 (구덩이가 있으면 둘로 나눠요) */
+ if(L.pit){add(Bodies.rectangle(L.pit[0]/2,GY+30,L.pit[0],60,{isStatic:true,friction:0.9}),{k:'ground'});add(Bodies.rectangle((L.pit[1]+W)/2,GY+30,W-L.pit[1],60,{isStatic:true,friction:0.9}),{k:'ground'})}
+ else add(Bodies.rectangle(W/2,GY+30,W+40,60,{isStatic:true,friction:0.9}),{k:'ground'});
+ add(Bodies.rectangle(-10,250,20,600,{isStatic:true}),{k:'wall'});add(Bodies.rectangle(W+10,250,20,600,{isStatic:true}),{k:'wall'});
+ for(const s of L.s)add(Bodies.rectangle(s[0],s[1],s[2],s[3],{isStatic:true,angle:s[4]*D2R,friction:0.9}),{k:'shelf'});
+ let ci=0;const dom=(x,by,w,h,mine)=>add(Bodies.rectangle(x,by-h/2,w,h,{friction:0.8,frictionStatic:6,restitution:0.02,density:0.0025,frictionAir:0.002,slop:0.01}),{k:'dom',col:COLS[ci++%COLS.length],mine});
+ L.d.forEach(d=>dom(...d));
+ for(const b of L.b||[])add(Bodies.circle(b[0],b[1],b[2],{friction:0.02,frictionAir:0.001,restitution:0.25,density:b[3]||0.006}),{k:'ball',small:!!b[3]});
+ if(L.see){const[x,y,len]=L.see;add(Bodies.rectangle(x,y+12,14,24,{isStatic:true}),{k:'pivot'});const p=add(Bodies.rectangle(x,y,len,10,{friction:0.5,density:0.002}),{k:'see'});Composite.add(world,Constraint.create({pointA:{x,y},bodyB:p,pointB:{x:0,y:0},stiffness:1,length:0}))}
+ const gl=add(Bodies.circle(L.goal[0],L.goal[1],15,{isStatic:true,isSensor:true}),{k:'goal'});
+ for(const p of placed){if(p.t==='domino'||p.t==='big'){const P0=PART[p.t];dom(p.x,p.y,P0.w,P0.h,true)}
+  else if(p.t==='plank')add(Bodies.rectangle(p.x,p.y,PART.plank.w,PART.plank.h,{isStatic:true,angle:p.a*D2R,friction:0.3}),{k:'plank',mine:true});
+  else if(p.t==='ball')add(Bodies.circle(p.x,p.y,PART.ball.r,{friction:0.02,frictionAir:0.001,restitution:0.1,density:0.012}),{k:'ball',mine:true})}
+ /* 도미노끼리는 미끄럽게, 바닥과는 잘 붙게 */
+ const slick=e=>{for(const pr of e.pairs){if(pr.bodyA.info&&pr.bodyB.info&&pr.bodyA.info.k==='dom'&&pr.bodyB.info.k==='dom'){pr.friction=0.25;pr.frictionStatic=0.4}}};
+ Events.on(engine,'collisionActive',slick);
+ Events.on(engine,'collisionStart',e=>{slick(e);for(const pr of e.pairs){const a=pr.bodyA,b=pr.bodyB;
+  if((a===gl&&!b.isStatic)||(b===gl&&!a.isStatic)){if(!goalHit&&state==='run'){goalHit=true;win()}}
+  else{const rel=Math.hypot(a.velocity.x-b.velocity.x,a.velocity.y-b.velocity.y);if(rel>0.6&&state==='run')SFX.click(Math.min(1,rel/6))}}});
+ /* 처음엔 모두 멈춰 있어요 */
+ for(const b of bodies)if(!b.isStatic){b._p={x:b.position.x,y:b.position.y,a:b.angle}}
+}
+function firstDomino(){return bodies.filter(b=>b.info.k==='dom').sort((a,b)=>a.position.x-b.position.x)[0]}
+function run(){au();if(state!=='edit')return;tries++;build();state='run';runT=0;quietT=0;const L=LV[li];
+ if(L.start==='drop'){/* 놓은 공을 떨어뜨려요 */}
+ else if(L.start==='ball'){const b=bodies.find(b=>b.info.k==='ball'&&!b.info.mine);Body.setVelocity(b,{x:1.2,y:0})}
+ else{const d=firstDomino();if(d){Body.setAngularVelocity(d,0.045);Body.setVelocity(d,{x:0.4,y:0})}}
+ ui()}
+function stop(){state='edit';build();ui()}
+function win(){SFX.bell();ring=1;pop('땡~! 성공!','#ffc21a',1500);setTimeout(()=>{const st=tries<=1?3:tries===2?2:1;stars[li]=Math.max(stars[li]||0,st);store.set('stars',stars);showWin(st)},1600)}
+function fail(){state='edit';SFX.fail();banner('',`${LV[li].tip}`,3200);build();ui()}
+
+/* ---------- 흐름 ---------- */
+function startLevel(){placed=[];tries=0;hintT=0;state='edit';build();ui();const L=LV[li];banner(`${li+1}. ${L.name}`,L.tip,3400)}
+function invLeft(t){return(LV[li].inv[t]||0)-placed.filter(p=>p.t===t).length}
+function showWin(st){state='card';SFX.win();const L=LV[li],last=li===LV.length-1;
+ show(`<h2>🔔 ${li+1}단계 성공!</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${L.name} · ${tries}번 만에 성공</p>
+ <div class="fact">📘 ${L.fact}</div>
+ <button class="go" id="gNext">${last?'결과 보기':'다음 단계 ▶'}</button>`);
+ $('gNext').onclick=()=>{hide();if(last)over();else{li++;startLevel()}}}
+
+/* ---------- 입력 ---------- */
+function ui(){const r=$('bRun');r.classList.toggle('stop',state==='run');r.innerHTML=state==='run'?'■ 멈추기<small>고쳐서 다시 해요</small>':'▶ 톡! 출발<small>'+(LV[li].start==='drop'?'놓은 공을 떨어뜨려요':LV[li].start==='ball'?'공을 굴려요':'첫 도미노를 밀어요')+'</small>';
+ $('bReset').disabled=state!=='edit';$('bHint').textContent='💡 '+hints;$('bHint').disabled=!hints||state!=='edit'}
+$('bRun').onclick=()=>{if(state==='run')stop();else run()};
+$('bReset').onclick=()=>{au();if(state!=='edit')return;placed=[];build();ui()};
+$('bHint').onclick=()=>{au();if(!hints||state!=='edit')return;hints--;hintT=4;banner('💡 힌트',LV[li].tip,3000);ui()};
+function cpos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+function trayItems(){const L=LV[li],ks=Object.keys(L.inv);return ks.map((k,i)=>({k,x:W/2+(i-(ks.length-1)/2)*96,y:TRAY+27}))}
+/* 도미노는 손 아래 바닥이나 선반 위에 세워져요 */
+function surfaceAt(x,y){let best=GY;const L=LV[li];if(L.pit&&x>L.pit[0]&&x<L.pit[1])best=H+100;
+ for(const s of L.s){if(Math.abs(s[4])>1)continue;const top=s[1]-s[3]/2;if(x>s[0]-s[2]/2&&x<s[0]+s[2]/2&&top>=y-30&&top<best)best=top}return best}
+function hitPlaced(x,y){for(let i=placed.length-1;i>=0;i--){const p=placed[i];
+ if(p.t==='plank'){const dx=x-p.x,dy=y-p.y,c=Math.cos(-p.a*D2R),s=Math.sin(-p.a*D2R),lx=dx*c-dy*s,ly=dx*s+dy*c;if(Math.abs(lx)<55&&Math.abs(ly)<16)return i}
+ else if(p.t==='ball'){if(Math.hypot(x-p.x,y-p.y)<20)return i}
+ else{const P0=PART[p.t];if(Math.abs(x-p.x)<14&&y<p.y+6&&y>p.y-P0.h-6)return i}}return-1}
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden||state!=='edit')return;$('ban').classList.remove('on');const[x,y]=cpos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ if(y>TRAY){for(const t of trayItems())if(Math.abs(x-t.x)<44&&invLeft(t.k)>0){dragging={p:{t:t.k,x,y:y-60,a:t.k==='plank'?20:0},isNew:true,sx:x,sy:y,moved:true};return}return}
+ const i=hitPlaced(x,y);if(i>=0){dragging={p:placed[i],idx:i,isNew:false,sx:x,sy:y,ox:placed[i].x-x,oy:placed[i].y-y,moved:false}}});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=cpos(e);if(Math.hypot(x-dragging.sx,y-dragging.sy)>6)dragging.moved=true;if(!dragging.moved)return;
+ const p=dragging.p,ny=dragging.isNew?y-60:y+dragging.oy,nx=dragging.isNew?x:x+dragging.ox;p.x=cl(nx,12,W-12);
+ if(p.t==='domino'||p.t==='big'){p.fy=ny;p.y=surfaceAt(p.x,ny)}else p.y=cl(ny,50,GY-10);
+ if(!dragging.isNew)build()});
+cv.addEventListener('pointerup',e=>{if(!dragging)return;const d=dragging;dragging=null;const[x,y]=cpos(e);
+ if(!d.moved&&!d.isNew){if(d.p.t==='plank'){d.p.a=d.p.a>=45?-45:d.p.a+15;SFX.place()}else{placed.splice(d.idx,1);SFX.place()}build();return}
+ if(y>TRAY||d.p.y>H){if(!d.isNew)placed.splice(placed.indexOf(d.p),1);build();return}
+ if(d.isNew)placed.push(d.p);SFX.place();build()});
+cv.addEventListener('pointercancel',()=>{dragging=null});
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ if(hintT>0)hintT-=dt;if(ring>0)ring=Math.max(0,ring-dt*0.6);
+ if(state==='run'&&engine){Engine.update(engine,1000/60);runT+=dt;
+  let ke=0;for(const b of bodies)if(!b.isStatic)ke+=b.speed+Math.abs(b.angularVelocity)*20;
+  if(ke<0.15&&runT>1.2)quietT+=dt;else quietT=0;
+  for(const b of bodies)if(!b.isStatic&&b.position.y>H+60){Composite.remove(world,b);b.gone=true}
+  if(!goalHit&&(quietT>1.2||runT>16))fail()}
+}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function drawBody(b,alpha){const k=b.info.k;if(b.gone)return;g.globalAlpha=alpha||1;
+ if(k==='goal'){const[x,y]=[b.position.x,b.position.y],sw=Math.sin(clock*30)*ring*0.5;g.save();g.translate(x,y-14);g.rotate(sw);
+  g.fillStyle='#8a6a3a';g.fillRect(-2,-16,4,8);g.fillStyle='#ffc21a';g.beginPath();g.moveTo(-14,14);g.quadraticCurveTo(-14,-10,0,-10);g.quadraticCurveTo(14,-10,14,14);g.closePath();g.fill();g.strokeStyle='#b8860b';g.lineWidth=2;g.stroke();g.fillStyle='#b8860b';g.beginPath();g.arc(0,17,4,0,7);g.fill();g.restore();
+  if(ring>0){g.strokeStyle=`rgba(255,194,26,${ring})`;g.lineWidth=3;for(let i=0;i<3;i++){g.beginPath();g.arc(x,y,20+i*12+(1-ring)*30,0,7);g.stroke()}}g.globalAlpha=1;return}
+ const v=b.vertices;g.beginPath();v.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();
+ if(b.circleRadius){g.beginPath();g.arc(b.position.x,b.position.y,b.circleRadius,0,7);const gr=g.createRadialGradient(b.position.x-4,b.position.y-4,1,b.position.x,b.position.y,b.circleRadius);gr.addColorStop(0,'#ff9a8a');gr.addColorStop(1,b.info.mine?'#c0392b':'#7a2a9a');g.fillStyle=gr;g.fill()}
+ else if(k==='dom'){g.fillStyle=b.info.col;g.fill();g.strokeStyle=b.info.mine?'#fff':'rgba(0,0,0,.35)';g.lineWidth=b.info.mine?2:1;g.stroke();g.save();g.translate(b.position.x,b.position.y);g.rotate(b.angle);g.fillStyle='rgba(255,255,255,.8)';g.fillRect(-1.5,-2,3,3);g.restore()}
+ else if(k==='plank'){g.fillStyle='#4a8ad0';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+ else if(k==='shelf'){g.fillStyle='#a8703a';g.fill();g.strokeStyle='#6a4420';g.lineWidth=1.5;g.stroke()}
+ else if(k==='see'){g.fillStyle='#d9a050';g.fill();g.strokeStyle='#6a4420';g.lineWidth=1.5;g.stroke()}
+ else if(k==='pivot'){g.fillStyle='#6a4420';g.beginPath();g.moveTo(b.position.x,b.position.y-12);g.lineTo(b.position.x+12,b.position.y+12);g.lineTo(b.position.x-12,b.position.y+12);g.fill()}
+ else if(k==='ground'){g.fillStyle='#8a5a30';g.fill()}
+ g.globalAlpha=1}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ const bg=g.createLinearGradient(0,0,0,GY);bg.addColorStop(0,'#fbf3e4');bg.addColorStop(1,'#efdcbc');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(160,120,70,.12)';g.lineWidth=1;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,GY);g.stroke()}
+ g.fillStyle='rgba(255,255,255,.5)';g.fillRect(250,60,110,80);g.strokeStyle='#c8a070';g.lineWidth=3;g.strokeRect(250,60,110,80);g.beginPath();g.moveTo(305,60);g.lineTo(305,140);g.moveTo(250,100);g.lineTo(360,100);g.stroke();
+ if(!engine)return;
+ /* 구덩이 */
+ const L=LV[li];if(L.pit){g.fillStyle='#3a2410';g.fillRect(L.pit[0],GY,L.pit[1]-L.pit[0],H-GY)}
+ for(const b of bodies)if(b.info.k==='ground'||b.info.k==='wall')drawBody(b);
+ for(const b of bodies)if(b.info.k!=='ground'&&b.info.k!=='wall')drawBody(b);
+ /* 끌고 있는 부품 */
+ if(dragging&&dragging.isNew&&dragging.moved)drawGhost(dragging.p,0.75);
+ /* 힌트 */
+ if(hintT>0){for(const s of L.sol)drawGhost({t:s[0],x:s[1],y:s[2],a:s[3]||0},0.35+0.2*Math.sin(clock*8))}
+ /* 위 정보 */
+ g.fillStyle='rgba(58,42,26,.85)';g.fillRect(0,0,W,40);g.fillStyle='#ffd23a';g.font='16px Jua,sans-serif';g.fillText(`${li+1}/${LV.length} · ${L.name}`,10,26);
+ g.fillStyle='#fff';g.font='13px Jua,sans-serif';g.fillText(`도전 ${tries}번`,210,26);
+ /* 부품 상자 */
+ g.fillStyle='#5a3f28';g.fillRect(0,TRAY,W,H-TRAY);g.fillStyle='#4a3220';g.fillRect(0,TRAY,W,4);
+ for(const t of trayItems()){const n=invLeft(t.k);g.globalAlpha=n>0?1:0.35;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.roundRect(t.x-44,TRAY+6,88,46,10);g.fill();
+  drawGhost({t:t.k,x:t.x-14,y:t.k==='domino'||t.k==='big'?TRAY+48:TRAY+28,a:t.k==='plank'?0:0,mini:true},1);
+  g.fillStyle='#fff';g.font='15px Jua,sans-serif';g.fillText(`×${n}`,t.x+12,TRAY+34);g.globalAlpha=1}
+ if(state==='run'){g.fillStyle='rgba(31,138,76,.9)';g.beginPath();g.roundRect(W-110,48,100,26,8);g.fill();g.fillStyle='#fff';g.font='14px Jua,sans-serif';g.fillText(`▶ ${runT.toFixed(1)}초`,W-96,66)}
+}
+function drawGhost(p,a){g.globalAlpha=a;g.save();
+ if(p.t==='domino'||p.t==='big'){const P0=PART[p.t],sc=p.mini?0.6:1;g.fillStyle='#ffb020';g.strokeStyle='#fff';g.lineWidth=2;g.fillRect(p.x-P0.w*sc/2,p.y-P0.h*sc,P0.w*sc,P0.h*sc);g.strokeRect(p.x-P0.w*sc/2,p.y-P0.h*sc,P0.w*sc,P0.h*sc)}
+ else if(p.t==='plank'){const sc=p.mini?0.45:1;g.translate(p.x,p.y);g.rotate((p.a||0)*D2R);g.fillStyle='#4a8ad0';g.strokeStyle='#fff';g.lineWidth=2;g.fillRect(-50*sc,-4,100*sc,8);g.strokeRect(-50*sc,-4,100*sc,8)}
+ else if(p.t==='ball'){g.fillStyle='#c0392b';g.beginPath();g.arc(p.x,p.y,12,0,7);g.fill()}
+ g.restore();g.globalAlpha=1}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['서 있는 도미노가 넘어질 수 있는 까닭은?',['위치 에너지를 품고 있어서','자석이 붙어 있어서','바람이 불어서','도미노가 가벼워서'],'무게중심이 높이 있는 도미노는 위치 에너지를 품고 있어요. 넘어지면서 그 에너지가 움직임으로 바뀌어요.'],
+ ['도미노 하나가 넘어뜨릴 수 있는 가장 큰 도미노는 대략?',['자기보다 1.5배 큰 것','자기와 같은 크기만','자기 절반 크기만','10배 큰 것'],'도미노는 자기보다 약 1.5배 큰 도미노까지 넘어뜨릴 수 있어요. 그래서 점점 키우면 엄청 큰 것도 쓰러뜨려요.'],
+ ['도미노 사이가 도미노 높이보다 멀면?',['닿지 않아서 멈춘다','더 빨리 넘어진다','두 개씩 넘어진다','거꾸로 넘어진다'],'쓰러지는 도미노 끝이 다음 도미노에 닿아야 해요. 간격이 높이보다 멀면 닿지 않아요.'],
+ ['시소 한쪽에 무거운 공이 떨어지면 반대쪽은?',['들려 올라간다','같이 내려간다','그대로 있다','부러진다'],'시소는 받침점을 가운데 둔 지레예요. 한쪽이 내려가면 반대쪽은 올라가요.'],
+ ['비스듬한 판자(경사면)에 떨어진 공은?',['기울어진 쪽으로 굴러간다','그 자리에 멈춘다','위로 튀어 오른다','사라진다'],'경사면은 떨어지는 공의 방향을 바꿔 기울어진 쪽으로 굴러가게 해요.'],
+ ['여러 장치가 줄줄이 이어져 일을 하는 기계를 뭐라고 할까?',['루브 골드버그 장치','엘리베이터','컴퓨터','도르래'],'단순한 일을 일부러 여러 단계로 복잡하게 이어 하는 장치를 만화가 이름을 따서 루브 골드버그 장치라고 해요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';li=0;hints=0;placed=[];tries=0;
+ if(!window.Matter){show('<h2>잠깐만요</h2><p>물리 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>');return}
+ build();ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);const done=stars.filter(Boolean).length;
+ show(`<h2>도미노 연쇄 반응</h2><p>부품을 놓고 톡 밀어서 금빛 종을 울려요! 모두 ${LV.length}단계. ${done?`지금까지 별 ${stars.reduce((a,b)=>a+(b||0),0)}개`:''}</p>
+ <p class="q">🁢 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();hints=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};ui();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'💡 <b>힌트 3번</b>을 받았어요. 누르면 놓을 자리가 잠깐 보여요.':'다음엔 맞혀서 힌트를 받아 봐요.'}</p>
+  <div class="lvgrid">${LV.map((l,i)=>`<div class="${stars[i]?'d':''}">${i+1}. ${l.name}<br>${stars[i]?'⭐'.repeat(stars[i]):'·'}</div>`).join('')}</div><button class="go" id="goPlay">1단계부터 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();li=0;startLevel()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 120" role="img" aria-label="점점 커지는 도미노"><rect width="340" height="120" fill="#fbf3e4"/><rect y="108" width="340" height="12" fill="#8a5a30"/>
+${[[20,12],[44,17],[74,24],[114,34],[170,48],[250,67]].map(([x,h],i)=>`<rect x="${x}" y="${108-h*1.5}" width="${4+i*2}" height="${h*1.5}" fill="${COLS[i%5]}"/>`).join('')}
+<g font-family="Jua" font-size="12" fill="#6a4420"><text x="14" y="20">하나가 자기보다 1.5배 큰 도미노도 넘어뜨려요</text><text x="120" y="38">→ 점점 키우면 아주 큰 것도 쓰러져요</text></g></svg>`}
+function over(){
+ state='end';const total=stars.reduce((a,b)=>a+(b||0),0);const score=total*300+stars.filter(Boolean).length*200;const nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('domino',score);
+ show(`<h2>🔔 모든 연쇄 반응 완성! ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>별 ${total}/${LV.length*3}개 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="lvgrid">${LV.map((l,i)=>`<div class="${stars[i]?'d':''}">${i+1}. ${l.name}<br>${stars[i]?'⭐'.repeat(stars[i]):'·'}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">처음부터 다시</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>위치 에너지</b> 서 있는 도미노는 높은 무게중심에 에너지를 품고 있다가, 넘어지며 움직임으로 바꿔요.</li><li><b>간격</b> 도미노 높이보다 멀면 닿지 않아요.</li><li><b>1.5배의 비밀</b> 도미노 하나는 자기보다 약 1.5배 큰 도미노도 넘어뜨려요.</li><li><b>지레와 경사면</b> 시소는 한쪽이 내려가면 반대쪽이 올라가고, 경사면은 공의 방향을 바꿔요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`도미노 연쇄 반응 별 ${total}개, ${score.toLocaleString()}점! 🔔 너도 종을 울려 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('domino',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/domino.html';
+ try{if(navigator.share){await navigator.share({title:'도미노 연쇄 반응',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt);render();requestAnimationFrame(loop)}
+window.__dom={st:()=>({state,li,tries,placed:placed.length,goalHit}),solve:()=>{placed=LV[li].sol.map(s=>({t:s[0],x:s[1],y:s[2],a:s[3]||0}));build()},place:(arr)=>{placed=arr.map(s=>({t:s[0],x:s[1],y:s[2],a:s[3]||0}));build()},run,
+ /* 빠른 점검: 화면 없이 결과만 */
+ sim:(arr)=>{const sv=placed;placed=arr.map(s=>({t:s[0],x:s[1],y:s[2],a:s[3]||0}));build();state='run';goalHit=false;const L=LV[li];
+  if(L.start==='ball'){const b=bodies.find(b=>b.info.k==='ball'&&!b.info.mine);Body.setVelocity(b,{x:1.2,y:0})}else if(L.start!=='drop'){const d=firstDomino();if(d){Body.setAngularVelocity(d,0.045);Body.setVelocity(d,{x:0.4,y:0})}}
+  let hit=false;const gl=bodies.find(b=>b.info.k==='goal');const dyn=bodies.filter(b=>!b.isStatic);window.__maxUp={};for(let i=0;i<60*16;i++){Engine.update(engine,1000/60);for(const b of dyn){const k=b.id;window.__maxUp[k]=Math.min(window.__maxUp[k]||999,b.position.y)}if(Matter.Query.collides(gl,dyn).length){hit=true;break}}
+  state='edit';placed=sv;build();return hit}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="domino"></script>
+</body>
+</html>

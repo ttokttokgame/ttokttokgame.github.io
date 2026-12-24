@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 산성비 타자</title>
+<meta name="description" content="하늘에서 떨어지는 낱말을 땅에 닿기 전에 타자로 쳐서 없애는 산성비 타자 게임이에요. 헷갈리는 맞춤법, 사자성어, 영어 단어 세 가지 모드로 타자 연습과 낱말 공부를 함께 하고, 없앤 낱말의 뜻과 바른 표기가 바로 나와요.">
+<meta property="og:title" content="똑똑 산성비 타자">
+<meta property="og:description" content="떨어지는 낱말을 쳐서 막아라! 타자 연습 + 맞춤법·사자성어·영어 공부">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#14213d;--acid:#9cf04a;--ink:#1b1f2a;--bg:#e9eef5;--acc:#ff7a2f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--sky)}
+header h1 b{font-weight:400;color:#4caf1a}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#game{position:relative;background:var(--sky);border-radius:20px;padding:10px;font-family:Jua,sans-serif}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;color:#fff;font-size:17px;margin-bottom:8px}
+.hud b{font-weight:400;color:var(--acid)}
+#field{position:relative;height:clamp(300px,54vh,520px);border-radius:14px;overflow:hidden;
+ background:linear-gradient(#0b1430 0%,#1d2f5e 70%,#2d4372 100%)}
+#field::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 22px,#9cf04a10 22px 23px);animation:rain 1s linear infinite;pointer-events:none}
+@keyframes rain{to{background-position:0 46px}}
+.city{position:absolute;left:0;right:0;bottom:30px;height:60px;pointer-events:none;
+ background:linear-gradient(#0000,#0000) ,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V30h20V12h18v18h14V22h22v38zM74 60V8h26v52zM100 60V26h30V16h12v44zM142 60V34h28V4h20v56zM190 60V20h34v40zM224 60V36h16V14h22v46zM262 60V28h28v32zM290 60V10h24v50zM314 60V30h30V18h16v42zM360 60V24h40v36z' fill='%230a1226'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#ground{position:absolute;left:0;right:0;bottom:0;height:30px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;padding:0 3px 3px}
+#ground i{display:block;border-radius:4px 4px 2px 2px;background:linear-gradient(#7fd36b,#3d8c2e);transition:transform .3s,opacity .3s}
+#ground i.gone{transform:scaleY(.15);transform-origin:bottom;opacity:.25;background:#6b4b2e}
+.w{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%);font:400 clamp(17px,3.6vw,22px)/1 Jua,sans-serif;color:#fff;background:#ffffff1a;border:2px solid #9cf04a99;border-radius:10px;padding:5px 9px;text-shadow:0 1px 2px #000}
+.w.gold{border-color:#ffd24a;color:#ffd24a;background:#ffd24a22}
+.w.heal{border-color:#5ec8ff;color:#bfe9ff;background:#5ec8ff22}
+.w.match{border-color:#fff;background:#9cf04a44}
+.pop{position:absolute;transform:translate(-50%,-50%);color:var(--acid);font:400 22px Jua,sans-serif;pointer-events:none;animation:pop .7s forwards}
+.splash{position:absolute;bottom:26px;width:60px;height:20px;transform:translateX(-50%);border-radius:50%;background:#9cf04a88;pointer-events:none;animation:sp .6s forwards}
+@keyframes pop{to{transform:translate(-50%,-160%);opacity:0}}
+@keyframes sp{to{transform:translateX(-50%) scale(2.2);opacity:0}}
+.inrow{display:flex;gap:8px;margin-top:10px}
+#inp{flex:1;font:400 22px Jua,sans-serif;border:3px solid var(--acid);border-radius:12px;padding:8px 12px;min-height:52px;background:#fff;color:var(--ink);outline:none}
+#inp:focus{box-shadow:0 0 0 4px #9cf04a55}
+#info{margin-top:8px;background:#fff;border-radius:12px;padding:10px 12px;min-height:66px;font:15px/1.5 "Noto Sans KR",sans-serif;color:var(--ink)}
+#info strong{color:#2f7d14;font:400 18px Jua,sans-serif}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0b1430e6;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(460px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--sky)}
+.card p{margin:6px 0 12px}
+.modes{display:grid;gap:8px;margin:10px 0}
+.modes button{font:400 19px Jua,sans-serif;border:3px solid #d5deec;background:#f6f9fe;border-radius:14px;padding:10px;min-height:64px;cursor:pointer;color:var(--sky);text-align:left}
+.modes button small{display:block;font:13px "Noto Sans KR",sans-serif;color:#666}
+.modes button small b{color:#e08a00}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:#4caf1a;color:#fff;box-shadow:0 5px 0 #2d6e0c}
+.b.sub{background:#e7edf7;color:var(--sky);box-shadow:0 5px 0 #b7c3d8}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.learned{text-align:left;font-size:14px;background:#eef4fb;border-radius:12px;padding:8px 12px;margin:8px 0;max-height:200px;overflow-y:auto}
+.learned div{padding:4px 0;border-bottom:1px dashed #0002}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hint{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--sky)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#2f7d14}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){#field::before,.pop,.splash{animation:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>산성비 타자</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="game">
+ <div class="hud"><span id="mname">맞춤법</span><span>단계 <b id="lv">1</b></span><span>점수 <b id="sc">0</b></span><span>연속 <b id="cb">0</b></span><span>최고 <b id="hi">0</b></span></div>
+ <div id="field"><div class="city"></div><div id="ground"></div></div>
+ <div class="inrow"><input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="떨어지는 낱말을 쳐요" aria-label="낱말 입력"></div>
+ <div id="info"><strong>낱말이 땅에 닿기 전에!</strong><br>떨어지는 낱말을 똑같이 치면 사라져요. 낱말이 땅에 닿으면 땅이 한 칸씩 녹아요.</div>
+
+ <div class="ov on" id="menu"><div class="card">
+  <h2>산성비 타자</h2>
+  <p>어떤 낱말로 할까요? 처음엔 천천히 떨어지다가 점점 빨라져요.</p>
+  <div class="modes" id="modes"></div>
+  <p style="font-size:13px;color:#666">⭐ 노란 낱말: 화면의 비를 한 번에 싹! · 💧 파란 낱말: 녹은 땅 한 칸 복구</p>
+ </div></div>
+
+ <div class="ov" id="over"><div class="card">
+  <h2>땅이 다 녹았어요!</h2>
+  <p id="oS"></p>
+  <div class="learned" id="learned"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b sub" id="toMenu">모드 고르기</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hint">휴대폰은 입력 칸을 누르면 자판이 떠요. 한 글자도 틀리지 않게 똑같이 쳐야 사라져요. 띄어쓰기는 상관없어요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 산성비 타자, 이렇게 놀고 이렇게 배워요</h2>
+<p>옛날 컴퓨터 타자 연습의 단골 게임, 산성비를 똑똑게임식으로 새로 만들었어요. 하늘에서 떨어지는 낱말을 땅에 닿기 전에 똑같이 쳐서 없애면 돼요. 낱말이 땅에 닿을 때마다 땅이 한 칸씩 녹고, 열 칸이 모두 녹으면 게임이 끝나요. 낱말을 없앨 때마다 그 뜻이나 바른 표기가 아래에 나와서, 타자 실력과 낱말 공부가 함께 늘어요.</p>
+<h3>세 가지 모드</h3>
+<ul>
+<li><strong>헷갈리는 맞춤법:</strong> 설거지, 며칠, 금세처럼 자주 틀리는 말의 바른 표기를 손으로 직접 치며 익혀요. 없애면 자주 틀리는 표기도 함께 알려 줘요.</li>
+<li><strong>사자성어:</strong> 일석이조, 유비무환 같은 사자성어를 치고 나면 뜻이 나와요.</li>
+<li><strong>영어 단어:</strong> 영어 단어를 영문 자판으로 치면 우리말 뜻이 나와요.</li>
+</ul>
+<h3>하는 방법과 요령</h3>
+<ul>
+<li><strong>입력:</strong> 낱말을 다 치면 저절로 사라져요. 엔터 키를 누르면 입력 칸이 비워져요.</li>
+<li><strong>단계:</strong> 낱말 10개를 없앨 때마다 단계가 올라 조금씩 빨라지고 많아져요.</li>
+<li><strong>특별 낱말:</strong> 노란 ⭐ 낱말은 화면의 비를 한 번에 없애고, 파란 💧 낱말은 녹은 땅을 한 칸 되살려요.</li>
+<li><strong>요령:</strong> 땅에 가장 가까운 낱말부터 치는 게 좋아요. 연속으로 맞히면 점수가 더 많이 올라요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={ok:()=>tune([660,880,1320],.06,.12),bad:()=>snd(180,.18,'square',.03,-40),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+
+const SP=[["설거지","설겆이"],["며칠","몇일"],["금세","금새"],["어이없다","어의없다"],["희한하다","희안하다"],["역할","역활"],["오랜만","오랫만"],["할게요","할께요"],["굳이","구지"],["일부러","일부로"],["깨끗이","깨끗히"],["곰곰이","곰곰히"],["틈틈이","틈틈히"],["베개","배게"],["찌개","찌게"],["육개장","육계장"],["떡볶이","떡볶기"],["왠지","웬지"],["어떡해","어떻해"],["눈곱","눈꼽"],["숟가락","숫가락"],["젓가락","젖가락"],["설렘","설레임"],["바람","바램"],["개수","갯수"],["뒤처지다","뒤쳐지다"],["들르다","들리다"],["으레","으례"],["짜깁기","짜집기"],["내로라하다","내노라하다"],["웬만하면","왠만하면"],["오뚝이","오뚜기"],["부스스","부시시"],["무난하다","문안하다"],["어쭙잖다","어줍잖다"],["널빤지","널판지"],["덩굴","덩쿨"],["트림","트름"],["아지랑이","아지랭이"],["재떨이","재털이"]];
+const SPN={"들르다":"잠깐 머무를 때는 '들르다'예요. '들리다'는 소리가 들릴 때 써요.","바람":"바라는 마음은 '바람'이에요. '바램'은 색이 바랠 때 써요.","왠지":"'왜인지'가 줄어든 말이라 '왠지'예요. 나머지는 거의 다 '웬'을 써요.","웬만하면":"'웬'은 '어찌 된, 어떠한'이라는 뜻이에요. '왠'은 '왠지'에만 써요.","할게요":"소리는 [할께요]지만 적을 땐 '할게요'예요.","며칠":"'몇 일'이 아니라 언제나 '며칠'로 적어요.","금세":"'금시에'가 줄어든 말이라 '금세'예요.","어떡해":"'어떻게 해'가 줄어서 '어떡해'가 됐어요. '어떻게'는 '어떻게 하지?'처럼 써요."};
+const IDI=[["일석이조","돌 하나로 새 두 마리를 잡음. 한 가지 일로 두 가지 이익을 얻음."],["동문서답","동쪽을 묻는데 서쪽을 답함. 묻는 말과 상관없는 엉뚱한 대답."],["작심삼일","단단히 먹은 마음이 사흘을 못 감."],["유비무환","미리 준비해 두면 걱정할 일이 없음."],["고진감래","쓴 것이 다하면 단 것이 옴. 고생 끝에 즐거움이 옴."],["우공이산","우공이 산을 옮김. 꾸준히 하면 큰일도 이룰 수 있음."],["십시일반","열 사람이 한 숟가락씩 보태면 한 그릇이 됨. 여럿이 힘을 합치면 쉬움."],["금상첨화","비단 위에 꽃을 더함. 좋은 일에 좋은 일이 더해짐."],["대기만성","큰 그릇은 늦게 만들어짐. 큰 인물은 늦게 이루어짐."],["전화위복","재앙이 바뀌어 오히려 복이 됨."],["이심전심","마음에서 마음으로 뜻이 통함."],["다다익선","많으면 많을수록 더 좋음."],["일취월장","날로 달로 발전함."],["청출어람","쪽에서 나온 푸른색이 쪽보다 더 푸름. 제자가 스승보다 나음."],["온고지신","옛것을 익혀 새것을 앎."],["설상가상","눈 위에 서리가 덮임. 어려운 일이 겹쳐 일어남."],["자업자득","자기가 한 일의 결과를 자기가 받음."],["죽마고우","대나무 말을 타고 놀던 옛 친구. 어릴 때부터 친한 벗."],["유유상종","같은 무리끼리 서로 어울림."],["과유불급","지나친 것은 모자란 것과 같음."],["사필귀정","모든 일은 반드시 바른길로 돌아감."],["역지사지","처지를 바꾸어 생각해 봄."],["동고동락","괴로움도 즐거움도 함께함."],["박학다식","많이 배우고 많이 앎."],["새옹지마","인생의 좋은 일과 나쁜 일은 미리 알 수 없음."],["결자해지","맺은 사람이 풀어야 함. 일을 저지른 사람이 해결해야 함."],["안하무인","눈 아래 사람이 없음. 남을 업신여김."],["오매불망","자나 깨나 잊지 못함."],["주경야독","낮에는 밭 갈고 밤에는 글을 읽음. 바쁜 중에도 공부함."],["형설지공","반딧불과 눈빛으로 공부한 공. 어렵게 공부하여 얻은 보람."]];
+const EN=[["apple","사과"],["school","학교"],["friend","친구"],["family","가족"],["water","물"],["happy","행복한"],["window","창문"],["weather","날씨"],["animal","동물"],["garden","정원"],["river","강"],["mountain","산"],["music","음악"],["picture","그림, 사진"],["library","도서관"],["kitchen","부엌"],["morning","아침"],["travel","여행하다"],["answer","대답"],["question","질문"],["history","역사"],["science","과학"],["planet","행성"],["ocean","바다, 대양"],["island","섬"],["forest","숲"],["bridge","다리"],["winter","겨울"],["summer","여름"],["doctor","의사"],["teacher","선생님"],["breakfast","아침 식사"],["pencil","연필"],["umbrella","우산"],["rainbow","무지개"],["butterfly","나비"],["elephant","코끼리"],["tomato","토마토"],["yellow","노란색"],["birthday","생일"],["dream","꿈"],["cloud","구름"],["rain","비"],["eraser","지우개"],["holiday","휴일"],["dinner","저녁 식사"],["number","숫자"],["country","나라"]];
+const MODES=[
+ {id:'sp',name:'헷갈리는 맞춤법',ex:'설거지, 며칠, 금세…',words:SP.map(([w,x])=>({w,show:w,tip:SPN[w]||`'${x}'(✗)가 아니라 '${w}'(○)로 적어요.`,title:`${w} (○) · ${x} (✗)`}))},
+ {id:'idi',name:'사자성어',ex:'일석이조, 유비무환…',words:IDI.map(([w,m])=>({w,show:w,tip:m,title:w}))},
+ {id:'en',name:'영어 단어',ex:'apple, school, rainbow…',words:EN.map(([w,m])=>({w,show:w,tip:`뜻: ${m}`,title:`${w} = ${m}`}))}];
+const store={get(k,d){try{const v=localStorage.getItem('acid-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('acid-'+k,JSON.stringify(v))}catch(e){}}};
+const F=$('field'),G=$('ground'),inp=$('inp');
+let M=null,live=[],run=false,raf=0,last=0,spawnT=0,score=0,combo=0,cleared=0,level=1,hp=10,learned=[],bag=[],paused=false;
+G.innerHTML='<i></i>'.repeat(10);
+const norm=s=>s.normalize('NFC').replace(/\s+/g,'').toLowerCase();
+function setHud(){$('lv').textContent=level;$('sc').textContent=score;$('cb').textContent=combo;$('hi').textContent=store.get('hi-'+(M?M.id:'sp'),0);
+ [...G.children].forEach((g,i)=>g.classList.toggle('gone',i>=hp))}
+function pick(){if(!bag.length)bag=M.words.slice().sort(()=>Math.random()-.5);return bag.pop()}
+const fallTime=()=>Math.max(4.2,13-level*0.9);           /* 위에서 땅까지 걸리는 초 */
+const gap=()=>Math.max(0.9,3.4-level*0.28);              /* 낱말 사이 간격(초) */
+function spawn(){const d=pick(),el=document.createElement('div');
+ const r=Math.random();let kind='';if(level>=2&&r<0.07)kind='gold';else if(hp<10&&r<0.13)kind='heal';
+ el.className='w'+(kind?' '+kind:'');el.textContent=(kind==='gold'?'⭐':kind==='heal'?'💧':'')+d.show;
+ F.appendChild(el);const fw=F.clientWidth,ew=el.offsetWidth;const x=Math.max(ew/2+6,Math.min(fw-ew/2-6,Math.random()*fw));
+ el.style.left=x+'px';live.push({d,el,y:-40,x,kind,v:(F.clientHeight-30)/fallTime()})}
+function step(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(!paused){spawnT-=dt;if(spawnT<=0){spawn();spawnT=gap()*(0.75+Math.random()*0.5)}
+  const floor=F.clientHeight-30;
+  for(const o of live.slice()){o.y+=o.v*dt;o.el.style.transform=`translate(-50%,${o.y}px)`;
+   if(o.y+o.el.offsetHeight>=floor){remove(o);splash(o.x);if(o.kind!=='heal'){snd(160,.3,'sawtooth',.05,-90);knock(.3,400,.15);hp--;combo=0;setHud();if(hp<=0)return end()}}}}
+ raf=requestAnimationFrame(step)}
+function remove(o){o.el.remove();live=live.filter(k=>k!==o)}
+function splash(x){const s=document.createElement('div');s.className='splash';s.style.left=x+'px';F.appendChild(s);setTimeout(()=>s.remove(),650)}
+function popAt(o,txt){const p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.left=o.x+'px';p.style.top=(o.y+14)+'px';F.appendChild(p);setTimeout(()=>p.remove(),720)}
+function hit(o){remove(o);snd(700+Math.min(combo,12)*40,.09,'square',.035,300);combo++;cleared++;const pts=(10+o.d.w.length*2)*level+Math.min(combo,20)*2;score+=pts;popAt(o,'+'+pts);
+ if(o.kind==='gold'){tune([523,784,1046,1568],.05,.18,'sine',.05);for(const k of live.slice()){popAt(k,'⭐');remove(k);score+=5*level}}
+ if(o.kind==='heal'&&hp<10){hp++;tune([880,1175],.07,.15,'sine',.05)}
+ if(!learned.some(l=>l.w===o.d.w))learned.push(o.d);
+ $('info').innerHTML=`<strong>${o.d.title}</strong><br>${o.d.tip}${o.kind==='gold'?' <b>⭐ 비가 싹 그쳤어요!</b>':o.kind==='heal'?' <b>💧 땅 한 칸 복구!</b>':''}`;
+ const nl=1+Math.floor(cleared/10);if(nl>level){level=nl;tune([523,659,784],.08,.14);$('info').insertAdjacentHTML('beforeend',`<br><b style="color:#e08a00">단계 ${level}! 비가 조금 더 세져요.</b>`)}
+ setHud()}
+function check(){const v=norm(inp.value);if(!v){live.forEach(o=>o.el.classList.remove('match'));return}
+ const tgt=live.filter(o=>norm(o.d.w)===v).sort((a,b)=>b.y-a.y)[0];
+ if(tgt){hit(tgt);inp.value='';live.forEach(o=>o.el.classList.remove('match'));return}
+ live.forEach(o=>o.el.classList.toggle('match',norm(o.d.w).startsWith(v)))}
+inp.addEventListener('input',check);
+inp.addEventListener('focus',()=>setTimeout(()=>{try{inp.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},350));
+inp.addEventListener('compositionend',check);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing)return;check();if(inp.value){combo=0;setHud();SFX.bad()}inp.value='';check()}});
+function start(m){M=m||M;live.forEach(o=>o.el.remove());live=[];score=0;combo=0;cleared=0;level=1;hp=10;learned=[];bag=[];spawnT=0.6;paused=false;
+ $('mname').textContent=M.name;inp.placeholder=M.id==='en'?'영문 자판으로 쳐요':'떨어지는 낱말을 쳐요';
+ $('menu').classList.remove('on');$('over').classList.remove('on');setHud();
+ $('info').innerHTML='<strong>낱말이 땅에 닿기 전에!</strong><br>떨어지는 낱말을 똑같이 치면 사라져요. 처음엔 천천히 내려와요.';
+ inp.value='';inp.disabled=false;try{inp.focus({preventScroll:true})}catch(e){}
+ run=true;cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(step)}
+function end(){run=false;cancelAnimationFrame(raf);SFX.lose();inp.blur();inp.disabled=true;
+ const k='hi-'+M.id,hi=store.get(k,0),nb=score>hi;if(nb)store.set(k,score);
+ $('oS').innerHTML=`${M.name} · ${level}단계 · 낱말 ${cleared}개 · <b>${score}점</b>${nb?'<br><b style="color:#e08a00">최고 기록!</b>':`<br>최고 기록 ${hi}점`}`;
+ $('learned').innerHTML='<b>이번 판에서 만난 낱말</b>'+(learned.length?learned.slice(-12).reverse().map(d=>`<div><b>${d.title}</b> — ${d.tip}</div>`).join(''):'<div>다음 판엔 하나라도 잡아 봐요!</div>');
+ $('over').classList.add('on');adFrame($('endAd'));setHud();
+ try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+function menu(){run=false;cancelAnimationFrame(raf);live.forEach(o=>o.el.remove());live=[];inp.disabled=true;
+ $('modes').innerHTML=MODES.map((m,i)=>`<button data-i="${i}">${m.name}<small>${m.ex} · 최고 <b>${store.get('hi-'+m.id,0)}점</b></small></button>`).join('');
+ $('over').classList.remove('on');$('menu').classList.add('on')}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)start(MODES[+b.dataset.i])});
+$('again').onclick=()=>start();$('toMenu').onclick=menu;
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now()});
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/acidrain.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 산성비 타자',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`산성비 타자 '${M.name}' ${level}단계까지 버티고 ${score}점! ⌨️☔ 너도 막아 봐!`);
+window.__acid={get live(){return live},get hp(){return hp},get level(){return level},get run(){return run},type:s=>{inp.value=s;check()}};
+setHud();menu();
+}
+</script>
+<script src="online.js" data-page="acidrain"></script>
+</body>
+</html>

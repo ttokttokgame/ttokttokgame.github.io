@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>수학 군대 방어전</title>
+<meta name="description" content="오른쪽 보급 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적 부대를 막는 슈팅 게임! +와 × 상자 중 무엇이 이득인지, 맞붙으면 몇 명이 남는지 계산하며 덧셈·곱셈·뺄셈·나눗셈과 계산 순서를 배워요.">
+<meta property="og:title" content="수학 군대 방어전">
+<meta property="og:description" content="상자를 쏴서 부대를 키우고 몰려오는 적을 막아라! 계산으로 이기는 슈팅 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 씩씩한 대장처럼 "돌격!" 외치는 말투
+   IDEA: 하늘색 들판 사이 돌길, 파란 병사 무리가 계산 문을 지나며 불어나요
+   COLOUR and TYPE: 내 부대 파랑 #2f7fe0 · 적 빨강 #e04848 · 좋은 문 #3aa0ff · 나쁜 문 #ff5a5a · 길 #c9b48a / Jua + Noto Sans KR */
+:root{--bg:#eef3ea;--panel:#fff;--line:#dbe3d3;--ink:#1b2436;--mut:#5a6478;--acc:#2f7fe0;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1b2436;border-radius:18px;overflow:hidden;background:#8fd0ff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:30%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(27,36,54,.85);border-radius:14px;padding:4px 14px;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.95);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(30px,9vw,46px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #4a2a00,0 0 16px rgba(0,0,0,.4);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,8,24,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f3f6ef;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#4a95ee,#2f7fe0);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a4f96}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1a4f96}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f3f6ef;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.eq{font:400 17px/1.5 Jua,sans-serif;background:#eef4ff;border-radius:12px;padding:8px 10px;margin:6px 0;color:#1a3f7a;word-break:break-all}
+.eq.best{background:#eaf7ee;color:#17703c}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#2f7fe0}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6eefb;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#36405a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>수학 <b>군대 방어전</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면 아무 데나 손가락을 대고 좌우로 끌면 부대가 움직여요. 병사들은 저절로 앞으로 총을 쏴요. 오른쪽 길의 보급 상자는 적힌 발 수만큼 맞히면 열려서 병사가 늘거나 총이 업그레이드돼요. 왼쪽 길로 몰려오는 적 부대는 가까이 오기 전에 쏴서 줄이세요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>수학 군대 방어전, 이렇게 놀고 이렇게 배워요</h2>
+<p>내 부대는 화면 아래에 서서 앞으로 총을 쏴요. 왼쪽 길로는 빨간 적 부대가 몰려오고, 오른쪽 길로는 파란 보급 상자가 내려와요. 상자를 쏴서 병사를 늘리고 총을 업그레이드하다가, 적이 가까워지면 왼쪽으로 옮겨 막아야 해요. 마지막에 오는 적 대장 부대까지 물리치면 그 단계를 지켜 낸 거예요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 계산에 관한 문제가 하나 나와요. 맞히면 병사 15명으로 시작해요(틀리면 5명). 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>움직이기:</strong> 화면에 손가락을 대고 좌우로 끌어요. 총은 저절로 쏴요.</li>
+<li><strong>보급 상자:</strong> 상자에 적힌 '발' 수만큼 맞히면 열려요. +8 상자는 병사 8명, ×2 상자는 병사가 두 배, 🔫 상자는 더 센 총(소총 → 기관총 → 레이저 → 로켓)이에요.</li>
+<li><strong>적 부대:</strong> 총알 한 발에 적이 한 명씩(센 총이면 여러 명) 쓰러져요. 적은 갑옷을 입어서, 다 못 막고 부딪히면 적 1명이 우리 병사 3명을 쓰러뜨려요. 그러니 가까이 오기 전에 쏴서 줄여야 해요!</li>
+<li><strong>병사가 많을수록:</strong> 더 많이, 더 넓게 쏴요. 그래서 처음엔 상자를 열어 부대를 키우는 게 중요해요.</li>
+</ul>
+
+<h3>이 게임 속 수학</h3>
+<ul>
+<li><strong>곱하기가 늘 크지는 않아요:</strong> 병사가 15명일 때 ×2는 30명, +20은 35명이에요. 병사 수가 20명보다 많을 때만 ×2가 +20보다 커요. 그래서 ×2 상자는 부대를 어느 정도 키운 뒤에 여는 게 이득이에요.</li>
+<li><strong>곱셈과 뺄셈 싸움:</strong> 적 1명이 우리 병사 3명을 쓰러뜨리니까, 적 40명이 부딪히면 40×3=120명이 줄어요. 내 병사가 150명이면 150−120=30명이 남아요.</li>
+<li><strong>나눗셈:</strong> 24발짜리 상자를 한 발에 2씩 깎는 레이저로 쏘면 24÷2=12발이면 열려요.</li>
+<li><strong>계산 순서:</strong> 상자를 여는 순서가 괄호가 돼요. 5명에서 +8을 열고 ×2를 열면 (5+8)×2=26명, ×2를 먼저 열면 5×2+8=18명이에요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 3~4학년 수학:</strong> 큰 수의 덧셈·뺄셈, 곱셈과 나눗셈</li>
+<li><strong>초등 5학년 수학:</strong> 자연수의 혼합 계산(계산 순서와 괄호)</li>
+<li><strong>중학 수학:</strong> 식의 값, 크기 비교</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-army-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-army-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500,HOR=-170,F=1400,CH=12,CB=30,RW=3;
+/* 왼쪽 길: 적이 몰려와요 · 오른쪽 길: 보급 상자가 내려와요 */
+const XE=-1.45,XB=1.6,WE=2.9,WB=2.5,PZ=1.2;
+
+/* ---------- 계산 ---------- */
+const apply=(n,o)=>o.op==='+'?n+o.v:o.op==='x'?n*o.v:n;
+const sym=o=>o.op==='x'?'×':'+';
+function wrap(eq,o){const s=sym(o);let top=eq;while(/\([^()]*\)/.test(top))top=top.replace(/\([^()]*\)/g,'');const needP=o.op==='x'&&/[+−]/.test(top);return(needP?`(${eq})`:eq)+`${s}${o.v}`}
+const WEAP=[{n:'소총',dmg:1,rate:1,col:'#fff6b0'},{n:'기관총',dmg:1,rate:2,col:'#ffd23a'},{n:'레이저',dmg:2,rate:2,col:'#7fe8ff'},{n:'로켓',dmg:4,rate:1.6,col:'#ff9a4a'}];
+
+/* ---------- 단계 만들기 ---------- */
+function makeStage(lv){
+ const ev=[];let t=2.5;const dur=34+lv*4;
+ /* 적 부대: 갈수록 많아져요. 마지막엔 대장 부대 */
+ const base=12+lv*10;let k=0;
+ while(t<dur){ev.push({t,type:'enemy',c:Math.round(base*(k===0?0.5:1+k*0.25)*rnd(0.85,1.15))});t+=rnd(4.2,5.6)-Math.min(1.5,lv*0.15);k++}
+ const boss=Math.round(base*(5+lv));ev.push({t:dur+3,type:'boss',c:boss});
+ /* 보급 상자: 숫자만큼 맞혀야 열려요 */
+ let tb=1.2;while(tb<dur){const r=Math.random();let box;
+  if(r<0.5){const v=ri(2,5+lv);box={op:'+',v,hp:v*3+ri(0,4)}}
+  else if(r<0.68){box={op:'x',v:2,hp:15+lv*8+ri(0,8)}}
+  else if(r<0.9){box={op:'+',v:ri(8,12)+lv*3,hp:ri(30,40)+lv*8}}
+  else{box={weap:true,hp:25+lv*12}}
+  ev.push({t:tb,type:'box',...box});tb+=rnd(1.5,2.3)}
+ ev.sort((a,b)=>a.t-b.t);return{ev,boss,dur:dur+3,speed:2.6+lv*0.22}}
+
+/* ---------- 상태 ---------- */
+let state='intro',lv=0,S=null,T=0,objs=[],bullets=[],px=XB,tx=XB,count=5,weap=0,clock=0,quizRes=null,best=store.get('best',0),eq='5',fireT=0,parts=[],popups=[],stats={stages:0,maxArmy:0,kills:0,boxes:0,total:0,weapMax:0},startBonus=false,melee=null;
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+let shotGate=0;
+const SFX={shot:()=>{if(clock-shotGate<0.06)return;shotGate=clock;nz(.04,.06,2600+weap*400)},up:()=>{tn(660,990,.12,'triangle',.07);tn(990,1320,.1,'triangle',.05,.06)},weap:()=>[523,784,1047,1568].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.07)),clash:()=>nz(.05,.12,900),boom:()=>{nz(.3,.3,200);tn(120,50,.3,'sine',.12)},
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),go:()=>[392,523,659].forEach((f,i)=>tn(f,f,.12,'square',.05,i*.09)),warn:()=>[440,440].forEach((f,i)=>tn(f,f,.15,'square',.05,i*.25))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||900)}
+
+/* ---------- 입력 ---------- */
+let drag=null;
+function cx(e){const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;$('ban').classList.remove('on');try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:cx(e),t:tx};if(state==='ready'){state='play';SFX.go()}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;tx=cl(drag.t+(cx(e)-drag.x)/62,-RW+0.4,RW-0.4)});
+cv.addEventListener('pointerup',()=>{drag=null});cv.addEventListener('pointercancel',()=>{drag=null});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tx=cl(tx-0.7,-RW+0.4,RW-0.4);if(e.key==='ArrowRight')tx=cl(tx+0.7,-RW+0.4,RW-0.4);if(state==='ready'&&(e.key===' '||e.key.startsWith('Arrow'))){state='play';SFX.go()}});
+
+/* ---------- 흐름 ---------- */
+function startStage(){S=makeStage(lv);T=0;objs=[];bullets=[];parts=[];melee=null;count=(startBonus?15:5)+lv*4;weap=0;eq=String(count);px=tx=XB;state='ready';
+ banner(`${lv+1}단계`,lv===0?'오른쪽 상자를 쏴서 병사와 총을 늘리고, 왼쪽에서 오는 적을 막아요! 누르면 시작.':`마지막에 적 대장 부대 ${S.boss}명이 와요. 누르면 시작!`,3000)}
+function spawn(e){if(e.type==='box'){const hp=e.op==='x'?e.hp+Math.round(count*2):e.hp;objs.push({type:"box",x:XB,z:36,w:WB*0.8,hp,hp0:hp,op:e.op,v:e.v,weap:e.weap})}
+ else objs.push({type:'enemy',x:XE+rnd(-0.3,0.3),z:e.type==="boss"?30:38,w:WE*0.9,c:e.c,c0:e.c,boss:e.type==='boss'});
+ if(e.type==='boss'){SFX.warn();banner('⚠️ 적 대장 부대!',`${e.c}명이 몰려와요. 내 병사 ${count}명 · 버티면 승리!`,2600)}}
+function reward(o){const before=count;
+ if(o.weap){if(weap<WEAP.length-1){weap++;SFX.weap();pop(`🔫 ${WEAP[weap].n}!`,'#ffd23a',1200);popups.push({t:1,txt:`무기 업그레이드: ${WEAP[weap].n} (한 발 ${WEAP[weap].dmg})`,good:true})}else{count+=20;eq=wrap(eq,{op:'+',v:20});pop('+20','#ffe070')}}
+ else{count=apply(count,o);eq=wrap(eq,o);SFX.up();pop(`${sym(o)}${o.v} → ${count}`,'#ffe070',800);popups.push({t:1,txt:`${before} ${sym(o)} ${o.v} = ${count}`,good:true})}
+ stats.boxes++;stats.maxArmy=Math.max(stats.maxArmy,count);stats.weapMax=Math.max(stats.weapMax,weap)}
+function update(dt){
+ for(const p of parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=9*dt}parts=parts.filter(p=>p.t>0);
+ for(const p of popups)p.t-=dt*0.45;popups=popups.filter(p=>p.t>0);if(popups.length>3)popups.shift();
+ px+=(tx-px)*Math.min(1,dt*12);
+ if(state!=='play')return;
+ T+=dt;while(S.ev.length&&S.ev[0].t<=T)spawn(S.ev.shift());
+ /* 쏘기: 병사가 많을수록, 총이 좋을수록 많이 쏴요 */
+ const w=WEAP[weap],rate=Math.min(4+count*0.25,30)*w.rate;fireT-=dt;
+ while(fireT<=0){fireT+=1/rate;const spread=Math.min(1.1,0.25+0.05*Math.sqrt(count));bullets.push({x:cl(px+rnd(-spread,spread),-RW+0.1,RW-0.1),z:PZ+0.6,dmg:w.dmg,col:w.col});SFX.shot()}
+ for(const b of bullets){b.z+=34*dt;if(b.z>40){b.dead=true;continue}
+  let hit=null;for(const o of objs){if(o.dead)continue;if(Math.abs(b.x-o.x)<o.w/2&&b.z>=o.z-0.4&&b.z<=o.z+1.2){if(!hit||o.z<hit.z)hit=o}}
+  if(hit){b.dead=true;if(hit.type==='box'){hit.hp-=b.dmg;hit.fl=0.08;if(hit.hp<=0){hit.dead=true;reward(hit);for(let i=0;i<10;i++)parts.push({x:hit.x,z:hit.z,y:-1,vx:rnd(-3,3),vy:-rnd(2,5),t:0.6,c:'#7fd0ff'})}}
+   else{const k=Math.min(hit.c,b.dmg);hit.c-=k;stats.kills+=k;if(Math.random()<.4)parts.push({x:hit.x+rnd(-1,1),z:hit.z,y:-0.6,vx:rnd(-1,1),vy:-rnd(1,3),t:0.4,c:'#e04848'});if(hit.c<=0){hit.dead=true;if(hit.boss){SFX.boom();winStage();return}else{SFX.boom();pop('적 부대 전멸!','#ffd23a',700)}}}}}
+ bullets=bullets.filter(b=>!b.dead);
+ /* 움직이기 */
+ for(const o of objs){if(o.dead)continue;o.z-=S.speed*(o.boss?0.8:1)*dt;if(o.fl>0)o.fl-=dt;
+  if(o.type==='box'&&o.z<0.2){o.dead=true}
+  if(o.type==='enemy'&&o.z<=PZ+0.9){/* 맞붙기: 한 명씩 사라져요 *//* 적은 갑옷을 입어서 적 1명이 우리 병사 3명을 쓰러뜨려요 */const k=Math.min(o.c,Math.ceil(count/3),Math.max(1,Math.ceil((o.c+count)*dt*1.5)));o.c-=k;count=Math.max(0,count-k*3);o.z=PZ+0.9;if(Math.random()<.5)SFX.clash();
+   for(let i=0;i<2;i++)parts.push({x:px+rnd(-1,1),z:PZ+0.6,y:-0.6,vx:rnd(-2,2),vy:-rnd(1,3),t:0.4,c:Math.random()<.5?'#2f7fe0':'#e04848'});
+   if(o.c<=0){o.dead=true;if(o.boss){winStage();return}}
+   if(count<=0){lose(o.boss?`적 대장 부대 ${o.c}명이 남았어요.`:'적 부대에게 밀렸어요.');return}}}
+ objs=objs.filter(o=>!o.dead);
+}
+function winStage(){state='card';SFX.win();stats.stages++;const gain=count*5+300*(lv+1)+stats.kills;stats.total+=count*5+300*(lv+1);
+ show(`<h2>🏆 ${lv+1}단계 방어 성공!</h2><p>남은 병사 ${count}명 · 무기 ${WEAP[weap].n} · 점수 +${(count*5+300*(lv+1)).toLocaleString()}</p>
+ <p style="color:var(--ink);font-weight:700">🧮 보급 상자로 키운 내 부대 (싸움 전)</p><div class="eq">${esc(eq)}</div>
+ <div class="fact">📘 ${tip()}</div>
+ <button class="go" id="gNext">${lv+2}단계 ▶</button>`);
+ $('gNext').onclick=()=>{hide();lv++;startStage()}}
+function lose(why){state='card';SFX.sad();
+ show(`<h2>😭 방어 실패</h2><p>${esc(why)}</p>
+ <p style="color:var(--ink);font-weight:700">🧮 보급 상자로 키운 내 부대</p><div class="eq">${esc(eq)}</div>
+ <div class="fact">📘 ${tip()}</div>
+ <div class="btnrow"><button class="go" id="gRe">${lv+1}단계 다시</button><button class="sec" id="gEnd">결과 보기</button></div>`);
+ $('gRe').onclick=()=>{hide();startStage()};$('gEnd').onclick=()=>{over()}}
+function tip(){return shuffle(['×2 상자는 병사가 많을 때 열어야 이득이에요. 병사 5명이면 ×2는 5명이 늘지만, 50명이면 50명이 늘어요.','상자 숫자는 열려면 맞혀야 하는 횟수예요. 한 발에 2씩 깎는 레이저면 절반만 쏴도 돼요(나눗셈!).','+8 상자를 여는 데 20발, ×2 상자를 여는 데 30발이 든다면, 지금 병사 수로 어느 쪽이 더 이득인지 계산해 봐요.','적 1명이 우리 병사 3명을 쓰러뜨려요. 적 40명이 부딪히면 40×3=120명, 내 병사 150명이면 30명이 남아요.','괄호가 없으면 곱셈을 먼저 해요. 5+8×2=21이지만 (5+8)×2=26. 상자를 여는 순서가 괄호가 돼요.'])[0]}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function P(x,z,y){const d=Math.max(0.3,z+CB);return[W/2+F*(x-px*0.25)/d,HOR+F*(CH-(y||0))/d,F/d]}
+function drawSoldier(x,z,col,s,ph,gun){const p=P(x,z),k=p[2]*0.012*s;if(p[1]>H+30)return;const bob=Math.sin(ph)*2*k;
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(p[0],p[1],9*k,3*k,0,0,7);g.fill();
+ g.fillStyle=col;g.fillRect(p[0]-3*k,p[1]-10*k+bob,2.4*k,10*k);g.fillRect(p[0]+0.6*k,p[1]-10*k-bob,2.4*k,10*k);
+ g.beginPath();g.roundRect(p[0]-6*k,p[1]-26*k,12*k,16*k,4*k);g.fill();
+ g.fillStyle='#f2c8a0';g.beginPath();g.arc(p[0],p[1]-31*k,5*k,0,7);g.fill();
+ g.fillStyle=col==='#2f7fe0'?'#1d4f9a':'#9a1d1d';g.beginPath();g.arc(p[0],p[1]-33*k,5.4*k,Math.PI,0);g.fill();
+ if(gun){g.fillStyle=weap>=2?'#3a6a8a':'#2a2a2a';g.fillRect(p[0]+2*k,p[1]-30*k,(3+weap)*k,14*k)}}
+function crowd(n,cx,cz,col,gun,maxw){const m=Math.min(n,130),out=[];
+ for(let i=0;i<m;i++){const r=0.22*Math.sqrt(i),a=i*2.399;out.push([cx+cl(Math.cos(a)*r,-maxw,maxw),cz+Math.sin(a)*r*0.6])}
+ out.sort((a,b)=>b[1]-a[1]);for(const[x,z]of out)drawSoldier(x,z,col,1,clock*14+x*3+z*5,gun)}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8a7a5a');gr.addColorStop(1,'#c2ab80');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(60,90,40,.35)';for(let i=0;i<18;i++){const z=((i*7.3-T*S_speed())%90+90)%90-5;for(const sx0 of[-4.6,4.6]){const q=P(sx0+((i*1.7)%1.2),z,0);g.beginPath();g.arc(q[0],q[1],q[2]*0.5,0,7);g.fill()}}
+ /* 두 길 */
+ const lane=(x0,x1,col)=>{const a=P(x0,80),b=P(x1,80),c=P(x1,-4),d=P(x0,-4);g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.fill()};
+ lane(-RW,0,'#8a8a8a');lane(0.15,RW,'#6f86a8');
+ g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;for(let k=0;k<26;k++){const z=((k*2.6-T*S_speed())%68+68)%68-5;const l=P(-RW,z),r=P(RW,z);g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(r[0],r[1]);g.stroke()}
+ const w1=P(0.07,80),w2=P(0.07,-4);g.strokeStyle='#5a4a30';g.lineWidth=4;g.beginPath();g.moveTo(w1[0],w1[1]);g.lineTo(w2[0],w2[1]);g.stroke();
+ if(!S)return;
+ /* 물건들 (먼 것부터) */
+ const list=objs.filter(o=>!o.dead).slice().sort((a,b)=>b.z-a.z);
+ let meDone=false;
+ for(const o of list){if(!meDone&&o.z<PZ){drawMe();meDone=true}drawObj(o)}
+ if(!meDone)drawMe();
+ /* 총알 */
+ g.lineCap='round';for(const b of bullets){const a=P(b.x,b.z,1.0),c2=P(b.x,b.z+1.4,1.0),w=Math.max(1.6,a[2]*0.05);g.strokeStyle='rgba(255,170,40,.4)';g.lineWidth=w*2.4;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c2[0],c2[1]);g.stroke();g.strokeStyle=b.col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c2[0],c2[1]);g.stroke()}g.lineCap='butt';
+ for(const p of parts){const q=P(p.x,p.z,-p.y*0.5);g.fillStyle=p.c;g.globalAlpha=Math.min(1,p.t*2);g.fillRect(q[0]-2,q[1]-2,4,4)}g.globalAlpha=1;
+ /* 위 정보 */
+ g.fillStyle='rgba(10,16,34,.75)';g.fillRect(0,0,W,40);g.fillStyle='#ffd23a';g.font='16px Jua,sans-serif';g.fillText(`${lv+1}단계`,10,26);
+ const prog=cl(T/S.dur,0,1);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(64,16,120,8);g.fillStyle='#e04848';g.fillRect(64,16,120*prog,8);g.fillStyle='#fff';g.font='13px Jua,sans-serif';g.fillText('👹',188,26);
+ g.fillText(`🔫 ${WEAP[weap].n}`,214,26);
+ popups.forEach((p,i)=>{g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.good?'rgba(30,90,200,.85)':'rgba(200,50,50,.85)';g.font='14px Jua,sans-serif';const w=g.measureText(p.txt).width;g.beginPath();g.roundRect(8,48+i*26,w+14,22,8);g.fill();g.fillStyle='#fff';g.fillText(p.txt,15,64+i*26)});g.globalAlpha=1;
+ if(state==='ready'){g.fillStyle='rgba(10,16,34,.65)';g.beginPath();g.roundRect(W/2-100,H-64,200,40,12);g.fill();g.fillStyle='#fff';g.font='18px Jua,sans-serif';g.textAlign='center';g.fillText('👆 눌러서 시작!',W/2,H-37);g.textAlign='left'}
+}
+function S_speed(){return S?S.speed:2.6}
+function drawMe(){crowd(count,px,PZ,'#2f7fe0',true,1.3);const pp=P(px,PZ,0);const r=Math.min(1.3,0.22*Math.sqrt(Math.min(count,130)));const y=P(px,PZ+r*0.6,0)[1]-pp[2]*0.6-4;g.fillStyle='#1d4f9a';g.beginPath();g.roundRect(pp[0]-36,y-26,72,28,10);g.fill();g.fillStyle='#fff';g.font='21px Jua,sans-serif';g.textAlign='center';g.fillText(count,pp[0],y-5);g.textAlign='left'}
+function drawObj(o){
+ if(o.type==='box'){const x0=o.x-o.w/2,x1=o.x+o.w/2,a=P(x0,o.z,0),b=P(x1,o.z,0),c=P(x1,o.z,1.0),d=P(x0,o.z,1.0);
+  g.fillStyle=o.fl>0?'#ffffff':o.weap?'#c98a1a':o.op==='x'?'#2d9a5a':'#2f6fd0';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.fill();
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();
+  const fs=Math.max(11,a[2]*0.42),mx=(a[0]+b[0])/2,my=(a[1]+d[1])/2;g.textAlign='center';g.fillStyle='#fff';
+  g.font=`${fs}px Jua,sans-serif`;g.fillText(o.weap?(weap<WEAP.length-1?`🔫 ${WEAP[weap+1].n}`:'+20'):`${sym(o)}${o.v}`,mx,my);
+  g.font=`${Math.max(10,fs*0.65)}px Jua,sans-serif`;g.fillStyle='#ffe070';g.fillText(`${Math.max(0,o.hp)}발`,mx,my+fs*0.8);g.textAlign='left'}
+ else{crowd(o.c,o.x,o.z+0.4,'#e04848',false,1.35);const p=P(o.x,o.z,0);const y=p[1]-p[2]*1.6-8;g.fillStyle=o.boss?'#6a0d0d':'#9a1d1d';const t=(o.boss?'👹 ':'')+o.c,fs=o.boss?20:17;g.font=`${fs}px Jua,sans-serif`;const tw=g.measureText(t).width;g.beginPath();g.roundRect(p[0]-tw/2-10,y-fs-4,tw+20,fs+10,8);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(t,p[0],y);g.textAlign='left'}
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['병사 15명일 때 더 많아지는 상자는?',['+20','×2','둘 다 같다','알 수 없다'],'15×2=30, 15+20=35예요. 병사가 20명보다 적을 땐 +20이 ×2보다 커요.'],
+ ['5+8×2의 값은?',['21','26','18','15'],'괄호가 없으면 곱셈을 먼저 해요. 8×2=16, 5+16=21이에요.'],
+ ['(5+8)×2의 값은?',['26','21','18','15'],'괄호 안을 먼저 계산해요. 5+8=13, 13×2=26이에요.'],
+ ['상자 숫자가 24발이고, 한 발에 2씩 깎는 총이면 몇 발 쏘면 열릴까?',['12발','24발','48발','22발'],'24÷2=12예요. 한 발의 힘이 2배면 쏘는 횟수는 절반이에요.'],
+ ['적 1명이 우리 병사 3명을 쓰러뜨려요. 적 40명이 부딪히면 내 병사 150명 중 몇 명이 남을까?',['30명','110명','120명','190명'],'40×3=120명이 쓰러지니까 150−120=30명이 남아요.'],
+ ['병사 40명일 때 더 많아지는 상자는?',['×2','+30','둘 다 같다','+10'],'40×2=80, 40+30=70이라 ×2가 커요. 병사가 많을수록 곱하기가 유리해요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';lv=0;startBonus=false;stats={stages:0,maxArmy:0,kills:0,boxes:0,total:0,weapMax:0};S=makeStage(0);objs=[];bullets=[];count=5;
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>수학 군대 방어전</h2><p>오른쪽 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적을 막아요! 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">⚔️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();startBonus=right;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🪖 <b>병사 15명</b>으로 시작해요! (틀리면 5명)':'병사 5명으로 시작해요. 다음엔 맞혀서 15명으로 시작해 봐요.'}</p><button class="go" id="goPlay">출정!</button>`;
+  $('goPlay').onclick=()=>{hide();startStage()};
+ });
+}
+function over(){
+ state='end';const score=stats.total+stats.kills+stats.maxArmy;const nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('army',score);
+ show(`<h2>⚔️ ${stats.stages}단계 방어! ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>쓰러뜨린 적 ${stats.kills.toLocaleString()}명 · 가장 큰 부대 ${stats.maxArmy}명 · 연 상자 ${stats.boxes}개 · 최고 무기 ${WEAP[stats.weapMax].n} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 수학</p>
+ <ul class="learn"><li><b>곱하기 vs 더하기</b> n명일 때 ×2는 n명, +20은 20명이 늘어요. n이 20보다 클 때만 ×2가 이겨요.</li><li><b>곱셈과 뺄셈 싸움</b> 적 1명이 병사 3명을 쓰러뜨려요. 적 40명이 부딪히면 40×3=120명이 줄어요.</li><li><b>나눗셈</b> 상자 24발짜리를 한 발에 2씩 깎는 총으로 쏘면 24÷2=12발이면 열려요.</li><li><b>계산 순서</b> 상자를 여는 순서가 괄호가 돼요. (5+8)×2=26, 5+8×2=21.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`수학 군대 방어전 ${stats.stages}단계, ${score.toLocaleString()}점! ⚔️ 적 ${stats.kills}명 격파! 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('army',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/army.html';
+ try{if(navigator.share){await navigator.share({title:'수학 군대 방어전',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt);render();requestAnimationFrame(loop)}
+window.__army={st:()=>({state,lv,T:+T.toFixed(1),count,weap,px:+px.toFixed(2),objs:objs.map(o=>[o.type,+o.x.toFixed(1),+o.z.toFixed(1),o.type==='box'?o.hp:o.c])}),setX:x=>{tx=x},go:()=>{if(state==='ready')state='play'}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="army"></script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 쇼트트랙</title>
+<meta name="description" content="꾹 눌러 밀고, 안쪽·바깥쪽을 골라 추월하는 쇼트트랙 게임! 코너에서 몸을 기울이는 이유(구심력), 안쪽 길이 짧은 대신 미끄러지기 쉬운 이유, 뒤에 붙으면 덜 힘든 이유(공기 저항)를 111.12m 진짜 트랙에서 배워요.">
+<meta property="og:title" content="물리 쇼트트랙">
+<meta property="og:description" content="안쪽으로 파고들까, 바깥으로 돌아갈까? 구심력과 공기 저항을 배우는 쇼트트랙">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 빙상 중계 해설처럼 "안쪽을 파고듭니다! 추월!"
+   IDEA: 위에서 내려다본 하얀 아이스링크, 검은 코너 블록을 끼고 도는 선수들
+   COLOUR and TYPE: 얼음 #f2f8fc · 펜스 매트 #2f6fd0 · 코너 블록 #1a1a1a · 내 선수 #e8452c / Jua + Noto Sans KR */
+:root{--bg:#eaf2f8;--panel:#fff;--line:#d3e0ec;--ink:#14213a;--mut:#56657e;--acc:#2f6fd0;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #14213a;border-radius:18px;overflow:hidden;background:#2f6fd0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:40%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(20,33,58,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(28px,8vw,42px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #4a2a00,0 0 14px rgba(0,0,0,.4);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,8,24,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f5fa;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#4a86e0,#2f6fd0);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a4590}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1a4590}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f0f5fa;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.tbl td{padding:4px 6px;border-bottom:1px solid var(--line)}.tbl tr.me td{background:#fff0e8;font-weight:700}.tbl td:last-child{text-align:right}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f0f5fa;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#2f6fd0}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6eefb;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#14213a;border-top:2px solid #060d1c;min-height:60px}
+.cb{flex:1;font:400 15px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#3a4a70;box-shadow:0 3px 0 #1c2644;touch-action:none}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+#bPush{flex:1.7;background:#e8452c;box-shadow:0 3px 0 #7a1a10;font-size:18px}
+#bPush.on{background:#ff7a5a}
+#bPower{flex:none;padding:6px 10px;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+#bPower:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#34405a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>쇼트트랙</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bIn">◀ 안쪽<small>짧지만 미끄러워요</small></button><button class="cb" id="bPush">⛸️ 꾹 밀기<small>떼면 쉬며 힘 회복</small></button><button class="cb" id="bOut">바깥 ▶<small>길지만 안전해요</small></button><button class="cb" id="bPower">⚡ 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">빨간 버튼을 꾹 누르면 얼음을 밀어 빨라지고, 떼면 미끄러지며 힘이 돌아와요. ◀▶ 버튼이나 화면 왼쪽·오른쪽을 눌러 안쪽 길과 바깥 길을 오가요. 코너에서 너무 빠르면 미끄러져 넘어져요. 오른쪽 기울기 막대가 빨간색이 되기 전에 속도를 늦추거나 바깥으로 나가세요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 쇼트트랙, 이렇게 놀고 이렇게 배워요</h2>
+<p>위에서 내려다본 아이스링크에서 네 명이 동시에 출발해 111.12m 트랙을 반시계 방향으로 돌아요. 힘을 언제 쓰고 언제 아낄지, 코너에서 안쪽으로 파고들지 바깥으로 돌아갈지를 정해서 추월해야 해요. 예선, 준결승에서 2등 안에 들고, 결승에서 1등을 하면 금메달이에요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 쇼트트랙과 물리에 관한 문제가 하나 나와요. 맞히면 '⚡ 힘 충전'을 3번 받아요. 누르면 체력이 가득 차요. 경주 중에는 문제가 나오지 않아요.</li>
+<li><strong>밀기:</strong> 빨간 버튼을 꾹 누르면 얼음을 밀어 빨라지지만 체력이 줄어요. 떼면 미끄러지며 조금씩 느려지고 체력이 돌아와요.</li>
+<li><strong>길 바꾸기:</strong> ◀ 안쪽, 바깥 ▶ 버튼으로 길을 바꿔요. 화면 왼쪽·오른쪽을 눌러도 돼요.</li>
+<li><strong>코너:</strong> 오른쪽 위 기울기 막대를 봐요. 빠르게 돌수록, 안쪽으로 돌수록 몸을 더 기울여야 해요. 막대가 빨간색 끝까지 가면 미끄러져 넘어져요.</li>
+<li><strong>바람막이:</strong> 앞 선수 바로 뒤에 붙으면 공기 저항이 줄어 힘이 덜 들어요. 마지막 바퀴에 힘을 모아 추월해요.</li>
+</ul>
+
+<h3>쇼트트랙 속 물리</h3>
+<ul>
+<li><strong>구심력:</strong> 둥글게 돌려면 안쪽으로 당기는 힘(구심력)이 필요해요. 빠를수록, 도는 반지름이 작을수록 더 큰 힘이 필요해서 선수는 몸을 안쪽으로 크게 기울이고, 스케이트 날이 얼음을 버티는 만큼만 돌 수 있어요.</li>
+<li><strong>안쪽 vs 바깥쪽:</strong> 바깥으로 1m 나가서 돌면 한 바퀴에 약 6.3m(2×3.14×1m)를 더 가야 해요. 대신 반지름이 커서 더 빠르게 돌 수 있어요.</li>
+<li><strong>공기 저항:</strong> 시속 50km 가까이 달리면 공기가 세게 밀어요. 앞 선수 뒤에 붙으면 그 바람을 앞 선수가 막아 줘요.</li>
+<li><strong>마찰:</strong> 스케이트 날은 아주 얇아서 얼음과의 마찰이 작아요. 그래서 한 번 밀면 오래 미끄러져요.</li>
+</ul>
+
+<h3>진짜 쇼트트랙 숫자</h3>
+<ul>
+<li>트랙 한 바퀴는 111.12m예요. 500m는 4바퀴 반, 1000m는 9바퀴예요.</li>
+<li>코너를 표시하는 검은 블록은 반지름 8m 원 위에 놓이고, 거리는 블록에서 0.5m 떨어진 선으로 재요.</li>
+<li>선수들은 시속 약 50km로 달려요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 마찰, 물체의 빠르기</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 공기 저항</li>
+<li><strong>고등 물리:</strong> 원운동과 구심력, 원둘레 계산</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-st-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-st-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 실제 규격 (m) ----------
+ 재는 선: 블록 반지름 8m + 0.5m = 8.5m, 직선 28.85m → 한 바퀴 111.12m */
+const R0=8.5,SL=28.85,LAP=2*SL+2*Math.PI*R0,G=9.8,AMAX=2.15*G,KD=0.0092,DMAX=4;
+function trackPos(s,d){/* s: 재는 선 위 거리(바퀴 안에서), d: 바깥으로 벗어난 거리 → 화면 좌표(m), 진행 방향 */
+ s=((s%LAP)+LAP)%LAP;const r=R0+d,cA=Math.PI*R0;
+ /* 아래 직선(오른쪽으로) → 오른쪽 코너 → 위 직선(왼쪽으로) → 왼쪽 코너 : 반시계 방향 */
+ if(s<SL)return{x:-SL/2+s,y:r,h:0,corner:false};s-=SL;
+ if(s<cA){const a=s/R0;return{x:SL/2+Math.sin(a)*r,y:Math.cos(a)*r,h:a,corner:true}}s-=cA;
+ if(s<SL)return{x:SL/2-s,y:-r,h:Math.PI,corner:false};s-=SL;
+ const a=s/R0;return{x:-SL/2-Math.sin(a)*r,y:-Math.cos(a)*r,h:Math.PI+a,corner:true}}
+function inCorner(s){s=((s%LAP)+LAP)%LAP;return(s>=SL&&s<SL+Math.PI*R0)||s>=2*SL+Math.PI*R0}
+
+/* ---------- 대회 ---------- */
+const RACES=[{name:'예선 500m',dist:500,adv:2,ai:[0.88,0.9,0.93]},{name:'준결승 500m',dist:500,adv:2,ai:[0.92,0.95,0.97]},{name:'결승 1000m',dist:1000,adv:1,ai:[0.96,0.98,1.0]}];
+const NAMES=[['캐나다 루크','#e8e8e8'],['네덜란드 얀','#ff8a2a'],['중국 하오','#ffd23a'],['헝가리 샨도르','#2fbf71'],['이탈리아 피에트로','#3a7fd0'],['미국 라이언','#9a5ad0']];
+
+/* ---------- 상태 ---------- */
+let state='intro',ri=0,sk=[],me=null,T=0,pushing=false,powers=0,clock=0,quizRes=null,best=store.get('best',0),history=[],countdown=0,stats={falls:0,passes:0,maxV:0,draftT:0,bestLean:0},lastRank=4;
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+let strokeGate=0;
+const SFX={stroke:()=>{if(clock-strokeGate<0.45)return;strokeGate=clock;nz(.2,.06,3500)},beep:f=>tn(f,f,.25,'square',.06),gun:()=>{nz(.15,.4,800);tn(200,80,.2,'sawtooth',.06)},crash:()=>{nz(.5,.35,300);tn(180,60,.4,'sawtooth',.06)},pass:()=>tn(660,990,.12,'triangle',.06),bell:()=>[1047,1319].forEach((f,i)=>tn(f,f,.4,'sine',.07,i*.25)),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),warn:()=>tn(900,900,.06,'square',.04)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1100)}
+
+/* ---------- 선수 ---------- */
+function newSkater(i,name,col,isMe,skill){return{i,name,col,me:isMe,skill,s:-i*0.0,d:0.4+i*0.9,td:0.4+i*0.9,v:0,stam:100,fall:0,done:false,finT:null,ph:Math.random()*6,lean:0,draft:false,push:false,slipT:0}}
+function startRace(){const r=RACES[ri];const opp=shuffle(NAMES).slice(0,3);
+ sk=[newSkater(0,'나','#e8452c',true,1),...opp.map((n,k)=>newSkater(k+1,n[0],n[1],false,r.ai[k]))];
+ /* 출발선: 결승선(s=0)에서 거리만큼 뒤 */
+ const back=r.dist%LAP;sk.forEach((k,j)=>{k.s=-(r.dist)-j*0.01;k.d=k.td=0.3+j*0.95});me=sk[0];T=0;state='count';countdown=3.2;pushing=false;
+ banner(r.name,ri===0?`${(r.dist/LAP).toFixed(1)}바퀴! 꾹 눌러 밀고, 코너에선 기울기 막대를 봐요. 2등 안에 들면 통과!`:ri===1?'준결승! 앞 선수 뒤에 붙어 힘을 아끼다가 마지막 바퀴에 추월해요.':'결승 1000m, 9바퀴! 1등만 금메달이에요.',3000);ui()}
+function lapsLeft(k){return Math.max(0,Math.ceil(-k.s/LAP-0.0001))}
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ if(state==='count'){const p=Math.ceil(countdown);countdown-=dt;if(Math.ceil(countdown)!==p&&countdown>0)SFX.beep(440);if(countdown<=0){state='race';SFX.gun();pop('출발!','#ffd23a',800)}}
+ if(state!=='race'&&state!=='finish')return;T+=dt;
+ const r=RACES[ri];
+ /* 순서 */
+ const order=sk.slice().sort((a,b)=>(b.done?1e9-b.finT:b.s)-(a.done?1e9-a.finT:a.s));
+ for(const k of sk){if(k.done){k.v*=1-dt*0.6;k.s+=k.v*dt*(k.vis||1);continue}
+  if(k.fall>0){k.fall-=dt;k.v*=1-dt*1.5;k.s+=k.v*dt*0.5;continue}
+  /* AI 생각 */
+  if(!k.me)think(k,order,dt);else{k.push=pushing&&k.stam>0}
+  const r_=R0+k.d,corner=inCorner(k.s);
+  /* 바람막이: 바로 앞에 같은 길로 가는 선수 */
+  k.draft=sk.some(o=>o!==k&&!o.done&&o.fall<=0&&o.s-k.s>0.6&&o.s-k.s<3.2&&Math.abs(o.d-k.d)<0.8);
+  const kd=KD*(k.draft?0.65:1);
+  const pushA=k.push?(k.stam>15?2.6:1.4)*(k.me?1:k.skill):0;
+  k.v=Math.max(0,k.v+(pushA-kd*k.v*k.v-0.05)*dt);
+  k.stam=cl(k.stam+(k.push?-3.4:5)*dt,0,100);
+  /* 코너: 필요한 구심 가속도 = v²/r */
+  const a=corner?k.v*k.v/r_:0;k.lean=Math.atan2(a,G);
+  if(corner&&a>AMAX){k.slipT+=dt;if(k.slipT>0.25){fallDown(k)}}else k.slipT=Math.max(0,k.slipT-dt*2);
+  /* 앞 선수에 막히면 그 빠르기 이상은 못 가요 */
+  for(const o of sk){if(o===k||o.done||o.fall>0)continue;const ds=o.s-k.s;if(ds>0.25&&ds<0.9&&Math.abs(o.d-k.d)<0.6&&k.v>o.v){k.v=o.v}}
+  k.d+=cl(k.td-k.d,-2.2*dt,2.2*dt);
+  const geo=corner?R0/r_:1;k.s+=k.v*dt*geo;k.ph+=k.v*dt*0.9;
+  if(k.me){stats.maxV=Math.max(stats.maxV,k.v);if(k.draft&&k.push)stats.draftT+=dt;stats.bestLean=Math.max(stats.bestLean,k.lean)}
+  if(k.s>=0&&!k.done){k.done=true;k.finT=T;if(k.me)finish(order)}}
+ /* 순위 변화 */
+ const rank=order.indexOf(me)+1;if(rank<lastRank&&state==='race'){stats.passes++;SFX.pass();pop(`${rank}위로 추월!`,'#ffd23a',800)}lastRank=rank;
+ if(state==='race'&&lapsLeft(me)===1&&!me.bell){me.bell=true;SFX.bell();banner('','🔔 마지막 바퀴!',1200)}
+ /* 기울기 경고음 */
+ if(me.lean>Math.atan2(AMAX*0.88,G)&&inCorner(me.s)&&clock%0.2<dt)SFX.warn();
+ if(pushing&&me.stam>0)SFX.stroke();
+}
+function fallDown(k){k.falls=(k.falls||0)+1;k.fall=2.2;k.slipT=0;k.v*=0.35;k.td=DMAX;k.d=Math.min(DMAX,k.d+1);if(k.me){stats.falls++;SFX.crash();pop('미끄러졌어요!','#ff8a8a',1200);banner('','너무 빠르게 안쪽을 돌았어요. 속도를 늦추거나 바깥 길로 돌아요.',2400)}}
+function think(k,order,dt){
+ const left=-k.s,corner=inCorner(k.s),r_=R0+k.d;
+ /* 코너 들어가기 전 속도 조절: 안전한 최대 속도의 skill 배 */
+ const vSafe=Math.sqrt(AMAX*0.93*(R0+k.td));const sNext=nextCornerDist(k.s);
+ const tooFast=(corner||sNext<10)&&k.v>vSafe*(0.94+k.skill*0.05);
+ const sprint=left<LAP*1.2;const cruise=k.v<13.0*k.skill+(sprint?1.2:0);
+ if(k.stam<8)k.rest=true;if(k.stam>28)k.rest=false;
+ k.push=!tooFast&&(cruise||sprint)&&(!k.rest||sprint&&k.stam>1);
+ /* 길: 기본은 안쪽, 앞이 막히면 바깥으로 */
+ k.think=(k.think||0)-dt;if(k.think<=0){k.think=rnd(0.4,0.9);
+  const ahead=sk.find(o=>o!==k&&!o.done&&o.s-k.s>0.25&&o.s-k.s<4&&Math.abs(o.d-k.d)<0.9);
+  if(ahead&&ahead.v<k.v+0.5&&(sprint||k.stam>50||Math.random()<0.4*k.skill))k.td=cl(ahead.d+1.1,0.3,DMAX-0.5);
+  else if(!ahead)k.td=Math.max(0.3,k.td-0.8)}}
+function nextCornerDist(s){s=((s%LAP)+LAP)%LAP;const c1=SL,c2=2*SL+Math.PI*R0;if(s<c1)return c1-s;if(s<SL+Math.PI*R0)return 0;if(s<c2)return c2-s;return 0}
+function finish(order){const r=RACES[ri];setTimeout(()=>{state='card';const ord=sk.slice().sort((a,b)=>(a.finT??1e9)-(b.finT??1e9));
+  /* 아직 안 들어온 선수는 남은 거리로 시간 추정 */
+  for(const k of ord)if(!k.done){k.finT=T+(-k.s)/Math.max(8,k.v);k.done=true}
+  ord.sort((a,b)=>a.finT-b.finT);const rank=ord.indexOf(me)+1,ok=rank<=r.adv,last=ri===RACES.length-1;history.push({rank,ok,t:me.finT});ok?SFX.win():SFX.sad();
+  show(`<h2>${ok?(last?'🥇 금메달!!':`🎉 ${rank}위로 통과!`):`😭 ${rank}위, 탈락`}</h2><p>${r.name} · 기록 ${me.finT.toFixed(2)}초 · 최고 시속 ${Math.round(stats.maxV*3.6)}km</p>
+  <table class="tbl">${ord.map((k,i)=>`<tr class="${k.me?'me':''}"><td>${i+1}</td><td>${esc(k.name)}</td><td>${k.finT.toFixed(2)}초</td></tr>`).join('')}</table>
+  <div class="brk">${RACES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.name.split(' ')[0]}${history[i]?`<br>${history[i].rank}위`:''}</div>`).join('')}</div>
+  <div class="fact">📘 ${['빠르게 돌수록, 반지름이 작을수록 안쪽으로 당기는 힘(구심력)이 더 필요해요. 그래서 안쪽 길은 짧지만 속도를 줄여야 해요.','앞 선수 바로 뒤에 붙으면 공기 저항이 줄어 같은 힘으로 더 빨리 갈 수 있어요. 마지막에 아껴 둔 힘으로 추월!','바깥으로 1m 나가 돌면 코너 두 개를 합쳐 한 바퀴에 약 6.3m를 더 가야 해요. 추월할 땐 그만큼 더 빨라야 해요.'][ri]}</div>
+  <button class="go" id="gNext">${ok&&!last?'다음 경주 ▶':'결과 보기'}</button>`);
+  $('gNext').onclick=()=>{hide();if(ok&&!last){ri++;startRace()}else over(ok&&last)}},1800);state='finish';pop(`${order.indexOf(me)+1}위로 들어왔어요!`,'#ffd23a',1500)}
+
+/* ---------- 입력 ---------- */
+function ui(){$('bPower').textContent='⚡ '+powers;$('bPower').disabled=!powers||state!=='race';$('bPush').classList.toggle('on',pushing)}
+const pd=e=>{e.preventDefault();au();if(!ov.hidden)return;pushing=true;try{$('bPush').setPointerCapture(e.pointerId)}catch(_){}ui()},pu=()=>{pushing=false;ui()};
+$('bPush').addEventListener('pointerdown',pd);$('bPush').addEventListener('pointerup',pu);$('bPush').addEventListener('pointercancel',pu);$('bPush').addEventListener('contextmenu',e=>e.preventDefault());
+function lane(dir){au();if(!me||me.fall>0)return;me.td=cl(me.td+dir*1.1,0.3,DMAX-0.4)}
+$('bIn').onclick=()=>lane(-1);$('bOut').onclick=()=>lane(1);
+$('bPower').onclick=()=>{au();if(!powers||state!=='race')return;powers--;me.stam=100;pop('⚡ 힘 충전!','#ffd23a',800);ui()};
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;$('ban').classList.remove('on');const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<0.4)lane(-1);else if(x>0.6)lane(1);else{pushing=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}ui()}});
+cv.addEventListener('pointerup',()=>{if(pushing){pushing=false;ui()}});cv.addEventListener('pointercancel',()=>{pushing=false;ui()});
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();if(!pushing){pushing=true;ui()}}if(e.key==='ArrowLeft')lane(-1);if(e.key==='ArrowRight')lane(1)});addEventListener('keyup',e=>{if(e.key===' '){pushing=false;ui()}});
+
+/* ---------- 그리기 ---------- */
+let DPR=1,camX=0,camY=0,SC=11;
+const X=x=>W/2+(x-camX)*SC,Y=y=>H*0.52+(y-camY)*SC;
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ if(me){const p=trackPos(me.s,me.d);camX+=(p.x+Math.cos(p.h)*4-camX)*0.08;camY+=(p.y-Math.sin(p.h)*4-camY)*0.08}
+ g.fillStyle='#2f6fd0';g.fillRect(0,0,W,H);
+ /* 링크 (60m × 30m, 둥근 모서리) */
+ g.fillStyle='#f2f8fc';g.beginPath();g.roundRect(X(-30),Y(-15),60*SC,30*SC,8*SC);g.fill();
+ g.strokeStyle='#ffd23a';g.lineWidth=3;g.stroke();
+ g.strokeStyle='rgba(47,111,208,.18)';g.lineWidth=1;for(let x=-28;x<=28;x+=4){g.beginPath();g.moveTo(X(x),Y(-15));g.lineTo(X(x),Y(15));g.stroke()}
+ /* 경기 선 (재는 선과 바깥 길) */
+ for(const d of[0,1.5,3]){g.strokeStyle=d===0?'rgba(30,60,120,.35)':'rgba(30,60,120,.12)';g.lineWidth=d===0?2:1;g.setLineDash(d===0?[]:[6,6]);g.beginPath();for(let s=0;s<=LAP;s+=1){const p=trackPos(s,d);s===0?g.moveTo(X(p.x),Y(p.y)):g.lineTo(X(p.x),Y(p.y))}g.closePath();g.stroke()}g.setLineDash([]);
+ /* 코너 블록 */
+ g.fillStyle='#1a1a1a';for(let i=0;i<=6;i++){const t=-Math.PI/2+i*Math.PI/6;g.beginPath();g.arc(X(SL/2+Math.cos(t)*8),Y(Math.sin(t)*8),0.35*SC,0,7);g.fill();g.beginPath();g.arc(X(-SL/2-Math.cos(t)*8),Y(-Math.sin(t)*8),0.35*SC,0,7);g.fill()}
+ /* 결승선 */
+ const f0=trackPos(0,0),f1=trackPos(0,DMAX+1);g.strokeStyle='#d8323a';g.lineWidth=3;g.beginPath();g.moveTo(X(f0.x),Y(f0.y-0.5));g.lineTo(X(f1.x),Y(f1.y));g.stroke();
+ /* 선수 */
+ const list=sk.slice().sort((a,b)=>a.d-b.d);for(const k of list)drawSkater(k);
+ /* 위 정보 */
+ if(!me)return;const r=RACES[ri];
+ g.fillStyle='rgba(10,16,34,.82)';g.fillRect(0,0,W,42);g.fillStyle='#ffd23a';g.font='15px Jua,sans-serif';g.fillText(r.name,10,17);
+ const order=sk.slice().sort((a,b)=>(b.done?1e9-b.finT:b.s)-(a.done?1e9-a.finT:a.s));const rank=order.indexOf(me)+1;
+ g.fillStyle='#fff';g.font='12px "Noto Sans KR",sans-serif';g.fillText(`남은 바퀴 ${lapsLeft(me)} · ${T.toFixed(1)}초`,10,34);
+ g.font='22px Jua,sans-serif';g.fillStyle=rank<=r.adv?'#7fe0a0':'#ff9a8a';g.textAlign='right';g.fillText(`${rank}위`,W-96,30);g.textAlign='left';
+ /* 속도·체력·기울기 */
+ g.fillStyle='rgba(10,16,34,.7)';g.beginPath();g.roundRect(8,50,118,58,10);g.fill();g.fillStyle='#fff';g.font='20px Jua,sans-serif';g.fillText(`${Math.round(me.v*3.6)} km/h`,16,74);
+ g.fillStyle='rgba(255,255,255,.2)';g.fillRect(16,84,100,10);g.fillStyle=me.stam>35?'#2fbf71':me.stam>15?'#ffd23a':'#e8452c';g.fillRect(16,84,me.stam,10);g.fillStyle='#fff';g.font='10px Jua,sans-serif';g.fillText('체력'+(me.draft?' 🌬️바람막이':''),16,104);
+ const lx=W-38,ly=58,lh=150;g.fillStyle='rgba(10,16,34,.7)';g.beginPath();g.roundRect(lx-8,ly-6,38,lh+34,10);g.fill();
+ const maxL=Math.atan2(AMAX,G),f=cl(me.lean/maxL,0,1.2);const grd=g.createLinearGradient(0,ly+lh,0,ly);grd.addColorStop(0,'#2fbf71');grd.addColorStop(0.75,'#ffd23a');grd.addColorStop(1,'#e8452c');g.fillStyle='rgba(255,255,255,.15)';g.fillRect(lx,ly,22,lh);g.fillStyle=grd;g.fillRect(lx,ly+lh*(1-Math.min(1,f)),22,lh*Math.min(1,f));
+ g.fillStyle='#fff';g.font='11px Jua,sans-serif';g.textAlign='center';g.fillText(`${Math.round(me.lean*57.3)}°`,lx+11,ly+lh+14);g.fillText('기울기',lx+11,ly+lh+26);g.textAlign='left';
+ /* 작은 지도 */
+ const mx=W-74,my=H-48;g.fillStyle='rgba(10,16,34,.6)';g.beginPath();g.roundRect(mx-58,my-30,116,60,10);g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.5;g.beginPath();for(let s=0;s<=LAP;s+=2){const p=trackPos(s,0);const px=mx+p.x*1.6,py=my+p.y*1.6;s===0?g.moveTo(px,py):g.lineTo(px,py)}g.closePath();g.stroke();
+ for(const k of sk){const p=trackPos(k.s,k.d);g.fillStyle=k.col;g.beginPath();g.arc(mx+p.x*1.6,my+p.y*1.6,k.me?4:3,0,7);g.fill()}
+ if(state==='count'&&countdown>0){g.fillStyle='rgba(10,16,34,.6)';g.beginPath();g.arc(W/2,H*0.32,40,0,7);g.fill();g.fillStyle='#fff';g.font='44px Jua,sans-serif';g.textAlign='center';g.fillText(Math.ceil(countdown),W/2,H*0.32+15);g.textAlign='left'}
+}
+function drawSkater(k){const p=trackPos(k.s,k.d);const x=X(p.x),y=Y(p.y);if(x<-40||x>W+40||y<-40||y>H+40)return;
+ g.save();g.translate(x,y);g.rotate(-p.h);const s=SC/9;
+ /* 그림자 = 기울기만큼 안쪽으로 */
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(0,-Math.sin(k.lean)*14*s,13*s,7*s,0,0,7);g.fill();
+ if(k.fall>0){g.rotate(Math.sin(clock*12)*0.5);g.fillStyle=k.col;g.beginPath();g.ellipse(0,0,14*s,7*s,0,0,7);g.fill();g.restore();return}
+ const sw=Math.sin(k.ph)*(k.push?6:2)*s;
+ g.strokeStyle='#333';g.lineWidth=2*s;g.beginPath();g.moveTo(-8*s,4*s+sw);g.lineTo(10*s,4*s+sw);g.moveTo(-8*s,-4*s-sw);g.lineTo(10*s,-4*s-sw);g.stroke();
+ g.fillStyle=k.col;g.beginPath();g.ellipse(0,0,10*s,6.5*s,0,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();
+ g.fillStyle=k.me?'#ffd23a':'#fff';g.beginPath();g.arc(7*s,0,4.2*s,0,7);g.fill();g.strokeStyle='#222';g.stroke();
+ g.restore();
+ if(k.me){g.fillStyle='#e8452c';g.font='12px Jua,sans-serif';g.textAlign='center';g.fillText('나',x,y-14);g.textAlign='left'}}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['쇼트트랙 트랙 한 바퀴의 길이는?',['111.12m','400m','50m','200m'],'쇼트트랙 한 바퀴는 111.12m예요. 400m는 스피드스케이팅 트랙이에요.'],
+ ['코너를 빠르게 돌 때 선수가 몸을 안쪽으로 기울이는 까닭은?',['안쪽으로 당기는 힘(구심력)을 얻으려고','멋있어 보이려고','바람을 피하려고','얼음이 기울어서'],'둥글게 돌려면 안쪽으로 당기는 힘이 필요해요. 몸을 기울이면 스케이트 날이 그 힘을 받을 수 있어요.'],
+ ['같은 빠르기로 돌 때 더 많이 기울여야 하는 길은?',['반지름이 작은 안쪽 길','반지름이 큰 바깥 길','둘 다 같다','직선 길'],'필요한 힘은 빠르기²÷반지름이라서 반지름이 작을수록 커져요. 그래서 안쪽 길은 더 기울여야 해요.'],
+ ['앞 선수 바로 뒤에 붙어 달리면 좋은 점은?',['공기 저항이 줄어 힘이 덜 든다','얼음이 더 미끄러워진다','점수를 더 받는다','반칙이라 좋은 점이 없다'],'앞 선수가 바람을 막아 줘서 공기 저항이 줄어요. 그래서 힘을 아꼈다가 마지막에 추월할 수 있어요.'],
+ ['바깥으로 1m 나가서 반원 코너 두 개를 돌면 더 가야 하는 거리는?',['약 6.3m','1m','2m','약 31m'],'반원 두 개는 원 한 바퀴와 같아요. 반지름이 1m 늘면 둘레는 2×3.14×1 ≈ 6.3m 늘어나요.'],
+ ['쇼트트랙 선수가 달리는 빠르기는 대략?',['시속 50km','시속 5km','시속 200km','시속 500km'],'쇼트트랙 선수는 시속 약 50km로 달려요. 자동차가 시내를 달리는 빠르기예요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';ri=0;history=[];powers=0;sk=[];me=null;stats={falls:0,passes:0,maxV:0,draftT:0,bestLean:0};ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 쇼트트랙</h2><p>꾹 눌러 밀고, 안쪽·바깥을 골라 추월! 예선·준결승 2등 안, 결승 1등이면 금메달. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">⛸️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();powers=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};ui();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'⚡ <b>힘 충전 3번</b>을 받았어요. 경주 중에 누르면 체력이 가득 차요.':'다음엔 맞혀서 힘 충전을 받아 봐요.'}</p><button class="go" id="goPlay">출발선으로!</button>`;
+  $('goPlay').onclick=()=>{hide();startRace()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 140" role="img" aria-label="안쪽 길과 바깥 길"><rect width="340" height="140" fill="#f2f8fc"/>
+<path d="M90 30 H250 A40 40 0 0 1 250 110 H90 A40 40 0 0 1 90 30Z" fill="none" stroke="#e8452c" stroke-width="3"/><path d="M90 14 H250 A56 56 0 0 1 250 126 H90 A56 56 0 0 1 90 14Z" fill="none" stroke="#2f6fd0" stroke-width="3" stroke-dasharray="6 4"/>
+<g font-family="Jua" font-size="12" text-anchor="middle"><text x="170" y="62" fill="#e8452c">안쪽: 짧지만 많이 기울여야 해요</text><text x="170" y="82" fill="#2f6fd0">바깥: 1m마다 한 바퀴 6.3m 더 길어요</text></g></svg>`}
+function over(champ){
+ state='end';const sc=history.reduce((a,h)=>a+(h.ok?600:0)+(5-h.rank)*100,0)+(champ?800:0)+stats.passes*40+Math.round(stats.maxV*3.6)*5-stats.falls*50;const S2=Math.max(0,sc);const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('shorttrack',S2);
+ show(`<h2>${champ?'🥇 쇼트트랙 금메달!':'⛸️ 대회 끝!'} ${S2.toLocaleString()}점${nb?' ✨':''}</h2><p>추월 ${stats.passes}번 · 넘어짐 ${stats.falls}번 · 최고 시속 ${Math.round(stats.maxV*3.6)}km · 가장 크게 기울인 각도 ${Math.round(stats.bestLean*57.3)}° · 바람막이로 아낀 시간 ${stats.draftT.toFixed(1)}초 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${RACES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.name.split(' ')[0]}${history[i]?`<br>${history[i].rank}위`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>구심력</b> 필요한 힘 = 빠르기² ÷ 반지름. 빠를수록, 안쪽일수록 더 기울여야 해요.</li><li><b>원둘레</b> 바깥으로 1m 나가면 한 바퀴에 2×3.14×1 ≈ 6.3m를 더 가요.</li><li><b>공기 저항</b> 앞 선수 뒤에 붙으면 바람을 덜 맞아 힘을 아낄 수 있어요.</li><li><b>마찰</b> 얇은 스케이트 날은 마찰이 작아 한 번 밀면 오래 미끄러져요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 쇼트트랙 ${S2.toLocaleString()}점! ${champ?'금메달 🥇':''} 최고 시속 ${Math.round(stats.maxV*3.6)}km ⛸️ 너도 달려 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('shorttrack',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));ui();
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/shorttrack.html';
+ try{if(navigator.share){await navigator.share({title:'물리 쇼트트랙',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt*(window.__TS||1));render();requestAnimationFrame(loop)}
+window.__st={st:()=>({state,ri,T:+T.toFixed(1),s:me&&+me.s.toFixed(1),v:me&&+me.v.toFixed(1),d:me&&+me.d.toFixed(1),stam:me&&Math.round(me.stam),lean:me&&Math.round(me.lean*57.3),corner:me&&inCorner(me.s),next:me&&+nextCornerDist(me.s).toFixed(1)}),push:v=>{pushing=v},lane,me:()=>me};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="shorttrack"></script>
+</body>
+</html>

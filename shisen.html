@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 사천성</title>
+<meta name="description" content="같은 그림 패 두 개를 찾아 없애는 사천성 게임이에요. 두 패를 잇는 선이 두 번 이하로 꺾이면 사라져요. 한자 패로 하면 날 일, 메 산 같은 기초 한자의 뜻과 생김새를, 동물 패로 하면 영어 이름을 함께 배워요.">
+<meta property="og:title" content="똑똑 사천성">
+<meta property="og:description" content="같은 패를 이어 없애는 추억의 사천성, 한자·동물 패로">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#0f5a44;--felt2:#0a4434;--tile:#fbf5e6;--ink:#1d1a14;--bg:#eef2ec;--red:#c2312a;--gold:#f2b632}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:980px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--felt)}
+header h1 b{font-weight:400;color:var(--red)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#game{position:relative;background:radial-gradient(circle at 50% 0,#177a5c,var(--felt) 45%,var(--felt2));border-radius:20px;padding:10px;font-family:Jua,sans-serif;color:#fff;box-shadow:inset 0 0 0 4px #0003}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;font-size:17px;margin-bottom:8px}
+.hud b{font-weight:400;color:var(--gold)}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.ctl button{font:400 16px Jua,sans-serif;border:0;border-radius:10px;padding:6px 12px;min-height:42px;cursor:pointer;background:#fff;color:var(--felt2);box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:var(--gold);color:#3a2800}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#wrapB{position:relative;margin:0 auto;max-width:720px}
+#board{display:grid;gap:3px;touch-action:manipulation;user-select:none}
+.t{aspect-ratio:3/4;border:0;padding:0;border-radius:7px;background:linear-gradient(#fffdf6,var(--tile));box-shadow:0 3px 0 #c9bb93,0 4px 0 #8b7b52,0 5px 4px #0006;color:var(--ink);cursor:pointer;display:grid;place-items:center;align-content:center;position:relative;transition:transform .12s}
+.t.empty{visibility:hidden}
+.t .c{font:900 clamp(18px,5.2vw,34px)/1 "Noto Serif KR",serif}
+.t .e{font-size:clamp(18px,5vw,32px);line-height:1}
+.t .s{font:400 clamp(7px,1.9vw,11px)/1.1 "Noto Sans KR",sans-serif;color:#7a6a45;margin-top:2px;white-space:nowrap;letter-spacing:-.5px}
+.t.sel{transform:translateY(-4px);background:linear-gradient(#fff6c8,#ffe27a);box-shadow:0 3px 0 #c9a02c,0 4px 0 #8b6a12,0 8px 10px #0007}
+.t.hintOn{animation:hb .5s 4 alternate}
+.t.bad{animation:shk .3s}
+.t.pad{visibility:hidden}
+@keyframes hb{to{background:#9fe6c2}}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#line{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#line polyline{fill:none;stroke:#ffd24a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ff9d00)}
+#info{margin-top:10px;background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px;min-height:70px;font:15px/1.5 "Noto Sans KR",sans-serif}
+#info strong{color:var(--red);font:400 18px Jua,sans-serif}
+#info .big{font:900 26px "Noto Serif KR",serif;color:var(--felt);margin-right:6px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#062a1fdd;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(460px,100%);max-height:100%;overflow-y:auto;background:#fff;color:var(--ink);border-radius:18px;padding:20px 16px;text-align:center;font-family:"Noto Sans KR",sans-serif}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--felt)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.opts button{font:400 18px Jua,sans-serif;border:3px solid #d4e3da;background:#f4faf6;border-radius:14px;padding:8px;min-height:60px;cursor:pointer;color:var(--felt2)}
+.opts button.on{border-color:var(--felt);background:#dff3e8}
+.opts button small{display:block;font:12px "Noto Sans KR",sans-serif;color:#666}
+.lbl{font:400 15px Jua,sans-serif;color:#555;margin-top:6px;text-align:left}
+.b{font:400 20px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:50px;margin:4px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 5px 0 #7d1d18}
+.learned{text-align:left;font-size:14px;background:#f1f7f3;border-radius:12px;padding:8px 12px;margin:8px 0;max-height:200px;overflow-y:auto}
+.learned div{padding:3px 0;border-bottom:1px dashed #0002}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hint{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--felt)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--red)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){.t{transition:none}.t.hintOn,.t.bad{animation:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>사천성</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="game">
+ <div class="hud"><span id="mname">한자 패 · 보통</span><span>남은 패 <b id="left">0</b></span><span><b id="time">0:00</b></span><span>점수 <b id="sc">0</b></span></div>
+ <div class="ctl"><button id="hint" class="hint">💡 힌트 3</button><button id="mix">🔀 섞기 2</button><button id="menuB">처음으로</button></div>
+ <div id="wrapB"><div id="board"></div><svg id="line"></svg></div>
+ <div id="info"><strong>같은 패 두 개를 차례로 눌러요!</strong><br>두 패를 잇는 길이 다른 패에 막히지 않고, 두 번 이하로만 꺾이면 사라져요. 판 바깥쪽으로 돌아가도 돼요.</div>
+
+ <div class="ov on" id="menu"><div class="card">
+  <h2>사천성</h2>
+  <p style="margin:4px 0">같은 그림 패를 이어서 모두 없애면 이겨요.</p>
+  <div class="lbl">어떤 패로 할까요?</div>
+  <div class="opts" id="themes"><button data-v="han">漢 한자 패<small>날 일, 메 산… 기초 한자</small></button><button data-v="ani">🐶 동물 패<small>동물 영어 이름까지</small></button></div>
+  <div class="lbl">크기</div>
+  <div class="opts" id="sizes" style="grid-template-columns:1fr 1fr 1fr"><button data-v="0">쉬움<small>48패</small></button><button data-v="1">보통<small>80패</small></button><button data-v="2">어려움<small>96패</small></button></div>
+  <button class="b" id="go">시작!</button>
+  <p id="bests" style="font-size:13px;color:#666;margin:8px 0 0"></p>
+ </div></div>
+
+ <div class="ov" id="over"><div class="card">
+  <h2>다 없앴어요!</h2>
+  <p id="oS"></p>
+  <div class="learned" id="learned"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hint">길이 안 보이면 💡 힌트를 눌러 보세요. 더 이을 패가 없으면 남은 패가 저절로 섞여요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 사천성, 이렇게 놀고 이렇게 배워요</h2>
+<p>옛날 PC에서 즐겨 하던 패 짝 맞추기 게임, 사천성을 새로 만들었어요. 판 위에 깔린 패 가운데 같은 그림 두 개를 골라 없애고, 모든 패를 없애면 이겨요. 단, 두 패를 잇는 길이 다른 패에 막히지 않고 두 번 이하로만 꺾여야 해요. 눈으로 길을 찾는 동안 집중력과 공간 감각이 길러져요.</p>
+<h3>두 가지 패</h3>
+<ul>
+<li><strong>한자 패:</strong> 日(날 일), 山(메 산), 木(나무 목)처럼 처음 배우는 기초 한자 24자로 된 패예요. 짝을 맞출 때마다 그 한자가 무엇을 본떠 만들어졌는지 알려 줘요.</li>
+<li><strong>동물 패:</strong> 강아지, 고양이, 판다… 귀여운 동물 패예요. 짝을 맞추면 동물의 영어 이름이 나와요.</li>
+</ul>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>고르기:</strong> 같은 패 두 개를 차례로 누르면 이어지는 길이 노란 선으로 보이고 패가 사라져요.</li>
+<li><strong>두 번까지 꺾기:</strong> 길은 일자, 한 번 꺾기(ㄱ자), 두 번 꺾기(ㄷ자·ㄹ자)까지만 돼요. 판 바깥쪽 빈자리로 돌아가도 괜찮아요.</li>
+<li><strong>힌트와 섞기:</strong> 힌트는 3번, 섞기는 2번 쓸 수 있어요. 더 이을 패가 없으면 남은 패가 저절로 섞여요.</li>
+<li><strong>점수:</strong> 빨리 이을수록 점수가 더 붙어요. 힌트와 섞기를 안 쓰면 마지막에 보너스!</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.3,f=1800,d=.05){if(!ac)return;try{const n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const tune=(fs,st=.08,d=.14,ty='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,ty,v,0,i*st));
+
+const HAN=[["日","날 일","해의 둥근 모양을 본떠 만든 글자예요."],["月","달 월","초승달 모양을 본떴어요. 해보다 홀쭉하죠."],["火","불 화","활활 타오르는 불꽃 모양이에요."],["水","물 수","가운데로 흐르는 물줄기와 양옆 물방울 모양이에요."],["木","나무 목","땅 위 줄기와 가지, 아래로 뻗은 뿌리 모양이에요."],["金","쇠 금","땅속에 묻힌 쇠붙이(광물)를 나타낸 글자예요."],["土","흙 토","땅 위에 흙이 쌓인 모양이에요."],["山","메 산","봉우리 세 개가 솟은 산 모양이에요. '메'는 산의 옛말이에요."],["川","내 천","세 줄기로 흐르는 냇물 모양이에요."],["人","사람 인","옆에서 본, 서 있는 사람 모양이에요."],["口","입 구","벌린 입 모양이에요. 식구(食口)의 '구'예요."],["目","눈 목","눈을 세워서 그린 모양이에요. 가운데 줄이 눈동자예요."],["手","손 수","손가락을 편 손 모양이에요."],["足","발 족","무릎부터 발까지의 모양이에요."],["大","큰 대","사람이 팔다리를 크게 벌리고 선 모양이에요."],["小","작을 소","작은 점 세 개로 '작다'를 나타냈어요."],["上","윗 상","기준선 위에 점을 찍어 '위'를 나타냈어요."],["下","아래 하","기준선 아래에 점을 찍어 '아래'를 나타냈어요."],["中","가운데 중","네모 한가운데를 꿰뚫은 모양이에요."],["一","한 일","막대 하나로 '하나'를 나타냈어요."],["二","두 이","막대 두 개, '둘'이에요."],["三","석 삼","막대 세 개, '셋'이에요. '석'은 셋의 옛말이에요."],["門","문 문","양쪽으로 여는 두 짝 문 모양이에요."],["王","임금 왕","하늘·사람·땅(三)을 하나로 꿰는 사람, 임금이에요."]];
+const ANI=[["🐶","강아지","dog"],["🐱","고양이","cat"],["🐰","토끼","rabbit"],["🐻","곰","bear"],["🐼","판다","panda"],["🐯","호랑이","tiger"],["🦁","사자","lion"],["🐸","개구리","frog"],["🐵","원숭이","monkey"],["🐔","닭","chicken"],["🐧","펭귄","penguin"],["🐙","문어","octopus"],["🦋","나비","butterfly"],["🐢","거북","turtle"],["🐬","돌고래","dolphin"],["🦒","기린","giraffe"],["🐘","코끼리","elephant"],["🦊","여우","fox"],["🐨","코알라","koala"],["🐷","돼지","pig"],["🐮","소","cow"],["🐴","말","horse"],["🦉","부엉이","owl"],["🐝","벌","bee"]];
+const SIZES=[[8,6,12],[8,10,20],[8,12,24]]; /* 가로, 세로, 종류 수 (종류당 4장) */
+const store={get(k,d){try{const v=localStorage.getItem('shisen-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('shisen-'+k,JSON.stringify(v))}catch(e){}}};
+let theme=store.get('theme','han'),size=store.get('size',1);
+let W,H,G,sel=-1,t0=0,tm=0,score=0,hints=3,mixes=2,lastT=0,learned=[],busy=false,used=0;
+/* G: (H+2) x (W+2), 테두리는 늘 빈칸. 값 -1=빈칸 */
+const idx=(r,c)=>r*(W+2)+c;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){const[w,h,k]=SIZES[size];const land=innerWidth>innerHeight&&innerWidth>700;W=land?h:w;H=land?w:h;G=Array((W+2)*(H+2)).fill(-1);
+ const kinds=shuffle([...Array(24).keys()]).slice(0,k);const tiles=shuffle(kinds.flatMap(x=>[x,x,x,x]));let p=0;
+ for(let r=1;r<=H;r++)for(let c=1;c<=W;c++)G[idx(r,c)]=tiles[p++];
+ ensureMove()}
+/* 두 번 이하로 꺾이는 길 찾기 (BFS, 방향별 꺾은 횟수) */
+function path(a,b){if(a===b||G[a]<0||G[a]!==G[b])return null;
+ const R=H+2,C=W+2,ar=a/C|0,acn=a%C,br=b/C|0,bc=b%C;const D=[[-1,0],[1,0],[0,-1],[0,1]];
+ const best=new Map(),q=[];
+ for(let d=0;d<4;d++)q.push([ar,acn,d,0,[[ar,acn]]]);
+ while(q.length){const[r,c,d,t,pts]=q.shift();const nr=r+D[d][0],nc=c+D[d][1];
+  if(nr<0||nc<0||nr>=R||nc>=C)continue;const ni=nr*C+nc;
+  const np=pts.length&&pts[pts.length-1][0]===r&&pts[pts.length-1][1]===c&&pts.length>1&&t===pts.__t?pts:pts;
+  if(ni===b){const out=pts.slice();out.push([nr,nc]);return out}
+  if(G[ni]>=0)continue;
+  for(let d2=0;d2<4;d2++){if(d2===(d^1))continue;const t2=t+(d2!==d?1:0);if(t2>2)continue;const key=ni*4+d2;if(best.has(key)&&best.get(key)<=t2)continue;best.set(key,t2);
+   const p2=d2===d?pts:[...pts,[nr,nc]];q.push([nr,nc,d2,t2,p2])}}
+ return null}
+function findMove(){const pos={};for(let i=0;i<G.length;i++)if(G[i]>=0)(pos[G[i]]=pos[G[i]]||[]).push(i);
+ for(const k in pos){const L=pos[k];for(let x=0;x<L.length;x++)for(let y=x+1;y<L.length;y++)if(path(L[x],L[y]))return[L[x],L[y]]}return null}
+function remaining(){return G.filter(v=>v>=0).length}
+function reshuffle(){const cells=[],vals=[];G.forEach((v,i)=>{if(v>=0){cells.push(i);vals.push(v)}});shuffle(vals);cells.forEach((c,k)=>G[c]=vals[k])}
+function ensureMove(){if(!remaining())return true;let n=0;while(!findMove()&&n<60){reshuffle();n++}return!!findMove()}
+/* 그리기 */
+function face(v){if(theme==='han'){const h=HAN[v];return`<span class="c">${h[0]}</span><span class="s">${h[1]}</span>`}const a=ANI[v];return`<span class="e">${a[0]}</span><span class="s">${a[2]}</span>`}
+function fitB(){const avail=Math.max(260,innerHeight-210);$('wrapB').style.maxWidth=Math.min(720,Math.floor(avail*(W+2)/((H+2)*4/3)))+'px'}
+function render(){fitB();const B=$('board');B.style.gridTemplateColumns=`repeat(${W+2},minmax(0,1fr))`;
+ let h='';for(let r=0;r<H+2;r++)for(let c=0;c<W+2;c++){const i=idx(r,c),pad=r===0||c===0||r===H+1||c===W+1;
+  if(pad){h+=`<div class="t pad" data-i="${i}"></div>`;continue}
+  const v=G[i];h+=v<0?`<div class="t empty" data-i="${i}"></div>`:`<button class="t${i===sel?' sel':''}" data-i="${i}" aria-label="${theme==='han'?HAN[v][1]:ANI[v][1]}">${face(v)}</button>`}
+ B.innerHTML=h;$('left').textContent=remaining();$('sc').textContent=score;
+ $('hint').textContent='💡 힌트 '+hints;$('hint').disabled=!hints;$('mix').textContent='🔀 섞기 '+mixes;$('mix').disabled=!mixes;
+ $('mname').textContent=(theme==='han'?'한자 패':'동물 패')+' · '+['쉬움','보통','어려움'][size]}
+function center(i){const el=$('board').children[i],wb=$('wrapB').getBoundingClientRect(),r=el.getBoundingClientRect();return[r.left-wb.left+r.width/2,r.top-wb.top+r.height/2]}
+function drawLine(pts){const C=W+2;const xy=pts.map(([r,c])=>center(r*C+c));const svg=$('line');svg.setAttribute('viewBox',`0 0 ${$('wrapB').clientWidth} ${$('wrapB').clientHeight}`);svg.innerHTML=`<polyline points="${xy.map(p=>p.join(',')).join(' ')}"/>`;setTimeout(()=>svg.innerHTML='',380)}
+const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+const el=()=>t0?Math.floor((Date.now()-t0)/1000):0;
+function tap(i){if(busy)return;const v=G[i];if(v<0)return;
+ if(!t0){t0=Date.now();lastT=Date.now();tm=setInterval(()=>$('time').textContent=fmt(el()),1000)}
+ if(sel<0||sel===i){sel=sel===i?-1:i;knock(.25,2000);document.querySelectorAll('.t.hintOn').forEach(e=>e.classList.remove('hintOn'));render();return}
+ if(G[sel]!==v){sel=i;knock(.25,2000);render();return}
+ const p=path(sel,i);
+ if(!p){snd(180,.15,'square',.03);const a=$('board').children[i],b=$('board').children[sel];[a,b].forEach(e=>{e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad')});
+  $('info').innerHTML='<strong>길이 막혔어요!</strong><br>두 패 사이 길이 다른 패에 막히거나 세 번 이상 꺾여요. 다른 짝을 먼저 찾아보세요.';sel=-1;setTimeout(render,320);return}
+ drawLine(p);const s=sel;sel=-1;G[s]=-1;G[i]=-1;
+ const quick=Math.max(0,8-((Date.now()-lastT)/1000|0));lastT=Date.now();score+=10+quick*5;
+ tune([660+v*8,990],.06,.1);
+ if(!learned.includes(v))learned.push(v);
+ if(theme==='han'){const h=HAN[v];$('info').innerHTML=`<span class="big">${h[0]}</span><strong>${h[1]}</strong><br>${h[2]}`}
+ else{const a=ANI[v];$('info').innerHTML=`<span class="big" style="font-family:inherit">${a[0]}</span><strong>${a[1]} = ${a[2]}</strong><br>영어로 '${a[2]}'라고 해요.`}
+ busy=true;setTimeout(()=>{busy=false;
+  if(!remaining())return win();
+  if(!findMove()){ensureMove();$('info').insertAdjacentHTML('beforeend','<br><b style="color:#0f5a44">더 이을 패가 없어서 남은 패를 섞었어요!</b>');tune([500,700,600],.06,.1)}
+  render()},200);render()}
+$('board').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&!t.classList.contains('pad')&&!t.classList.contains('empty'))tap(+t.dataset.i)});
+$('hint').onclick=()=>{if(!hints)return;const m=findMove();if(!m)return;hints--;used++;render();m.forEach(i=>$('board').children[i].classList.add('hintOn'));tune([1200,1500],.05,.1,'sine',.04)};
+$('mix').onclick=()=>{if(!mixes)return;mixes--;used++;sel=-1;reshuffle();ensureMove();tune([500,700,600],.06,.1);render()};
+function win(){clearInterval(tm);const sec=el();const bonus=used?0:300;score+=bonus;
+ const key=theme+size,b=store.get('best'+key,null),better=!b||sec<b;if(better)store.set('best'+key,sec);
+ tune([523,659,784,1046,1318],.1,.22);
+ $('oS').innerHTML=`${theme==='han'?'한자':'동물'} 패 · ${['쉬움','보통','어려움'][size]} · <b>${fmt(sec)}</b> · ${score}점${bonus?' (도움 없이 클리어 +300!)':''}${better?'<br><b style="color:#c2312a">최고 기록!</b>':`<br>최고 기록 ${fmt(b)}`}`;
+ $('learned').innerHTML='<b>이번 판에서 만난 '+(theme==='han'?'한자':'동물')+'</b>'+learned.map(v=>theme==='han'?`<div><b style="font-family:'Noto Serif KR',serif">${HAN[v][0]}</b> ${HAN[v][1]} — ${HAN[v][2]}</div>`:`<div>${ANI[v][0]} ${ANI[v][1]} = <b>${ANI[v][2]}</b></div>`).join('');
+ $('over').classList.add('on');adFrame($('endAd'));render();try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+function start(){$('menu').classList.remove('on');$('over').classList.remove('on');clearInterval(tm);t0=0;score=0;hints=3;mixes=2;used=0;sel=-1;learned=[];$('time').textContent='0:00';deal();render();
+ $('info').innerHTML='<strong>같은 패 두 개를 차례로 눌러요!</strong><br>두 패를 잇는 길이 다른 패에 막히지 않고, 두 번 이하로만 꺾이면 사라져요. 판 바깥쪽으로 돌아가도 돼요.'}
+function menu(){clearInterval(tm);const s=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));s('themes',theme);s('sizes',size);
+ const bs=[];for(const t of['han','ani'])for(let z=0;z<3;z++){const b=store.get('best'+t+z,null);if(b)bs.push(`${t==='han'?'한자':'동물'} ${['쉬움','보통','어려움'][z]} ${fmt(b)}`)}
+ $('bests').textContent=bs.length?'최고 기록: '+bs.join(' · '):'';$('over').classList.remove('on');$('menu').classList.add('on')}
+$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.v;store.set('theme',theme);menu()};
+$('sizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.v;store.set('size',size);menu()};
+$('go').onclick=start;$('again').onclick=start;$('menuB').onclick=menu;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/shisen.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 사천성',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 사천성 ${['쉬움','보통','어려움'][size]} 판을 ${$('time').textContent} 만에 다 없앴어! 🀄 너도 해 봐!`);
+window.__ss={findMove,path,tap,get G(){return G},remaining};
+deal();render();menu();
+}
+</script>
+<script src="online.js" data-page="shisen"></script>
+</body>
+</html>

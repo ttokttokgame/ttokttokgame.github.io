@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 장기</title>
+<meta name="description" content="컴퓨터나 가족과 두는 무료 장기 게임이에요. 쉬움·보통·어려움 컴퓨터, 둘이 두기, 무르기와 힌트, 말마다 갈 수 있는 자리 표시가 있어서 처음 배우는 아이도 바로 둘 수 있어요. 초한전쟁 이야기와 사면초가·배수진 같은 사자성어도 함께 배워요.">
+<meta property="og:title" content="똑똑 장기">
+<meta property="og:description" content="컴퓨터와 장기 한 판! 말 움직이는 법부터 초한지 이야기까지">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#3a2614;--ink:#1f1a14;--bg:#f3ece0;--acc:#c0392b;--cho:#18763a;--han:#c62828}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#4a3020;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #2b1a0e}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.turn{display:flex;align-items:center;gap:10px;background:#0003;border-radius:14px;padding:10px 12px;font-size:20px}
+.turn i{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;flex:none;background:#f7ecd0;font:700 15px "Noto Serif KR",serif;font-style:normal}
+.turn i.c0{color:var(--cho)}.turn i.c1{color:var(--han)}
+.turn em{margin-left:auto;font-style:normal;font-size:15px;color:#ffd24a}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#e3b46b;color:var(--dark);border-color:#e3b46b}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:110px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.caps{background:#0003;border-radius:12px;padding:8px 10px;font-size:15px;display:grid;gap:4px}
+.caps div{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:24px}
+.caps span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#f7ecd0;font:700 13px "Noto Serif KR",serif}
+.caps .c0{color:var(--cho)}.caps .c1{color:var(--han)}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1a0ccc;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#f6efe2;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d2016}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide td,.guide th{border:1px solid #e5dccb;padding:6px 8px;text-align:left}
+.guide th{background:#f6efe2}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>장기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><canvas id="board" width="600" height="660" aria-label="장기판"></canvas></div>
+ <div class="side">
+  <div class="turn"><i id="tStone" class="c0">楚</i><span id="tText">초(나) 차례</span><em id="tPly"></em></div>
+  <div class="row ctl"><button id="undo">↩ 무르기</button><button id="hint" class="hint">💡 힌트 3</button><button id="newg">새 판</button></div>
+  <div id="msg"></div>
+  <div class="caps"><div id="cap0"><b style="font-weight:400">초가 잡은 말</b></div><div id="cap1"><b style="font-weight:400">한이 잡은 말</b></div></div>
+  <div class="row seg" id="mode"><button data-m="cpu" class="on">컴퓨터와</button><button data-m="two">둘이서</button></div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="row seg" id="side"><button data-s="0" class="on">내가 초(먼저)</button><button data-s="1">내가 한</button></div>
+  <div class="row seg" id="lab"><button data-k="hj" class="on">한자 말</button><button data-k="kr">한글 말</button></div>
+  <div class="score">전적 — 이김 <b id="sW">0</b> · 짐 <b id="sL">0</b> · 비김 <b id="sD">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">내 말을 톡 누르면 갈 수 있는 자리가 점으로 보여요. 점을 누르면 그 자리로 움직여요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 장기, 이렇게 두고 이렇게 배워요</h2>
+<p>가로 9줄, 세로 10줄 장기판에서 초(楚)와 한(漢)이 번갈아 말을 움직여, 상대 왕(궁)을 꼼짝 못 하게 만들면 이기는 우리 전통 놀이예요. 컴퓨터와 쉬움·보통·어려움 세 단계로 겨루거나, 한 화면에서 가족과 둘이 둘 수 있어요. 말을 누르면 갈 수 있는 자리가 점으로 보이고 그 말이 어떻게 움직이는지 설명해 줘서, 장기를 처음 배우는 아이도 바로 둘 수 있어요.</p>
+<h3>말 움직이는 법</h3>
+<table>
+<tr><th>말</th><th>움직이는 법</th><th>점수</th></tr>
+<tr><td>궁 (楚·漢)</td><td>궁성(X 모양 칸) 안에서 선을 따라 한 칸씩</td><td>-</td></tr>
+<tr><td>차 (車)</td><td>앞뒤·옆으로 막힐 때까지 몇 칸이든. 궁성 안에서는 대각선도</td><td>13</td></tr>
+<tr><td>포 (包)</td><td>다른 말 하나를 꼭 뛰어넘어서 움직여요. 포끼리는 넘지도 잡지도 못해요</td><td>7</td></tr>
+<tr><td>마 (馬)</td><td>한 칸 곧게 간 뒤 한 칸 대각선(日 모양). 첫 칸이 막히면 못 가요</td><td>5</td></tr>
+<tr><td>상 (象)</td><td>한 칸 곧게 간 뒤 두 칸 대각선. 가는 길이 막히면 못 가요</td><td>3</td></tr>
+<tr><td>사 (士)</td><td>궁성 안에서 한 칸씩, 왕을 지켜요</td><td>3</td></tr>
+<tr><td>졸·병 (卒·兵)</td><td>앞이나 옆으로 한 칸. 뒤로는 못 가요</td><td>2</td></tr>
+</table>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>장군과 멍군:</strong> 상대 왕을 잡을 수 있게 되면 '장군!'이에요. 장군을 받으면 꼭 피하거나 막아야 해요.</li>
+<li><strong>이기기:</strong> 장군을 피할 방법이 하나도 없으면 '외통수'로 이겨요.</li>
+<li><strong>점수로 끝내기:</strong> 200수가 지나면 남은 말 점수로 승부를 가려요. 나중에 두는 한은 1.5점을 더 받아요(덤).</li>
+<li><strong>무르기와 힌트:</strong> 실수하면 한 수 무를 수 있고, 힌트는 한 판에 3번 좋은 수와 이유를 알려 줘요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>초한전쟁 이야기:</strong> 장기는 중국 초나라 항우와 한나라 유방의 싸움을 본뜬 놀이예요.</li>
+<li><strong>사자성어:</strong> 사면초가(四面楚歌), 배수진(背水陣)처럼 초한전쟁에서 나온 말을 함께 배워요.</li>
+<li><strong>한자:</strong> 車(수레 거·차), 馬(말 마), 象(코끼리 상), 士(선비 사), 卒(군사 졸)을 말로 익혀요.</li>
+<li><strong>수 읽기:</strong> 내가 움직이면 상대가 어떻게 받을지 미리 생각하는 힘이 자라요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={pick:()=>knock(.2,2400,.04),move:()=>knock(.5,1100,.08),cap:()=>{knock(.6,800,.1);knock(.4,1500,.06,.06)},check:()=>tune([880,660,880],.08,.14,'square',.035),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+
+/* ---------- 규칙 ---------- */
+const KG=1,CH=2,PO=3,MA=4,SA=5,GU=6,JO=7; // 궁 차 포 마 상 사 졸
+const VAL=[0,0,13,7,5,3,3,2];
+const NM=['','궁','차','포','마','상','사','졸'];
+const HJ=['','','車','包','馬','象','士',''];
+const sideOf=c=>c>>3,typ=c=>c&7;
+const pname=c=>typ(c)===JO?(sideOf(c)?'병':'졸'):NM[typ(c)];
+const SN=['초','한'];
+const ix=(x,y)=>y*9+x;
+const inPal=(x,y,s)=>x>=3&&x<=5&&(s===0?y>=7&&y<=9:y>=0&&y<=2);
+const palOf=i=>{const x=i%9,y=i/9|0;return x<3||x>5?-1:y<=2?1:y>=7?0:-1};
+const LINES=[[3,13,23],[5,13,21],[66,76,86],[68,76,84]];
+const DIAGN=Array.from({length:90},()=>[]),DRAYS=Array.from({length:90},()=>[]);
+for(const L of LINES){DIAGN[L[0]].push(L[1]);DIAGN[L[1]].push(L[0],L[2]);DIAGN[L[2]].push(L[1]);
+ L.forEach((p,k)=>{const f=L.slice(k+1),r=L.slice(0,k).reverse();if(f.length)DRAYS[p].push(f);if(r.length)DRAYS[p].push(r)})}
+const ORTH=[[0,-1],[0,1],[-1,0],[1,0]];
+const DESC={
+ 1:'<b>궁</b>은 궁성(X 모양 칸) 안에서만 선을 따라 한 칸씩 움직여요. 궁이 잡힐 처지가 되면 \'장군\'이에요.',
+ 2:'<b>차(車, 수레)</b>는 앞뒤·옆으로 막힐 때까지 몇 칸이든 가요. 궁성 안에서는 대각선 선도 따라가요. 가장 센 말이라 13점!',
+ 3:'<b>포(包, 대포)</b>는 다른 말 하나를 꼭 뛰어넘어야 움직여요. 포끼리는 뛰어넘지도, 잡지도 못해요. 7점.',
+ 4:'<b>마(馬, 말)</b>는 한 칸 곧게 간 뒤 한 칸 대각선으로 가요(日 모양). 첫 칸이 막히면 못 가요. 이걸 \'멱\'이라고 해요. 5점.',
+ 5:'<b>상(象, 코끼리)</b>은 한 칸 곧게 간 뒤 두 칸 대각선으로 길게 가요. 가는 길에 말이 있으면 못 가요. 3점.',
+ 6:'<b>사(士, 선비·호위)</b>는 궁성 안에서 한 칸씩 움직이며 궁을 지켜요. 3점.',
+ 7:'<b>졸·병(卒·兵, 군사)</b>은 앞이나 옆으로 한 칸씩 가요. 뒤로는 절대 못 가요! 상대 궁성 안에서는 대각선 앞으로도 가요. 2점.'};
+const TIPS=[
+ '장기는 중국 초나라 항우와 한나라 유방이 천하를 놓고 싸운 \'초한전쟁\'을 본뜬 놀이예요. 그래서 왕 말에 楚와 漢이 적혀 있어요.',
+ '\'사면초가(四面楚歌)\'는 사방에서 초나라 노래가 들린다는 뜻이에요. 한나라 군사에게 둘러싸인 항우가 이 노래를 듣고 절망했대요. 도움 없이 홀로 고립된 처지를 말해요.',
+ '\'배수진(背水陣)\'은 물을 등지고 친 진이에요. 한나라 장수 한신이 강을 등지고 물러설 곳 없이 싸워 이긴 데서 나온 말이에요.',
+ '\'외통수\'는 원래 장기에서 왕이 피할 길이 하나도 없는 수예요. 지금은 \'달리 방법이 없는 처지\'를 말할 때도 써요.',
+ '옆에서 수를 가르쳐 주는 \'훈수\'라는 말도 장기와 바둑에서 나왔어요.',
+ '장기 점수는 차 13, 포 7, 마 5, 상 3, 사 3, 졸 2점이에요. 나중에 두는 한은 1.5점을 더 받는데, 이걸 \'덤\'이라고 해요.',
+ '장기판은 가로 9줄, 세로 10줄로 교차점이 90개예요. 말은 칸 안이 아니라 선이 만나는 점 위에 놓여요.',
+ '車는 \'수레 거/차\', 馬는 \'말 마\', 象은 \'코끼리 상\', 士는 \'선비 사\', 卒은 \'군사 졸\', 兵은 \'병사 병\'이에요.',
+ '상대 왕을 공격하는 \'장군\'에 맞서 막으며 되받아치는 걸 \'멍군\'이라고 해요. \'장군 멍군\'은 비기는 상황을 뜻하는 말이 되었어요.'];
+
+function gen(b,s,out){
+ for(let i=0;i<90;i++){const c=b[i];if(!c||sideOf(c)!==s)continue;const t=typ(c),x=i%9,y=i/9|0;
+  const add=j=>{const d=b[j];if(!d||sideOf(d)!==s)out.push(i*128+j)};
+  if(t===KG||t===GU){for(const[dx,dy]of ORTH){const a=x+dx,c2=y+dy;if(inPal(a,c2,s))add(ix(a,c2))}for(const j of DIAGN[i])add(j)}
+  else if(t===CH){for(const[dx,dy]of ORTH){let a=x+dx,c2=y+dy;while(a>=0&&a<9&&c2>=0&&c2<10){const j=ix(a,c2);if(b[j]){if(sideOf(b[j])!==s)out.push(i*128+j);break}out.push(i*128+j);a+=dx;c2+=dy}}
+   for(const R of DRAYS[i])for(const j of R){if(b[j]){if(sideOf(b[j])!==s)out.push(i*128+j);break}out.push(i*128+j)}}
+  else if(t===PO){const ray=list=>{let jumped=false;for(const j of list){const d=b[j];if(!jumped){if(d){if(typ(d)===PO)return;jumped=true}continue}if(!d){out.push(i*128+j);continue}if(typ(d)!==PO&&sideOf(d)!==s)out.push(i*128+j);return}};
+   for(const[dx,dy]of ORTH){const l=[];let a=x+dx,c2=y+dy;while(a>=0&&a<9&&c2>=0&&c2<10){l.push(ix(a,c2));a+=dx;c2+=dy}ray(l)}
+   for(const R of DRAYS[i])ray(R)}
+  else if(t===MA||t===SA){for(const[dx,dy]of ORTH){const a=x+dx,c2=y+dy;if(a<0||a>8||c2<0||c2>9||b[ix(a,c2)])continue;
+    for(const p of[1,-1]){const px=dy?p:0,py=dx?p:0;
+     if(t===MA){const tx=x+2*dx+px,ty=y+2*dy+py;if(tx>=0&&tx<9&&ty>=0&&ty<10)add(ix(tx,ty))}
+     else{const mx=x+2*dx+px,my=y+2*dy+py;if(mx<0||mx>8||my<0||my>9||b[ix(mx,my)])continue;const tx=x+3*dx+2*px,ty=y+3*dy+2*py;if(tx>=0&&tx<9&&ty>=0&&ty<10)add(ix(tx,ty))}}}}
+  else if(t===JO){const f=s?1:-1;if(y+f>=0&&y+f<10)add(ix(x,y+f));if(x>0)add(ix(x-1,y));if(x<8)add(ix(x+1,y));
+   for(const j of DIAGN[i])if((j/9|0)-y===f)add(j)}
+ }
+ return out}
+function kingAt(b,s){const k=s*8+KG;for(let i=0;i<90;i++)if(b[i]===k)return i;return -1}
+function attacked(b,s){const k=kingAt(b,s);if(k<0)return true;const m=gen(b,1-s,[]);for(const v of m)if((v&127)===k)return true;return false}
+function legal(b,s){const out=[];for(const m of gen(b,s,[])){const f=m>>7,t=m&127,c=b[t];b[t]=b[f];b[f]=0;const ok=!attacked(b,s);b[f]=b[t];b[t]=c;if(ok)out.push(m)}return out}
+function material(b,s){let v=0;for(let i=0;i<90;i++){const c=b[i];if(c&&sideOf(c)===s)v+=VAL[typ(c)]}return v}
+
+/* ---------- 컴퓨터 ---------- */
+const INF=1e6;let nodes=0;
+function evalB(b,s){let v=0;for(let i=0;i<90;i++){const c=b[i];if(!c)continue;const t=typ(c),sd=sideOf(c),x=i%9,y=i/9|0;let w=VAL[t]*100;
+  if(t===JO){const adv=sd?y-3:6-y;w+=adv*8+(x>=3&&x<=5&&adv>0?6:0)}
+  else if(t===MA||t===PO){w+=(4-Math.abs(x-4))*3}
+  else if(t===CH){w+=(sd?y:9-y)>2?6:0}
+  v+=sd===s?w:-w}return v}
+function order(b,ms){return ms.map(m=>{const c=b[m&127];return[m,c?VAL[typ(c)]*10-VAL[typ(b[m>>7])]+(typ(c)===KG?1e4:0):-100]}).sort((a,c)=>c[1]-a[1]).map(a=>a[0])}
+function qs(b,s,a,be,d){nodes++;const st=evalB(b,s);if(st>=be)return st;if(st>a)a=st;if(d<=0)return st;
+ const ms=gen(b,s,[]).filter(m=>b[m&127]);for(const m of order(b,ms)){const f=m>>7,t=m&127,c=b[t];if(typ(c)===KG)return INF;b[t]=b[f];b[f]=0;const v=-qs(b,1-s,-be,-a,d-1);b[f]=b[t];b[t]=c;if(v>=be)return v;if(v>a)a=v}return a}
+function nega(b,s,d,a,be){if(d<=0)return qs(b,s,a,be,4);nodes++;let best=-INF;
+ for(const m of order(b,gen(b,s,[]))){const f=m>>7,t=m&127,c=b[t];if(c&&typ(c)===KG)return INF-10;b[t]=b[f];b[f]=0;const v=-nega(b,1-s,d-1,-be,-a);b[f]=b[t];b[t]=c;
+  if(v>best)best=v;if(v>a)a=v;if(a>=be)break}
+ return best}
+function search(b,s,depth,noise){nodes=0;const ms=legal(b,s);if(!ms.length)return null;let res=[];
+ for(const m of order(b,ms)){const f=m>>7,t=m&127,c=b[t];b[t]=b[f];b[f]=0;let v=-nega(b,1-s,depth-1,-INF,INF);b[f]=b[t];b[t]=c;res.push([m,v+(noise?Math.random()*noise:0)])}
+ res.sort((x,y)=>y[1]-x[1]);return res}
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('janggi-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('janggi-'+k,JSON.stringify(v))}catch(e){}}};
+let B,hist,turn,over,hints,sel=-1,targets=[],hintM=null,busy=false,caps;
+let mode=store.get('mode','cpu'),lv=store.get('lv',1),me=store.get('me',0),lab=store.get('lab','hj'),score=store.get('score',{w:0,l:0,d:0});
+const LIMIT=200;
+function setup(){B=new Int8Array(90);const back=[CH,MA,SA,GU,0,GU,SA,MA,CH];
+ for(let x=0;x<9;x++)if(back[x]){B[ix(x,9)]=back[x];B[ix(x,0)]=back[x]|8}
+ B[ix(4,8)]=KG;B[ix(4,1)]=KG|8;B[ix(1,7)]=B[ix(7,7)]=PO;B[ix(1,2)]=B[ix(7,2)]=PO|8;
+ for(const x of[0,2,4,6,8]){B[ix(x,6)]=JO;B[ix(x,3)]=JO|8}}
+const flip=()=>mode==='cpu'&&me===1;
+const isCpu=s=>mode==='cpu'&&s!==me;
+const label=c=>{const s=sideOf(c),t=typ(c);if(lab==='hj')return t===KG?(s?'漢':'楚'):t===JO?(s?'兵':'卒'):HJ[t];return t===KG?(s?'한':'초'):t===JO?(s?'병':'졸'):NM[t]};
+
+/* ---------- 그리기 ---------- */
+const cv=$('board'),cx=cv.getContext('2d');let S,PX,PY;
+function pos(i){let x=i%9,y=i/9|0;if(flip()){x=8-x;y=9-y}return[PX+x*S,PY+y*S]}
+function draw(){const W=cv.width,H=cv.height;S=Math.min((W*0.88)/8,(H*0.88)/9);PX=(W-8*S)/2;PY=(H-9*S)/2;
+ const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#f0cf8e');g.addColorStop(1,'#d9a75c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.strokeStyle='rgba(120,80,30,.12)';cx.lineWidth=2;for(let k=0;k<14;k++){cx.beginPath();const yy=H*k/14+6*Math.sin(k);cx.moveTo(0,yy);cx.bezierCurveTo(W*.3,yy+8,W*.6,yy-8,W,yy+3);cx.stroke()}
+ cx.strokeStyle='#5a3b1c';cx.lineWidth=Math.max(1.2,S*0.025);
+ for(let y=0;y<10;y++){cx.beginPath();cx.moveTo(PX,PY+y*S);cx.lineTo(PX+8*S,PY+y*S);cx.stroke()}
+ for(let x=0;x<9;x++){cx.beginPath();cx.moveTo(PX+x*S,PY);cx.lineTo(PX+x*S,PY+9*S);cx.stroke()}
+ for(const L of LINES){const a=pos(L[0]),c=pos(L[2]);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(c[0],c[1]);cx.stroke()}
+ cx.lineWidth=Math.max(2,S*0.05);cx.strokeRect(PX,PY,8*S,9*S);
+ if(sel>=0){const[a,c]=pos(sel);cx.fillStyle='rgba(255,220,70,.55)';cx.beginPath();cx.arc(a,c,S*0.52,0,7);cx.fill()}
+ const last=hist[hist.length-1];
+ if(last){for(const i of[last.m>>7,last.m&127]){const[a,c]=pos(i);cx.strokeStyle='rgba(30,120,230,.75)';cx.lineWidth=S*0.06;cx.setLineDash([S*0.1,S*0.08]);cx.beginPath();cx.arc(a,c,S*0.5,0,7);cx.stroke();cx.setLineDash([])}}
+ const chk=!over&&attacked(B,turn)?kingAt(B,turn):-1;
+ for(let i=0;i<90;i++)if(B[i])piece(i,B[i],i===chk);
+ for(const m of targets){const j=m&127,[a,c]=pos(j);cx.fillStyle=B[j]?'rgba(229,57,53,.85)':'rgba(30,136,229,.8)';cx.beginPath();if(B[j]){cx.lineWidth=S*0.08;cx.strokeStyle=cx.fillStyle;cx.arc(a,c,S*0.5,0,7);cx.stroke()}else{cx.arc(a,c,S*0.13,0,7);cx.fill()}}
+ if(hintM!=null){for(const i of[hintM>>7,hintM&127]){const[a,c]=pos(i);cx.strokeStyle='#8e24aa';cx.lineWidth=S*0.08;cx.setLineDash([S*0.12,S*0.1]);cx.beginPath();cx.arc(a,c,S*0.55,0,7);cx.stroke();cx.setLineDash([])}}
+}
+function oct(x,y,r){cx.beginPath();for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;cx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}cx.closePath()}
+function piece(i,c,chk){const[x,y]=pos(i),t=typ(c),s=sideOf(c),r=S*(t===KG?0.47:t===GU||t===JO?0.34:0.41);
+ cx.fillStyle='rgba(0,0,0,.28)';oct(x+S*0.03,y+S*0.06,r);cx.fill();
+ const g=cx.createLinearGradient(x,y-r,x,y+r);g.addColorStop(0,'#fff7e2');g.addColorStop(1,'#e8d3a6');cx.fillStyle=g;oct(x,y,r);cx.fill();
+ cx.lineWidth=Math.max(1.5,S*0.04);cx.strokeStyle=chk?'#e53935':s?'#c62828':'#18763a';cx.stroke();
+ if(chk){cx.strokeStyle='rgba(229,57,53,.5)';cx.lineWidth=S*0.12;oct(x,y,r+S*0.07);cx.stroke()}
+ cx.fillStyle=s?'#c62828':'#18763a';cx.textAlign='center';cx.textBaseline='middle';
+ cx.font=`700 ${r*(lab==='hj'?1.15:1.0)}px "Noto Serif KR",serif`;cx.fillText(label(c),x,y+r*0.06)}
+function fit(){const w=$('boardBox').clientWidth;const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*dpr),H=Math.round(W*1.1);if(W&&Math.abs(cv.width-W)>4){cv.width=W;cv.height=H;draw()}}
+new ResizeObserver(fit).observe($('boardBox'));
+
+/* ---------- 진행 ---------- */
+function say(h){$('msg').innerHTML=h}
+const nmOf=s=>mode==='cpu'?(s===me?'내':'컴퓨터'):SN[s];
+function setTurn(){$('tStone').className='c'+turn;$('tStone').textContent=turn?'漢':'楚';
+ $('tText').textContent=`${SN[turn]}${mode==='cpu'?(turn===me?'(나)':'(컴퓨터)'):''} 차례`;$('tPly').textContent=`${hist.length}/${LIMIT}수`;
+ $('hint').textContent='💡 힌트 '+hints;$('hint').disabled=!hints||over||busy||isCpu(turn);$('undo').disabled=!hist.length||over||busy}
+function showCaps(){for(const s of[0,1]){const el=$('cap'+s);el.querySelectorAll('span').forEach(e=>e.remove());for(const c of caps[s]){const sp=document.createElement('span');sp.className='c'+sideOf(c);sp.textContent=label(c);el.appendChild(sp)}}}
+function doMove(m){const f=m>>7,t=m&127,c=B[t],p=B[f],wasChk=attacked(B,turn);
+ B[t]=p;B[f]=0;hist.push({m,c});if(c)caps[turn].push(c);sel=-1;targets=[];hintM=null;
+ const s=turn;turn=1-turn;
+ const chk=attacked(B,turn),opp=legal(B,turn);
+ c?SFX.cap():SFX.move();draw();showCaps();
+ const who=mode==='cpu'?(s===me?'내가':'컴퓨터가'):SN[s]+'이';
+ if(!opp.length){draw();return end(chk?s:-1,chk?'외통':'수 없음')}
+ if(hist.length>=LIMIT){return end(-2)}
+ if(chk){setTimeout(SFX.check,120);say(`<strong>장군! 🔔</strong><br>${who} ${pname(p)}(으)로 ${SN[turn]}의 궁을 노려요. ${isCpu(turn)?'':'궁을 피하거나, 길을 막거나, 공격하는 말을 잡아야 해요!'}`)}
+ else if(wasChk)say(`<strong>멍군! 🛡️</strong><br>${who} 장군을 막아 냈어요. 위기를 넘겼어요!`);
+ else if(c)say(`<strong>${who} ${SN[1-sideOf(c)]}의 ${pname(c)}을(를) 잡았어요! (${VAL[typ(c)]}점)</strong><br>${DESC[typ(c)]}`);
+ else say(`<strong>${SN[s]} ${pname(p)} 이동</strong><br>${TIPS[hist.length%TIPS.length]}`);
+ setTurn();
+ if(isCpu(turn))cpuTurn()}
+function cpuTurn(){busy=true;setTurn();setTimeout(()=>{if(over){busy=false;return}
+ const depth=[1,2,4][lv],res=search(B,turn,depth,[150,40,6][lv]);busy=false;if(!res)return;
+ let m=res[0][0];
+ if(lv===0&&res.length>2&&Math.random()<0.35&&res[0][1]<INF/2){const pool=res.slice(0,Math.min(5,res.length)).filter(r=>r[1]>res[0][1]-400);m=pool[Math.random()*pool.length|0][0]}
+ doMove(m)},420)}
+function end(w,why){over=true;busy=false;setTurn();let t,s;
+ const m0=material(B,0),m1=material(B,1)+1.5;
+ if(w===-2){w=m0>m1?0:1;s=`${LIMIT}수가 지나 점수로 가렸어요. 초 ${m0}점 : 한 ${m1}점(덤 1.5 포함).`}
+ if(w===-1){t='비겼어요';score.d++;s=`${SN[turn]}이 움직일 수 있는 수가 없어요.`}
+ else{const ws=mode==='two'?`${SN[w]} 승리!`:w===me?'이겼어요!':'아쉽게 졌어요';t=ws;
+  if(!s)s=why==='외통'?`외통수! ${SN[1-w]}의 궁이 피할 곳이 없어요. ${hist.length}수 만에 끝났어요.`:'';
+  if(mode==='cpu'){if(w===me){score.w++;s+=` ${['쉬움','보통','어려움'][lv]} 컴퓨터를 이겼어요!`}else score.l++}}
+ store.set('score',score);showScore();
+ $('oT').textContent=t;$('oS').textContent=s;setTimeout(()=>(mode==='two'||w===me||w===-1)?SFX.win():SFX.lose(),250);
+ $('oTip').innerHTML='<b>장기 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+function showScore(){$('sW').textContent=score.w;$('sL').textContent=score.l;$('sD').textContent=score.d}
+function newGame(){setup();hist=[];turn=0;over=false;hints=3;sel=-1;targets=[];hintM=null;busy=false;caps=[[],[]];
+ $('over').classList.remove('on');draw();showCaps();setTurn();
+ say(`<strong>상대 궁을 외통으로 몰면 이겨요!</strong><br>초(초록)가 먼저 둬요. ${mode==='cpu'?(me===0?'내 말을 눌러 보세요. 갈 수 있는 자리가 점으로 보여요.':'컴퓨터(초)가 먼저 둬요. 나는 한(빨강)이에요.'):'초부터 번갈아 두세요.'}`);
+ if(isCpu(0))cpuTurn()}
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset[key]===String(val)))}
+function syncUI(){seg('mode','m',mode);seg('lv','l',lv);seg('side','s',me);seg('lab','k',lab);$('lv').style.display=$('side').style.display=mode==='cpu'?'':'none'}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('mode',mode);syncUI();newGame()};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.l;store.set('lv',lv);syncUI();newGame()};
+$('side').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=+b.dataset.s;store.set('me',me);syncUI();newGame()};
+$('lab').onclick=e=>{const b=e.target.closest('button');if(!b)return;lab=b.dataset.k;store.set('lab',lab);syncUI();draw();showCaps()};
+cv.addEventListener('pointerdown',e=>{if(over||busy||isCpu(turn))return;const r=cv.getBoundingClientRect(),k=cv.width/r.width;
+ let x=Math.round(((e.clientX-r.left)*k-PX)/S),y=Math.round(((e.clientY-r.top)*k-PY)/S);if(flip()){x=8-x;y=9-y}
+ if(x<0||y<0||x>8||y>9)return;const i=ix(x,y);
+ const tm=targets.find(m=>(m&127)===i);if(tm!=null)return doMove(tm);
+ if(B[i]&&sideOf(B[i])===turn){sel=i;targets=legal(B,turn).filter(m=>m>>7===i);SFX.pick();draw();
+  say(`<strong>${pname(B[i])}${targets.length?` — 갈 수 있는 곳 ${targets.length}군데`:' — 지금은 움직일 수 없어요'}</strong><br>${DESC[typ(B[i])]}${!targets.length&&attacked(B,turn)?'<br>장군을 받고 있어서, 장군을 막는 수만 둘 수 있어요.':''}`)}
+ else if(sel>=0){sel=-1;targets=[];draw()}});
+$('undo').onclick=()=>{if(!hist.length||over||busy)return;let n=mode==='cpu'?2:1;if(mode==='cpu'&&hist.length===1)n=1;
+ for(let i=0;i<n&&hist.length;i++){const{m,c}=hist.pop();const f=m>>7,t=m&127;B[f]=B[t];B[t]=c;turn=1-turn;if(c)caps[turn].pop()}
+ if(mode==='cpu'&&isCpu(turn)){/* 컴퓨터가 먼저인 첫 수까지 물렀을 때 */cpuTurn()}
+ sel=-1;targets=[];hintM=null;draw();showCaps();setTurn();say('<strong>한 수 물렀어요.</strong><br>다시 잘 생각해서 둬 보세요.')};
+$('hint').onclick=()=>{if(!hints||over||busy||isCpu(turn))return;tune([1200,1500,1800],.05,.1,'sine',.04);hints--;
+ const res=search(B,turn,3,0);if(!res)return;const m=res[0][0],f=m>>7,t=m&127,p=B[f],c=B[t];hintM=m;sel=-1;targets=[];
+ B[t]=p;B[f]=0;const gives=attacked(B,1-turn);B[f]=p;B[t]=c;
+ let threat=false;{const om=gen(B,1-turn,[]);threat=om.some(v=>(v&127)===f)}
+ let why;
+ if(res[0][1]>INF/2)why='이 수로 외통수를 만들 수 있어요!';
+ else if(attacked(B,turn))why='장군을 받고 있어요. 이 수로 궁을 지킬 수 있어요.';
+ else if(c)why=`상대 ${pname(c)}(${VAL[typ(c)]}점)을(를) 잡을 수 있어요.`;
+ else if(gives)why='상대 궁에 장군을 부를 수 있어요!';
+ else if(threat)why=`이 ${pname(p)}은(는) 지금 상대에게 잡힐 위험이 있어요. 안전한 곳으로 피해요.`;
+ else why=`${pname(p)}을(를) 더 활발한 자리로 옮겨 다음 공격을 준비해요.`;
+ draw();setTurn();say(`<strong>💡 힌트: ${pname(p)}을(를) 보라색 자리로</strong><br>${why}`)};
+$('newg').onclick=newGame;$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/janggi.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 장기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 장기에서 ${$('oT').textContent} ${$('oS').textContent} 너도 한 판 둬 봐!`);
+window.__jg={gen:(b,s)=>gen(b,s,[]),legalB:(b,s)=>legal(b,s),get B(){return B},get turn(){return turn},get over(){return over},legal:s=>legal(B,s),search:(d)=>search(B,turn,d,0),doMove:m=>doMove(m),get nodes(){return nodes},get busy(){return busy},setLv:l=>{lv=l}};
+syncUI();showScore();newGame();fit();
+}
+</script>
+<script src="online.js" data-page="janggi"></script>
+</body>
+</html>

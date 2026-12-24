@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>행성 팡</title>
+<meta name="description" content="같은 행성 3개를 한 줄로 맞춰 팡! 60초 안에 콤보를 이어 가며 수성부터 천왕성까지 진짜 행성 이야기를 배우는 3매치 퍼즐. 4개는 로켓, 5개는 블랙홀, ㄱ자는 초신성이 돼요.">
+<meta property="og:title" content="행성 팡">
+<meta property="og:description" content="같은 행성 3개를 맞춰 팡! 60초 콤보 퍼즐로 배우는 태양계">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 오락실 진행자처럼 "콤보! 블랙홀 등장!"
+   IDEA: 별이 반짝이는 밤하늘 판 위에 얼굴 있는 동글동글 행성들
+   COLOUR and TYPE: 우주 #120f2e · 판 #1f1b4a · 강조 #ffcf3a · 블랙홀 보라 #9b6bff / Jua + Noto Sans KR */
+:root{--bg:#efeafd;--panel:#fff;--line:#ddd3f5;--ink:#1c1540;--mut:#5d567c;--acc:#6b46e0;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1c1540;border-radius:18px;overflow:hidden;background:#120f2e;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,6,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:40%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(28,21,64,.88);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(30px,9vw,46px)/1.1 Jua,sans-serif;color:#ffcf3a;text-shadow:0 3px 0 #3a1a6a,0 0 16px rgba(155,107,255,.8);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(8,6,24,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f4f0fe;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#8a66ff,#6b46e0);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #3f2696}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #3f2696}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.coll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.coll div{background:#f4f0fe;border-radius:10px;padding:5px 6px;font-size:13px;color:var(--ink);text-align:center}
+.coll b{font:400 18px Jua,sans-serif;color:var(--acc)}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#6b46e0}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#eee8fd;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#1c1540;border-top:2px solid #0c0820;min-height:56px}
+.cb{flex:1;font:400 17px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#3d3380;box-shadow:0 3px 0 #211a50;touch-action:manipulation}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb:active{transform:translateY(2px);box-shadow:0 1px 0 #211a50}
+.cb:disabled{opacity:.4}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#3d3760}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>행성 <b>팡</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bHint">💡 힌트 3<small>맞출 곳을 알려 줘요</small></button><button class="cb" id="bShuf">🔀 섞기 2<small>판을 새로 섞어요</small></button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">행성을 옆으로 밀거나(드래그), 두 행성을 차례로 눌러 자리를 바꿔요. 같은 행성이 한 줄에 3개 이상 모이면 팡! 터져요. 4개는 🚀 로켓, ㄱ·T자는 💥 초신성, 5개는 🌀 블랙홀이 돼요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>행성 팡, 이렇게 놀고 이렇게 배워요</h2>
+<p>8×8 판에 얼굴이 있는 행성들이 가득해요. 이웃한 두 행성의 자리를 바꿔 같은 행성을 가로나 세로로 3개 이상 이어 붙이면 팡 터지고, 위에서 새 행성이 떨어져요. 60초 안에 최대한 높은 점수를 내 보세요. 행성을 터뜨릴 때마다 아래 줄에 그 행성의 진짜 이야기가 나와요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 태양계 문제가 하나 나와요. 맞히면 시간이 10초 늘어나 70초 동안 해요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>바꾸기:</strong> 행성을 위·아래·옆으로 밀거나, 두 행성을 차례로 눌러요. 맞는 줄이 안 생기면 제자리로 돌아와요.</li>
+<li><strong>콤보:</strong> 터진 자리로 행성이 떨어지며 또 맞으면 콤보! 콤보가 이어질수록 점수가 커져요.</li>
+<li><strong>특수 행성:</strong> 4개를 맞추면 🚀 로켓(한 줄을 싹), ㄱ자나 T자로 맞추면 💥 초신성(주변 9칸), 5개를 맞추면 🌀 블랙홀이 생겨요. 블랙홀을 아무 행성과 바꾸면 그 행성을 판에서 모두 빨아들여요.</li>
+<li><strong>피버:</strong> 빠르게 많이 터뜨리면 피버 막대가 차고, 6초 동안 점수가 2배예요.</li>
+<li><strong>점점 어렵게:</strong> 처음엔 행성 5종류로 시작하고, 25초가 지나면 천왕성이 나타나 6종류가 돼요.</li>
+</ul>
+
+<h3>행성 이야기 (진짜 정보)</h3>
+<ul>
+<li><strong>수성:</strong> 태양에서 가장 가까운 행성이에요. 태양을 한 바퀴 도는 데 약 88일 걸려요.</li>
+<li><strong>금성:</strong> 표면 온도가 약 460℃로 가장 뜨거워요. 수성보다 멀지만, 두꺼운 이산화탄소 대기가 열을 가두기 때문이에요(온실 효과).</li>
+<li><strong>지구:</strong> 표면에 액체 물 바다가 있는 행성이에요. 태양을 한 바퀴 도는 데 약 365일 걸려요.</li>
+<li><strong>화성:</strong> 흙 속 산화철(녹) 때문에 붉게 보여요. 태양계에서 가장 높은 화산인 올림푸스 산이 있어요.</li>
+<li><strong>목성:</strong> 가장 큰 행성으로, 지름이 지구의 약 11배예요. 대적점은 수백 년 동안 이어진 거대한 폭풍이에요.</li>
+<li><strong>천왕성:</strong> 자전축이 약 98° 기울어 옆으로 누운 채 돌아요. 대기 속 메테인 때문에 청록색으로 보여요.</li>
+</ul>
+
+<h3>퍼즐 속 과학</h3>
+<ul>
+<li><strong>중력:</strong> 행성들은 떨어질수록 점점 빨라져요. 지구에서 물체가 떨어질 때처럼, 아래로 당기는 힘이 계속 속도를 더해 주기 때문이에요.</li>
+<li><strong>블랙홀:</strong> 중력이 너무 커서 빛조차 빠져나오지 못하는 곳이에요. 게임에서는 같은 행성을 한꺼번에 빨아들여요.</li>
+<li><strong>초신성:</strong> 아주 큰 별이 일생의 끝에 크게 폭발하는 현상이에요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 태양계와 별, 행성의 크기 비교</li>
+<li><strong>중학 과학:</strong> 태양계의 구성, 지구형·목성형 행성, 중력</li>
+<li><strong>수학:</strong> 규칙 찾기, 경우의 수</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-pp-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-pp-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 행성 (진짜 정보) ---------- */
+const PL=[
+ {n:'수성',c:'#d6d6e2',f:['태양에서 가장 가까운 행성이에요.','태양을 한 바퀴 도는 데 약 88일 걸려요.']},
+ {n:'금성',c:'#ffd21a',f:['표면 온도가 약 460℃로 가장 뜨거운 행성이에요.','두꺼운 이산화탄소 대기가 열을 가둬요(온실 효과).']},
+ {n:'지구',c:'#1f6fff',f:['표면에 액체 물 바다가 있는 행성이에요.','태양을 한 바퀴 도는 데 약 365일 걸려요.']},
+ {n:'화성',c:'#ee2f2a',f:['흙 속 산화철(녹) 때문에 붉게 보여요.','태양계에서 가장 높은 화산, 올림푸스 산이 있어요.']},
+ {n:'목성',c:'#ff8a1a',f:['가장 큰 행성으로, 지름이 지구의 약 11배예요.','대적점은 수백 년 동안 이어진 거대한 폭풍이에요.']},
+ {n:'천왕성',c:'#2fd8c0',f:['자전축이 약 98° 기울어 옆으로 누운 채 돌아요.','대기 속 메테인 때문에 청록색으로 보여요.']}
+];
+const N=8,CS=46,BX=(W-N*CS)/2,BY=92,GRAV=2600,SWAPV=CS/0.12,BH=9;
+const DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
+
+/* ---------- 상태 ---------- */
+let grid=[],types=5,state='intro',score=0,timeLeft=60,elapsed=0,combo=0,maxCombo=0,fever=0,feverT=0,sel=null,idleT=0,hint=null,hints=3,shufs=2,
+ coll=[0,0,0,0,0,0],made={rocket:0,nova:0,hole:0},seen=new Set(),ticker={t:-1,s:'',a:0},popT=0,parts=[],floats=[],uid=0,bonusTime=0,best=store.get('best',0),quizRes=null,lastSwap=null,ended=false,stars=[];
+for(let i=0;i<70;i++)stars.push([Math.random()*W,Math.random()*H,Math.random()*1.4+0.3,Math.random()*6]);
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+function bub(f,t0,v){/* 뽁! 물방울 터지는 소리: 짧게 위로 튀는 음 */tn(f,f*1.9,.07,'sine',v||.12,t0);tn(f*2,f*3.2,.05,'triangle',(v||.12)*0.35,t0)}
+function bell(f,t0,v){tn(f,f,.25,'triangle',v||.06,t0);tn(f*2,f*2,.18,'sine',(v||.06)*0.5,t0);tn(f*3,f*3,.1,'sine',(v||.06)*0.25,t0)}
+const SFX={swap:()=>tn(700,1000,.06,'sine',.06),bad:()=>{tn(420,300,.08,'triangle',.07);tn(300,220,.1,'triangle',.06,.08)},
+ pang:k=>{const i=Math.min(SCALE.length-3,k),f=SCALE[i];bub(f,0,.13);bub(f*1.26,.05,.09);
+  if(k>=1){/* 콤보: 위로 올라가는 반짝 화음 */const ch=[SCALE[i],SCALE[i+1]||f*1.12,SCALE[i+2]||f*1.26];ch.forEach((x,j)=>bell(x*2,.08+j*.05,.05))}
+  if(k>=3){[1,1.25,1.5,2].forEach((m,j)=>bell(f*m*2,.25+j*.06,.045))}},
+ rocket:()=>{tn(400,2400,.25,'square',.04);[1568,2093,2637].forEach((f,i)=>bell(f,.05+i*.05,.04))},
+ nova:()=>{tn(160,50,.35,'sine',.18);[784,988,1175,1568].forEach((f,i)=>bell(f,.04+i*.04,.05))},
+ hole:()=>{tn(1400,80,.7,'sine',.09);[523,659,784,1047,1319,1568].forEach((f,i)=>bell(f,.3+i*.05,.04))},
+ fever:()=>[659,784,988,1319,1568].forEach((f,i)=>bell(f,i*.06,.07)),tick:()=>tn(1500,1500,.04,'square',.035),end:()=>[784,988,1175,1568].forEach((f,i)=>bell(f,i*.12,.07)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),hint:()=>bell(1319,0,.05)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2000)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffcf3a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||800)}
+
+/* ---------- 판 ---------- */
+function mk(t,sp){return{t,sp:sp||0,ox:0,oy:0,vy:0,sw:false,pop:0,id:++uid}}
+function rt(){return Math.random()*types|0}
+function newBoard(){
+ for(let tries=0;tries<50;tries++){grid=[];for(let r=0;r<N;r++){grid.push([]);for(let c=0;c<N;c++){let t;do{t=rt()}while((c>=2&&grid[r][c-1].t===t&&grid[r][c-2].t===t)||(r>=2&&grid[r-1][c].t===t&&grid[r-2][c].t===t));grid[r].push(mk(t))}}
+  if(findMove())break}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){grid[r][c].oy=-(N-r)*CS-r*14-120;grid[r][c].vy=0}}
+const at=(r,c)=>r>=0&&r<N&&c>=0&&c<N?grid[r][c]:null;
+const same=(a,b)=>a&&b&&a.t>=0&&a.t===b.t;
+function findGroups(){const gs=[];
+ for(let r=0;r<N;r++){let c=0;while(c<N){let e=c+1;while(e<N&&same(grid[r][c],grid[r][e]))e++;if(e-c>=3)gs.push({d:'h',t:grid[r][c].t,cells:Array.from({length:e-c},(_,i)=>[r,c+i])});c=e}}
+ for(let c=0;c<N;c++){let r=0;while(r<N){let e=r+1;while(e<N&&same(grid[r][c],grid[e][c]))e++;if(e-r>=3)gs.push({d:'v',t:grid[r][c].t,cells:Array.from({length:e-r},(_,i)=>[r+i,c])});r=e}}
+ return gs}
+function wouldMatch(r1,c1,r2,c2){const a=grid[r1][c1],b=grid[r2][c2];if(a.sp===3||b.sp===3)return true;grid[r1][c1]=b;grid[r2][c2]=a;const ok=findGroups().length>0;grid[r1][c1]=a;grid[r2][c2]=b;return ok}
+function findMove(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2<N&&c2<N&&wouldMatch(r,c,r2,c2))return[[r,c],[r2,c2]]}return null}
+function settled(){for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=grid[r][c];if(!k)return false;if(k.ox||k.oy||k.pop)return false}return true}
+
+/* ---------- 바꾸기 ---------- */
+function trySwap(r1,c1,r2,c2){if(state!=='idle'||timeLeft<=0)return;if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1)return;
+ doSwap(r1,c1,r2,c2);lastSwap=[[r1,c1],[r2,c2]];state='swap';sel=null;hint=null;idleT=0;combo=0;SFX.swap()}
+function doSwap(r1,c1,r2,c2){const a=grid[r1][c1],b=grid[r2][c2];grid[r1][c1]=b;grid[r2][c2]=a;
+ b.ox=(c2-c1)*CS;b.oy=(r2-r1)*CS;a.ox=(c1-c2)*CS;a.oy=(r1-r2)*CS;a.sw=b.sw=true}
+
+/* ---------- 터뜨리기 ---------- */
+function resolveSwap(){const[[r1,c1],[r2,c2]]=lastSwap,a=grid[r1][c1],b=grid[r2][c2];
+ /* 블랙홀 · 특수끼리 바꾸기 */
+ if(a.sp===3||b.sp===3){const hole=a.sp===3?[r1,c1]:[r2,c2],other=a.sp===3?b:a,set=new Set([key(...hole)]);
+  if(other.sp===3){for(let r=0;r<N;r++)for(let c=0;c<N;c++)set.add(key(r,c));banner('🌀🌀 블랙홀 둘!','판 전체를 빨아들여요!',1400)}
+  else{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c].t===other.t)set.add(key(r,c));banner('🌀 블랙홀!',`${PL[other.t].n}을(를) 모두 빨아들여요`,1400)}
+  SFX.hole();a.sp===3&&(a.sp=0);b.sp===3&&(b.sp=0);clearSet(set,[],other.t>=0?other.t:-1);return true}
+ if(a.sp&&b.sp){const set=new Set([key(r1,c1),key(r2,c2)]);/* 두 특수가 함께 터져 십자 폭발 */
+  for(let i=0;i<N;i++){set.add(key(r1,i));set.add(key(i,c1));set.add(key(r2,i));set.add(key(i,c2))}SFX.nova();pop('💥 대폭발!','#ffcf3a',900);clearSet(set,[],-1);return true}
+ const gs=findGroups();if(!gs.length)return false;clearGroups(gs,[[r1,c1],[r2,c2]]);return true}
+const key=(r,c)=>r*N+c;
+function clearGroups(gs,prefer){
+ const set=new Set(),specials=[],cnt={};
+ for(const gr of gs)for(const[r,c]of gr.cells){const k=key(r,c);cnt[k]=(cnt[k]||0)+1;set.add(k)}
+ const used=new Set();
+ /* ㄱ·T자 → 초신성 */
+ for(const k in cnt)if(cnt[k]>1){const r=k/N|0,c=k%N;specials.push([r,c,grid[r][c].t,4]);used.add(+k)}
+ for(const gr of gs){if(gr.cells.some(([r,c])=>used.has(key(r,c))))continue;const L=gr.cells.length;if(L<4)continue;
+  let spot=gr.cells.find(([r,c])=>prefer&&prefer.some(p=>p[0]===r&&p[1]===c))||gr.cells[L>>1];
+  specials.push([spot[0],spot[1],L>=5?-1:gr.t,L>=5?3:(gr.d==='h'?1:2)]);used.add(key(spot[0],spot[1]))}
+ const main=gs.reduce((a,b)=>b.cells.length>a.cells.length?b:a,gs[0]).t;
+ clearSet(set,specials,main)}
+function clearSet(set,specials,mainT){
+ const spotK=new Set(specials.map(s=>key(s[0],s[1])));
+ /* 특수 행성 연쇄 */
+ const q=[...set];const done=new Set();
+ while(q.length){const k=q.pop();if(done.has(k))continue;done.add(k);set.add(k);const r=k/N|0,c=k%N,cell=grid[r][c];if(!cell||spotK.has(k))continue;
+  if(cell.sp===1){for(let i=0;i<N;i++)q.push(key(r,i));fx('row',r,c);SFX.rocket()}
+  else if(cell.sp===2){for(let i=0;i<N;i++)q.push(key(i,c));fx('col',r,c);SFX.rocket()}
+  else if(cell.sp===4){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(at(r+dr,c+dc))q.push(key(r+dr,c+dc));fx('nova',r,c);SFX.nova()}
+  else if(cell.sp===3){/* 줄에 끼어 터진 블랙홀: 가장 많은 행성을 빨아들여요 */const tc=[0,0,0,0,0,0];for(let rr=0;rr<N;rr++)for(let cc=0;cc<N;cc++){const x=grid[rr][cc];if(x.t>=0)tc[x.t]++}const tt=tc.indexOf(Math.max(...tc));
+   for(let rr=0;rr<N;rr++)for(let cc=0;cc<N;cc++)if(grid[rr][cc].t===tt)q.push(key(rr,cc));fx('hole',r,c);SFX.hole()}}
+ combo++;maxCombo=Math.max(maxCombo,combo);
+ let n=0;const mult=(1+0.5*(combo-1))*(feverT>0?2:1);
+ for(const k of set){if(spotK.has(k))continue;const r=k/N|0,c=k%N,cell=grid[r][c];if(!cell)continue;cell.pop=0.0001;n++;if(cell.t>=0)coll[cell.t]++;burst(r,c,cell.t)}
+ const gain=Math.round(n*10*mult);score+=gain;
+ /* 새 특수 행성 */
+ for(const[r,c,t,sp]of specials){const old=grid[r][c];const nc=mk(t,sp);nc.born=0.3;grid[r][c]=nc;if(old&&old.t>=0)coll[old.t]++;
+  if(sp===3){made.hole++;banner('🌀 블랙홀 탄생!','아무 행성과 바꾸면 그 행성을 모두 빨아들여요',1600)}else if(sp===4){made.nova++;pop('💥 초신성!','#ffb36b',700)}else{made.rocket++;pop('🚀 로켓!','#9fe0ff',700)}}
+ const ctr=centroid(set,spotK);floats.push({x:ctr[0],y:ctr[1],s:'+'+gain,t:1,c:feverT>0?'#ff8ad8':'#ffcf3a'});
+ if(combo>=2)pop(`${combo} 콤보!`,combo>=5?'#ff8ad8':'#ffcf3a',600);
+ SFX.pang(combo-1+(n>4?1:0));
+ if(feverT<=0){fever+=n*2.2;if(fever>=100){fever=0;feverT=6;SFX.fever();banner('🔥 피버 타임!','6초 동안 점수 2배!',1300)}}
+ if(mainT>=0)showFact(mainT);
+ popT=0.22;state='pop'}
+function centroid(set,ex){let x=0,y=0,n=0;for(const k of set){if(ex.has(k))continue;x+=k%N;y+=k/N|0;n++}n=n||1;return[BX+(x/n+0.5)*CS,BY+(y/n+0.5)*CS]}
+function showFact(t){const p=PL[t];const i=seen.has(t*2)?(seen.has(t*2+1)?Math.random()*2|0:1):0;seen.add(t*2+i);ticker={t,s:`${p.n}: ${p.f[i]}`,a:0}}
+function removeAndFall(){
+ for(let c=0;c<N;c++){let w=N-1;for(let r=N-1;r>=0;r--){const k=grid[r][c];if(k&&k.pop>0)continue;if(k){if(w!==r){grid[w][c]=k;k.oy-=(w-r)*CS;k.sw=false}w--}}
+  const need=w+1;for(let r=w;r>=0;r--){const k=mk(rt());k.oy=-(need)*CS-((w-r)*6);grid[r][c]=k}}}
+
+/* ---------- 효과 ---------- */
+function burst(r,c,t){const x=BX+(c+0.5)*CS,y=BY+(r+0.5)*CS,col=t>=0?PL[t].c:'#b48cff';for(let i=0;i<7;i++){const a=Math.random()*7,s=rnd(60,200);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:rnd(0.4,0.7),c:col,r:rnd(2,4.5)})}}
+let beams=[];function fx(kind,r,c){beams.push({kind,r,c,t:0.35})}
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+ for(const f of floats){f.y-=40*dt;f.t-=dt}floats=floats.filter(f=>f.t>0);for(const b of beams)b.t-=dt;beams=beams.filter(b=>b.t>0);
+ ticker.a=Math.min(1,ticker.a+dt*3);
+ if(state==='intro'||state==='end')return;
+ /* 움직임: 바꾸기는 일정한 빠르기, 떨어지기는 중력 가속 */
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=grid[r][c];if(!k)continue;if(k.born>0)k.born-=dt;
+  if(k.sw){const m=SWAPV*dt;k.ox=Math.abs(k.ox)<=m?0:k.ox-Math.sign(k.ox)*m;k.oy=Math.abs(k.oy)<=m?0:k.oy-Math.sign(k.oy)*m;if(!k.ox&&!k.oy)k.sw=false}
+  else if(k.oy<0){k.vy+=GRAV*dt;k.oy+=k.vy*dt;if(k.oy>=0){k.oy=0;k.vy=0;k.land=0.12}}
+  if(k.land>0)k.land-=dt;
+  if(k.pop>0)k.pop+=dt}
+ if(state==='play'||state==='idle'||state==='swap'||state==='back'||state==='pop'||state==='fall'){
+  if(state!=='intro'&&!ended){const before=Math.ceil(timeLeft);timeLeft=Math.max(0,timeLeft-dt);elapsed+=dt;if(timeLeft<=5&&Math.ceil(timeLeft)!==before&&timeLeft>0)SFX.tick()}
+  if(feverT>0)feverT-=dt;else fever=Math.max(0,fever-7*dt);
+  if(types<6&&elapsed>=25){types=6;banner('🪐 천왕성 등장!','이제 행성이 6가지예요. 조금 더 어려워져요!',1800)}}
+ switch(state){
+  case'idle':idleT+=dt;if(idleT>6&&!hint){hint=findMove()}
+   if(timeLeft<=0)finalBonus();break;
+  case'swap':if(settled()){if(!resolveSwap()){const[[r1,c1],[r2,c2]]=lastSwap;doSwap(r1,c1,r2,c2);SFX.bad();state='back'}}break;
+  case'back':if(settled())state='idle';break;
+  case'pop':popT-=dt;if(popT<=0){removeAndFall();state='fall'}break;
+  case'fall':if(settled()){const gs=findGroups();if(gs.length)clearGroups(gs,null);else{combo=0;if(!findMove()){reshuffle(true)}state='idle';idleT=0}}break;
+ }
+}
+function reshuffle(auto){const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)cells.push(grid[r][c]);
+ for(let tries=0;tries<80;tries++){const s=shuffle(cells);for(let i=0;i<s.length;i++)grid[i/N|0][i%N]=s[i];if(!findGroups().length&&findMove())break}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=grid[r][c];k.oy=-(N-r)*CS*0.6-40;k.vy=0;k.ox=0;k.sw=false}
+ hint=null;sel=null;if(auto)banner('🔀 맞출 곳이 없어서 섞었어요','',1200);else SFX.swap()}
+function finalBonus(){/* 남은 특수 행성은 막판에 모두 터져요 */
+ const set=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c].sp)set.add(key(r,c));
+ if(set.size&&!ended){ended=true;banner('⏰ 막판 보너스!','남은 특수 행성이 모두 터져요!',1400);combo=0;clearSet(set,[],-1);return}
+ if(state==='idle')over()}
+
+/* ---------- 입력 ---------- */
+let drag=null;
+function cellAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const c=Math.floor((x-BX)/CS),rr=Math.floor((y-BY)/CS);return{x,y,r:rr,c,ok:rr>=0&&rr<N&&c>=0&&c<N}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();au();if(!ov.hidden)return;$('ban').classList.remove('on');const p=cellAt(e);if(!p.ok||state!=='idle')return;
+ if(sel&&Math.abs(sel[0]-p.r)+Math.abs(sel[1]-p.c)===1){trySwap(sel[0],sel[1],p.r,p.c);return}
+ sel=[p.r,p.c];drag={x:p.x,y:p.y,r:p.r,c:p.c};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=cellAt(e),dx=p.x-drag.x,dy=p.y-drag.y;if(Math.hypot(dx,dy)<CS*0.38)return;
+ let r2=drag.r,c2=drag.c;if(Math.abs(dx)>Math.abs(dy))c2+=Math.sign(dx);else r2+=Math.sign(dy);const d=drag;drag=null;if(r2>=0&&r2<N&&c2>=0&&c2<N)trySwap(d.r,d.c,r2,c2)});
+const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+$('bHint').onclick=()=>{au();if(state!=='idle'||!hints)return;hints--;hint=findMove();SFX.hint();ui()};
+$('bShuf').onclick=()=>{au();if(state!=='idle'||!shufs)return;shufs--;reshuffle(false);state='fall';ui()};
+function ui(){$('bHint').firstChild.textContent='💡 힌트 '+hints;$('bShuf').firstChild.textContent='🔀 섞기 '+shufs;const on=state!=='intro'&&state!=='end';$('bHint').disabled=!on||!hints;$('bShuf').disabled=!on||!shufs}
+
+/* ---------- 그리기 ---------- */
+let DPR=1,SPR=[];
+function planetSprite(t,sp){const s=Math.round(CS*DPR),cn=document.createElement('canvas');cn.width=cn.height=s;const x=cn.getContext('2d');x.scale(s/CS,s/CS);drawPlanet(x,t,sp);return cn}
+function drawPlanet(x,t,sp){const cx=CS/2,cy=CS/2,R=CS*0.4;
+ if(sp===3){/* 블랙홀 */const gr=x.createRadialGradient(cx,cy,2,cx,cy,R+3);gr.addColorStop(0,'#000');gr.addColorStop(0.55,'#05010f');gr.addColorStop(0.72,'#9b6bff');gr.addColorStop(0.85,'#ffcf3a');gr.addColorStop(1,'rgba(155,107,255,0)');x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R+3,0,7);x.fill();
+  x.strokeStyle='rgba(255,220,140,.8)';x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,R+2,R*0.35,-0.4,0,7);x.stroke();x.fillStyle='#000';x.beginPath();x.arc(cx,cy,R*0.45,0,7);x.fill();return}
+ const p=PL[t];
+ if(t===5){x.strokeStyle='rgba(200,255,250,.85)';x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,R*0.34,R*1.2,0.15,Math.PI*0.5,Math.PI*1.5);x.stroke()}
+ const gr=x.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1,cx,cy,R);gr.addColorStop(0,'#fff');gr.addColorStop(0.18,shade(p.c,25));gr.addColorStop(1,shade(p.c,-35));
+ x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+ x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+ if(t===0){x.fillStyle='rgba(90,90,120,.4)';for(const[a,b,r]of[[-8,6,4],[9,-7,3],[7,9,2.5],[-6,-10,2]]){x.beginPath();x.arc(cx+a,cy+b,r,0,7);x.fill()}}
+ if(t===1){x.strokeStyle='rgba(255,255,230,.45)';x.lineWidth=3;for(const yy of[-8,0,8]){x.beginPath();x.moveTo(cx-R,cy+yy);x.quadraticCurveTo(cx,cy+yy-6,cx+R,cy+yy+2);x.stroke()}}
+ if(t===2){x.fillStyle='#3fb35a';x.beginPath();x.ellipse(cx-7,cy-5,7,5,0.5,0,7);x.fill();x.beginPath();x.ellipse(cx+8,cy+7,6,4,-0.4,0,7);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(cx,cy-R+2,8,3,0,0,7);x.fill()}
+ if(t===3){x.fillStyle='rgba(120,30,10,.35)';x.beginPath();x.ellipse(cx+6,cy-4,6,4,0.3,0,7);x.fill();x.beginPath();x.ellipse(cx-8,cy+8,5,3,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(cx,cy-R+1,6,2.5,0,0,7);x.fill()}
+ if(t===4){x.fillStyle='rgba(140,80,40,.45)';for(const yy of[-11,-3,6,13]){x.fillRect(cx-R,cy+yy,R*2,3)}x.fillStyle='#c0482c';x.beginPath();x.ellipse(cx+7,cy+9,4.5,2.8,0,0,7);x.fill()}
+ if(t===5){x.fillStyle='rgba(255,255,255,.25)';x.fillRect(cx-9,cy-R,4,R*2);x.fillRect(cx+6,cy-R,3,R*2)}
+ x.restore();
+ if(t===5){x.strokeStyle='rgba(200,255,250,.95)';x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,R*0.34,R*1.2,0.15,-Math.PI*0.5,Math.PI*0.5);x.stroke()}
+ /* 얼굴 */
+ x.fillStyle='#1c1540';x.beginPath();x.arc(cx-5,cy-1,2.3,0,7);x.arc(cx+5,cy-1,2.3,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx-4.3,cy-1.8,0.8,0,7);x.arc(cx+5.7,cy-1.8,0.8,0,7);x.fill();
+ x.strokeStyle='#1c1540';x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.arc(cx,cy+3,3.4,0.2,Math.PI-0.2);x.stroke();
+ x.fillStyle='rgba(255,120,140,.45)';x.beginPath();x.arc(cx-9,cy+3,2.6,0,7);x.arc(cx+9,cy+3,2.6,0,7);x.fill();
+ if(sp===1||sp===2){x.save();x.translate(cx,cy);if(sp===2)x.rotate(Math.PI/2);x.fillStyle='#fff';x.strokeStyle='#1c1540';x.lineWidth=1.2;for(const s of[-1,1]){x.beginPath();x.moveTo(s*(R+3),0);x.lineTo(s*(R-5),-5);x.lineTo(s*(R-5),5);x.closePath();x.fill();x.stroke()}x.restore()}
+ if(sp===4){x.strokeStyle='#ffcf3a';x.lineWidth=2.5;x.setLineDash([3,3]);x.beginPath();x.arc(cx,cy,R+1,0,7);x.stroke();x.setLineDash([])}}
+function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,gg=n>>8&255,b=n&255;const f=v=>cl(Math.round(v+(p>0?(255-v):v)*p/100),0,255);return`rgb(${f(r)},${f(gg)},${f(b)})`}
+function buildSprites(){SPR=[];for(let t=-1;t<6;t++)for(let sp=0;sp<5;sp++){if(t<0&&sp!==3)continue;if(t>=0&&sp===3)continue;SPR[(t+1)*5+sp]=planetSprite(t<0?0:t,sp)}}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,feverT>0?'#3a0f4a':'#120f2e');bg.addColorStop(1,feverT>0?'#5a1a52':'#241b55');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ for(const s of stars){g.globalAlpha=0.4+0.4*Math.sin(clock*1.5+s[3]);g.fillStyle='#fff';g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill()}g.globalAlpha=1;
+ /* 판 */
+ g.fillStyle='rgba(40,32,100,.55)';g.beginPath();g.roundRect(BX-6,BY-6,N*CS+12,N*CS+12,14);g.fill();
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){g.fillStyle=(r+c)%2?'rgba(255,255,255,.05)':'rgba(255,255,255,.09)';g.fillRect(BX+c*CS,BY+r*CS,CS,CS)}
+ if(sel){g.strokeStyle='#ffcf3a';g.lineWidth=3;g.beginPath();g.roundRect(BX+sel[1]*CS+2,BY+sel[0]*CS+2,CS-4,CS-4,9);g.stroke()}
+ if(hint&&state==='idle'){const a=0.5+0.5*Math.sin(clock*8);g.strokeStyle=`rgba(127,255,176,${a})`;g.lineWidth=3;for(const[r,c]of hint){g.beginPath();g.roundRect(BX+c*CS+2,BY+r*CS+2,CS-4,CS-4,9);g.stroke()}}
+ g.save();g.beginPath();g.rect(BX-6,BY-6,N*CS+12,N*CS+12);g.clip();
+ if(grid.length)for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=grid[r][c];if(!k)continue;
+  let x=BX+c*CS+k.ox,y=BY+r*CS+k.oy,s=1;if(k.pop>0)s=Math.max(0,1-k.pop/0.22)*1.25;if(k.born>0)s=1+k.born*1.2;
+  if(k.land>0){s*=1}if(hint&&state==='idle'&&hint.some(h=>h[0]===r&&h[1]===c))s*=1+0.06*Math.sin(clock*10);
+  if(k.sp===3){g.save();g.translate(x+CS/2,y+CS/2);g.rotate(clock*2);g.drawImage(SPR[0*5+3],-CS/2*s,-CS/2*s,CS*s,CS*s);g.restore();continue}
+  const spr=SPR[(k.t+1)*5+k.sp];if(!spr)continue;const sq=k.land>0?1-k.land*0.8:1;
+  g.drawImage(spr,x+CS/2-CS/2*s/sq*1,y+CS/2-CS/2*s*sq+(1-sq)*CS*0.5,CS*s/sq,CS*s*sq)}
+ g.restore();
+ for(const b of beams){const a=b.t/0.35;if(b.kind==='row'){g.fillStyle=`rgba(160,230,255,${a*0.7})`;g.fillRect(BX,BY+b.r*CS+CS*0.3,N*CS,CS*0.4)}else if(b.kind==='col'){g.fillStyle=`rgba(160,230,255,${a*0.7})`;g.fillRect(BX+b.c*CS+CS*0.3,BY,CS*0.4,N*CS)}else{const R=(1-a)*(b.kind==='hole'?N*CS:CS*1.8)+10;g.strokeStyle=b.kind==='hole'?`rgba(155,107,255,${a})`:`rgba(255,180,100,${a})`;g.lineWidth=8*a+2;g.beginPath();g.arc(BX+(b.c+0.5)*CS,BY+(b.r+0.5)*CS,R,0,7);g.stroke()}}
+ for(const p of parts){g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+ g.textAlign='center';for(const f of floats){g.globalAlpha=Math.min(1,f.t*2);g.font='20px Jua,sans-serif';g.lineWidth=4;g.strokeStyle='#1c1540';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y)}g.globalAlpha=1;g.textAlign='left';
+ /* 위 정보 */
+ g.fillStyle='rgba(8,6,24,.6)';g.fillRect(0,0,W,46);
+ g.fillStyle='#fff';g.font='24px Jua,sans-serif';g.fillText(score.toLocaleString(),12,27);g.font='11px "Noto Sans KR",sans-serif';g.fillStyle='#b9b0e8';g.fillText('최고 '+best.toLocaleString(),14,43);
+ if(combo>=2&&state!=='idle'){g.font='18px Jua,sans-serif';g.fillStyle='#ffcf3a';g.textAlign='center';g.fillText(`${combo} 콤보`,W/2,30);g.textAlign='left'}
+ const tl=Math.ceil(timeLeft);g.font='22px Jua,sans-serif';g.textAlign='right';g.fillStyle=timeLeft<=10?'#ff8a8a':'#fff';g.fillText(`⏱ ${tl}`,W-92,31);g.textAlign='left';
+ /* 시간 막대 · 피버 막대 */
+ const tw=W-24,tot=60+bonusTime;g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.roundRect(12,54,tw,10,5);g.fill();g.fillStyle=timeLeft<=10?'#ff6b6b':'#7fffb0';g.beginPath();g.roundRect(12,54,Math.max(0,tw*timeLeft/tot),10,5);g.fill();
+ g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.roundRect(12,69,tw,7,4);g.fill();g.fillStyle=feverT>0?`hsl(${clock*300%360},90%,65%)`:'#ff8ad8';g.beginPath();g.roundRect(12,69,tw*(feverT>0?feverT/6:fever/100),7,4);g.fill();
+ g.font='10px Jua,sans-serif';g.fillStyle='#ffd6f2';g.fillText(feverT>0?'🔥 피버! 점수 2배':'피버',14,86);g.textAlign='right';g.fillStyle='#b9b0e8';g.fillText(`행성 ${types}종류`,W-14,86);g.textAlign='left';
+ /* 아래 행성 이야기 */
+ const ty=BY+N*CS+8;g.fillStyle='rgba(8,6,24,.6)';g.beginPath();g.roundRect(8,ty,W-16,H-ty-6,10);g.fill();
+ if(ticker.t>=0){g.globalAlpha=ticker.a;g.drawImage(SPR[(ticker.t+1)*5],12,ty+1,26,26);g.fillStyle='#fff';g.font='12.5px "Noto Sans KR",sans-serif';fitText(ticker.s,42,ty+18,W-58);g.globalAlpha=1}
+ else{g.fillStyle='#b9b0e8';g.font='12.5px "Noto Sans KR",sans-serif';g.fillText('행성을 터뜨리면 진짜 행성 이야기가 나와요!',16,ty+18)}
+}
+function fitText(s,x,y,mw){let fs=12.5;g.font=fs+'px "Noto Sans KR",sans-serif';while(g.measureText(s).width>mw&&fs>9){fs-=0.5;g.font=fs+'px "Noto Sans KR",sans-serif'}g.fillText(s,x,y)}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['태양계에서 가장 큰 행성은?',['목성','토성','지구','해왕성'],'목성은 지름이 지구의 약 11배로 가장 커요.'],
+ ['태양에서 가장 가까운 행성은?',['수성','금성','화성','지구'],'수성이 태양에 가장 가까워요. 태양을 약 88일에 한 바퀴 돌아요.'],
+ ['표면이 가장 뜨거운 행성은?',['금성','수성','화성','목성'],'금성은 약 460℃로 가장 뜨거워요. 수성보다 멀지만 두꺼운 이산화탄소 대기가 열을 가둬요.'],
+ ['화성이 붉게 보이는 까닭은?',['흙 속 산화철(녹) 때문에','불이 타고 있어서','태양에 가까워서','바다가 붉어서'],'화성 흙에 든 산화철, 곧 녹 때문에 붉게 보여요.'],
+ ['옆으로 누운 채 태양 둘레를 도는 행성은?',['천왕성','지구','목성','수성'],'천왕성은 자전축이 약 98° 기울어 옆으로 누워 굴러가듯 돌아요.'],
+ ['지구가 태양을 한 바퀴 도는 데 걸리는 시간은?',['약 365일','약 24시간','약 30일','약 88일'],'지구는 약 365일에 태양을 한 바퀴 돌아요. 그게 1년이에요.'],
+ ['목성의 지름은 지구의 약 몇 배일까요?',['약 11배','약 2배','약 100배','같다'],'목성 지름은 약 14만 km로, 지구(약 1만 2700km)의 약 11배예요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';score=0;combo=0;maxCombo=0;fever=0;feverT=0;hints=3;shufs=2;coll=[0,0,0,0,0,0];made={rocket:0,nova:0,hole:0};seen=new Set();ticker={t:-1,s:'',a:0};types=5;elapsed=0;bonusTime=0;ended=false;sel=null;hint=null;grid=[];ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>행성 팡</h2><p>같은 행성 3개를 한 줄로 맞춰 팡! 60초 동안 콤보를 이어 가요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🪐 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();bonusTime=right?10:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'⏱ <b>시간 +10초!</b> 70초 동안 해요.':'다음엔 맞혀서 시간 10초를 더 받아 봐요.'}</p><button class="go" id="goPlay">시작!</button>`;
+  $('goPlay').onclick=()=>{hide();start()};
+ });
+}
+function start(){timeLeft=60+bonusTime;newBoard();state='fall';ui();banner('행성 팡!','같은 행성 3개를 한 줄로! 밀거나 차례로 눌러요.',2000)}
+function diaSVG(){/* 지름 비율 (지구=1): 수성 0.38, 금성 0.95, 지구 1, 화성 0.53, 목성 11.2, 천왕성 4.0 */
+ const D=[0.38,0.95,1,0.53,11.2,4.0],k=3.2;let x=8,out='';
+ D.forEach((d,i)=>{const r=Math.max(1.6,d*k);out+=`<circle cx="${x+Math.max(r,13)}" cy="${78-r}" r="${r}" fill="${PL[i].c}"/><text x="${x+Math.max(r,13)}" y="96" font-size="11" text-anchor="middle" fill="#1c1540">${PL[i].n}</text><text x="${x+Math.max(r,13)}" y="110" font-size="10" text-anchor="middle" fill="#5d567c">${d}</text>`;x+=Math.max(r*2+10,36)});
+ return`<svg class="dia" viewBox="0 0 ${Math.ceil(x)} 120" role="img" aria-label="행성 크기 비교"><text x="6" y="12" font-size="11" fill="#5d567c">지름 비교 (지구 = 1)</text><g font-family="Jua">${out}</g></svg>`}
+function over(){
+ state='end';const S2=score;const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('planetpang',S2);SFX.end();ui();
+ const facts=[...seen].map(i=>`<li><b>${PL[i>>1].n}</b> ${esc(PL[i>>1].f[i&1])}</li>`).join('');
+ show(`<h2>🪐 ${S2.toLocaleString()}점${nb?' ✨ 최고 기록!':''}</h2><p>최고 콤보 ${maxCombo} · 🚀 로켓 ${made.rocket} · 💥 초신성 ${made.nova} · 🌀 블랙홀 ${made.hole} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="coll">${PL.map((p,i)=>`<div><span style="color:${p.c}">●</span> ${p.n}<br><b>${coll[i]}</b>개</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 하기!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 만난 행성 이야기</p>${diaSVG()}
+ <ul class="learn">${facts||'<li>다음엔 행성을 터뜨려 이야기를 모아 봐요.</li>'}<li><b>중력</b> 떨어지는 행성이 점점 빨라졌죠? 아래로 당기는 힘이 계속 속도를 더해 줘요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`행성 팡 ${S2.toLocaleString()}점! 최고 ${maxCombo}콤보 🪐 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('planetpang',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/planetpang.html';
+ try{if(navigator.share){await navigator.share({title:'행성 팡',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+let clock=0;
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-60)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);buildSprites();
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);render();requestAnimationFrame(loop)}
+window.__pp={st:()=>({state,score,timeLeft:+timeLeft.toFixed(1),combo,maxCombo,types,made,coll}),move:()=>findMove(),swap:(a,b)=>trySwap(a[0],a[1],b[0],b[1]),grid:()=>grid,setTime:t=>{timeLeft=t}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="planetpang"></script>
+</body>
+</html>

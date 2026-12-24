@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈 건강 카드 짝맞추기</title>
+<meta name="description" content="카드를 뒤집어 용어 카드와 답 카드의 짝을 찾는 기억력 게임이에요. 근시·원시·난시·노안, 수정체·망막, 자외선과 청색광까지 눈과 안경 상식을 짝을 맞힐 때마다 하나씩 배워요.">
+<meta property="og:title" content="눈 건강 카드 짝맞추기">
+<meta property="og:description" content="카드 뒤집어 짝 찾고, 눈과 안경 상식도 쏙쏙">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3a8a;--org:#e8731c;--bg:#f4efe6;--ink:#1b1f2a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(26px,6vw,42px)/1.05 Jua,sans-serif;margin:0;color:var(--navy)}
+header h1 b{font-weight:400;color:var(--org)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#board{position:relative;max-width:min(100%,540px);margin:0 auto;background-image:radial-gradient(circle at 20% 0,#2f55c9 0,transparent 55%);background:var(--navy);border-radius:20px;padding:12px;font-family:Jua,sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;color:#fff;font-size:18px;margin-bottom:10px}
+.bar b{font-weight:400;color:#ffc58a;font-size:22px}
+.lv{display:flex;gap:6px}
+.lv button{font:inherit;font-size:15px;border:2px solid #fff6;background:transparent;color:#fff;border-radius:10px;padding:6px 12px;min-height:40px;cursor:pointer}
+.lv button.on{background:var(--org);border-color:var(--org)}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#grid.six{grid-template-columns:repeat(4,minmax(0,1fr))}
+#grid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:480px){#grid.six{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.c{aspect-ratio:3/4;border:0;border-radius:12px;padding:5px;display:grid;place-items:center;text-align:center;font:400 clamp(14px,2.4vw,20px)/1.25 Jua,sans-serif;cursor:pointer;color:#fff;background:#2c4fb8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.6' stroke-width='5'%3E%3Ccircle cx='27' cy='27' r='17'/%3E%3Ccircle cx='73' cy='27' r='17'/%3E%3Cpath d='M44 25q6-6 12 0M10 22L2 14M90 22l8-8'/%3E%3C/g%3E%3C/svg%3E") center/60% no-repeat;box-shadow:0 4px 0 #0b1d55;transition:transform .15s}
+.c:active{transform:scale(.95)}
+.c:focus-visible{outline:3px solid #ffc58a;outline-offset:2px}
+.c.t,.c.a{background:#fff;box-shadow:0 4px 0 #0003}
+.c.fresh{animation:pop .25s}
+.c.win{animation:glow .6s}
+@keyframes pop{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
+@keyframes glow{0%{box-shadow:0 0 0 0 #ffc58a}50%{box-shadow:0 0 0 8px #ffc58a99}100%{box-shadow:0 4px 0 #0003}}
+.c.t{color:var(--navy);border:3px solid var(--navy)}
+.c.a{color:#c2560c;border:3px solid var(--org)}
+.c.done{position:relative;background:#fff8ec}
+.c.done::after{content:'✓';position:absolute;top:4px;right:7px;color:#2fae63;font-size:16px}
+.c.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tag{display:block;font-size:12px;opacity:.7;margin-bottom:3px}
+#info{margin-top:10px;background:#fff;border-radius:14px;padding:12px 14px;min-height:76px;font-size:16px;line-height:1.5;font-family:"Noto Sans KR",sans-serif}
+#info strong{color:#c2560c;font-family:Jua,sans-serif;font-weight:400;font-size:19px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0b1d55d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;color:var(--ink);border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 8px;color:var(--navy)}
+.card p{margin:6px 0 12px}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--org);color:#fff;box-shadow:0 5px 0 #9c4708}
+.learned{text-align:left;font-size:14px;background:#f4efe6;border-radius:12px;padding:8px 12px;margin:8px 0;max-height:180px;overflow-y:auto}
+.learned div{padding:3px 0;border-bottom:1px dashed #0002}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hint{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--navy)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#c2560c}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){.c{transition:none}.c.fresh,.c.win,.c.bad{animation:none!important}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>눈 건강 <b>카드 짝맞추기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="board">
+<div class="bar">
+  <div class="lv" role="group" aria-label="난이도"><button data-n="6">쉬움</button><button data-n="8" class="on">보통</button><button data-n="12">어려움</button></div>
+  <span>시도 <b id="tries">0</b></span><span>짝 <b id="found">0</b>/<span id="total">8</span></span><span><b id="time">0:00</b></span>
+</div>
+<div id="grid"></div>
+<div id="info">파란 테두리는 <b>용어</b>, 주황 테두리는 <b>답</b> 카드예요. 두 장을 뒤집어 짝을 찾으면 여기에 설명이 나와요.</div>
+
+<div class="ov" id="over"><div class="card">
+  <h2>다 맞혔어요!</h2>
+  <p id="overS"></p>
+  <div class="learned" id="learned"></div>
+  <button class="b" id="again">새 카드로 다시</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+</div></div>
+</div>
+<p class="hint">카드를 톡 눌러 뒤집어요. 짝이 아니면 잠깐 보였다가 다시 덮여요. 판마다 문제가 바뀌어요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>눈 건강 카드 짝맞추기, 이렇게 놀고 이렇게 배워요</h2>
+<p>뒤집힌 안경 카드를 두 장씩 열어 짝을 찾는 기억력 게임이에요. 파란 테두리 카드에는 '근시', '수정체' 같은 용어가, 주황 테두리 카드에는 그 답이 적혀 있어요. 짝을 맞히면 왜 그런지 짧은 설명이 나와서, 한 판만 해도 눈과 안경 상식이 몇 개씩 쌓여요. 문제는 16가지 가운데 판마다 골라 나오니 할 때마다 새로워요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>뒤집기:</strong> 카드를 톡 누르면 앞면이 보여요. 두 장을 열었는데 짝이 아니면 1초 뒤에 다시 덮여요.</li>
+<li><strong>짝 찾기:</strong> 용어 카드 하나와 그 답 카드 하나가 한 쌍이에요. 용어끼리, 답끼리는 짝이 안 돼요.</li>
+<li><strong>난이도:</strong> 쉬움 6쌍, 보통 8쌍, 어려움 12쌍이에요. 적은 시도로 빨리 끝낼수록 잘한 거예요.</li>
+<li><strong>복습:</strong> 다 맞히면 이번 판에서 배운 내용이 한눈에 정리돼요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>눈의 구조:</strong> 카메라 렌즈 같은 수정체, 필름 같은 망막, 빛의 양을 조절하는 홍채.</li>
+<li><strong>시력과 렌즈:</strong> 근시는 오목렌즈, 원시는 볼록렌즈, 난시는 원주렌즈, 노안은 누진다초점렌즈로 교정해요.</li>
+<li><strong>눈 지키기:</strong> 자외선 차단 UV400, 20-20-20 쉬기 규칙, 눈이 뻑뻑할 때 깜박이기처럼 생활 속 습관.</li>
+<li><strong>기억력과 집중력:</strong> 어떤 카드가 어디 있었는지 떠올리며 짧은 기억력을 길러요.</li>
+</ul>
+<p>눈이 갑자기 잘 안 보이거나 아프면 꼭 안과에서 검사받으세요. 이 게임은 상식을 익히는 놀이예요.</p>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={ok:()=>tune([660,880,1320],.06,.12),bad:()=>snd(180,.18,'square',.03,-40),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+
+const P=[
+["근시","오목렌즈 (−)","근시는 먼 곳이 흐려 보여요. 빛을 퍼뜨리는 오목렌즈(마이너스 도수)로 초점을 망막에 맞춰요."],
+["원시","볼록렌즈 (+)","원시는 가까운 곳을 볼 때 특히 힘들어요. 빛을 모아 주는 볼록렌즈(플러스 도수)로 교정해요."],
+["난시","원주렌즈","난시는 방향에 따라 초점이 달라 글자가 번져 보여요. 축이 있는 원주렌즈로 교정해요."],
+["노안","누진다초점렌즈","나이가 들면 수정체가 두꺼워졌다 얇아졌다 하는 힘이 줄어 가까운 글씨가 안 보여요. 누진렌즈 하나로 먼 곳부터 가까운 곳까지 봐요."],
+["렌즈 도수 단위","디옵터 (D)","렌즈의 굴절력은 디옵터로 나타내요. 초점거리(m)를 뒤집은 값이라 초점거리 0.5m 렌즈는 2디옵터예요."],
+["두 눈동자 사이 거리","PD","PD(동공간거리)가 렌즈 중심과 안 맞으면 어지럽고 눈이 쉽게 피곤해져요. 안경 맞출 때 꼭 재요."],
+["자외선 차단 표시","UV400","400nm보다 짧은 자외선을 거의 다 막는다는 뜻이에요. 선글라스 색이 진하다고 자외선을 막는 건 아니에요."],
+["화면에서 나오는 파란빛","청색광","스마트폰·모니터에서 많이 나오는 파란빛이에요. 오래 보면 눈부심과 피로가 늘어 청색광 차단 코팅 렌즈도 있어요."],
+["눈의 카메라 렌즈","수정체","수정체는 두께를 바꿔 가까운 곳과 먼 곳에 초점을 맞춰요. 뿌옇게 흐려지는 병이 백내장이에요."],
+["눈의 필름","망막","망막은 눈 안쪽 벽의 얇은 막이에요. 맺힌 상을 신호로 바꿔 시신경을 따라 뇌로 보내요."],
+["빛의 양 조절","홍채","홍채가 동공 크기를 바꿔 빛의 양을 조절해요. 어두우면 동공이 커지고 밝으면 작아져요. 눈 색깔도 홍채 색이에요."],
+["20-20-20 규칙","20분마다 6m 먼 곳 20초","가까운 화면을 20분 보면 6m(20피트) 먼 곳을 20초 바라봐요. 초점 근육이 쉬어 눈 피로가 줄어요."],
+["화면 볼 때 줄어드는 것","눈 깜박임","화면에 집중하면 깜박임이 크게 줄어 눈물이 마르고 뻑뻑해져요. 일부러 천천히 깜박여 주세요."],
+["안경 렌즈 닦기","물로 헹군 뒤 전용 천","마른 휴지로 문지르면 먼지가 사포처럼 코팅을 긁어요. 물로 먼지를 먼저 씻어 낸 뒤 안경 천으로 닦아요."],
+["어두운 곳에서 잘 안 보임","야맹증","비타민 A가 모자라면 생길 수 있어요. 비타민 A는 당근·시금치·달걀노른자 같은 음식에 많아요."],
+["빨강·초록 구별이 어려움","색각 이상","색을 느끼는 원뿔세포 일부가 다르게 작동해서 생겨요. 남자에게 더 흔하고, 대부분 태어날 때부터 그래요."]
+];
+let S,lock=false,timer=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const store={get(k,d){try{const v=localStorage.getItem('eyematch-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('eyematch-'+k,JSON.stringify(v))}catch(e){}}};
+let N=store.get('n',8);
+function fresh(){const ks=shuffle(P.map((_,i)=>i)).slice(0,N);const d=[];ks.forEach(k=>d.push({k,s:'t'},{k,s:'a'}));return{deck:shuffle(d),open:[],done:[],tries:0,last:-1,t0:0,end:0}}
+const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+function el(){return S.t0?Math.floor(((S.end||Date.now())-S.t0)/1000):0}
+let fx={};
+function draw(){
+ $('grid').className=N>8?'six':'';
+ $('grid').innerHTML=S.deck.map((c,i)=>{const up=S.open.includes(i)||S.done.includes(c.k);const txt=c.s==='t'?P[c.k][0]:P[c.k][1];
+  return `<button class="c ${up?c.s+(S.done.includes(c.k)?' done':''):''}${fx[i]?' '+fx[i]:''}" data-i="${i}" aria-label="${up?txt:'뒤집힌 카드'}">${up?`<span><span class="tag">${c.s==='t'?'용어':'답'}</span>${txt}</span>`:''}</button>`}).join('');
+ $('tries').textContent=S.tries;$('found').textContent=S.done.length;$('total').textContent=N;$('time').textContent=fmt(el());
+ document.querySelectorAll('.lv button').forEach(b=>b.classList.toggle('on',+b.dataset.n===N));
+ if(S.last>=0){const p=P[S.last];$('info').innerHTML=`<strong>정답! ${p[0]} = ${p[1]}</strong><br>${p[2]}`}
+}
+function finish(){
+ S.end=Date.now();clearInterval(timer);const sec=el();
+ const key='best'+N,b=store.get(key,null);const better=!b||S.tries<b.t||(S.tries===b.t&&sec<b.s);if(better)store.set(key,{t:S.tries,s:sec});
+ const rank=S.tries<=N*1.5?'기억력 박사님!':S.tries<=N*2.2?'아주 잘했어요!':'한 판 더 하면 더 빨라져요!';
+ $('overS').innerHTML=`${S.tries}번 시도 · ${fmt(sec)} — ${rank}${better?'<br><b>최고 기록!</b>':b?`<br>최고 기록 ${b.t}번 · ${fmt(b.s)}`:''}`;
+ $('learned').innerHTML='<b>이번 판에서 배운 것</b>'+S.done.map(k=>`<div><b>${P[k][0]}</b> → ${P[k][1]}</div>`).join('');
+ $('over').classList.add('on');SFX.win();adFrame($('endAd'));
+}
+function pick(i){
+ if(lock)return;const c=S.deck[i];if(S.open.includes(i)||S.done.includes(c.k))return;
+ if(!S.t0){S.t0=Date.now();timer=setInterval(()=>$('time').textContent=fmt(el()),1000)}
+ knock(.18,2200,.04);S.open.push(i);fx={[i]:'fresh'};draw();fx={};if(S.open.length<2)return;
+ S.tries++;const[a,b]=S.open.map(x=>S.deck[x]);
+ if(a.k===b.k&&a.s!==b.s){SFX.ok();const pr=S.open;S.done.push(a.k);S.last=a.k;S.open=[];fx={[pr[0]]:'win',[pr[1]]:'win'};draw();fx={};if(S.done.length===N)setTimeout(finish,500)}
+ else{lock=true;SFX.bad();$('tries').textContent=S.tries;const o=S.open.slice();o.forEach(x=>document.querySelector(`.c[data-i="${x}"]`)?.classList.add('bad'));setTimeout(()=>{S.open=[];lock=false;draw()},1100)}
+}
+function newGame(){clearInterval(timer);S=fresh();lock=false;$('over').classList.remove('on');
+ $('info').innerHTML='파란 테두리는 <b>용어</b>, 주황 테두리는 <b>답</b> 카드예요. 두 장을 뒤집어 짝을 찾으면 여기에 설명이 나와요.';draw()}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)pick(+b.dataset.i)});
+document.querySelectorAll('.lv button').forEach(b=>b.onclick=()=>{N=+b.dataset.n;store.set('n',N);newGame()});
+$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/eyematch.html';
+ try{if(navigator.share){await navigator.share({title:'눈 건강 카드 짝맞추기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`눈 건강 카드 짝맞추기 ${N}쌍을 ${S.tries}번 만에 다 맞혔어! 👀 너도 해 봐!`);
+newGame();
+}
+</script>
+<script src="online.js" data-page="eyematch"></script>
+</body>
+</html>

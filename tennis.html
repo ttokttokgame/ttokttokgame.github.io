@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 테니스</title>
+<meta name="description" content="탑스핀, 플랫, 슬라이스로 받아치는 테니스! 클레이·하드·잔디 코트마다 공이 다르게 튀는 이유와 회전 공이 휘는 마그누스 효과를 배우며 세 대회를 치러요. 15·30·40 점수 세는 법도 익혀요.">
+<meta property="og:title" content="물리 테니스">
+<meta property="og:description" content="잔디는 빠르게, 클레이는 높게! 코트와 회전의 물리를 배우는 테니스 대회">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 센터 코트 심판처럼 또박또박 "피프틴 러브!"
+   IDEA: 선수 뒤에서 본 테니스 코트, 코트마다 색과 공 튀는 모습이 달라요
+   COLOUR and TYPE: 클레이 #c8643c · 하드 #2f5fa8 · 잔디 #4a9a3e · 공 형광 #d8f03a · 선 흰색 / Jua + Noto Sans KR */
+:root{--bg:#eef2ea;--panel:#fff;--line:#d8e0d2;--ink:#1a2436;--mut:#5a6478;--acc:#c8643c;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1a2436;border-radius:18px;overflow:hidden;background:#2a3a5a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:40%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(26,36,54,.85);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.95);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(28px,8vw,42px)/1.1 Jua,sans-serif;color:#d8f03a;text-shadow:0 3px 0 #2a3a00,0 0 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,8,24,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f2f5ef;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#d8784a,#c8643c);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #7a3418}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3418}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f2f5ef;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f2f5ef;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#c8643c}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdeee4;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#1a2436;border-top:2px solid #0a1020;min-height:56px}
+.cb{flex:1;font:400 15px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#3a4a6a;box-shadow:0 3px 0 #1c2440}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb.on{background:#c8643c;box-shadow:0 3px 0 #7a3418}
+#bSlow{flex:none;padding:6px 10px;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+#bSlow.on{outline:3px solid #fff}
+#bSlow:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#36405a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>테니스</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="sTop">🔼 탑스핀<small>깊고 높게 튀어요</small></button><button class="cb on" id="sFlat">➖ 플랫<small>가장 빨라요</small></button><button class="cb" id="sSlice">🔽 슬라이스<small>낮게 깔려요</small></button><button class="cb" id="bSlow">🐢 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">선수는 저절로 공 쪽으로 달려가요. 공이 내 쪽에 한 번 튄 뒤 노란 동그라미에 들어올 때 화면을 톡 누르면 쳐요. 빨리 누르면 왼쪽, 늦게 누르면 오른쪽으로 날아가요. 아래 버튼으로 회전을 골라요. 내 서브는 톡(공 올리기) → 공이 가장 높을 때 다시 톡!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 테니스, 이렇게 놀고 이렇게 배워요</h2>
+<p>선수 뒤에서 코트를 내려다보며 상대와 공을 주고받는 테니스 게임이에요. 선수는 저절로 공을 쫓아 달리고, 나는 칠 때와 회전만 정해요. 클레이 코트, 하드 코트, 잔디 코트 대회를 차례로 치르는데, 코트마다 공이 튀는 모습이 달라서 작전도 달라져요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 테니스와 물리에 관한 문제가 하나 나와요. 맞히면 '🐢 슬로 모션'을 3번 받아요. 켜면 그 포인트 동안 공이 느리게 날아요. 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>치기:</strong> 공이 내 쪽 코트에 한 번 튄 뒤 선수 앞 노란 동그라미에 들어올 때 화면을 톡 눌러요. 빨리 누르면 왼쪽, 늦게 누르면 오른쪽으로 가요.</li>
+<li><strong>회전:</strong> 🔼 탑스핀은 그물을 높이 넘어 뚝 떨어지고 높게 튀어요. ➖ 플랫은 가장 빠르지만 밖으로 나가기 쉬워요. 🔽 슬라이스는 느리지만 튄 뒤 낮게 깔려 상대가 치기 어려워요.</li>
+<li><strong>서브:</strong> 내 서브 차례엔 톡 눌러 공을 올리고, 공이 가장 높이 올라갔을 때 다시 톡! 대각선 건너편 서비스 박스에 들어가야 해요. 두 번 다 실패하면 더블 폴트예요.</li>
+<li><strong>점수:</strong> 0(러브) → 15 → 30 → 40 → 게임. 40:40은 듀스라서 2점을 연달아 따야 해요. 3게임을 먼저 따면 이겨요.</li>
+</ul>
+
+<h3>테니스 속 물리</h3>
+<ul>
+<li><strong>코트와 마찰:</strong> 클레이(흙) 코트는 마찰이 커서 공이 튈 때 많이 느려지고 높이 튀어요. 잔디 코트는 미끄러워서 공이 빠르고 낮게 깔려요. 하드 코트는 그 중간이에요.</li>
+<li><strong>마그누스 효과:</strong> 탑스핀(윗회전) 공은 공기가 아래로 눌러 그물을 높이 넘겨도 코트 안에 떨어져요. 슬라이스(아랫회전) 공은 떠서 날아가다 튄 뒤 낮게 미끄러져요.</li>
+<li><strong>타이밍과 방향:</strong> 라켓이 공을 앞에서 만나면 공이 비스듬히 당겨져 나가고, 늦게 만나면 반대쪽으로 밀려 나가요.</li>
+</ul>
+
+<h3>진짜 테니스 숫자</h3>
+<ul>
+<li>코트 길이는 23.77m, 단식 코트 너비는 8.23m예요.</li>
+<li>그물 높이는 가운데가 0.914m, 양 끝 기둥이 1.07m예요.</li>
+<li>4대 메이저 대회 중 윔블던은 잔디, 프랑스 오픈(롤랑가로스)은 클레이, 호주 오픈과 US 오픈은 하드 코트에서 열려요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 마찰, 물체의 빠르기</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 탄성</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 충돌과 반발 계수, 마그누스 효과</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-ten-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-ten-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 실제 규격 (m) ---------- */
+const L=23.77,HW=8.23/2,NETZ=L/2,NETH=0.914,SVC=6.40,BR=0.034;
+/* 코트: ev 튀는 높이(반발), hr 튄 뒤 앞으로 남는 빠르기 */
+const SURF=[
+ {name:'클레이 코트 대회',short:'클레이',col:'#c8643c',out:'#b85a34',ev:0.80,hr:0.62,lesson:'흙 코트는 마찰이 커서 공이 튈 때 느려지고 높이 튀어요. 랠리가 길어지니 탑스핀으로 깊게 보내요.'},
+ {name:'하드 코트 대회',short:'하드',col:'#2f5fa8',out:'#3d8a5a',ev:0.75,hr:0.72,lesson:'하드 코트는 마찰과 튀는 높이가 중간이에요. 플랫과 탑스핀을 섞어 써 봐요.'},
+ {name:'잔디 코트 대회',short:'잔디',col:'#4a9a3e',out:'#3a7a30',ev:0.68,hr:0.82,lesson:'잔디는 미끄러워서 공이 빠르고 낮게 깔려요. 슬라이스가 특히 낮게 미끄러져 상대가 힘들어해요.'}];
+const OPP=[{name:'흙먼지 지우',col:'#e8a040',spd:9,err:0.12,pow:24},{name:'강서브 레오',col:'#3a7fd0',spd:10.5,err:0.09,pow:28},{name:'잔디의 왕 해리',col:'#e8e8e8',spd:12,err:0.06,pow:31}];
+const GAMES=3;
+
+/* ---------- 상태 ---------- */
+let state='intro',si=0,ball=null,me={x:0.5,z:-1},op={x:0,z:L+1},pts=[0,0],gms=[0,0],server=0,serveNo=1,spin=0,slows=0,slowOn=false,clock=0,quizRes=null,best=store.get('best',0),history=[],plan=null,toss=null,lastBy=null,trail=[],swingAnim=0,opSwing=0,stats={pts:0,winners:0,aces:0,rally:0,maxRally:0,hits:0,swings:0,spinUse:[0,0,0]},rally=0,msg='';
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={hit:q=>{nz(.05,.35,1500+q*800);tn(700,500,.05,'triangle',.06)},bounce:()=>{nz(.04,.15,900)},net:()=>nz(.2,.12,400),point:()=>[784,988].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.08)),lose:()=>tn(400,260,.25,'triangle',.06),crowd:()=>{nz(1.2,.08,1200)},
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),whoosh:()=>nz(.12,.08,700)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#d8f03a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1100)}
+
+/* ---------- 공 ---------- */
+function step(b,dt,quiet){
+ const v=Math.hypot(b.vx,b.vy,b.vz),k=0.0045*v;b.vx-=k*b.vx*dt;b.vz-=k*b.vz*dt;b.vy+=(-9.8-b.sp*6.5-k*b.vy)*dt;
+ const pz=b.z;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.t+=dt;
+ if(!b.dead&&(pz-NETZ)*(b.z-NETZ)<=0&&b.y<NETH+0.05*Math.abs(b.x)/HW&&Math.abs(b.x)<HW+0.9){b.z=NETZ-Math.sign(b.vz)*0.05;b.vz*=-0.1;b.vx*=0.3;b.dead=true;return'net'}
+ if(b.y<=BR&&b.vy<0){b.y=BR;const s=SURF[si];b.vy=-b.vy*s.ev*(1+b.sp*0.12);b.vz*=s.hr*(1+b.sp*0.18);b.vx*=s.hr;b.sp*=0.4;return'bounce'}
+ return null}
+/* 목표 지점(tx,tz)에 떨어지게 빠르기를 맞춰요 */
+function aim(x,y,z,tx,tz,speed,sp){
+ const dir=Math.sign(tz-z);let vz=dir*speed*0.97,vx,vy=3;
+ for(let k=0;k<14;k++){const T=Math.abs((tz-z)/vz)*1.08;vx=(tx-x)/T;const b={x,y,z,vx,vy,vz,sp,t:0};let land=null,net=false;
+  for(let i=0;i<800;i++){const r=step(b,1/200,true);if(r==='net'){net=true;break}if(r==='bounce'){land=b.z;break}}
+  if(net){vy+=1.2;continue}if(land==null){vy-=1;continue}const err=tz-land;vy+=err*dir*0.12;if(Math.abs(err)<0.25&&k>4)break}
+ return{x,y,z,vx,vy,vz,sp,t:0,bounces:0,dead:false}}
+function landingOf(b){const c={...b};for(let i=0;i<1200;i++){const r=step(c,1/200,true);if(r==='net')return{net:true};if(r==='bounce')return{x:c.x,z:c.z}}return{}}
+/* 튄 뒤 치기 좋은 자리 (높이 1m쯤으로 내려올 때) */
+function contactPoint(b,side){const c={...b};let bounced=b.bounces>=1,peak=false,t=0;for(let i=0;i<1200;i++){const r=step(c,1/200,true);t+=1/200;if(r==='net')return null;if(r==='bounce'){if(bounced)return{x:c.x,z:c.z,y:c.y,t};bounced=true}
+  if(bounced){if(c.vy<0)peak=true;if(peak&&c.y<1.0)return{x:c.x,z:c.z,y:c.y,t};if(side===0&&c.z<-3.2)return{x:c.x,z:c.z,y:c.y,t};if(side===1&&c.z>L+3.2)return{x:c.x,z:c.z,y:c.y,t}}}return null}
+
+/* ---------- 점수 ---------- */
+const PN=['0','15','30','40'];
+function scoreText(){const[a,b]=pts;if(a>=3&&b>=3){if(a===b)return'듀스';return a>b?'어드밴티지 나':'어드밴티지 상대'}return`${PN[Math.min(a,3)]} : ${PN[Math.min(b,3)]}`}
+function pointTo(w,why){if(state!=='rally'&&state!=='serveFly')return;state='point';pts[w]++;if(w===0){SFX.point();stats.pts++}else SFX.lose();
+ stats.maxRally=Math.max(stats.maxRally,rally);pop(why,w===0?'#d8f03a':'#ffffff',1300);slowOn=false;ui();
+ setTimeout(()=>{const[a,b]=pts;if((a>=4||b>=4)&&Math.abs(a-b)>=2){const gw=a>b?0:1;gms[gw]++;pts=[0,0];server=1-server;banner(gw===0?'게임 따냄!':'게임 잃음',`게임 ${gms[0]} : ${gms[1]}`,1800);
+   if(gms[gw]>=GAMES){setTimeout(()=>matchEnd(gw===0),1500);return}}
+  else banner('',scoreText(),1100);serveNo=1;setTimeout(newPoint,1200)},1300)}
+function newPoint(){ball=null;trail=[];plan=null;toss=null;rally=0;lastBy=null;const deuce=(pts[0]+pts[1])%2===0;const sx=deuce?1.2:-1.2;
+ if(server===0){me={x:sx,z:-0.6};op={x:-sx*0.8,z:L+1};state='serveMe';banner('내 서브',serveNo===1?'톡! 공을 올리고, 가장 높을 때 다시 톡!':'두 번째 서브예요. 실수하면 더블 폴트!',1700)}
+ else{op={x:-sx,z:L+0.6};me={x:sx*0.8,z:-1};state='serveOp';setTimeout(()=>{if(state==='serveOp')opServe()},1100)}ui()}
+
+/* ---------- 서브 ---------- */
+function myToss(){toss={t:0,x:me.x+0.3,z:me.z+0.3};state='toss';SFX.whoosh()}
+function myServeHit(){const T=toss;const h=1.2+Math.sin(Math.min(1,T.t/0.9)*Math.PI)*1.8;const q=cl(1-Math.abs(T.t-0.45)/0.35,0,1);toss=null;swingAnim=1;stats.swings++;
+ const deuce=(pts[0]+pts[1])%2===0,tx=(deuce?-1:1)*rnd(0.6,3.2),tz=NETZ+rnd(3.5,6.1);
+ let b;if(q<0.25&&serveNo===1){b=aim(T.x,h+1,T.z,tx*1.1,NETZ+rnd(6.8,8),45,0);msg='폴트 (길었어요)'}
+ else if(q<0.15){b=aim(T.x,h+1,T.z,tx,NETZ-0.5,40,0);msg='폴트 (그물)'}
+ else{const sp=serveNo===1?24+q*22:20+q*8;b=aim(T.x,h+1,T.z,tx,tz,sp,serveNo===1?0:0.6)}
+ ball={...b,by:0,serve:true,box:deuce?-1:1};lastBy=0;state='serveFly';SFX.hit(q);setPlanOp()}
+function opServe(){const o=OPP[si],deuce=(pts[0]+pts[1])%2===0,tx=(deuce?1:-1)*rnd(0.6,3.2),tz=NETZ-rnd(3.5,6.1);opSwing=1;
+ const fault=Math.random()<(serveNo===1?0.18:0.06);const b=fault?aim(op.x,2.7,op.z,tx,NETZ-rnd(6.7,7.5),o.pow+6,0):aim(op.x,2.7,op.z,tx,tz,(serveNo===1?o.pow+8:o.pow-4)*rnd(0.95,1.05),serveNo===1?0:0.6);
+ ball={...b,by:1,serve:true,box:deuce?1:-1};lastBy=1;state='serveFly';SFX.hit(0.8);setPlanMe()}
+function serveCheck(b){/* 대각선 서비스 박스에 들어갔나 */const toOp=b.by===0;const inZ=toOp?(b.z>=NETZ&&b.z<=NETZ+SVC):(b.z<=NETZ&&b.z>=NETZ-SVC);const inX=b.box>0?(b.x>=0&&b.x<=HW):(b.x<=0&&b.x>=-HW);return inZ&&inX}
+function fault(who){if(serveNo===1){serveNo=2;state='point';pop('폴트!','#fff',900);setTimeout(newPointKeep,1000)}else{state='rally';pointTo(1-who,'더블 폴트')}}
+function newPointKeep(){const keep=serveNo;newPoint();serveNo=keep;if(server===0)banner('두 번째 서브','실수하면 더블 폴트! 너무 세게 말고 정확하게.',1600)}
+
+/* ---------- 랠리 ---------- */
+function setPlanMe(){/* 내 선수가 갈 자리 */const c=contactPoint(ball,0);plan=c?{x:c.x,z:c.z,y:c.y,t:c.t,t0:ball.t}:null}
+function setPlanOp(){const c=contactPoint(ball,1);ball.opPlan=c}
+function swing(){au();if(!ov.hidden)return;$('ban').classList.remove('on');
+ if(state==='serveMe'){myToss();return}if(state==='toss'){myServeHit();return}
+ if((state!=='rally'&&state!=='serveFly')||!ball||ball.by!==1||swingAnim>0.2)return;swingAnim=1;stats.swings++;
+ if(!plan||ball.bounces<1&&!(ball.t>plan.t0+plan.t-0.35)){SFX.whoosh();return}
+ const e=ball.t-(plan.t0+plan.t),reach=Math.hypot(me.x-plan.x,me.z-plan.z);
+ if(Math.abs(e)>0.17||reach>0.9||ball.bounces!==1){SFX.whoosh();return}
+ const q=cl(1-Math.abs(e)/0.17,0,1);const st=[[1,26,rnd(19,22.2)],[0,31,rnd(18.5,22.4)],[-1,21,rnd(16,20.5)]][spin===1?0:spin===0?1:2];
+ const tx=cl(-e*24+rnd(-0.6,0.6),-HW+0.2,HW-0.2)*(1.05+(1-q)*0.35),tz=NETZ+(st[2]-NETZ)*(0.95+(1-q)*0.12);
+ const b=aim(ball.x,Math.max(0.5,ball.y),ball.z,tx,tz,st[1]*(0.85+q*0.2),st[0]*0.9);ball={...b,by:0};lastBy=0;rally++;stats.hits++;stats.spinUse[spin===1?0:spin===0?1:2]++;SFX.hit(q);state='rally';setPlanOp();trail=[]}
+function opHit(){const o=OPP[si],b=ball,inc=Math.hypot(b.vz,b.vx);
+ const p=o.err+(Math.abs(b.x)>HW*0.7?0.08:0)+cl((inc-17)*0.02,0,0.18)+(b.sp0<-0.3&&si===2?0.08:0)+(b.sp0>0.3&&si===0?-0.03:0)+(b.y<0.5?0.06:0);
+ const sp=[1,0,-1][Math.random()*3|0]*(Math.random()<.7?1:0.5);const tx=rnd(-HW+0.6,HW-0.6);let tz=rnd(2.5,7.5);let speed=o.pow*rnd(0.85,1.1);
+ if(Math.random()<p){if(Math.random()<.5)tz=rnd(-1.8,-0.5);else{tz=NETZ+0.6;speed*=0.9}}
+ const nb=aim(b.x,Math.max(0.6,b.y),b.z,Math.random()<p*0.3?tx*1.5:tx,tz,speed,sp);ball={...nb,by:1};lastBy=1;rally++;opSwing=1;SFX.hit(0.7);setPlanMe();trail=[]}
+function matchEnd(win){state='card';history.push({win,me:gms[0],op:gms[1]});win?SFX.win():SFX.sad();const last=si===SURF.length-1;
+ show(`<h2>${win?(last?'🏆 그랜드 우승!!':'🎉 승리!'):'😭 아쉽게 졌어요'}</h2><p>${esc(SURF[si].name)} · ${esc(OPP[si].name)} · 게임 ${gms[0]} : ${gms[1]}</p>
+ <div class="brk">${SURF.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.short}${history[i]?`<br>${history[i].me}:${history[i].op}`:''}</div>`).join('')}</div>
+ <div class="fact">📘 ${SURF[si].lesson}</div>
+ <button class="go" id="gNext">${win&&!last?'다음 대회 ▶':'결과 보기'}</button>`);
+ $('gNext').onclick=()=>{hide();if(win&&!last){si++;startMatch()}else over(win&&last)}}
+function startMatch(){pts=[0,0];gms=[0,0];server=0;serveNo=1;const S=SURF[si];banner(S.name,si===0?'공이 내 쪽에 튄 뒤 노란 동그라미에 들어오면 톡! 빨리 누르면 왼쪽, 늦으면 오른쪽.':S.lesson,3800);setTimeout(newPoint,1200);state='wait';ui()}
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ if(swingAnim>0)swingAnim=Math.max(0,swingAnim-dt*3);if(opSwing>0)opSwing=Math.max(0,opSwing-dt*3);
+ const sdt=dt*(slowOn?0.4:0.72);/* 실제보다 조금 느리게 보여 줘요 */
+ if(state==='toss'&&toss){toss.t+=sdt;if(toss.t>1.0){toss=null;fault(0)}}
+ /* 선수 움직임 */
+ const o=OPP[si];
+ if(ball&&ball.by===1&&plan){const tx=plan.x+0.45,tz=cl(plan.z,-4,3);me.x+=cl(tx-me.x,-7*sdt,7*sdt);me.z+=cl(tz-me.z,-5*sdt,5*sdt)}
+ else if(state==='rally'&&ball&&ball.by===0){me.x+=cl(0-me.x,-3*sdt,3*sdt);me.z+=cl(-1-me.z,-3*sdt,3*sdt)}
+ if(ball&&ball.by===0&&ball.opPlan){const p=ball.opPlan;op.x+=cl(p.x-0.4-op.x,-o.spd*sdt,o.spd*sdt);op.z+=cl(cl(p.z,L-3,L+4)-op.z,-5*sdt,5*sdt)}
+ if(!ball||!(state==='rally'||state==='serveFly'||state==='point'))return;
+ const n=8;for(let i=0;i<n;i++){const r=step(ball,sdt/n);const b=ball;
+  if(state==='point')continue;
+  if(r==='net'){SFX.net();if(b.serve){setTimeout(()=>fault(b.by),500);state='point'}else{const w=1-b.by;setTimeout(()=>{state='rally';pointTo(w,b.by===0?'그물에 걸렸어요':'상대 공이 그물에!')},400);state='point2'}return}
+  if(r==='bounce'){SFX.bounce();b.bounces++;
+   if(b.bounces===1){const inSide=b.by===0?b.z>NETZ:b.z<NETZ;
+    if(b.serve){if(!serveCheck(b)){fault(b.by);return}if(b.by===1)setPlanMe();else setPlanOp();b.serve=false;state='rally'}
+    else{const inCourt=Math.abs(b.x)<=HW+0.03&&b.z>=-0.03&&b.z<=L+0.03;if(!inCourt||!inSide){pointTo(1-b.by,b.by===0?'아웃! 밖으로 나갔어요':'상대 공이 아웃!');return}}
+    b.sp0=b.sp;if(b.by===1)setPlanMe();else{b.opPlan=contactPoint(b,1)}}
+   else if(b.bounces>=2){if(b.by===0){if(rally===0)stats.aces++;stats.winners++;pointTo(0,rally===0?'서브 에이스!':'위너! 상대가 못 받았어요')}else pointTo(1,'놓쳤어요');return}}
+  /* 상대가 치기 */
+  if(b.by===0&&b.bounces===1&&b.opPlan){const p=b.opPlan;if(b.vz>0&&b.z>=p.z-0.1){const reach=Math.hypot(op.x-(p.x-0.4),op.z-cl(p.z,L-3,L+4));if(reach<1.6){opHit();return}}}
+  if(b.by===0&&b.bounces===0&&b.z>L+4){pointTo(1,'아웃! 밖으로 나갔어요');return}
+  if(b.by===1&&b.bounces===0&&b.z<-4){pointTo(0,'상대 공이 아웃!');return}
+  if(b.by===1&&b.bounces===1&&b.z<-4.5){pointTo(1,'놓쳤어요');return}
+ }
+ if(clock%0.03<dt)trail.push([ball.x,ball.y,ball.z]);if(trail.length>14)trail.shift();
+}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;const CZ=-9,CY=8.7,F=345,HOR=78;
+function P(x,y,z){const d=z-CZ;if(d<0.4)return null;const s=F/d;return[W/2+(x-me.x*0.25)*s,HOR+(CY-y)*s,s]}
+function quad(pts,fill){const q=pts.map(p=>P(p[0],p[1],p[2]));if(q.some(v=>!v))return;g.beginPath();q.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fillStyle=fill;g.fill()}
+function line(a,b,col,w){const p=P(...a),q=P(...b);if(!p||!q)return;g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);const S=SURF[si];
+ const sk=g.createLinearGradient(0,0,0,HOR+40);sk.addColorStop(0,'#5a9be0');sk.addColorStop(1,'#bfe0f8');g.fillStyle=sk;g.fillRect(0,0,W,H);
+ /* 관중석 */
+ g.fillStyle='#2a3a5a';g.fillRect(0,HOR-30,W,44);for(let i=0;i<90;i++){g.fillStyle=['#e8452c','#ffd23a','#fff','#3a7fd0'][i%4];g.globalAlpha=.4;g.fillRect((i*45.7)%W,HOR-26+((i*7)%30),3,3)}g.globalAlpha=1;
+ quad([[-16,0,-8.4],[16,0,-8.4],[16,0,L+8],[-16,0,L+8]],S.out);
+ quad([[-HW,0,0],[HW,0,0],[HW,0,L],[-HW,0,L]],S.col);
+ if(si===2){for(let k=0;k<12;k++){const z0=k*L/12;if(k%2)quad([[-HW,0,z0],[HW,0,z0],[HW,0,z0+L/12],[-HW,0,z0+L/12]],'rgba(255,255,255,.06)')}}
+ const lw=z=>Math.max(1,F/(z-CZ)*0.06);
+ for(const z of[0,L])line([-HW,0,z],[HW,0,z],'#fff',lw(z));
+ line([-HW,0,0],[-HW,0,L],'#fff',1.6);line([HW,0,0],[HW,0,L],'#fff',1.6);
+ for(const z of[NETZ-SVC,NETZ+SVC])line([-HW,0,z],[HW,0,z],'#fff',lw(z));
+ line([0,0,NETZ-SVC],[0,0,NETZ+SVC],'#fff',1.4);
+ /* 상대 쪽 공 → 상대 → 그물 → 내 쪽 공 → 나 */
+ const drawBall=()=>{if(!ball&&!toss)return;let bx,by,bz;if(toss){bx=toss.x;bz=toss.z;by=1.2+Math.sin(Math.min(1,toss.t/0.9)*Math.PI)*1.8}else{bx=ball.x;by=ball.y;bz=ball.z}
+  const sh=P(bx,0,bz);if(sh){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(sh[0],sh[1],Math.max(2,sh[2]*0.06),Math.max(1,sh[2]*0.02),0,0,7);g.fill()}
+  for(let i=0;i<trail.length;i++){const q=P(...trail[i]);if(!q)continue;g.fillStyle=`rgba(216,240,58,${i/trail.length*0.5})`;g.beginPath();g.arc(q[0],q[1],Math.max(1.5,q[2]*BR*1.4),0,7);g.fill()}
+  const q=P(bx,by,bz);if(q){const r=Math.max(3,q[2]*BR*2.2);g.fillStyle='#d8f03a';g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.beginPath();g.arc(q[0],q[1],r*0.6,0.3,2.6);g.stroke()}};
+ if(ball&&ball.z>NETZ)drawBall();
+ drawPlayer(op.x,op.z,OPP[si].col,opSwing,true);
+ /* 그물 */
+ const n1=P(-HW-0.9,0,NETZ),n2=P(HW+0.9,0,NETZ),n3=P(HW+0.9,1.07,NETZ),n4=P(-HW-0.9,1.07,NETZ),nc=P(0,NETH,NETZ);g.fillStyle='rgba(20,20,30,.35)';g.beginPath();g.moveTo(n1[0],n1[1]);g.lineTo(n2[0],n2[1]);g.lineTo(n3[0],n3[1]);g.lineTo(nc[0],nc[1]);g.lineTo(n4[0],n4[1]);g.fill();
+ g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=0.6;for(let i=0;i<=40;i++){const x=-HW-0.9+i*(2*HW+1.8)/40,a=P(x,0,NETZ),b=P(x,1.07-0.15*(1-Math.abs(x)/(HW+0.9)),NETZ);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+ g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(n4[0],n4[1]);g.lineTo(nc[0],nc[1]);g.lineTo(n3[0],n3[1]);g.stroke();
+ if(!ball||ball.z<=NETZ)drawBall();
+ /* 치기 동그라미 */
+ if(plan&&ball&&ball.by===1&&(state==='rally'||state==='serveFly')){const c=P(plan.x,plan.y,plan.z);if(c){const left=plan.t0+plan.t-ball.t,r=Math.max(10,c[2]*0.3);g.strokeStyle=Math.abs(left)<0.17?'#2fbf71':'#ffd23a';g.lineWidth=3;g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();if(left>0){g.strokeStyle='rgba(255,210,58,.5)';g.beginPath();g.arc(c[0],c[1],r+Math.min(40,left*60),0,7);g.stroke()}}}
+ drawPlayer(me.x,me.z,'#c8643c',swingAnim,false);
+ /* 점수판 */
+ g.fillStyle='rgba(10,16,34,.82)';g.fillRect(0,0,W,42);g.fillStyle='#ffd23a';g.font='14px Jua,sans-serif';g.fillText(`${S.short} · ${OPP[si].name}`,10,17);
+ g.fillStyle='#fff';g.font='12px "Noto Sans KR",sans-serif';g.fillText(`게임 ${gms[0]} : ${gms[1]}  (${GAMES}게임 먼저)`,10,34);
+ g.font='19px Jua,sans-serif';g.textAlign='right';g.fillStyle='#d8f03a';g.fillText(scoreText(),W-96,28);g.textAlign='left';
+ g.fillStyle=server===0?'#d8f03a':'rgba(255,255,255,.4)';g.font='11px Jua,sans-serif';g.fillText(server===0?'● 내 서브':'○ 상대 서브',W-180,40);
+ if(state==='toss'&&toss){const h=Math.sin(Math.min(1,toss.t/0.9)*Math.PI);g.fillStyle='rgba(10,16,34,.7)';g.fillRect(W/2-70,H-46,140,28);g.fillStyle=Math.abs(toss.t-0.45)<0.12?'#2fbf71':'#fff';g.font='15px Jua,sans-serif';g.textAlign='center';g.fillText(Math.abs(toss.t-0.45)<0.12?'지금 톡!':'공이 올라가요…',W/2,H-27);g.textAlign='left'}
+ if(state==='serveMe'){g.fillStyle='rgba(10,16,34,.7)';g.fillRect(W/2-80,H-46,160,28);g.fillStyle='#fff';g.font='15px Jua,sans-serif';g.textAlign='center';g.fillText('👆 톡! 공 올리기',W/2,H-27);g.textAlign='left'}
+ if(slowOn){g.fillStyle='#bfe6ff';g.font='13px Jua,sans-serif';g.fillText('🐢 슬로 모션',10,H-12)}
+}
+function drawPlayer(x,z,col,sw,far){const q=P(x,0,z);if(!q)return;const s=q[2],X=q[0],Y=q[1];
+ g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(X,Y,s*0.35,s*0.08,0,0,7);g.fill();
+ g.fillStyle='#f2f2f2';g.fillRect(X-s*0.16,Y-s*0.85,s*0.12,s*0.85);g.fillRect(X+s*0.04,Y-s*0.85,s*0.12,s*0.85);
+ g.fillStyle=col;g.fillRect(X-s*0.24,Y-s*1.5,s*0.48,s*0.68);g.fillStyle='#f2c8a0';g.beginPath();g.arc(X,Y-s*1.66,s*0.14,0,7);g.fill();g.fillStyle='#3a2a1a';g.beginPath();g.arc(X,Y-s*1.7,s*0.145,Math.PI,0);g.fill();
+ const a=(far?0.6:-0.6)+(sw>0?(1-sw)*(far?-2.4:2.4):0);g.strokeStyle='#f2c8a0';g.lineWidth=Math.max(2,s*0.07);g.lineCap='round';const hx=X+s*0.22,hy=Y-s*1.3,ex=hx+Math.cos(a)*s*0.55,ey=hy+Math.sin(a)*s*0.3;g.beginPath();g.moveTo(hx,hy);g.lineTo(ex,ey);g.stroke();
+ g.strokeStyle='#222';g.lineWidth=Math.max(1.5,s*0.03);g.beginPath();g.ellipse(ex+Math.cos(a)*s*0.18,ey+Math.sin(a)*s*0.1,s*0.13,s*0.17,a,0,7);g.stroke()}
+
+/* ---------- 입력 ---------- */
+function setSpin(s){spin=s;['sTop','sFlat','sSlice'].forEach((id,i)=>$(id).classList.toggle('on',[1,0,-1][i]===s))}
+$('sTop').onclick=()=>{au();setSpin(1)};$('sFlat').onclick=()=>{au();setSpin(0)};$('sSlice').onclick=()=>{au();setSpin(-1)};
+$('bSlow').onclick=()=>{au();if(slowOn||!slows)return;slows--;slowOn=true;ui()};
+function ui(){$('bSlow').textContent='🐢 '+slows;$('bSlow').classList.toggle('on',slowOn);$('bSlow').disabled=!slows||slowOn}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();swing()});
+addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat){e.preventDefault();swing()}if(e.key==='1')setSpin(1);if(e.key==='2')setSpin(0);if(e.key==='3')setSpin(-1)});
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['공이 튈 때 가장 느려지고 높이 튀는 코트는?',['클레이(흙) 코트','잔디 코트','하드 코트','모두 같다'],'흙 코트는 마찰이 커서 공이 튈 때 많이 느려지고 높이 튀어요. 잔디는 빠르고 낮게 깔려요.'],
+ ['탑스핀(윗회전)을 건 공은 날아가면서?',['아래로 뚝 떨어진다','위로 떠오른다','옆으로만 휜다','변화가 없다'],'윗회전 공은 마그누스 효과로 아래로 눌려서 그물을 높이 넘겨도 코트 안에 떨어져요.'],
+ ['테니스 점수에서 0점을 부르는 말은?',['러브','제로','듀스','에이스'],'테니스에서는 0점을 러브라고 해요. 그다음은 15, 30, 40이에요.'],
+ ['40:40 동점을 테니스에서 뭐라고 할까?',['듀스','러브','폴트','렛'],'40:40은 듀스예요. 듀스에서는 2점을 연달아 따야 그 게임을 이겨요.'],
+ ['윔블던 대회는 어떤 코트에서 열릴까?',['잔디','클레이','하드','실내 카펫'],'윔블던은 잔디, 프랑스 오픈은 클레이, 호주 오픈과 US 오픈은 하드 코트예요.'],
+ ['테니스 코트의 길이는?',['23.77m','10m','40m','15m'],'테니스 코트는 길이 23.77m, 단식 너비 8.23m예요. 그물 가운데 높이는 0.914m예요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';si=0;history=[];slows=0;slowOn=false;ball=null;pts=[0,0];gms=[0,0];stats={pts:0,winners:0,aces:0,rally:0,maxRally:0,hits:0,swings:0,spinUse:[0,0,0]};ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 테니스</h2><p>클레이 → 하드 → 잔디! 코트마다 다르게 튀는 공을 받아쳐 세 대회를 우승해요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🎾 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();slows=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};ui();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🐢 <b>슬로 모션 3번</b>을 받았어요. 누르면 그 포인트 동안 공이 느려져요.':'다음엔 맞혀서 슬로 모션을 받아 봐요.'}</p><button class="go" id="goPlay">경기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();startMatch()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 130" role="img" aria-label="코트마다 다르게 튀는 공"><rect width="340" height="130" fill="#f2f5ef"/>
+<rect x="0" y="40" width="340" height="4" fill="#c8643c"/><rect x="0" y="82" width="340" height="4" fill="#2f5fa8"/><rect x="0" y="124" width="340" height="4" fill="#4a9a3e"/>
+<path d="M10 10 Q60 10 110 40 Q170 0 240 40" fill="none" stroke="#c8643c" stroke-width="3"/><path d="M10 52 Q60 52 110 82 Q175 52 260 82" fill="none" stroke="#2f5fa8" stroke-width="3"/><path d="M10 94 Q60 94 110 124 Q185 104 300 124" fill="none" stroke="#4a9a3e" stroke-width="3"/>
+<g font-family="Jua" font-size="12"><text x="250" y="28" fill="#c8643c">클레이: 높고 느리게</text><text x="270" y="70" fill="#2f5fa8">하드: 중간</text><text x="200" y="104" fill="#3a7a30">잔디: 낮고 빠르게</text></g></svg>`}
+function over(champ){
+ state='end';const wins=history.filter(h=>h.win).length,tg=history.reduce((a,h)=>a+h.me,0);const sc=wins*600+(champ?600:0)+tg*120+stats.pts*20+stats.winners*15+stats.maxRally*10;const nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('tennis',sc);const su=stats.spinUse;
+ show(`<h2>${champ?'🏆 세 코트 모두 우승!':'🎾 대회 끝!'} ${sc.toLocaleString()}점${nb?' ✨':''}</h2><p>딴 포인트 ${stats.pts} · 위너 ${stats.winners} · 최장 랠리 ${stats.maxRally}번 · 맞힌 공 ${stats.hits}/${stats.swings} · 회전 탑스핀 ${su[0]}·플랫 ${su[1]}·슬라이스 ${su[2]} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${SURF.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.short}${history[i]?`<br>${history[i].me}:${history[i].op}`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>마찰과 튀기</b> 클레이는 마찰이 커서 공이 느려지고 높이 튀고, 잔디는 미끄러워 빠르고 낮게 깔려요.</li><li><b>마그누스 효과</b> 탑스핀은 아래로 눌려 깊고 안전하게, 슬라이스는 떠서 가다 낮게 미끄러져요.</li><li><b>타이밍</b> 공을 앞에서 맞히면 당겨 치고, 늦게 맞히면 밀어 쳐요.</li><li><b>점수</b> 0(러브)·15·30·40, 40:40은 듀스!</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 테니스 ${sc.toLocaleString()}점! ${champ?'세 코트 모두 우승 🏆':wins+'승'} 🎾 너도 쳐 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('tennis',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));ui();
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/tennis.html';
+ try{if(navigator.share){await navigator.share({title:'물리 테니스',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt);render();requestAnimationFrame(loop)}
+window.__ten={st:()=>({state,si,pts:[...pts],gms:[...gms],server,serveNo,rally,by:ball&&ball.by,b:ball&&ball.bounces,left:plan&&ball?+(plan.t0+plan.t-ball.t).toFixed(3):null,toss:toss&&+toss.t.toFixed(2)}),swing};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="tennis"></script>
+</body>
+</html>

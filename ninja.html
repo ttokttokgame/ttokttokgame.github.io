@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>달빛 닌자 두루마리 대모험</title>
+<meta name="description" content="닌자가 알아서 지붕 위를 달려요. 톡 눌러 점프·2단 점프, 표창 버튼으로 까마귀와 적 닌자를 물리쳐요. 두루마리를 주우면 나침반·종이·망원경·전구 같은 세계를 바꾼 발명 이야기가 도감에 모여요.">
+<meta property="og:title" content="달빛 닌자 두루마리 대모험">
+<meta property="og:description" content="지붕 위를 달리고 뛰고 던져라! 발명 두루마리를 모아라">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f3eedf;--gold:#ffc94a;--moon:#fff3c4;--red:#e2483a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0f1430;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(26px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+header h1 b{font-weight:400;color:var(--gold)}
+header a{margin-left:auto;color:#b9b6d6;font-size:14px;text-decoration:none}
+#wrap{position:relative;width:min(100%,calc(min(78vh,820px)*0.62));aspect-ratio:400/640;margin:0 auto;border:3px solid #3a3f7a;border-radius:20px;overflow:hidden;font-family:Jua,sans-serif;line-height:1.4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#1a1f4a}
+#wrap.fs{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font-size:17px;text-shadow:0 2px 0 #0009}
+#hud span{background:#0b0f2bb0;border-radius:10px;padding:2px 9px}
+.btn{position:absolute;bottom:14px;width:84px;height:84px;border-radius:50%;border:3px solid #ffffff55;background:#0b0f2b99;color:#fff;font:400 18px Jua,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;pointer-events:none}
+#bJ{left:14px}#bS{right:14px}
+.btn small{font-size:13px;opacity:.85}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#070a1fcc;backdrop-filter:blur(3px);z-index:5}
+.ov.on{display:flex}
+.card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#22285c;border:3px solid #6a5acd;border-radius:18px;padding:20px 16px;text-align:center;box-shadow:0 10px 0 #0006}
+.card h1{font-size:40px;line-height:1.05;margin:4px 0 6px;color:var(--gold);text-shadow:0 4px 0 #5a3a0a}
+.card h2{font-size:30px;margin:0 0 10px;color:var(--gold)}
+.card p{margin:6px 0 12px;font-size:16px}
+button.b{font:inherit;font-size:20px;min-height:52px;width:100%;border:0;border-radius:14px;background:var(--gold);color:#3a2306;box-shadow:0 5px 0 #8a5a0c;cursor:pointer;margin-top:8px}
+button.b:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a0c}
+button.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.sub{background:#c9c3ea;box-shadow:0 5px 0 #5a548a}
+.hint2{font-size:14px;opacity:.8}
+.tb{position:absolute;right:10px;top:46px;display:flex;gap:6px;z-index:4}
+.tb button{width:40px;height:40px;border-radius:50%;border:0;background:#0b0f2b99;color:#fff;font-size:16px;cursor:pointer}
+#toast{position:absolute;left:12px;right:12px;top:96px;background:#22285cee;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;pointer-events:none;opacity:0;transform:translateY(-16px);transition:.3s;z-index:3}
+#toast.on{opacity:1;transform:none}
+#toast b{color:var(--gold);font-size:17px;font-weight:400}
+#toast em{display:block;font-style:normal;color:#8be9ff;font-size:14px;margin-top:3px}
+.book{max-height:50vh;overflow-y:auto;text-align:start;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.book div{background:#161a42;border-radius:10px;padding:8px 10px;font-size:15px}
+.book div b{color:var(--gold);font-weight:400;font-size:17px}
+.book div.no{opacity:.45}
+.rank{list-style:none;margin:6px 0 0;padding:0;font:14px "Noto Sans KR",sans-serif;text-align:start}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid #ffffff22}
+.rank li.me{background:#ffc94a33;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{opacity:.7}
+.endad p{font:12px "Noto Sans KR",sans-serif;opacity:.8;margin:10px 0 4px}
+.hint{max-width:680px;margin:10px auto 0;font-size:14px;color:#b9b6d6;text-align:center}
+.guide{max-width:760px;margin:26px auto 0;background:#f6f3ea;color:#22203a;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#4a3aa8}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>달빛 닌자 <b>두루마리 대모험</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud"><span id="hS">0점</span><span id="hL">♥♥♥</span><span id="hA">표창 8</span></div>
+<div class="btn" id="bJ">점프<small>2단 점프</small></div>
+<div class="btn" id="bS">표창<small>던지기</small></div>
+<div class="tb"><button id="bP" aria-label="일시정지">II</button><button id="bFs" aria-label="전체 화면">⛶</button></div>
+<div id="toast"></div>
+
+<div class="ov on" id="start"><div class="card">
+  <h1>달빛 닌자</h1>
+  <p>닌자는 알아서 달려요.<br>왼쪽을 누르면 점프, 공중에서 한 번 더 누르면 2단 점프!<br>오른쪽을 누르면 표창을 던져요.<br>가까이 온 적은 칼로 알아서 베어요.</p>
+  <p class="hint2">두루마리를 주우면 세계를 바꾼 발명 이야기가 도감에 모여요.</p>
+  <p class="hint2" id="bestTxt"></p>
+  <button class="b" id="go">달리기 시작</button>
+  <button class="b sub bk">두루마리 도감</button>
+</div></div>
+
+<div class="ov" id="paused"><div class="card">
+  <h2>잠깐 숨 고르는 중</h2>
+  <button class="b" id="resume">계속하기</button>
+  <button class="b sub bk">두루마리 도감</button>
+  <button class="b sub" id="quit">처음으로</button>
+</div></div>
+
+<div class="ov" id="bookOv"><div class="card">
+  <h2>두루마리 도감</h2>
+  <p id="bookN"></p>
+  <div class="book" id="book"></div>
+  <button class="b" id="bookX">닫기</button>
+</div></div>
+
+<div class="ov" id="over"><div class="card">
+  <h2 id="overT">임무 끝!</h2>
+  <p id="overS"></p>
+  <button class="b" id="again">다시 달리기</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <button class="b sub bk">두루마리 도감</button>
+  <p style="margin:14px 0 0">순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+</div></div>
+</div>
+<p class="hint">게임 화면 왼쪽을 누르면 점프, 공중에서 한 번 더 누르면 2단 점프예요. 오른쪽을 누르면 표창을 던져요. 컴퓨터에서는 스페이스·↑로 점프, X나 F로 표창을 던져요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>달빛 닌자 두루마리 대모험, 이렇게 놀고 이렇게 배워요</h2>
+<p>보름달이 뜬 밤, 기와지붕 위를 달리는 닌자가 되어 보세요. 닌자는 스스로 앞으로 달리고, 여러분은 점프와 표창만 맡으면 돼요. 지붕과 지붕 사이 틈에 떨어지지 않게 뛰어넘고, 날아오는 까마귀와 적 닌자를 물리치며 얼마나 멀리 갈 수 있는지 겨뤄요. 처음엔 천천히 달리다가 갈수록 조금씩 빨라져요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>점프:</strong> 화면 왼쪽을 톡 누르면 점프해요. 공중에서 한 번 더 누르면 2단 점프로 넓은 틈도 넘어요.</li>
+<li><strong>표창:</strong> 화면 오른쪽을 누르면 앞으로 표창을 던져요. 표창 수는 위쪽에 보여요. 엽전을 모으면 표창이 채워져요.</li>
+<li><strong>칼:</strong> 바로 앞까지 온 적은 닌자가 칼로 알아서 베어요. 위에서 적을 밟아도 쓰러뜨릴 수 있어요.</li>
+<li><strong>체력:</strong> 적에게 부딪히면 하트가 하나 줄어요. 하트가 다 없어지거나 틈 아래로 떨어지면 끝나요.</li>
+<li><strong>두루마리:</strong> 반짝이는 두루마리를 주우면 체력 회복, 표창 보충, 잠깐 무적 중 하나를 받아요. 게임은 멈추지 않아요.</li>
+</ul>
+<h3>두루마리 속 세계를 바꾼 발명</h3>
+<p>두루마리를 주울 때마다 나침반, 종이, 금속활자, 망원경, 현미경, 증기기관, 전구, 전화, 비행기, 페니실린 같은 발명 20가지 가운데 하나가 짧은 이야기와 함께 화면 위에 잠깐 떠요. 누가, 언제, 무엇을 바꾸었는지 한두 줄로 알려 줘요. 한 번 찾은 두루마리는 도감에 남아서 언제든 다시 읽을 수 있어요.</p>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>발명과 과학의 역사:</strong> 사람들의 삶을 바꾼 발명이 어디서, 왜 나왔는지 알게 돼요.</li>
+<li><strong>포물선 운동:</strong> 점프한 닌자는 위로 솟았다가 중력 때문에 곡선을 그리며 떨어져요. 2단 점프는 공중에서 위쪽 속도를 다시 얻는 거예요.</li>
+<li><strong>속도와 거리:</strong> 달리는 속도가 빨라질수록 같은 틈을 넘을 때 점프를 더 빨리 해야 한다는 걸 몸으로 익혀요.</li>
+<li><strong>순간 판단:</strong> 표창을 언제 쓸지, 점프로 피할지 순간순간 고르는 판단력을 길러요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),cx=cv.getContext('2d'),wrap=$('wrap');
+let W=0,H=0,K=1,LW=400;const LH=640;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*d;cv.height=H*d;K=H/LH;LW=W/K;cx.setTransform(d*K,0,0,d*K,0,0);if(!running)drawScene()}
+new ResizeObserver(resize).observe(wrap);
+
+const INV=[
+ ['나침반','중국에서 자석이 남북을 가리키는 성질을 이용해 만들었어요. 덕분에 먼 바다로 나가는 항해가 가능해졌어요.'],
+ ['종이','105년쯤 중국 한나라의 채륜이 나무껍질·헝겊으로 만드는 법을 정리했어요. 지식을 기록하고 나누기 쉬워졌어요.'],
+ ['화약','중국에서 불로장생 약을 만들다 우연히 발견했어요. 불꽃놀이와 무기, 광산 개발에 쓰였어요.'],
+ ['금속활자','고려의 직지(1377년)는 현존하는 가장 오래된 금속활자본이에요. 서양에서는 구텐베르크가 1450년쯤 활판 인쇄를 퍼뜨렸어요.'],
+ ['안경','13세기 말 이탈리아에서 처음 만들어졌어요. 볼록 렌즈로 가까운 글씨를 크게 보이게 했어요.'],
+ ['망원경','1608년 네덜란드에서 발명되고, 갈릴레이가 고쳐 만들어 목성의 위성과 달의 산을 관측했어요.'],
+ ['현미경','레이우엔훅이 직접 간 렌즈로 1670년대에 세균과 작은 생물을 처음 관찰했어요.'],
+ ['진자시계','하위헌스가 1656년 진자가 일정하게 흔들리는 성질로 정확한 시계를 만들었어요.'],
+ ['증기기관','제임스 와트가 1769년 효율을 크게 높여 공장과 기차를 움직였어요. 산업혁명의 심장이었어요.'],
+ ['피뢰침','벤저민 프랭클린이 번개가 전기라는 걸 밝히고, 건물에 떨어지는 번개를 땅으로 흘려보냈어요.'],
+ ['백신','1796년 제너가 우두를 이용해 천연두를 막는 방법을 찾았어요. 백신의 시작이에요.'],
+ ['전지','1800년 볼타가 아연과 구리판을 쌓아 처음으로 전기를 계속 흘려보내는 전지를 만들었어요. 전압 단위 V가 그의 이름이에요.'],
+ ['전화','1876년 벨이 특허를 받았어요. 목소리를 전기 신호로 바꿔 멀리 보내는 기계예요.'],
+ ['전구','에디슨이 1879년 오래 켜지는 전구를 만들어 밤을 환하게 바꿨어요.'],
+ ['자동차','1886년 독일의 칼 벤츠가 휘발유 엔진으로 달리는 자동차를 만들었어요.'],
+ ['비행기','1903년 라이트 형제가 동력 비행기로 12초 동안 하늘을 날았어요.'],
+ ['페니실린','1928년 플레밍이 푸른곰팡이가 세균을 죽이는 걸 발견했어요. 첫 항생제가 되었어요.'],
+ ['텔레비전','1920년대에 여러 발명가가 그림을 전기 신호로 보내는 방법을 완성했어요.'],
+ ['컴퓨터','1940년대에 진공관으로 만든 거대한 전자 컴퓨터가 등장했어요. 지금은 손안의 스마트폰이 되었어요.'],
+ ['인터넷','1969년 미국 대학들을 잇는 통신망에서 시작해, 1990년대 월드와이드웹으로 온 세상에 퍼졌어요.'],
+];
+const store={get(k,d){try{const v=localStorage.getItem('ninja-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ninja-'+k,JSON.stringify(v))}catch(e){}}};
+let found=store.get('found',[]),best=store.get('best',0);
+function showBest(){$('bestTxt').textContent=best?`최고 기록 ${best.toLocaleString()}점`:''}
+showBest();
+
+// sound
+let ac=null;
+function snd(f,d,type='square',v=.04,slide=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+// state
+let running=false,paused=false,last=0,G,N,roofs,foes,stars,coins,scrolls,parts,texts,shots;
+const PX=110,GRAV=2000;
+function reset(){
+  G={t:0,dist:0,spd:230,score:0,kills:0,coins:0,scr:0,camY:0,nextScroll:9,shake:0,starX:0};
+  N={y:380,vy:0,on:true,jumps:0,hp:3,ammo:8,inv:0,shield:0,slash:0,slashCd:0,run:0};
+  roofs=[{x:-50,w:700,y:430,c:0}];foes=[];stars=[];coins=[];scrolls=[];parts=[];texts=[];shots=[];
+  while(lastRoof().x+lastRoof().w<LW+800)addRoof();
+}
+function lastRoof(){return roofs[roofs.length-1]}
+function addRoof(){
+  const r=lastRoof(),df=Math.min(1,G.t/120);
+  const gap=60+Math.random()*(50+90*df)+(G.spd-230)*.25;
+  const w=200+Math.random()*260-df*60;
+  const y=Math.max(330,Math.min(500,r.y+(Math.random()-.5)*110));
+  const nr={x:r.x+r.w+gap,w,y,c:Math.floor(Math.random()*3)};roofs.push(nr);
+  // stuff on it
+  if(G.t>3||roofs.length>3){
+    if(Math.random()<.35+df*.3)foes.push({k:'nin',x:nr.x+nr.w*(.4+Math.random()*.5),y:nr.y,vx:-30,hp:1,ph:0,cd:1.5+Math.random()*2});
+    if(Math.random()<.12+df*.4)foes.push({k:'crow',x:nr.x+nr.w*Math.random(),y:nr.y-110-Math.random()*90,vx:-80,hp:1,ph:Math.random()*6,by:0});
+  }
+  const n=Math.floor(Math.random()*5);for(let i=0;i<n;i++)coins.push({x:nr.x+40+i*34,y:nr.y-34-(Math.random()<.4?60:0)});
+}
+function roofAt(x){for(const r of roofs)if(x>=r.x&&x<=r.x+r.w)return r;return null}
+
+// input
+function jump(){if(!running||paused)return;
+  if(N.on){N.vy=-760;N.on=false;N.jumps=1;snd(500,.12,'triangle',.05,300)}
+  else if(N.jumps<2){N.vy=-680;N.jumps=2;snd(700,.12,'triangle',.05,300);for(let i=0;i<8;i++)parts.push({x:PX,y:N.y,vx:(Math.random()-.5)*160,vy:Math.random()*120,t:.35,c:'#cfe8ff'})}}
+function throwStar(){if(!running||paused)return;if(N.ammo<=0){if(!texts.some(t=>t.s==='표창이 없어요!'))texts.push({x:PX,y:N.y-60,t:.8,s:'표창이 없어요!'});return}
+  N.ammo--;shots.push({x:PX+16,y:N.y-26,vx:620,r:0});snd(1100,.07,'sawtooth',.03,-500)}
+wrap.addEventListener('pointerdown',e=>{if(!running||paused)return;if(e.target.closest('.tb'))return;e.preventDefault();ac&&ac.resume();
+  const r=wrap.getBoundingClientRect();(e.clientX-r.left)<r.width*.5?jump():throwStar()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '||k==='arrowup'||k==='w'){e.preventDefault();jump()}else if(k==='x'||k==='f'||k==='arrowright')throwStar()});
+
+function hit(){if(N.inv>0||N.shield>0)return;N.hp--;N.inv=1.1;G.shake=.25;snd(140,.25,'square',.06,-60);if(N.hp<=0)end()}
+function killFoe(f,how){f.dead=1;G.kills++;G.score+=f.k==='crow'?30:40;for(let i=0;i<10;i++)parts.push({x:f.x,y:f.y-(f.k==='nin'?24:0),vx:(Math.random()-.5)*260,vy:(Math.random()-.8)*220,t:.45,c:f.k==='crow'?'#3a3355':'#7a2230'});texts.push({x:f.x,y:f.y-50,t:.6,s:how});snd(260,.1,'square',.04,-150)}
+
+function update(dt){
+  G.t+=dt;G.spd=Math.min(470,230+G.t*2.2);const dx=G.spd*dt;G.dist+=dx;G.score+=dx*.1;
+  for(const a of [roofs,foes,coins,scrolls,stars])for(const o of a)o.x-=dx;
+  roofs=roofs.filter(r=>r.x+r.w>-60);while(lastRoof().x+lastRoof().w<LW+600)addRoof();
+  // ninja
+  N.vy+=GRAV*dt;const ny=N.y+N.vy*dt;const r=roofAt(PX);
+  if(r&&N.vy>=0&&N.y<=r.y+4&&ny>=r.y){N.y=r.y;N.vy=0;if(!N.on){N.on=true;N.jumps=0;for(let i=0;i<4;i++)parts.push({x:PX,y:r.y,vx:(Math.random()-.5)*120,vy:-Math.random()*60,t:.3,c:'#9aa0c8'})}}
+  else if(r&&!N.on&&ny>r.y&&ny<r.y+30){N.y=r.y;N.vy=0;N.on=true;N.jumps=0} // 가장자리 잡기(살짝 낮아도 올라섬)
+  else{N.y=ny;if(N.on&&(!r||N.y<r.y-2))N.on=false}
+  if(N.on&&!r){N.on=false}
+  N.run+=dt*G.spd/30;N.inv=Math.max(0,N.inv-dt);N.shield=Math.max(0,N.shield-dt);N.slash=Math.max(0,N.slash-dt);N.slashCd=Math.max(0,N.slashCd-dt);
+  if(N.y>LH+80){N.hp=0;end();return}
+  // foes
+  for(const f of foes){if(f.dead)continue;f.ph+=dt*8;
+    if(f.k==='nin'){f.x+=f.vx*dt;const rr=roofAt(f.x);if(rr)f.y=rr.y;f.cd-=dt;
+      if(f.cd<=0&&G.t>20&&f.x<LW&&f.x>PX+120){f.cd=3+Math.random()*2;stars.push({x:f.x-10,y:f.y-28,vx:-260,r:0,enemy:1})}}
+    else{f.x+=f.vx*dt;f.by=Math.sin(f.ph*.6)*16}
+    const fy=f.k==='nin'?f.y-22:f.y+f.by,ddx=f.x-PX,ddy=fy-(N.y-22);
+    // auto slash
+    if(N.slashCd<=0&&ddx>-10&&ddx<70&&Math.abs(ddy)<46){N.slash=.2;N.slashCd=.9;killFoe(f,'베기!');snd(320,.1,'sawtooth',.04,-200);continue}
+    if(Math.abs(ddx)<24&&Math.abs(ddy)<34){
+      if(f.k==='nin'&&N.vy>0&&N.y<f.y-24){killFoe(f,'밟기!');N.vy=-560;N.jumps=1}
+      else hit()}
+  }
+  foes=foes.filter(f=>!f.dead&&f.x>-60);
+  // shots
+  for(const s of shots){s.x+=s.vx*dt;s.r+=dt*20;for(const f of foes){if(f.dead)continue;const fy=f.k==='nin'?f.y-22:f.y+f.by;if(Math.abs(f.x-s.x)<22&&Math.abs(fy-s.y)<26){killFoe(f,'명중!');s.dead=1;break}}}
+  shots=shots.filter(s=>!s.dead&&s.x<LW+40);
+  for(const s of stars){s.r+=dt*20;if(s.x-PX>-16&&s.x-PX<70&&Math.abs(s.y-(N.y-24))<50){s.dead=1;N.slash=.2;texts.push({x:s.x,y:s.y-20,t:.5,s:'튕겨냄!'});snd(900,.06,'square',.04);continue}
+    for(const m of shots)if(!m.dead&&Math.abs(m.x-s.x)<16&&Math.abs(m.y-s.y)<18){m.dead=1;s.dead=1}
+    if(s.dead)continue;if(Math.abs(s.x-PX)<16&&Math.abs(s.y-(N.y-24))<26){s.dead=1;hit()}}
+  stars=stars.filter(s=>!s.dead&&s.x>-40);
+  // coins
+  for(const c of coins){if(Math.abs(c.x-PX)<22&&Math.abs(c.y-(N.y-22))<32){c.got=1;G.coins++;G.score+=10;if(G.coins%5===0&&N.ammo<15){N.ammo++;texts.push({x:PX,y:N.y-70,t:.7,s:'표창 +1'})}snd(1320,.05,'sine',.03)}}
+  coins=coins.filter(c=>!c.got&&c.x>-30);
+  // scrolls
+  G.nextScroll-=dt;if(G.nextScroll<=0){const rr=roofs.find(q=>q.x>LW+40);if(rr){scrolls.push({x:rr.x+rr.w/2,y:rr.y-90-Math.random()*60,ph:0});G.nextScroll=14+Math.random()*8}}
+  for(const s of scrolls){s.ph+=dt*4;if(Math.abs(s.x-PX)<26&&Math.abs(s.y-(N.y-22))<40){s.got=1;openScroll(s)}}
+  scrolls=scrolls.filter(s=>!s.got&&s.x>-40);
+  for(const p of parts){p.x+=p.vx*dt-dx;p.y+=p.vy*dt;p.vy+=600*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+  for(const t of texts){t.y-=40*dt;t.t-=dt}texts=texts.filter(t=>t.t>0);
+  G.shake=Math.max(0,G.shake-dt);
+}
+let toastT=0;
+function openScroll(s){
+  G.scr++;G.score+=100;
+  for(let i=0;i<14;i++)parts.push({x:s.x,y:s.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.7)*300,t:.6,c:'#ffc94a'});
+  const left=INV.map((_,i)=>i).filter(i=>!found.includes(i));
+  const i=left.length?left[Math.floor(Math.random()*left.length)]:Math.floor(Math.random()*INV.length);
+  const isNew=!found.includes(i);if(isNew){found.push(i);store.set('found',found)}
+  const r=Math.floor(Math.random()*3);let rw;
+  if(r===0&&N.hp<3){N.hp++;rw='체력 +1'}else if(r===1){N.ammo=Math.min(15,N.ammo+5);rw='표창 +5'}else{N.shield=5;rw='5초 동안 무적!'}
+  const [n,d]=INV[i];
+  $('toast').innerHTML=`<b>${isNew?'새 두루마리':'두루마리'}: ${n}</b> (${found.length}/${INV.length})<br>${d}<em>${rw}</em>`;
+  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5500);
+  [660,880,1100].forEach((f,k)=>setTimeout(()=>snd(f,.15,'triangle',.05),k*90));
+}
+
+// draw
+const SKY=['#141a46','#2a2a6e','#4b3a7a'];
+function drawBg(){
+  const g=cx.createLinearGradient(0,0,0,LH);g.addColorStop(0,SKY[0]);g.addColorStop(.6,SKY[1]);g.addColorStop(1,SKY[2]);cx.fillStyle=g;cx.fillRect(0,0,LW,LH);
+  // stars
+  cx.fillStyle='#fff';for(let i=0;i<40;i++){const x=(i*97.3-G.dist*.02)%(LW+20);cx.globalAlpha=.4+.5*((i*7)%3)/3;cx.fillRect((x+LW+20)%(LW+20),(i*53)%260,2,2)}cx.globalAlpha=1;
+  // moon
+  cx.fillStyle='#fff3c433';cx.beginPath();cx.arc(LW*.72,140,78,0,7);cx.fill();cx.fillStyle='#fff3c4';cx.beginPath();cx.arc(LW*.72,140,56,0,7);cx.fill();
+  cx.fillStyle='#e8dca8';cx.beginPath();cx.arc(LW*.72-18,128,9,0,7);cx.arc(LW*.72+14,156,6,0,7);cx.fill();
+  // far mountains / pagodas
+  const o1=(G.dist*.12)%420;cx.fillStyle='#232055';
+  for(let k=-1;k<LW/420+2;k++){const bx=k*420-o1;cx.beginPath();cx.moveTo(bx,LH);cx.lineTo(bx+120,330);cx.lineTo(bx+220,400);cx.lineTo(bx+330,300);cx.lineTo(bx+420,LH);cx.fill()}
+  const o2=(G.dist*.3)%300;cx.fillStyle='#1b1840';
+  for(let k=-1;k<LW/300+2;k++){const bx=k*300-o2+150;pagoda(bx,LH-120,.9)}
+}
+function pagoda(x,y,s){cx.save();cx.translate(x,y);cx.scale(s,s);
+  for(let i=0;i<4;i++){const w=70-i*14,yy=-i*34;cx.fillRect(-w/2+8,yy-26,w-16,26);cx.beginPath();cx.moveTo(-w/2-10,yy-24);cx.quadraticCurveTo(0,yy-40,w/2+10,yy-24);cx.lineTo(w/2,yy-30);cx.lineTo(-w/2,yy-30);cx.fill()}
+  cx.fillRect(-2,-170,4,30);cx.fillRect(-30,0,60,200);cx.restore()}
+function drawRoof(r){
+  const x=r.x,y=r.y;
+  cx.fillStyle=['#3b2b4a','#2e2a50','#40304a'][r.c];cx.fillRect(x+10,y+16,r.w-20,LH-y);
+  // windows
+  cx.fillStyle='#ffcf6a';for(let wx=x+30;wx<x+r.w-40;wx+=60){if(((wx*13)|0)%3)continue;cx.globalAlpha=.75;cx.fillRect(wx,y+60,18,24);cx.globalAlpha=1}
+  // tile roof
+  cx.fillStyle='#1d1a30';cx.beginPath();cx.moveTo(x-6,y+18);cx.quadraticCurveTo(x+4,y,x+16,y);cx.lineTo(x+r.w-16,y);cx.quadraticCurveTo(x+r.w-4,y,x+r.w+6,y+18);cx.closePath();cx.fill();
+  cx.fillStyle='#3a3560';for(let tx=x+14;tx<x+r.w-14;tx+=12)cx.fillRect(tx,y+3,2,12);
+  cx.fillStyle='#55508a';cx.fillRect(x+12,y,r.w-24,3);
+}
+function drawNinja(){
+  const x=PX,y=N.y,b=N.on?Math.sin(N.run)*2:0;
+  if(N.inv>0&&Math.floor(N.inv*20)%2)cx.globalAlpha=.45;
+  if(N.shield>0){cx.strokeStyle='#8be9ff';cx.lineWidth=3;cx.globalAlpha=.6+.3*Math.sin(G.t*12);cx.beginPath();cx.arc(x,y-24,34,0,7);cx.stroke();cx.globalAlpha=1}
+  cx.fillStyle='#0006';cx.beginPath();if(N.on){cx.ellipse(x,y+2,16,4,0,0,7);cx.fill()}
+  cx.save();cx.translate(x,y);
+  // scarf
+  cx.fillStyle='#e2483a';cx.beginPath();cx.moveTo(-6,-38);const sw=Math.sin(G.t*14)*5;cx.quadraticCurveTo(-24,-44+sw,-34,-36+sw);cx.lineTo(-30,-32+sw);cx.quadraticCurveTo(-20,-36,-6,-33);cx.fill();
+  // legs
+  cx.fillStyle='#2c3378';const l=N.on?Math.sin(N.run)*7:4;
+  cx.fillRect(-7+l*.5,-12,6,12);cx.fillRect(2-l*.5,-12,6,12);
+  // body
+  cx.fillStyle='#4a55c8';cx.strokeStyle='#d8deff';cx.lineWidth=2;cx.beginPath();cx.roundRect(-10,-34+b,20,24,6);cx.fill();cx.stroke();
+  cx.fillStyle='#e2483a';cx.fillRect(-10,-18+b,20,3);
+  // head
+  cx.fillStyle='#4a55c8';cx.beginPath();cx.arc(0,-42+b,10,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#f2d2b0';cx.fillRect(-1,-45+b,10,5);cx.fillStyle='#111';cx.fillRect(4,-44+b,3,3);
+  // sword on back / slash
+  if(N.slash>0){const k=1-N.slash/.2;cx.strokeStyle='#e8f0ff';cx.lineWidth=4;cx.globalAlpha=.9;cx.beginPath();cx.arc(10,-26,46,-1.4+k*.3,-1.4+k*2.6);cx.stroke();cx.globalAlpha=1}
+  else{cx.strokeStyle='#c9d2e8';cx.lineWidth=3;cx.beginPath();cx.moveTo(-8,-22+b);cx.lineTo(10,-48+b);cx.stroke();cx.fillStyle='#ffc94a';cx.fillRect(-10,-21+b,5,4)}
+  cx.restore();cx.globalAlpha=1;
+}
+function starShape(x,y,r,col){cx.save();cx.translate(x,y);cx.rotate(r);cx.fillStyle=col;cx.beginPath();for(let i=0;i<8;i++){const a=i/8*Math.PI*2,d=i%2?3:10;cx.lineTo(Math.cos(a)*d,Math.sin(a)*d)}cx.fill();cx.fillStyle='#0008';cx.beginPath();cx.arc(0,0,2,0,7);cx.fill();cx.restore()}
+function drawFoe(f){
+  if(f.k==='nin'){const x=f.x,y=f.y,b=Math.sin(f.ph)*2;cx.save();cx.translate(x,y);cx.scale(-1,1);
+    cx.fillStyle='#3a0f1a';cx.fillRect(-7,-12,6,12);cx.fillRect(2,-12,6,12);
+    cx.fillStyle='#b8323f';cx.strokeStyle='#ffd0d0';cx.lineWidth=2;cx.beginPath();cx.roundRect(-10,-34+b,20,24,6);cx.fill();cx.stroke();
+    cx.beginPath();cx.arc(0,-42+b,10,0,7);cx.fill();cx.fillStyle='#fff';cx.fillRect(2,-45+b,7,4);cx.fillStyle='#c00';cx.fillRect(5,-44+b,2,2);
+    cx.restore()}
+  else{const x=f.x,y=f.y+f.by,fl=Math.sin(f.ph*2)*8;cx.fillStyle='#2a2340';cx.strokeStyle='#a99fe0';cx.lineWidth=1.5;
+    cx.beginPath();cx.ellipse(x,y,13,8,0,0,7);cx.fill();cx.stroke();
+    cx.beginPath();cx.moveTo(x-2,y-2);cx.lineTo(x+8,y-18-fl);cx.lineTo(x+14,y-2);cx.fill();
+    cx.beginPath();cx.moveTo(x-6,y-2);cx.lineTo(x-14,y-16-fl);cx.lineTo(x+2,y-2);cx.fill();
+    cx.beginPath();cx.arc(x-12,y-3,6,0,7);cx.fill();cx.fillStyle='#ffc94a';cx.beginPath();cx.moveTo(x-17,y-3);cx.lineTo(x-25,y-1);cx.lineTo(x-17,y);cx.fill();cx.fillStyle='#ff4';cx.fillRect(x-14,y-5,2,2)}
+}
+function drawScene(){
+  cx.save();if(G&&G.shake>0)cx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+  if(!G){reset()}
+  drawBg();for(const r of roofs)drawRoof(r);
+  for(const c of coins){cx.fillStyle='#ffc94a';cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill();cx.fillStyle='#a8741a';cx.fillRect(c.x-3,c.y-3,6,6);cx.fillStyle='#ffe9a8';cx.fillRect(c.x-2,c.y-2,4,4)}
+  for(const s of scrolls){const y=s.y+Math.sin(s.ph)*5;cx.fillStyle='#ffc94a44';cx.beginPath();cx.arc(s.x,y,24,0,7);cx.fill();
+    cx.fillStyle='#f6ecd0';cx.fillRect(s.x-12,y-9,24,18);cx.fillStyle='#a8521a';cx.fillRect(s.x-15,y-11,5,22);cx.fillRect(s.x+10,y-11,5,22);cx.fillStyle='#e2483a';cx.fillRect(s.x-2,y-9,4,18)}
+  for(const f of foes)drawFoe(f);
+  drawNinja();
+  for(const s of shots)starShape(s.x,s.y,s.r,'#dfe6ff');
+  for(const s of stars)starShape(s.x,s.y,s.r,'#ff8a8a');
+  for(const p of parts){cx.globalAlpha=Math.min(1,p.t*2.5);cx.fillStyle=p.c;cx.fillRect(p.x-2,p.y-2,4,4)}cx.globalAlpha=1;
+  cx.textAlign='center';cx.font='18px Jua,sans-serif';
+  for(const t of texts){cx.globalAlpha=Math.min(1,t.t*2);cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(t.s,t.x,t.y);cx.fillStyle='#fff';cx.fillText(t.s,t.x,t.y)}cx.globalAlpha=1;
+  cx.restore();
+}
+function hud(){$('hS').textContent=Math.floor(G.score).toLocaleString()+'점';$('hL').textContent='♥'.repeat(Math.max(0,N.hp))+'♡'.repeat(Math.max(0,3-N.hp));$('hA').textContent='표창 '+N.ammo}
+function loop(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;if(running&&!paused){update(dt)}if(running){drawScene();hud()}requestAnimationFrame(loop)}
+
+let lastScore=0;
+function end(){if(!running)return;running=false;
+  const score=Math.floor(G.score);lastScore=score;const nb=score>best;if(nb){best=score;store.set('best',best)}
+  if(window.TTK&&TTK.submit)TTK.submit('ninja',score);
+  $('overT').textContent=nb?'새 기록!':'임무 끝!';
+  $('overS').textContent=`${score.toLocaleString()}점 · ${Math.floor(G.dist/10)}m 달림 · ${G.kills}명 물리침 · 두루마리 ${found.length}/${INV.length}`;
+  $('over').classList.add('on');snd(200,.7,'sawtooth',.06,-150);showBest();
+  const el=$('rankList');el.innerHTML='<li class="empty">불러오는 중…</li>';if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('ninja',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+  adFrame($('endAd'));drawScene();
+}
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/ninja.html';
+ try{if(navigator.share){await navigator.share({title:'달빛 닌자 두루마리 대모험',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`달빛 닌자 ${lastScore.toLocaleString()}점! 두루마리 ${found.length}개 모았어 🌙 너도 달려 봐!`);
+function start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  reset();running=true;paused=false;last=performance.now();['start','over','paused','bookOv'].forEach(i=>$(i).classList.remove('on'))}
+$('go').onclick=start;$('again').onclick=start;
+$('bP').onclick=e=>{e.stopPropagation();if(!running)return;paused=true;$('paused').classList.add('on')};
+$('resume').onclick=()=>{paused=false;last=performance.now();$('paused').classList.remove('on')};
+$('quit').onclick=()=>{running=false;paused=false;$('paused').classList.remove('on');$('start').classList.add('on');reset();drawScene()};
+function openBook(){$('bookN').textContent=`모은 두루마리 ${found.length} / ${INV.length}`;
+  $('book').innerHTML=INV.map(([n,d],i)=>found.includes(i)?`<div><b>${n}</b><br>${d}</div>`:`<div class="no"><b>???</b><br>아직 못 찾은 두루마리</div>`).join('');$('bookOv').classList.add('on')}
+document.querySelectorAll('.bk').forEach(b=>b.onclick=openBook);$('bookX').onclick=()=>$('bookOv').classList.remove('on');
+$('bFs').onclick=async e=>{e.stopPropagation();try{if(!document.fullscreenElement){await wrap.requestFullscreen();wrap.classList.add('fs')}else await document.exitFullscreen()}catch(_){wrap.classList.toggle('fs')}resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)wrap.classList.remove('fs');setTimeout(resize,50)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;$('paused').classList.add('on')}});
+reset();resize();requestAnimationFrame(t=>{last=t;loop(t)});
+}
+</script>
+<script src="online.js" data-page="ninja"></script>
+</body>
+</html>

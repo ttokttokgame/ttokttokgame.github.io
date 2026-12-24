@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>똑똑 던전 탐험</title>
+<meta name="description" content="지하 미로를 한 칸씩 움직이며 몬스터와 싸우고 보물을 찾아 10층까지 내려가는 무료 던전 탐험 게임이에요. 잠긴 문과 보물 상자는 계산 문제와 상식 문제를 풀어야 열려요. 박쥐·거미·뱀 같은 몬스터를 처음 물리치면 진짜 동물 상식도 나와요.">
+<meta property="og:title" content="똑똑 던전 탐험">
+<meta property="og:description" content="문제를 풀어 문을 열어라! 지하 10층 던전 대모험">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#2a2238;--ink:#1a1f2b;--bg:#efecf4;--acc:#f0a030}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:760px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#2a2238;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;color:#fff;font:400 15px Jua,sans-serif}
+.hud div{background:#0004;border-radius:10px;padding:4px 8px;text-align:center;white-space:nowrap}
+.hud b{color:#ffd24a;font-weight:400}
+.hpbar{height:12px;border-radius:7px;background:#0005;overflow:hidden}
+.hpbar span{display:block;height:100%;background:#3fd16b;transition:width .25s,background .25s}
+#game{display:block;width:100%;max-width:min(100%,50vh);aspect-ratio:1;margin:0 auto;border-radius:12px;background:#0d0a14;touch-action:none}
+.pad{display:flex;align-items:center;justify-content:center;gap:16px}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
+.dpad button,.side button{border:0;border-radius:14px;background:#fff;color:var(--dark);font:400 24px Jua,sans-serif;box-shadow:0 4px 0 #0008;cursor:pointer;touch-action:manipulation}
+.dpad button:active,.side button:active{transform:translateY(3px);box-shadow:0 1px 0 #0008}
+.side{display:flex;flex-direction:column;gap:8px}
+.side button{width:96px;min-height:56px;font-size:17px}
+.side button:disabled{opacity:.45}
+#msg{background:#fff;border-radius:12px;padding:8px 12px;font-size:15px;min-height:52px}
+#msg strong{color:#c0621a;font:400 17px Jua,sans-serif}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#120d1cd9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:18px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 10px}
+.q{font:400 26px/1.35 Jua,sans-serif;color:var(--dark);margin:8px 0 12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices button{min-height:58px;border:3px solid #e3def0;border-radius:14px;background:#faf8ff;font:400 20px Jua,sans-serif;color:var(--dark);cursor:pointer}
+.choices button.ok{background:#d9f5e3;border-color:#3fbf6b}
+.choices button.no{background:#ffe1dc;border-color:#ff6a5a}
+.tipbox{text-align:left;font-size:14px;background:#f3f0fa;border-radius:12px;padding:10px 12px;margin:8px 0}
+.seg{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.seg button{font:400 16px Jua,sans-serif;border:2px solid #ddd6ea;background:#fff;color:var(--dark);border-radius:10px;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.b{font:400 21px Jua,sans-serif;border:0;border-radius:12px;padding:10px 22px;min-height:50px;margin:4px;cursor:pointer;background:#e07b1f;color:#fff;box-shadow:0 5px 0 #8f4a10}
+.score{font-size:14px;color:#667;margin-top:6px}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#c0621a}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>던전 탐험</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div class="hud"><div>지하 <b id="fl">1</b>층</div><div>Lv <b id="lvl">1</b></div><div>⚔ <b id="atk">3</b> 🛡 <b id="def">1</b></div><div>💰 <b id="gold">0</b></div></div>
+ <div class="hpbar"><span id="hpb" style="width:100%"></span></div>
+ <canvas id="game" width="520" height="520" aria-label="던전 지도"></canvas>
+ <div id="msg"></div>
+ <div class="pad">
+  <div class="dpad"><span></span><button data-d="0" aria-label="위">▲</button><span></span><button data-d="3" aria-label="왼쪽">◀</button><button data-d="4" aria-label="쉬기" style="font-size:15px">쉬기</button><button data-d="1" aria-label="오른쪽">▶</button><span></span><button data-d="2" aria-label="아래">▼</button><span></span></div>
+  <div class="side"><button id="bPot">🧪 물약 <span id="potN">1</span></button><button id="bHelp">❓ 도움말</button></div>
+ </div>
+ <div class="ov on" id="start"><div class="card">
+  <h2>🗝️ 똑똑 던전 탐험</h2>
+  <p>지하 미로를 한 칸씩 움직이며<br><b>지하 10층의 드래곤</b>을 물리쳐요!</p>
+  <div class="tipbox">⬆⬇⬅➡ 한 칸 움직이면 몬스터도 한 칸 움직여요<br>⚔ 몬스터 쪽으로 걸어가면 공격해요<br>🚪 잠긴 문과 📦 보물 상자는 <b>문제를 풀어야</b> 열려요<br>🧪 물약 · 🗡 칼 · 🛡 방패 · 💰 금화를 주워요 · 🪜 계단으로 내려가요<br>컴퓨터: 방향키(WASD) · 스페이스 쉬기 · Q 물약</div>
+  <div class="seg" id="lvSeg"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <button class="b" id="go">모험 시작!</button>
+  <p class="score">최고 기록: <b id="bestS">-</b></p>
+ </div></div>
+ <div class="ov" id="qOv"><div class="card">
+  <h2 id="qT">🚪 잠긴 문</h2>
+  <p id="qSub" style="font-size:14px;color:#666">문제를 맞히면 문이 열려요!</p>
+  <div class="q" id="qQ"></div>
+  <div class="choices" id="qC"></div>
+  <div class="tipbox" id="qWhy" style="display:none"></div>
+  <button class="b" id="qOk" style="display:none">계속</button>
+ </div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">쓰러졌어요…</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 모험</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">체력이 낮으면 물약을 마시거나 '쉬기'로 조금씩 회복해요. 몬스터가 여러 마리면 복도로 끌어들여 한 마리씩 싸우세요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 던전 탐험, 이렇게 하고 이렇게 배워요</h2>
+<p>지하 미로를 한 칸씩 움직이며 몬스터와 싸우고 보물을 모아 계단으로 내려가는 턴제 모험 게임이에요. 내가 한 칸 움직이면 몬스터도 한 칸 움직여서, 서두르지 않고 생각하며 둘 수 있어요. 지하 10층의 드래곤을 물리치면 모험 성공!</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>움직이기:</strong> 방향 버튼, 키보드 방향키, 화면 밀기로 한 칸씩 움직여요. 몬스터 쪽으로 걸어가면 공격해요.</li>
+<li><strong>문과 상자:</strong> 🚪 잠긴 문과 📦 보물 상자는 문제를 맞혀야 열려요. 틀리면 함정에 걸려 체력이 조금 줄어요.</li>
+<li><strong>아이템:</strong> 🧪 물약은 체력 회복, 🗡 칼은 공격력, 🛡 방패는 방어력을 올려요.</li>
+<li><strong>성장:</strong> 몬스터를 물리치면 경험치가 쌓여 레벨이 올라요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>계산력:</strong> 층이 깊어질수록 덧셈·뺄셈에서 곱셈·나눗셈, 두 단계 계산까지 문제가 어려워져요.</li>
+<li><strong>상식:</strong> 보물 상자에서는 과학·역사·우리말 상식 문제가 나와요.</li>
+<li><strong>동물 과학:</strong> 박쥐는 초음파로 길을 찾고, 거미줄은 같은 무게의 강철보다 질기고… 몬스터를 처음 물리칠 때마다 진짜 동물 이야기가 나와요.</li>
+<li><strong>전략적 사고:</strong> 언제 싸우고 언제 물러날지, 물약을 언제 쓸지 판단하는 힘이 자라요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(v=.25,f=800,d=.2,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={step:()=>snd(220,.04,'triangle',.025),hit:()=>{noise(.35,1500,.1);snd(300,.08,'square',.03,-150)},hurt:()=>{noise(.4,600,.15);snd(160,.15,'sawtooth',.04,-60)},kill:()=>tune([523,392,262],.05,.1,'square',.035),pick:()=>tune([880,1175],.05,.1,'square',.035),gold:()=>tune([1318,1568],.04,.08,'sine',.04),lvl:()=>tune([523,659,784,1046,1318],.08,.15,'square',.04),stairs:()=>tune([784,659,523,392],.08,.14,'triangle',.05),ok:()=>tune([660,880,1100],.07,.14,'sine',.05),no:()=>snd(200,.3,'sawtooth',.04,-80),door:()=>tune([300,450,600],.06,.12,'triangle',.05),win:()=>tune([523,659,784,1046,784,1046,1318,1568],.1,.2,'square',.045),die:()=>tune([440,370,311,262,196],.16,.28)};
+
+/* ---------- 데이터 ---------- */
+const N=13;
+const MON={
+ rat:{n:'큰 쥐',e:'🐀',hp:5,atk:2,def:0,xp:3,f:'쥐의 앞니는 평생 자라요. 그래서 딱딱한 것을 계속 갉아서 이빨 길이를 맞춰요.'},
+ bat:{n:'박쥐',e:'🦇',hp:6,atk:2,def:0,xp:4,f:'박쥐는 입으로 초음파를 내고 되돌아오는 메아리로 앞을 알아봐요. 이걸 반향정위라고 해요. 깜깜한 동굴에서도 부딪치지 않아요.'},
+ snake:{n:'독뱀',e:'🐍',hp:9,atk:3,def:1,xp:6,f:'뱀은 혀를 날름거려 공기 속 냄새 알갱이를 모아요. 입천장의 특별한 기관(야콥슨 기관)으로 냄새를 맡아요.'},
+ spider:{n:'왕거미',e:'🕷️',hp:10,atk:4,def:1,xp:7,f:'거미줄은 같은 무게로 비교하면 강철보다 질겨요. 과학자들은 거미줄을 흉내 낸 섬유를 연구하고 있어요.'},
+ scorp:{n:'전갈',e:'🦂',hp:13,atk:5,def:2,xp:9,f:'전갈은 자외선을 비추면 몸이 파랗게 빛나요. 왜 빛나는지는 아직도 과학자들이 연구 중이에요.'},
+ skull:{n:'해골 병사',e:'💀',hp:15,atk:5,def:3,xp:11,f:'어른 몸에는 뼈가 206개 있어요. 아기는 300개쯤으로 태어나는데, 자라면서 몇 개가 하나로 붙어요.'},
+ ghost:{n:'유령',e:'👻',hp:14,atk:7,def:2,xp:12,f:'옛날 사람들이 늪지에서 본 \'도깨비불\'은 썩은 물질에서 나온 메테인 같은 기체가 저절로 타는 현상이었을 거라고 해요.'},
+ ogre:{n:'괴물',e:'👹',hp:24,atk:7,def:3,xp:16,f:'우리 전통 도깨비는 무섭기만 한 게 아니라 장난을 좋아하고 사람에게 복을 주기도 하는 존재로 그려졌어요.'},
+ golem:{n:'돌 거인',e:'🗿',hp:30,atk:8,def:6,xp:20,f:'칠레 이스터섬의 모아이 석상은 900개가 넘어요. 큰 것은 높이 10m, 무게 80톤이 넘어요.'},
+ dragon:{n:'드래곤',e:'🐉',hp:70,atk:11,def:6,xp:80,f:'진짜 \'용\'처럼 생긴 코모도왕도마뱀은 몸길이가 3m까지 자라는 세계에서 가장 큰 도마뱀이에요.'}};
+const POOL=[['rat','bat'],['rat','bat','snake'],['bat','snake','spider'],['snake','spider','scorp'],['spider','scorp','skull'],['scorp','skull','ghost'],['skull','ghost','ogre'],['ghost','ogre','golem'],['ogre','golem','skull'],['golem','ogre','ghost']];
+const QUIZ=[
+ ['물이 끓는 온도는 몇 ℃일까요?',['100℃','50℃','0℃','200℃'],'물은 1기압에서 100℃에 끓고, 0℃에 얼어요.'],
+ ['훈민정음을 만든 임금은?',['세종대왕','태조 이성계','정조','광개토대왕'],'세종대왕이 1443년에 만들고 1446년에 널리 알렸어요.'],
+ ['지구에서 가장 가까운 별은?',['태양','북극성','달','금성'],'태양도 스스로 빛나는 별이에요. 달은 별이 아니라 위성이에요.'],
+ ['거미의 다리는 몇 개일까요?',['8개','6개','10개','4개'],'거미는 다리가 8개라 곤충이 아니에요. 곤충은 다리가 6개예요.'],
+ ['식물이 햇빛으로 양분을 만드는 일은?',['광합성','호흡','증발','소화'],'식물은 빛, 물, 이산화탄소로 양분을 만들고 산소를 내보내요.'],
+ ['우리나라에서 가장 높은 산은?',['백두산','한라산','지리산','설악산'],'백두산 2744m, 남한에서 가장 높은 산은 한라산 1947m예요.'],
+ ['1년은 며칠일까요? (윤년이 아닐 때)',['365일','360일','366일','350일'],'지구가 태양을 한 바퀴 도는 데 약 365일 6시간이 걸려요. 남는 시간이 모여 4년마다 윤년이 생겨요.'],
+ ['자석의 두 극 중 같은 극끼리는?',['밀어내요','끌어당겨요','아무 일 없어요','붙었다 떨어져요'],'N극과 N극, S극과 S극처럼 같은 극은 밀어내고, 다른 극은 끌어당겨요.'],
+ ['\'금강산도 식후경\'의 뜻은?',['배가 불러야 구경도 즐겁다','산은 멀리서 봐야 좋다','밥은 천천히 먹어야 한다','여행은 아침에 가야 한다'],'아무리 좋은 것도 배가 고프면 즐길 수 없다는 속담이에요.'],
+ ['우리 몸에서 피를 온몸으로 보내는 곳은?',['심장','폐','위','간'],'심장은 하루에 약 10만 번 뛰며 피를 보내요.'],
+ ['빛이 가장 빠를까, 소리가 가장 빠를까?',['빛','소리','둘이 같아요','바람'],'빛은 1초에 약 30만 km, 소리는 1초에 약 340m를 가요. 그래서 번개가 먼저 보이고 천둥이 나중에 들려요.'],
+ ['이순신 장군이 이끈 지붕 덮인 배는?',['거북선','판옥선','돛단배','뗏목'],'거북선은 지붕을 덮고 쇠못을 박아 적이 올라타지 못하게 했어요.'],
+ ['\'가랑비에 옷 젖는 줄 모른다\'의 뜻은?',['작은 것도 쌓이면 커진다','비 오는 날엔 조심해라','옷은 자주 빨아야 한다','가랑비는 금방 그친다'],'조금씩 하는 일도 계속 쌓이면 큰 결과가 된다는 속담이에요.'],
+ ['물이 얼면 부피는?',['늘어나요','줄어요','그대로예요','없어져요'],'물은 얼면 부피가 약 9% 늘어나요. 그래서 얼음이 물에 뜨고, 겨울에 수도관이 터지기도 해요.'],
+ ['태양계에서 가장 큰 행성은?',['목성','토성','지구','화성'],'목성은 지구가 1300개 넘게 들어갈 만큼 커요.']];
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('dun-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dun-'+k,JSON.stringify(v))}catch(e){}}};
+let lv=store.get('lv',1),best=store.get('best',0),seenMon=store.get('seen',{});
+let M,seen,P,mons,items,floor,over=false,busy=false,qState=null,fx=[],stats,quizBag=[];
+const T={WALL:0,FLOOR:1,DOOR:2,STAIRS:3};
+function rnd(n){return Math.random()*n|0}
+function genFloor(){M=Array.from({length:N},()=>Array(N).fill(T.WALL));seen=Array.from({length:N},()=>Array(N).fill(false));
+ const rooms=[];for(let t=0;t<80&&rooms.length<6;t++){const w=3+rnd(3),h=3+rnd(3),x=1+rnd(N-w-1),y=1+rnd(N-h-1);if(rooms.some(r=>x<r.x+r.w+1&&x+w+1>r.x&&y<r.y+r.h+1&&y+h+1>r.y))continue;rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)})}
+ for(const r of rooms)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)M[y][x]=T.FLOOR;
+ rooms.sort((a,b)=>a.cx-b.cx);const corr=[];
+ for(let i=1;i<rooms.length;i++){const a=rooms[i-1],b=rooms[i];let x=a.cx,y=a.cy;const path=[];const hFirst=Math.random()<.5;
+  const goX=()=>{while(x!==b.cx){x+=Math.sign(b.cx-x);path.push([x,y])}},goY=()=>{while(y!==b.cy){y+=Math.sign(b.cy-y);path.push([x,y])}};hFirst?(goX(),goY()):(goY(),goX());
+  for(const[px,py]of path){if(M[py][px]===T.WALL){M[py][px]=T.FLOOR;corr.push([px,py])}}}
+ if(rooms.length>3){const a=rooms[0],b=rooms[rooms.length-1];let x=a.cx,y=a.cy;while(y!==b.cy){y+=Math.sign(b.cy-y);if(M[y][x]===T.WALL){M[y][x]=T.FLOOR;corr.push([x,y])}}while(x!==b.cx){x+=Math.sign(b.cx-x);if(M[y][x]===T.WALL){M[y][x]=T.FLOOR;corr.push([x,y])}}}
+ const start=rooms[0],end=rooms[rooms.length-1];
+ P.x=start.cx;P.y=start.cy;M[end.cy][end.cx]=T.STAIRS;
+ // 잠긴 문: 복도 중 양옆이 벽인 칸
+ const choke=corr.filter(([x,y])=>(M[y][x-1]===T.WALL&&M[y][x+1]===T.WALL)||(M[y-1]&&M[y-1][x]===T.WALL&&M[y+1]&&M[y+1][x]===T.WALL)).filter(([x,y])=>Math.abs(x-P.x)+Math.abs(y-P.y)>2);
+ const nDoor=Math.min(choke.length,1+(floor>3?1:0));for(let i=0;i<nDoor;i++){const k=rnd(choke.length);const[x,y]=choke.splice(k,1)[0];M[y][x]=T.DOOR}
+ const free=()=>{for(let t=0;t<200;t++){const r=rooms[1+rnd(rooms.length-1)]||rooms[0];const x=r.x+rnd(r.w),y=r.y+rnd(r.h);if(M[y][x]===T.FLOOR&&!(x===P.x&&y===P.y)&&!mons.some(m=>m.x===x&&m.y===y)&&!items.some(i=>i.x===x&&i.y===y))return[x,y]}return null};
+ mons=[];items=[];
+ if(floor===10){const[x,y]=[end.cx,end.cy];M[y][x]=T.FLOOR;mons.push(mkMon('dragon',x,y));}
+ const nMon=3+Math.floor(floor*0.7)+(lv===2?1:0)-(lv===0?1:0);for(let i=0;i<nMon;i++){const p=free();if(!p)break;const pool=POOL[floor-1];mons.push(mkMon(pool[rnd(pool.length)],p[0],p[1]))}
+ const add=(k,n)=>{for(let i=0;i<n;i++){const p=free();if(p)items.push({k,x:p[0],y:p[1]})}};
+ add('gold',2+rnd(3));add('potion',lv===0?2:1);add('chest',1+(Math.random()<.4?1:0));if(floor%3===1)add('sword',1);if(floor%3===2)add('shield',1);
+ reveal();}
+function mkMon(k,x,y){const b=MON[k],sc=1+(floor-1)*0.05;return{k,x,y,hp:Math.round(b.hp*sc*(lv===0?.8:lv===2?1.15:1)),mhp:Math.round(b.hp*sc*(lv===0?.8:lv===2?1.15:1)),atk:Math.round(b.atk*sc*(lv===0?.85:lv===2?1.1:1)),def:b.def,xp:b.xp,awake:k==='dragon'?false:Math.random()<.15,flash:0}}
+function reveal(){const R=3.6;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x-P.x)**2+(y-P.y)**2<=R*R)seen[y][x]=true}}
+const visible=(x,y)=>(x-P.x)**2+(y-P.y)**2<=3.6*3.6;
+function newGame(){P={x:0,y:0,hp:30,mhp:30,atk:4,def:1,lv:1,xp:0,gold:0,pot:1};floor=1;over=false;busy=false;stats={kills:0,q:0,qok:0};quizBag=[];
+ $('start').classList.remove('on');$('over').classList.remove('on');genFloor();say('<strong>지하 1층</strong> 계단 🪜을 찾아 내려가요. 몬스터 쪽으로 걸어가면 공격해요!');hud();draw()}
+const needXp=()=>P.lv*6+4;
+function hud(){$('fl').textContent=floor;$('lvl').textContent=P.lv;$('atk').textContent=P.atk;$('def').textContent=P.def;$('gold').textContent=P.gold;$('potN').textContent=P.pot;
+ const p=P.hp/P.mhp;$('hpb').style.width=Math.max(0,p*100)+'%';$('hpb').style.background=p>.5?'#3fd16b':p>.25?'#ffb020':'#ff4a3a';$('bPot').disabled=!P.pot||over}
+function say(h){$('msg').innerHTML=h}
+function floatAt(x,y,t,c){fx.push({x,y,t,c,a:0})}
+
+/* ---------- 턴 ---------- */
+const DX=[0,1,0,-1,0],DY=[-1,0,1,0,0];
+function act(d){if(over||busy||qState)return;
+ if(d===4){if(P.hp<P.mhp)P.hp++;monsTurn();endTurn('쉬는 중… 체력이 조금 회복돼요.');return}
+ const nx=P.x+DX[d],ny=P.y+DY[d];if(nx<0||ny<0||nx>=N||ny>=N)return;const t=M[ny][nx];
+ const m=mons.find(o=>o.x===nx&&o.y===ny);
+ if(m){attack(m);monsTurn();endTurn();return}
+ if(t===T.WALL)return;
+ if(t===T.DOOR){openQuiz('door',nx,ny);return}
+ P.x=nx;P.y=ny;SFX.step();reveal();
+ const it=items.find(i=>i.x===nx&&i.y===ny);let note='';
+ if(it){if(it.k==='chest'){openQuiz('chest',nx,ny);return}items.splice(items.indexOf(it),1);note=pickup(it.k)}
+ if(t===T.STAIRS){if(floor>=10)return;SFX.stairs();floor++;P.hp=Math.min(P.mhp,P.hp+Math.round(P.mhp*.3));genFloor();say(`<strong>🪜 지하 ${floor}층으로 내려왔어요!</strong> ${floor===10?'이 층 어딘가에 <b>드래곤</b>이 있어요… 조심!':'더 깊어질수록 몬스터가 강해져요. 계단에서 숨을 돌려 체력이 조금 회복됐어요.'}`);hud();return}
+ monsTurn();endTurn(note)}
+function pickup(k){if(k==='gold'){const g=5+rnd(5)*floor;P.gold+=g;SFX.gold();floatAt(P.x,P.y,'+'+g,'#ffd24a');return `💰 금화 ${g}개를 주웠어요.`}
+ if(k==='potion'){P.pot++;SFX.pick();return '🧪 물약을 주웠어요! 체력이 낮을 때 마시세요.'}
+ if(k==='sword'){P.atk+=2;SFX.pick();return '🗡 새 칼! 공격력 +2'}
+ if(k==='shield'){P.def+=1;SFX.pick();return '🛡 튼튼한 방패! 방어력 +1'}
+ if(k==='bigpot'){P.mhp+=5;P.hp=P.mhp;SFX.pick();return '❤ 생명의 열매! 최대 체력 +5, 체력 가득'}return ''}
+function attack(m){const dmg=Math.max(1,P.atk-m.def+rnd(3)-1);m.hp-=dmg;m.flash=.25;m.awake=true;SFX.hit();floatAt(m.x,m.y,'-'+dmg,'#fff');
+ if(m.hp<=0){mons.splice(mons.indexOf(m),1);stats.kills++;SFX.kill();const b=MON[m.k];P.xp+=m.xp;let msg=`<strong>${b.e} ${b.n}을(를) 물리쳤어요!</strong> 경험치 +${m.xp}`;
+  if(!seenMon[m.k]){seenMon[m.k]=1;store.set('seen',seenMon);msg+=`<br>🔬 ${b.f}`}
+  if(Math.random()<.25)items.push({k:Math.random()<.5?'gold':'potion',x:m.x,y:m.y});
+  while(P.xp>=needXp()){P.xp-=needXp();P.lv++;P.mhp+=6;P.atk+=1;if(P.lv%2===0)P.def+=1;P.hp=Math.min(P.mhp,P.hp+Math.round(P.mhp*.4));SFX.lvl();msg+=`<br><b>⬆ 레벨 ${P.lv}!</b> 체력·공격력이 올랐어요.`}
+  if(m.k==='dragon'){say(msg);hud();setTimeout(()=>finish(true),700);return}
+  say(msg)}}
+function monsTurn(){for(const m of mons){const dist=Math.abs(m.x-P.x)+Math.abs(m.y-P.y);if(!m.awake&&visible(m.x,m.y)&&dist<=4)m.awake=true;if(!m.awake)continue;
+  if(dist===1){const dmg=Math.max(1,m.atk-P.def+rnd(3)-1);P.hp-=dmg;SFX.hurt();floatAt(P.x,P.y,'-'+dmg,'#ff6a5a');shake=.2;continue}
+  if(m.k==='dragon'&&dist>6)continue;
+  const opts=[0,1,2,3].map(d=>[m.x+DX[d],m.y+DY[d]]).filter(([x,y])=>x>=0&&y>=0&&x<N&&y<N&&(M[y][x]===T.FLOOR||M[y][x]===T.STAIRS)&&!mons.some(o=>o!==m&&o.x===x&&o.y===y)&&!(x===P.x&&y===P.y));
+  if(!opts.length)continue;opts.sort((a,b)=>(Math.abs(a[0]-P.x)+Math.abs(a[1]-P.y))-(Math.abs(b[0]-P.x)+Math.abs(b[1]-P.y)));
+  const pick=(m.k==='bat'&&Math.random()<.35)?opts[rnd(opts.length)]:opts[0];if(Math.abs(pick[0]-P.x)+Math.abs(pick[1]-P.y)<=dist||Math.random()<.3){m.x=pick[0];m.y=pick[1]}}}
+function endTurn(note){hud();if(note)say(note);if(P.hp<=0){P.hp=0;hud();finish(false)}}
+function finish(win){over=true;const score=floor*100+P.gold+stats.kills*10;const isBest=score>best;if(isBest){best=score;store.set('best',best)}
+ setTimeout(()=>{win?SFX.win():SFX.die();$('oT').textContent=win?'🏆 드래곤을 물리쳤어요!':'쓰러졌어요…';
+  $('oS').innerHTML=`${win?'지하 10층까지 모험 성공!':`지하 <b>${floor}</b>층까지 내려갔어요.`}<br>물리친 몬스터 <b>${stats.kills}</b> · 맞힌 문제 <b>${stats.qok}/${stats.q}</b> · 금화 <b>${P.gold}</b><br>점수 <b>${score}</b>${isBest?' 🎉 최고 기록!':''}`;
+  const ks=Object.keys(seenMon);const k=ks.length?ks[rnd(ks.length)]:'bat';$('oTip').innerHTML=`<b>${MON[k].e} ${MON[k].n} 이야기</b><br>${MON[k].f}<br><small>만난 몬스터 ${ks.length}/${Object.keys(MON).length}</small>`;
+  $('bestS').textContent=best;$('over').classList.add('on');adFrame($('endAd'))},win?900:600)}
+
+/* ---------- 문제 ---------- */
+function mathQ(){const f=floor;let a,b,q,ans;
+ if(f<=2){a=2+rnd(15);b=1+rnd(10);if(Math.random()<.5){q=`${a} + ${b} = ?`;ans=a+b}else{if(b>a)[a,b]=[b,a];q=`${a} − ${b} = ?`;ans=a-b}}
+ else if(f<=4){a=12+rnd(70);b=5+rnd(30);if(Math.random()<.5){q=`${a} + ${b} = ?`;ans=a+b}else{if(b>a)[a,b]=[b,a];q=`${a} − ${b} = ?`;ans=a-b}}
+ else if(f<=6){a=2+rnd(8);b=2+rnd(8);q=`${a} × ${b} = ?`;ans=a*b}
+ else if(f<=8){b=2+rnd(8);ans=2+rnd(9);a=b*ans;q=Math.random()<.5?`${a} ÷ ${b} = ?`:`${b} × ? = ${a}`}
+ else{a=2+rnd(8);b=2+rnd(8);const c=1+rnd(20);if(Math.random()<.5){q=`${a} × ${b} + ${c} = ?`;ans=a*b+c}else{q=`${a} × ${b} − ${c} = ?`;ans=a*b-c}}
+ const set=new Set([ans]);while(set.size<4){const d=ans+(rnd(2)?1:-1)*(1+rnd(Math.max(3,Math.round(ans*.2))));if(d>=0)set.add(d)}
+ const ch=[...set].sort(()=>Math.random()-.5);return{q,ch:ch.map(String),ans:String(ans),why:f>=5&&f<=8?(q.includes('÷')||q.includes('?')?`나눗셈은 곱셈을 거꾸로 생각하면 쉬워요: ${b} × ${ans} = ${a}`:`구구단 ${a}단: ${a} × ${b} = ${a*b}`):''}}
+function quizQ(){if(!quizBag.length){quizBag=QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5)}const[q,ch,why]=QUIZ[quizBag.pop()];return{q,ch:[...ch].sort(()=>Math.random()-.5),ans:ch[0],why}}
+function openQuiz(kind,x,y){const Q=kind==='door'?mathQ():(Math.random()<.65?quizQ():mathQ());qState={kind,x,y,Q};stats.q++;
+ $('qT').textContent=kind==='door'?'🚪 잠긴 문':'📦 보물 상자';$('qSub').textContent=kind==='door'?'계산 문제를 맞히면 문이 열려요!':'문제를 맞히면 상자가 열려요!';
+ $('qQ').textContent=Q.q;$('qWhy').style.display='none';$('qOk').style.display='none';const el=$('qC');el.innerHTML='';
+ Q.ch.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>answer(b,c);el.appendChild(b)});$('qOv').classList.add('on')}
+function answer(btn,c){if(!qState||qState.done)return;const{Q,kind,x,y}=qState;qState.done=true;const ok=c===Q.ans;
+ $('qC').querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.textContent===Q.ans)b.classList.add('ok')});if(!ok)btn.classList.add('no');
+ let res;if(ok){stats.qok++;SFX.ok();if(kind==='door'){M[y][x]=T.FLOOR;res='<b>정답! 🚪 문이 열렸어요.</b> 보너스 금화 +10';P.gold+=10}
+  else{const it=items.find(i=>i.x===x&&i.y===y);if(it)items.splice(items.indexOf(it),1);const r=Math.random();const k=r<.3?'sword':r<.55?'shield':r<.8?'bigpot':'potion';res='<b>정답! 📦 상자가 열렸어요.</b> '+pickup(k)}}
+ else{SFX.no();const d=1+Math.floor(floor/3);P.hp-=d;res=`<b>아쉬워요! 함정이 튀어나왔어요. 체력 −${d}</b> 다시 오면 다른 문제가 나와요.`}
+ $('qWhy').innerHTML=res+(Q.why?`<br>💡 ${Q.why}`:'');$('qWhy').style.display='';$('qOk').style.display='';hud()}
+$('qOk').onclick=()=>{$('qOv').classList.remove('on');qState=null;hud();draw();if(P.hp<=0){finish(false);return}say('문제를 풀었어요. 계속 탐험해요!')};
+
+/* ---------- 그리기 ---------- */
+const cv=$('game'),g=cv.getContext('2d');let S=40,shake=0,lastT=0;
+function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr);if(w&&Math.abs(cv.width-w)>4){cv.width=cv.height=w}S=cv.width/N}
+new ResizeObserver(fit).observe(cv);
+function draw(){if(!M)return;const W=cv.width;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d0a14';g.fillRect(0,0,W,W);
+ if(shake>0)g.translate((Math.random()-.5)*S*.15,(Math.random()-.5)*S*.15);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!seen[y][x])continue;const v=visible(x,y),t=M[y][x],X=x*S,Y=y*S;
+  if(t===T.WALL){g.fillStyle=v?'#4a3d5e':'#2a2236';g.fillRect(X,Y,S,S);g.fillStyle=v?'#5c4d74':'#322a40';g.fillRect(X+1,Y+1,S/2-2,S/2-2);g.fillRect(X+S/2+1,Y+S/2+1,S/2-2,S/2-2)}
+  else{g.fillStyle=v?((x+y)%2?'#8a7a64':'#94846c'):'#3e372e';g.fillRect(X,Y,S,S);
+   g.font=`${S*.72}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+   if(t===T.DOOR){g.fillStyle=v?'#8a4b1f':'#4a2a14';g.fillRect(X+S*.1,Y+S*.05,S*.8,S*.9);g.fillStyle='#ffd24a';g.beginPath();g.arc(X+S*.7,Y+S*.55,S*.07,0,7);g.fill();g.fillStyle='#fff';g.font=`700 ${S*.45}px Jua,sans-serif`;g.fillText('?',X+S*.45,Y+S*.5)}
+   if(t===T.STAIRS){g.globalAlpha=v?1:.5;g.fillText('🪜',X+S/2,Y+S/2+S*.04);g.globalAlpha=1}}}
+ g.font=`${S*.7}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+ for(const it of items){if(!visible(it.x,it.y)&&!seen[it.y][it.x])continue;if(!visible(it.x,it.y))g.globalAlpha=.4;g.fillText({gold:'💰',potion:'🧪',chest:'📦',sword:'🗡️',shield:'🛡️',bigpot:'❤️'}[it.k],it.x*S+S/2,it.y*S+S/2+S*.04);g.globalAlpha=1}
+ for(const m of mons){if(!visible(m.x,m.y))continue;const X=m.x*S,Y=m.y*S;const big=m.k==='dragon';
+  if(m.flash>0){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(X,Y,S,S)}
+  g.font=`${S*(big?.95:.72)}px sans-serif`;g.fillText(MON[m.k].e,X+S/2,Y+S/2+S*.04);
+  g.fillStyle='#0008';g.fillRect(X+S*.1,Y+S*.02,S*.8,S*.1);g.fillStyle='#ff5a4a';g.fillRect(X+S*.1,Y+S*.02,S*.8*Math.max(0,m.hp/m.mhp),S*.1);
+  if(!m.awake){g.font=`700 ${S*.3}px Jua,sans-serif`;g.fillStyle='#cfe';g.fillText('z',X+S*.85,Y+S*.25)}}
+ // 주인공
+ const X=P.x*S,Y=P.y*S;g.fillStyle='rgba(255,220,120,.25)';g.beginPath();g.arc(X+S/2,Y+S/2,S*.55,0,7);g.fill();
+ g.fillStyle='#2f6fd6';g.beginPath();g.roundRect(X+S*.24,Y+S*.48,S*.52,S*.42,S*.12);g.fill();
+ g.fillStyle='#ffd9b3';g.beginPath();g.arc(X+S/2,Y+S*.38,S*.2,0,7);g.fill();
+ g.fillStyle='#b8c2d6';g.beginPath();g.arc(X+S/2,Y+S*.33,S*.22,Math.PI,0);g.fill();g.fillRect(X+S*.47,Y+S*.08,S*.06,S*.1);
+ g.fillStyle='#222';g.beginPath();g.arc(X+S*.43,Y+S*.4,S*.03,0,7);g.arc(X+S*.57,Y+S*.4,S*.03,0,7);g.fill();
+ g.strokeStyle='#e8e8e8';g.lineWidth=S*.06;g.beginPath();g.moveTo(X+S*.8,Y+S*.75);g.lineTo(X+S*.92,Y+S*.35);g.stroke();
+ for(const f of fx){g.globalAlpha=Math.max(0,1-f.a);g.font=`400 ${S*.5}px Jua,sans-serif`;g.fillStyle=f.c;g.strokeStyle='#000a';g.lineWidth=S*.08;g.strokeText(f.t,f.x*S+S/2,f.y*S+S*.3-f.a*S*.6);g.fillText(f.t,f.x*S+S/2,f.y*S+S*.3-f.a*S*.6);g.globalAlpha=1}}
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;for(const f of fx)f.a+=dt*1.4;fx=fx.filter(f=>f.a<1);if(mons)for(const m of mons)if(m.flash>0)m.flash-=dt;if(shake>0)shake-=dt;draw();requestAnimationFrame(loop)}
+
+/* ---------- 입력 ---------- */
+document.querySelectorAll('.dpad button').forEach(b=>{let iv=null,tm=null;const d=+b.dataset.d;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();act(d);tm=setTimeout(()=>{iv=setInterval(()=>act(d),170)},330)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(tm);clearInterval(iv)}))});
+let sw=null;cv.addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+ if(Math.hypot(dx,dy)>24){act(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));return}
+ const r=cv.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*N,cy=(e.clientY-r.top)/r.height*N;const ddx=cx-(P.x+.5),ddy=cy-(P.y+.5);
+ if(Math.abs(ddx)<.5&&Math.abs(ddy)<.5)act(4);else act(Math.abs(ddx)>Math.abs(ddy)?(ddx>0?1:3):(ddy>0?2:0))});
+const KD={ArrowUp:0,w:0,W:0,ArrowRight:1,d:1,D:1,ArrowDown:2,s:2,S:2,ArrowLeft:3,a:3,A:3,' ':4};
+addEventListener('keydown',e=>{if($('start').classList.contains('on')||$('over').classList.contains('on')){if(e.key==='Enter'||e.key===' '){e.preventDefault();newGame()}return}
+ if(qState){const n=+e.key;if(n>=1&&n<=4){const b=$('qC').children[n-1];b&&b.click()}else if(e.key==='Enter'&&qState.done)$('qOk').click();return}
+ if(e.key in KD){e.preventDefault();act(KD[e.key])}else if(e.key==='q'||e.key==='Q')$('bPot').click()});
+$('bPot').onclick=()=>{if(over||qState||!P.pot)return;if(P.hp>=P.mhp){say('체력이 가득 차 있어요.');return}P.pot--;const h=Math.round(P.mhp*.5);P.hp=Math.min(P.mhp,P.hp+h);SFX.pick();floatAt(P.x,P.y,'+'+h,'#7cf29a');monsTurn();endTurn(`🧪 물약을 마셨어요! 체력 +${h}`)};
+$('bHelp').onclick=()=>say('<strong>도움말</strong> 몬스터 쪽으로 걸어가면 공격해요. 🚪 문과 📦 상자는 문제를 풀어야 열려요. z가 붙은 몬스터는 자는 중이에요. 체력이 낮으면 물약(🧪)!');
+document.querySelectorAll('#lvSeg button').forEach(b=>{b.classList.toggle('on',+b.dataset.l===lv);b.onclick=()=>{lv=+b.dataset.l;store.set('lv',lv);document.querySelectorAll('#lvSeg button').forEach(x=>x.classList.toggle('on',x===b))}});
+$('go').onclick=newGame;$('again').onclick=newGame;$('bestS').textContent=best||'-';
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/dungeon.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 던전 탐험',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 던전 탐험에서 지하 ${floor}층까지 내려갔어! 몬스터 ${stats.kills}마리 물리치고 문제 ${stats.qok}개 맞혔어. 너도 도전해 봐!`);
+window.__dg={gen:f=>{floor=f;genFloor()},revealAll:()=>{for(const r of seen)r.fill(true)},get P(){return P},get mons(){return mons},get M(){return M},get items(){return items},get floor(){return floor},get over(){return over},get q(){return qState},act,newGame,
+ path:()=>{// 계단까지 BFS 다음 방향
+  const q=[[P.x,P.y]],prev={};prev[P.x+','+P.y]=null;let goal=null;while(q.length){const[x,y]=q.shift();if(M[y][x]===3||(floor===10&&mons.some(m=>m.k==='dragon'&&Math.abs(m.x-x)+Math.abs(m.y-y)===0))){goal=[x,y];break}
+   for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=N||ny>=N||M[ny][nx]===0)continue;const k=nx+','+ny;if(k in prev)continue;prev[k]=[x,y,d];q.push([nx,ny])}}
+  if(!goal)return -1;let k=goal[0]+','+goal[1],d=-1;while(prev[k]){d=prev[k][2];const[px,py]=prev[k];if(px===P.x&&py===P.y)break;k=px+','+py}return d},
+ answerRight:()=>{if(!qState)return;const b=[...$('qC').children].find(b=>b.textContent===qState.Q.ans);b.click();$('qOk').click()}};
+fit();P={x:6,y:6,hp:24,mhp:24,atk:3,def:1,lv:1,xp:0,gold:0,pot:1};floor=1;stats={kills:0,q:0,qok:0};genFloor();hud();requestAnimationFrame(loop);
+say('<strong>모험 시작 버튼을 눌러요!</strong>');
+}
+</script>
+<script src="online.js" data-page="dungeon"></script>
+</body>
+</html>

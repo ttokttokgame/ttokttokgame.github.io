@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>공룡 발굴 도감</title>
+<meta name="description" content="붓과 망치로 땅을 조심조심 파서 공룡 뼈를 찾고, 퍼즐처럼 맞춰 공룡을 복원해요. 트라이아스기·쥐라기·백악기와 우리나라 공룡까지 18종과 화석 5종을 모으며 화석이 생기는 과정과 공룡 시대를 익혀요.">
+<meta property="og:title" content="공룡 발굴 도감">
+<meta property="og:description" content="파고, 맞추고, 복원하고! 공룡 18종을 모으는 발굴 도감">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 꼼꼼한 고생물학자 선생님
+   IDEA: 층층이 쌓인 흙을 걷어 내면 뼈가 드러나고, 맞춘 뼈 위로 살이 입혀지며 공룡이 깨어남
+   COLOUR and TYPE: 흙 갈색 #8a6a48 + 뼈 상아색 #efe3c8 + 발굴 깃발 초록 #2f8a5a / Jua + Noto Sans KR */
+:root{--bg:#f3efe6;--panel:#fff;--line:#e2d8c4;--ink:#2a2216;--mut:#76684e;--acc:#2f8a5a;--ok:#22a06b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #5a4028;border-radius:18px;overflow:hidden;background:#3a2a1a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(30,20,10,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;max-width:64%}
+.hud span{font:400 15px Jua,sans-serif;color:#fff;background:rgba(30,20,10,.6);border-radius:9px;padding:2px 8px}
+.hud span.hl{background:rgba(47,138,90,.92)}
+.toast{position:absolute;left:50%;top:13%;transform:translateX(-50%);z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:4px;align-items:center;width:92%}
+.toast div{font:400 15px Jua,sans-serif;color:#2a2216;background:rgba(255,250,240,.95);border-radius:12px;padding:4px 12px;box-shadow:0 4px 12px rgba(0,0,0,.25);text-align:center;animation:tIn .25s ease-out}
+.toast div b{color:#2f8a5a}.toast div em{font-style:normal;font-size:12px;color:#76684e}
+@keyframes tIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.ban{position:absolute;left:50%;top:30%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #2a1a0a,0 0 12px rgba(0,0,0,.5)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(30,20,10,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(30,20,10,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f8f4ea;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#3fa86e,#2f8a5a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1d5a3a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1d5a3a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.sites button{min-height:64px;border:2px solid var(--line);border-radius:14px;background:#f8f4ea;color:var(--ink);font:400 18px/1.2 Jua,sans-serif;cursor:pointer;padding:6px}
+.sites button small{display:block;font:700 12px "Noto Sans KR",sans-serif;color:var(--mut);margin-top:3px}
+.sites button:disabled{opacity:.5;cursor:default}
+.dc{display:block;width:100%;max-width:340px;height:auto;margin:4px auto 6px;border-radius:12px}
+.fact{background:#f6f1e4;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.tag{display:inline-block;font:400 13px Jua,sans-serif;border-radius:8px;padding:1px 8px;margin-right:4px;color:#fff}
+.t0{background:#8a7a60}.t1{background:#2f8a5a}.t2{background:#3a6fe0}.t3{background:#c03fd6}.new{background:#e8761a}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#2f7a50}
+.tl{display:block;width:100%;max-width:380px;height:auto;margin:6px auto}
+.dex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.dex div{border:2px solid var(--line);border-radius:12px;padding:4px 6px;font-size:12px;line-height:1.35;color:var(--mut);background:#fffcf6}
+.dex div b{display:block;font:400 15px Jua,sans-serif;color:var(--ink)}
+.dex canvas{display:block;width:100%;height:auto;border-radius:8px;background:#efe6d4;margin-bottom:2px}
+.bar{height:10px;border-radius:6px;background:#ece3d0;overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#9ad06a,#2f8a5a)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e8f6ec;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px 8px;background:#3a2a1a;border-top:2px solid #20160c;min-height:58px}
+.cb{flex:1;font:400 16px Jua,sans-serif;border:0;border-radius:12px;padding:8px 4px;cursor:pointer;color:#fff;background:#6a4e34;box-shadow:0 3px 0 #3a2a18}
+.cb.on{background:#2f8a5a;box-shadow:0 3px 0 #1d5a3a;outline:2px solid #bff0d0}
+.cb:disabled{opacity:.45;cursor:default}
+.ctip{flex:1;font:400 15px/1.3 Jua,sans-serif;color:#f6ead2;display:flex;align-items:center}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#43392a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#43392a}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>공룡 발굴 <b>도감</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hl" id="hSite">발굴지</span><span id="hE">체력 40</span><span id="hP">0점</span></div>
+  <div class="toast" id="toast"></div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+ </div>
+ <div class="cbar" id="cbar"></div>
+ <div class="tb"><button id="bDex">📖</button><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">🖌️ 붓으로 문지르면 흙이 한 겹씩 벗겨지고, 🔨 망치는 넓게 한 번에 깨지만 뼈를 다치게 할 수 있어요. 📡 탐지기는 뼈가 묻힌 곳을 잠깐 보여 줘요. 다 찾으면 뼈 조각을 끌어다 제자리에 맞춰 공룡을 복원해요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>공룡 발굴 도감, 이렇게 놀고 이렇게 배워요</h2>
+<p>고생물학자가 되어 땅속에 묻힌 공룡 뼈를 찾아내는 게임이에요. 흙을 조심스럽게 걷어 내 뼈를 찾고, 찾은 뼈 조각을 제자리에 맞추면 공룡이 살아 있던 모습으로 복원돼요. 트라이아스기, 쥐라기, 백악기, 그리고 우리나라에서 발견된 공룡까지 모두 18종과 특별한 화석 5종을 모을 수 있어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 공룡과 화석에 관한 문제가 하나 나와요. 맞히면 탐지기를 2번 더 받아요. 발굴하는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>붓(🖌️):</strong> 화면을 문지르면 흙이 한 겹씩 벗겨져요. 뼈를 다치게 하지 않아요. 딱딱한 바위는 붓으로 못 치워요.</li>
+<li><strong>망치(🔨):</strong> 한 번에 넓게(3×3칸) 깨서 빠르지만, 그 아래 뼈가 있으면 금이 가요. 뼈가 없는 곳을 넓게 탐색할 때 써요.</li>
+<li><strong>탐지기(📡):</strong> 뼈가 묻힌 곳을 잠깐 반짝여 보여 줘요.</li>
+<li><strong>체력:</strong> 붓질 한 번에 1, 망치질 한 번에 2씩 줄어요. 체력이 다 되기 전에 뼈 6조각(머리뼈·목뼈·등뼈·꼬리뼈·앞다리·뒷다리)을 찾아요.</li>
+<li><strong>복원:</strong> 찾은 조각을 끌어다 흐린 그림자 위 제자리에 놓아요. 다 맞추면 공룡이 살아 있던 모습으로 바뀌어요.</li>
+<li><strong>한 번 탐사:</strong> 발굴을 세 번 하면 점수와 순위가 나와요. 도감은 계속 쌓여요.</li>
+</ul>
+
+<h3>네 곳의 발굴지</h3>
+<div class="tw"><table>
+<thead><tr><th>발굴지</th><th>시대</th><th>만날 수 있는 공룡</th></tr></thead>
+<tbody>
+<tr><td>트라이아스기 지층</td><td>약 2억 5200만~2억 100만 년 전</td><td>에오랍토르, 코엘로피시스, 플라테오사우루스</td></tr>
+<tr><td>쥐라기 지층</td><td>약 2억 100만~1억 4500만 년 전</td><td>스테고사우루스, 알로사우루스, 브라키오사우루스, 디플로도쿠스, 시조새</td></tr>
+<tr><td>백악기 지층</td><td>약 1억 4500만~6600만 년 전</td><td>티라노사우루스, 트리케라톱스, 벨로키랍토르, 스피노사우루스, 안킬로사우루스, 파키케팔로사우루스, 파라사우롤로푸스</td></tr>
+<tr><td>우리나라 공룡</td><td>백악기</td><td>코리아노사우루스, 부경고사우루스, 코리아케라톱스</td></tr>
+</tbody></table></div>
+
+<h3>화석은 어떻게 생길까?</h3>
+<ul>
+<li>생물이 죽은 뒤 물가나 호수 바닥에서 진흙과 모래에 빨리 덮여요.</li>
+<li>살은 썩어 없어지고, 단단한 뼈와 이빨이 남아요.</li>
+<li>그 위로 흙이 계속 쌓이고 눌려 퇴적암이 되는 동안, 뼈 속으로 광물이 스며들어 돌처럼 단단해져요.</li>
+<li>오랜 세월 뒤 땅이 솟아오르고 깎이면서 화석이 땅 위로 드러나요. 그래서 공룡 화석은 대부분 퇴적암에서 발견돼요.</li>
+</ul>
+
+<h3>우리나라와 공룡</h3>
+<p>우리나라 남해안에는 공룡 발자국 화석이 아주 많아요. 경남 고성 덕명리 해안은 공룡 발자국 화석지로 유명하고, 경기 화성 시화호 일대에서는 공룡알 화석이 많이 나왔어요. 전남 보성에서는 코리아노사우루스, 경남 하동에서는 부경고사우루스, 경기 화성에서는 코리아케라톱스의 뼈 화석이 발견되었어요.</p>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 4학년 과학:</strong> 지층과 화석, 화석이 만들어지는 과정</li>
+<li><strong>중학 과학:</strong> 지질 시대와 생물의 변화</li>
+<li><strong>고등 지구과학:</strong> 지질 시대(중생대)와 대멸종, 표준 화석</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-dino-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-dino-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 공룡 ---------- */
+const RAR=['보통','조금 드묾','드묾','전설'],RW=[10,5,2,0.8],RP=[0,100,250,500];
+const SITES=[
+ {name:'트라이아스기 지층',short:'트라이아스기',need:0,years:'약 2억 5200만~2억 100만 년 전',sky:['#f2c27a','#f8e2b0'],ground:'#c89a5a',soil:['#c49a66','#a87a4a','#8a6038']},
+ {name:'쥐라기 지층',short:'쥐라기',need:3,years:'약 2억 100만~1억 4500만 년 전',sky:['#9ed6f0','#dff2fa'],ground:'#6a9a4a',soil:['#b08a5a','#8a6a44','#6a4e30']},
+ {name:'백악기 지층',short:'백악기',need:6,years:'약 1억 4500만~6600만 년 전',sky:['#f0b080','#fbe0c0'],ground:'#7a8a4a',soil:['#bca27a','#9a7e58','#74583a']},
+ {name:'우리나라 공룡',short:'우리나라',need:10,years:'백악기',sky:['#a8d8e8','#e8f4f2'],ground:'#5a8a5a',soil:['#a89a7a','#86775a','#605440']}
+];
+/* type bi/quad/sauro, hip,bl,sh,neck,na,tail,td,head,hs,arms,ex,c1,c2 */
+const DINOS=[
+ {id:'eorap',name:'에오랍토르',site:0,rar:0,len:'약 1m',food:'잡식(작은 동물·식물)',where:'아르헨티나',t:'bi',hip:.9,bl:.55,neck:.38,na:35,tail:1.15,td:.25,head:'thero',hs:.32,arms:'short',ex:[],c1:'#b8865a',c2:'#ecd2a8',
+  fact:'약 2억 3천만 년 전에 살았던, 가장 오래된 공룡 무리 가운데 하나예요. 몸길이가 1m쯤으로 작고 두 발로 재빨리 달렸어요.'},
+ {id:'coelo',name:'코엘로피시스',site:0,rar:0,len:'약 3m',food:'육식',where:'북아메리카',t:'bi',hip:1,bl:.6,neck:.55,na:40,tail:1.45,td:.25,head:'thero',hs:.34,arms:'short',ex:[],c1:'#a07040',c2:'#e8cfa0',
+  fact:'이름은 "속이 빈 모습"이라는 뜻이에요. 뼈 속이 비어 있어 몸이 가벼웠고, 날렵하게 사냥했어요. 한곳에서 수백 마리의 화석이 함께 발견되기도 했어요.'},
+ {id:'plateo',name:'플라테오사우루스',site:0,rar:1,len:'약 5~10m',food:'초식',where:'유럽',t:'bi',hip:1.1,bl:.8,neck:.85,na:30,tail:1.5,td:.3,head:'small',hs:.25,arms:'long',ex:[],c1:'#7a8a5a',c2:'#d8dcb0',
+  fact:'트라이아스기에 살던 커다란 초식 공룡이에요. 목이 길고 두 발로 걸었던 것으로 여겨져요. 나중에 나타나는 거대한 목 긴 공룡들의 친척이에요.'},
+ {id:'stego',name:'스테고사우루스',site:1,rar:0,len:'약 9m',food:'초식',where:'북아메리카',t:'quad',hip:1.1,bl:1.1,sh:.72,neck:.42,na:-8,tail:1.4,td:.45,head:'small',hs:.28,ex:['plates','spikes'],c1:'#6a8a4a',c2:'#c8d8a0',
+  fact:'등에 커다란 골판이 두 줄로 솟아 있고, 꼬리 끝에 날카로운 가시가 4개 있었어요. 몸은 버스만큼 컸지만 뇌는 몸에 비해 아주 작았어요.'},
+ {id:'allo',name:'알로사우루스',site:1,rar:0,len:'약 8.5m',food:'육식',where:'북아메리카',t:'bi',hip:1.2,bl:.8,neck:.5,na:28,tail:1.6,td:.25,head:'thero',hs:.58,arms:'short',ex:['brow'],c1:'#a0603a',c2:'#ecc8a0',
+  fact:'쥐라기를 대표하는 큰 육식 공룡이에요. 눈 위에 작은 뿔 같은 볏이 있었고, 날카로운 이빨로 큰 초식 공룡도 사냥했어요.'},
+ {id:'brachio',name:'브라키오사우루스',site:1,rar:2,len:'약 22m',food:'초식',where:'북아메리카',t:'sauro',hip:1.25,bl:1.15,sh:1.65,neck:1.95,na:62,tail:1.5,td:.6,head:'sauro',hs:.3,ex:[],c1:'#7a8aa0',c2:'#d0d8e2',
+  fact:'앞다리가 뒷다리보다 길어서 기린처럼 머리를 아주 높이 들 수 있었어요. 높은 나무의 잎을 먹었어요.'},
+ {id:'diplo',name:'디플로도쿠스',site:1,rar:1,len:'약 26m',food:'초식',where:'북아메리카',t:'sauro',hip:1.2,bl:1.1,sh:1.1,neck:1.75,na:22,tail:2.7,td:.75,head:'sauro',hs:.27,ex:[],c1:'#8a7a6a',c2:'#ddd2c2',
+  fact:'목과 꼬리가 아주 길어 몸길이가 25m가 넘었어요. 가늘고 긴 꼬리를 채찍처럼 휘둘렀을 수도 있다는 연구가 있어요.'},
+ {id:'archaeo',name:'시조새',site:1,rar:2,len:'약 50cm',food:'육식(작은 동물)',where:'독일',t:'bi',hip:.7,bl:.45,neck:.38,na:50,tail:.95,td:.08,head:'bird',hs:.24,arms:'wing',ex:['feathers'],c1:'#5a4a3a',c2:'#c8b090',
+  fact:'깃털 달린 날개가 있으면서도 입에 이빨이 있고 꼬리뼈가 길어요. 공룡과 새를 잇는 중요한 화석으로, 독일의 고운 석회암에서 깃털 자국까지 발견됐어요.'},
+ {id:'trex',name:'티라노사우루스',site:2,rar:2,len:'약 12m',food:'육식',where:'북아메리카',t:'bi',hip:1.3,bl:.9,neck:.45,na:18,tail:1.7,td:.25,head:'thero',hs:.78,arms:'tiny',ex:[],c1:'#6a5a3a',c2:'#d8c8a0',
+  fact:'백악기 말에 살았던 거대한 육식 공룡이에요. 무는 힘이 아주 셌고, 앞다리는 몸에 비해 매우 짧았어요.'},
+ {id:'trike',name:'트리케라톱스',site:2,rar:0,len:'약 9m',food:'초식',where:'북아메리카',t:'quad',hip:1,bl:1.1,sh:.9,neck:.3,na:0,tail:1.0,td:.45,head:'horn',hs:.72,ex:[],c1:'#8a6a4a',c2:'#e0cca8',
+  fact:'이름은 "뿔이 세 개 달린 얼굴"이라는 뜻이에요. 뒤통수의 커다란 목 방패(프릴)와 긴 뿔로 몸을 지켰어요.'},
+ {id:'velo',name:'벨로키랍토르',site:2,rar:1,len:'약 2m',food:'육식',where:'몽골',t:'bi',hip:.72,bl:.45,neck:.36,na:38,tail:1.05,td:.04,head:'raptor',hs:.3,arms:'wing',ex:['feathers','claw'],c1:'#b07a4a',c2:'#ecd4b0',
+  fact:'몸집은 칠면조나 늑대만 했고 몸에 깃털이 있었어요. 뒷발에 낫처럼 휜 큰 발톱이 있었어요.'},
+ {id:'spino',name:'스피노사우루스',site:2,rar:3,len:'약 14m 이상',food:'육식(물고기)',where:'북아프리카',t:'bi',hip:1.15,bl:.95,neck:.55,na:28,tail:1.7,td:.2,head:'croc',hs:.66,arms:'short',ex:['sail'],c1:'#5a6a7a',c2:'#c8d0d8',
+  fact:'등에 커다란 돛이 있었고, 악어처럼 길쭉한 주둥이로 물가에서 물고기를 잡아먹었던 것으로 여겨져요.'},
+ {id:'ankylo',name:'안킬로사우루스',site:2,rar:1,len:'약 7m',food:'초식',where:'북아메리카',t:'quad',hip:.8,bl:1.2,sh:.75,neck:.25,na:0,tail:1.3,td:.25,head:'small',hs:.34,ex:['armor','club'],c1:'#7a6a4a',c2:'#d8c8a0',
+  fact:'온몸이 뼈로 된 갑옷으로 덮여 있었고, 꼬리 끝에 무거운 뼈 곤봉이 있어 휘둘러 적을 막았어요.'},
+ {id:'pachy',name:'파키케팔로사우루스',site:2,rar:1,len:'약 4.5m',food:'초식',where:'북아메리카',t:'bi',hip:1,bl:.6,neck:.4,na:35,tail:1.2,td:.25,head:'dome',hs:.4,arms:'short',ex:[],c1:'#8a5a4a',c2:'#e8c8b0',
+  fact:'정수리 뼈가 두께 약 25cm나 되는 둥근 돔 모양이었어요. 이 단단한 머리를 어디에 썼는지는 아직 연구 중이에요.'},
+ {id:'parasaur',name:'파라사우롤로푸스',site:2,rar:2,len:'약 9.5m',food:'초식',where:'북아메리카',t:'bi',hip:1.2,bl:.9,neck:.6,na:35,tail:1.6,td:.3,head:'crest',hs:.45,arms:'long',ex:[],c1:'#5a7a5a',c2:'#d0e0c0',
+  fact:'머리 뒤로 긴 관 모양 볏이 뻗어 있어요. 볏 속이 비어 있어서 나팔처럼 소리를 냈을 것으로 여겨져요.'},
+ {id:'koreano',name:'코리아노사우루스',site:3,rar:0,len:'약 2m',food:'초식',where:'전남 보성',t:'bi',hip:.72,bl:.5,neck:.36,na:35,tail:1.0,td:.2,head:'beak',hs:.26,arms:'long',ex:[],c1:'#9a8a5a',c2:'#ecdcb0',
+  fact:'전남 보성에서 발견된 뼈 화석으로 2011년에 이름이 붙은 작은 초식 공룡이에요. 이름에 "코리아"가 들어 있어요.'},
+ {id:'pukyong',name:'부경고사우루스',site:3,rar:1,len:'약 15m 이상',food:'초식',where:'경남 하동',t:'sauro',hip:1.2,bl:1.1,sh:1.25,neck:1.7,na:38,tail:2.0,td:.65,head:'sauro',hs:.27,ex:[],c1:'#7a7a6a',c2:'#d8d8c8',
+  fact:'경남 하동에서 발견된 목 긴 초식 공룡(용각류)이에요. 2000년에 이름이 붙었고, 우리나라에서 처음으로 학명이 붙은 공룡이에요.'},
+ {id:'korcera',name:'코리아케라톱스',site:3,rar:2,len:'약 1.5m',food:'초식',where:'경기 화성',t:'bi',hip:.78,bl:.55,neck:.3,na:25,tail:1.0,td:.0,head:'horn0',hs:.36,arms:'long',ex:['tailfin'],c1:'#a08a5a',c2:'#ecdcb8',
+  fact:'경기 화성에서 발견되어 2011년에 이름이 붙은 뿔공룡의 초기 친척이에요. 꼬리뼈 위 돌기가 길어 물에서 헤엄쳤을 수도 있다는 의견이 있어요.'}
+];
+const BONUS=[
+ {id:'ammo',name:'암모나이트',fact:'소용돌이 껍데기를 가진 바다 동물이에요. 공룡과 함께 백악기 말에 사라졌어요. 시대를 알려 주는 표준 화석으로 쓰여요.'},
+ {id:'egg',name:'공룡알 화석',fact:'경기 화성 시화호 일대에서 공룡알 화석이 아주 많이 발견되어 천연기념물로 지정되었어요.'},
+ {id:'track',name:'공룡 발자국',fact:'경남 고성 덕명리 해안처럼 우리나라 남해안에는 공룡 발자국 화석이 아주 많아요. 발자국 간격으로 걷는 빠르기도 짐작해요.'},
+ {id:'amber',name:'호박 속 곤충',fact:'나무에서 흘러나온 끈끈한 진이 굳어 호박이 될 때, 그 안에 갇힌 곤충이 그대로 화석이 되기도 해요.'},
+ {id:'cycad',name:'소철 잎 화석',fact:'공룡 시대에 흔했던 소철 무리 식물이에요. 소철은 오늘날에도 살아 있어 "살아 있는 화석"이라고도 불러요.'}
+];
+const DB={};DINOS.forEach(d=>DB[d.id]=d);const BB={};BONUS.forEach(b=>BB[b.id]=b);
+const PARTS=['skull','neck','back','tail','front','hind'],PNAME={skull:'머리뼈',neck:'목뼈',back:'등뼈',tail:'꼬리뼈',front:'앞다리',hind:'뒷다리'};
+const SHAPES={
+ thero:[[0,-.25],[.45,-.32],[.85,-.22],[1,-.05],[.95,.12],[.55,.2],[.15,.22],[0,.12]],
+ small:[[0,-.2],[.3,-.3],[.7,-.22],[.9,-.02],[.7,.12],[.25,.15],[0,.1]],
+ sauro:[[0,-.25],[.3,-.42],[.65,-.34],[.95,-.06],[.85,.1],[.35,.15],[0,.08]],
+ bird:[[0,-.25],[.4,-.3],[.7,-.15],[1,-.02],[.7,.06],[.3,.12],[0,.08]],
+ raptor:[[0,-.2],[.5,-.25],[.95,-.12],[1.05,0],[.9,.08],[.4,.14],[0,.1]],
+ croc:[[0,-.22],[.4,-.22],[1.25,-.08],[1.35,0],[1.25,.07],[.4,.13],[0,.1]],
+ beak:[[0,-.22],[.35,-.3],[.75,-.18],[1,-.02],[.85,.08],[.3,.14],[0,.1]],
+ dome:[[0,-.12],[.05,-.48],[.35,-.62],[.65,-.45],[.85,-.15],[.95,.02],[.6,.14],[.2,.15],[0,.1]],
+ crest:[[0,-.22],[.35,-.3],[.75,-.18],[1,-.02],[.85,.08],[.3,.14],[0,.1]],
+ horn:[[0,-.25],[.4,-.3],[.8,-.15],[1,0],[.85,.12],[.3,.15],[0,.1]],
+ horn0:[[0,-.25],[.4,-.3],[.8,-.15],[1,0],[.85,.12],[.3,.15],[0,.1]]
+};
+const EYE={thero:[.3,-.13],small:[.35,-.12],sauro:[.35,-.2],bird:[.3,-.12],raptor:[.28,-.1],croc:[.22,-.12],beak:[.3,-.12],dome:[.5,-.15],crest:[.3,-.12],horn:[.35,-.14],horn0:[.35,-.14]};
+
+function geo(d){
+ const hip={x:0,y:-d.hip},sh={x:d.bl,y:-(d.sh||d.hip*1.0)};
+ const tail=[],back=[],neck=[];
+ for(let i=10;i>=0;i--){const t=i/10;tail.push({x:-d.tail*t,y:-d.hip+d.hip*d.td*t*t-0.04*Math.sin(t*Math.PI)})}
+ for(let i=1;i<=8;i++){const t=i/8;back.push({x:hip.x+(sh.x-hip.x)*t,y:hip.y+(sh.y-hip.y)*t-0.07*Math.sin(t*Math.PI)})}
+ const na=d.na*Math.PI/180,nl=d.neck;
+ for(let i=1;i<=8;i++){const t=i/8,a=na*(0.6+0.4*t);neck.push({x:sh.x+Math.cos(na)*nl*t+0.05*Math.sin(t*Math.PI),y:sh.y-Math.sin(na)*nl*t-0.04*Math.sin(t*Math.PI)})}
+ const hd=neck[neck.length-1],ha=(d.t==='sauro'?-0.05:0.15);
+ const hipH=d.hip,hind=[hip,{x:hip.x+0.17*hipH,y:-hipH*0.52},{x:hip.x-0.06*hipH,y:-hipH*0.13},{x:hip.x+0.16*hipH,y:0}];
+ let front;
+ if(d.t==='bi'){const L={tiny:.18,short:.34,long:.55,wing:.5}[d.arms]||.34,s0={x:sh.x+0.03,y:sh.y+0.12};front=[s0,{x:s0.x+L*0.35,y:s0.y+L*0.5},{x:s0.x+L*0.75,y:s0.y+L*0.62},{x:s0.x+L*0.95,y:s0.y+L*0.8}]}
+ else{const sH=-sh.y;front=[{x:sh.x,y:sh.y+0.08},{x:sh.x-0.06*sH,y:-sH*0.5},{x:sh.x+0.02*sH,y:-sH*0.1},{x:sh.x+0.1*sH,y:0}]}
+ return{hip,sh,tail,back,neck,head:{x:hd.x,y:hd.y,a:ha},hind,front};
+}
+function headPts(d,G){const s=d.hs,ca=Math.cos(G.head.a),sa=Math.sin(G.head.a);return SHAPES[d.head].map(([x,y])=>[G.head.x+(x*s)*ca-(y*s)*sa,G.head.y+(x*s)*sa+(y*s)*ca])}
+function hp(d,G,x,y){const s=d.hs,ca=Math.cos(G.head.a),sa=Math.sin(G.head.a);return[G.head.x+(x*s)*ca-(y*s)*sa,G.head.y+(x*s)*sa+(y*s)*ca]}
+/* mode: bone | flesh | mask ; only: 부위 이름 */
+function drawDino(c,d,mode,only){
+ const G=geo(d),bone='#efe3c8',bl='#8a7656',want=p=>!only||only===p,MC=p=>`rgb(${PARTS.indexOf(p)*40+20},0,0)`;
+ c.lineCap='round';c.lineJoin='round';
+ const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}};
+ const chain=(pts,r0,r1,col,part)=>{for(let i=0;i<pts.length;i++){const t=pts.length>1?i/(pts.length-1):0,r=r0+(r1-r0)*t;c.fillStyle=col;c.beginPath();c.arc(pts[i].x,pts[i].y,r,0,7);c.fill();if(mode==='bone'){c.strokeStyle=bl;c.lineWidth=0.012;c.stroke()}}};
+ const limb=(L,w,col)=>{c.strokeStyle=mode==='bone'?bl:col;c.lineWidth=w+(mode==='bone'?0.025:0);c.beginPath();L.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();if(mode==='bone'){c.strokeStyle=bone;c.lineWidth=w;c.stroke();for(const p of L.slice(0,3)){c.fillStyle=bone;c.beginPath();c.arc(p.x,p.y,w*0.75,0,7);c.fill()}}};
+ const resample=(pts,step)=>{const o=[pts[0]];let acc=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b.x-a.x,b.y-a.y);let t=step-acc;while(t<=L){o.push({x:a.x+(b.x-a.x)*t/L,y:a.y+(b.y-a.y)*t/L});t+=step}acc=L-(t-step)}return o};
+ if(mode==='flesh'){
+  const c1=d.c1,c2=d.c2,dark=shade(c1,-28),hipH=d.hip;
+  /* 몸 윤곽 만들기 */
+  const raw=G.tail.concat(G.back,G.neck),cum=[0];for(let i=1;i<raw.length;i++)cum.push(cum[i-1]+Math.hypot(raw[i].x-raw[i-1].x,raw[i].y-raw[i-1].y));
+  const Lt=cum[10],Lb=cum[18]-cum[10],Ln=cum[cum.length-1]-cum[18],tot=cum[cum.length-1];
+  const at=s0=>{let i=1;while(i<cum.length-1&&cum[i]<s0)i++;const u=(s0-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]);return{x:raw[i-1].x+(raw[i].x-raw[i-1].x)*u,y:raw[i-1].y+(raw[i].y-raw[i-1].y)*u}};
+  const rb=hipH*(d.t==='sauro'?0.36:d.t==='quad'?0.36:0.27),rn=Math.max(0.06,d.hs*0.32);
+  const R=s0=>{if(s0<Lt){const u=s0/Lt;return 0.02+rb*0.8*Math.pow(u,1.5)}if(s0<Lt+Lb){const u=(s0-Lt)/Lb;return rb*(0.85+0.22*Math.sin(Math.PI*u))}const u=(s0-Lt-Lb)/Ln;return rb*0.85*(1-u)+rn*u};
+  const N=90,up=[],lo=[];for(let k=0;k<=N;k++){const s0=tot*k/N,p=at(s0),q=at(Math.min(tot,s0+0.02)),p0=at(Math.max(0,s0-0.02));let tx=q.x-p0.x,ty=q.y-p0.y;const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;const nx=ty,ny=-tx,r=R(s0),inBody=s0>Lt*0.7&&s0<Lt+Lb+Ln*0.2;
+   up.push([p.x+nx*r*(inBody?0.85:1),p.y+ny*r*(inBody?0.85:1)]);lo.push([p.x-nx*r*(inBody?1.18:1),p.y-ny*r*(inBody?1.18:1)])}
+  const bodyPath=()=>{c.beginPath();up.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=lo.length-1;i>=0;i--)c.lineTo(lo[i][0],lo[i][1]);c.closePath()};
+  const leg=(L,w,col,quad)=>{const [h0,k,an,toe]=L;c.fillStyle=col;const mx=(h0.x+k.x)/2,my=(h0.y+k.y)/2,ang=Math.atan2(k.y-h0.y,k.x-h0.x),len=Math.hypot(k.x-h0.x,k.y-h0.y);c.beginPath();c.ellipse(mx,my,len/2+w*0.5,w*(quad?0.75:1),ang,0,7);c.fill();
+   c.strokeStyle=col;c.lineCap='round';c.lineWidth=w*(quad?1.1:0.62);c.beginPath();c.moveTo(k.x,k.y);c.lineTo(an.x,an.y);c.stroke();c.lineWidth=w*(quad?0.9:0.42);c.beginPath();c.moveTo(an.x,an.y);c.lineTo(toe.x,toe.y);c.stroke();
+   c.fillStyle='#f2ead8';for(let t=0;t<3;t++){c.beginPath();c.arc(toe.x+0.02+t*0.025,toe.y-0.01,w*0.12,0,7);c.fill()}};
+  const fw=d.t==='bi'?0.045:0.16*(-G.sh.y),hw=d.t==='bi'?0.17*hipH:0.2*hipH;
+  /* 먼 쪽 다리 */
+  leg(G.hind.map(p=>({x:p.x-0.07,y:p.y})),hw,dark);if(d.t!=='bi')leg(G.front.map(p=>({x:p.x-0.07,y:p.y})),fw,dark,true);
+  /* 등 뒤 장식 */
+  if(d.ex.includes('sail')){c.fillStyle='#c8603a';c.beginPath();const b0=G.back[0],b7=G.back[7];c.moveTo(b0.x-0.15,b0.y);for(let i=0;i<=10;i++){const t=i/10,p=at(Lt-0.15+(Lb+0.3)*t);c.lineTo(p.x,p.y-rb*0.6-0.55*Math.sin(Math.PI*t))}c.lineTo(b7.x+0.15,b7.y);c.fill();c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=0.015;for(let i=1;i<10;i++){const t=i/10,p=at(Lt-0.15+(Lb+0.3)*t);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-rb*0.6-0.55*Math.sin(Math.PI*t));c.stroke()}}
+  if(d.ex.includes('plates')){c.fillStyle='#c8703a';for(let i=0;i<9;i++){const s0=Lt*0.35+(Lt*0.65+Lb*0.95)*i/8,p=at(s0),h=0.12+0.26*Math.sin(Math.PI*(i+0.5)/9);c.beginPath();c.moveTo(p.x-0.09,p.y-R(s0)*0.7);c.quadraticCurveTo(p.x-0.06,p.y-R(s0)*0.8-h,p.x+0.02,p.y-R(s0)*0.8-h*1.05);c.quadraticCurveTo(p.x+0.08,p.y-R(s0)*0.8-h*0.5,p.x+0.09,p.y-R(s0)*0.7);c.fill()}}
+  if(d.ex.includes('tailfin')){c.fillStyle=shade(c1,-12);c.beginPath();const p0=at(Lt*0.15),p1=at(Lt*0.85);c.moveTo(p0.x,p0.y);c.quadraticCurveTo((p0.x+p1.x)/2,(p0.y+p1.y)/2-0.4,p1.x,p1.y-0.1);c.lineTo(p1.x,p1.y);c.fill()}
+  if(d.ex.includes('feathers')){c.fillStyle=shade(c1,18);for(let i=0;i<9;i++){const p=at(Lt*(0.05+i*0.09));c.beginPath();c.ellipse(p.x,p.y-0.03,0.13,0.035,0.25,0,7);c.fill();c.beginPath();c.ellipse(p.x,p.y+0.03,0.13,0.035,-0.25,0,7);c.fill()}}
+  /* 몸 */
+  bodyPath();c.fillStyle=c1;c.fill();
+  c.save();bodyPath();c.clip();
+  c.fillStyle=c2;c.beginPath();lo.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=lo.length-1;i>=0;i--){const k=i/(lo.length-1),m=[(lo[i][0]*0.62+up[i][0]*0.38),(lo[i][1]*0.62+up[i][1]*0.38)];c.lineTo(m[0],m[1])}c.closePath();c.fill();
+  c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=0.05;for(let i=8;i<70;i+=7){const a=up[i],b=lo[i];c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(a[0]*0.6+b[0]*0.4,a[1]*0.6+b[1]*0.4);c.stroke()}
+  c.fillStyle='rgba(255,255,255,.12)';c.beginPath();up.forEach((p,i)=>i?c.lineTo(p[0],p[1]+0.03):c.moveTo(p[0],p[1]+0.03));c.lineTo(up[up.length-1][0],up[up.length-1][1]+0.07);for(let i=up.length-1;i>=0;i--)c.lineTo(up[i][0],up[i][1]+0.07);c.fill();
+  c.restore();
+  if(d.ex.includes('armor')){c.fillStyle=shade(c1,-30);for(let i=0;i<40;i++){const s0=Lt*0.3+(Lt*0.7+Lb)*i/39,p=at(s0),r=R(s0);c.beginPath();c.arc(p.x,p.y-r*0.55,0.04,0,7);c.fill();if(i%2){c.beginPath();c.arc(p.x+0.03,p.y-r*0.1,0.03,0,7);c.fill()}}}
+  if(d.ex.includes('club')){const p=G.tail[0];c.fillStyle=dark;c.beginPath();c.ellipse(p.x,p.y,0.17,0.11,0,0,7);c.fill()}
+  if(d.ex.includes('spikes')){c.fillStyle='#efe3c8';const p=G.tail[1];for(const a2 of[-2.3,-1.9,-1.2,-0.8]){c.beginPath();c.moveTo(p.x-0.03,p.y);c.lineTo(p.x+Math.cos(a2)*0.3,p.y+Math.sin(a2)*0.3);c.lineTo(p.x+0.03,p.y);c.fill()}}
+  /* 가까운 쪽 다리 */
+  leg(G.hind,hw,c1);
+  if(d.t!=='bi')leg(G.front,fw,c1,true);
+  else{c.strokeStyle=c1;c.lineCap='round';c.lineWidth=fw*(d.arms==='tiny'?1.3:1);c.beginPath();G.front.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.strokeStyle='#f2ead8';c.lineWidth=0.012;const t=G.front[3];for(let k=0;k<2;k++){c.beginPath();c.moveTo(t.x,t.y);c.lineTo(t.x+0.04,t.y+0.03+k*0.02);c.stroke()}}
+  if(d.arms==='wing'){c.fillStyle=shade(c1,22);const w0=G.front[0],w3=G.front[3];for(let i=0;i<6;i++){const t=i/5,x=w0.x+(w3.x-w0.x)*t,y=w0.y+(w3.y-w0.y)*t;c.beginPath();c.ellipse(x-0.06,y+0.08,0.13,0.035,1.1-t*0.3,0,7);c.fill()}}
+  if(d.ex.includes('claw')){const p=G.hind[3];c.strokeStyle='#2a1a0a';c.lineWidth=0.025;c.beginPath();c.arc(p.x-0.01,p.y-0.07,0.06,-2.6,-0.5);c.stroke()}
+  drawHead(c,d,G,'flesh');
+  return;
+ }
+ const col=p=>mode==='mask'?MC(p):bone;
+ if(want('tail')){const pts=resample(G.tail,0.085);chain(pts,0.022,0.05,col('tail'),'tail');if(mode!=='mask'){}
+  if(d.ex.includes('club')){c.fillStyle=col('tail');const p=G.tail[0];c.beginPath();c.ellipse(p.x,p.y,0.17,0.11,0,0,7);c.fill();if(mode==='bone'){c.strokeStyle=bl;c.lineWidth=0.015;c.stroke()}}
+  if(d.ex.includes('spikes')){c.fillStyle=col('tail');const p=G.tail[1];for(const a of[-2.3,-1.9,-1.2,-0.8]){c.beginPath();c.moveTo(p.x-0.03,p.y);c.lineTo(p.x+Math.cos(a)*0.3,p.y+Math.sin(a)*0.3);c.lineTo(p.x+0.03,p.y);c.fill()}}
+  if(d.ex.includes('plates')){c.fillStyle=col('tail');G.tail.slice(4).forEach((p,i)=>{if(i%2)return;c.beginPath();c.moveTo(p.x-0.08,p.y-0.04);c.lineTo(p.x,p.y-0.3);c.lineTo(p.x+0.08,p.y-0.04);c.fill()})}
+  if(d.ex.includes('tailfin')){c.strokeStyle=col('tail');c.lineWidth=0.025;G.tail.slice(3,10).forEach(p=>{c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-0.25);c.stroke()})}}
+ if(want('hind')){limb(G.hind,0.075*d.hip,col('hind'));c.fillStyle=col('hind');c.beginPath();c.ellipse(G.hip.x+0.02,G.hip.y+0.02,0.2*d.hip,0.11*d.hip,-0.2,0,7);c.fill();if(mode==='bone'){c.strokeStyle=bl;c.lineWidth=0.015;c.stroke()}}
+ if(want('back')){const pts=resample(G.back,0.085);chain(pts,0.052,0.05,col('back'),'back');
+  c.strokeStyle=col('back');c.lineWidth=0.028;for(let i=1;i<pts.length-1;i++){const p=pts[i],L=0.34*d.hip*Math.sin(Math.PI*(i/(pts.length-1))*0.9+0.2);c.beginPath();c.moveTo(p.x,p.y);c.quadraticCurveTo(p.x+0.12,p.y+L*0.4,p.x+0.03,p.y+L);c.stroke()}
+  if(d.ex.includes('sail')){c.lineWidth=0.03;pts.forEach((p,i)=>{const h=0.6*Math.sin(Math.PI*(0.15+0.8*i/(pts.length-1)));c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-h);c.stroke()})}
+  if(d.ex.includes('plates')){c.fillStyle=col('back');G.back.forEach((p,i)=>{if(i%2)return;const h=0.3+0.1*Math.sin(Math.PI*i/8);c.beginPath();c.moveTo(p.x-0.1,p.y-0.05);c.lineTo(p.x,p.y-0.05-h);c.lineTo(p.x+0.1,p.y-0.05);c.fill()})}
+  if(d.ex.includes('armor')){c.fillStyle=col('back');G.back.forEach(p=>{c.beginPath();c.arc(p.x,p.y-0.1,0.04,0,7);c.fill()})}}
+ if(want('front')){limb(G.front,(d.t==='bi'?0.035:0.065*(-G.sh.y)),col('front'));if(d.t!=='bi'){c.fillStyle=col('front');c.beginPath();c.ellipse(G.sh.x-0.02,G.sh.y+0.12,0.07,0.17,0.3,0,7);c.fill();if(mode==='bone'){c.strokeStyle=bl;c.lineWidth=0.015;c.stroke()}}}
+ if(want('neck')){chain(resample(G.neck,0.08),0.045,0.032,col('neck'),'neck')}
+ if(want('skull'))drawHead(c,d,G,mode);
+ function limbF(L,w,colr){c.strokeStyle=colr;c.lineWidth=w;c.beginPath();L.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}
+}
+function drawHead(c,d,G,mode){
+ const P=headPts(d,G),bone='#efe3c8',bl='#8a7656',isM=mode==='mask',fill=mode==='flesh'?d.c1:isM?'rgb(20,0,0)':bone;
+ const poly=(pts,f,s,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.stroke()}};
+ if(d.head==='horn'||d.head==='horn0'){const big=d.head==='horn';const fr=[[.05,-.2],[-.35,big?-.85:-.5],[-.55,big?-.55:-.35],[-.45,-.05],[0,.1]].map(([x,y])=>hp(d,G,x,y));poly(fr,mode==='flesh'?shade(d.c1,-15):fill,mode==='bone'?bl:null,0.015);
+  if(mode==='flesh'){c.fillStyle='rgba(255,255,255,.25)';fr.forEach(p=>{c.beginPath();c.arc(p[0],p[1],0.035,0,7);c.fill()})}}
+ if(d.head==='crest'){const a=hp(d,G,.3,-.25),b=hp(d,G,-1.0,-.8);c.strokeStyle=mode==='flesh'?shade(d.c1,-20):isM?fill:bl;c.lineWidth=0.13*d.hs/0.45+(mode==='bone'?0.02:0);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();if(mode==='bone'){c.strokeStyle=bone;c.lineWidth=0.1;c.stroke()}}
+ poly(P,fill,mode==='bone'?bl:null,0.015);
+ if(d.head==='horn'){const hc=mode==='flesh'?'#f2ead6':fill;for(const[x0,y0,x1,y1,w]of[[.45,-.28,.85,-.9,.07],[.55,-.26,.95,-.85,.06],[.85,-.12,1.0,-.38,.05]]){const a=hp(d,G,x0,y0),b=hp(d,G,x1,y1);c.fillStyle=hc;c.beginPath();c.moveTo(a[0]-w,a[1]);c.lineTo(b[0],b[1]);c.lineTo(a[0]+w,a[1]);c.fill()}}
+ if(d.ex.includes('brow')){const a=hp(d,G,.3,-.3);c.fillStyle=mode==='flesh'?shade(d.c1,-25):fill;c.beginPath();c.moveTo(a[0]-0.04,a[1]+0.02);c.lineTo(a[0],a[1]-0.08);c.lineTo(a[0]+0.05,a[1]+0.02);c.fill()}
+ if(isM)return;
+ const e=EYE[d.head],ep=hp(d,G,e[0],e[1]),er=Math.max(0.025,d.hs*0.09);
+ if(mode==='bone'){c.fillStyle='#4a3a24';c.beginPath();c.arc(ep[0],ep[1],er*1.3,0,7);c.fill();const n=hp(d,G,.7,-.05);c.beginPath();c.ellipse(n[0],n[1],er*0.9,er*0.5,G.head.a,0,7);c.fill();
+  const j0=hp(d,G,.1,.08),j1=hp(d,G,.85,.06);c.strokeStyle=bl;c.lineWidth=0.012;c.beginPath();c.moveTo(j0[0],j0[1]);c.lineTo(j1[0],j1[1]);c.stroke()}
+ else{c.fillStyle='#fff';c.beginPath();c.arc(ep[0],ep[1],er,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(ep[0]+er*0.25,ep[1],er*0.6,0,7);c.fill();const j0=hp(d,G,.25,.08),j1=hp(d,G,.9,.05);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=0.012;c.beginPath();c.moveTo(j0[0],j0[1]);c.lineTo(j1[0],j1[1]);c.stroke()}
+ if(['thero','raptor','croc','bird'].includes(d.head)){c.fillStyle=mode==='flesh'?'#fff':'#fffaf0';const n=d.head==='croc'?10:7;for(let i=0;i<n;i++){const u=0.25+i*(0.65/(n-1))*(d.head==='croc'?1.6:1);const a=hp(d,G,u,.06),b=hp(d,G,u+0.03,.13),cc=hp(d,G,u+0.06,.06);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(cc[0],cc[1]);c.fill()}}
+}
+function shade(hex,d){const n=parseInt(hex.slice(1),16);let r=(n>>16)+d,gg=((n>>8)&255)+d,b=(n&255)+d;return`rgb(${cl(r,0,255)},${cl(gg,0,255)},${cl(b,0,255)})`}
+/* 공룡을 사각형 안에 맞추는 변환 */
+function fitT(d,x,y,w,h,flip){
+ const tc=document.createElement('canvas');tc.width=600;tc.height=400;const c=tc.getContext('2d');c.translate(300,330);c.scale(100,100);drawDino(c,d,'flesh');drawDino(c,d,'bone');
+ const im=c.getImageData(0,0,600,400).data;let x0=600,x1=0,y0=400,y1=0;for(let yy=0;yy<400;yy+=2)for(let xx=0;xx<600;xx+=2){if(im[(yy*600+xx)*4+3]>10){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
+ const bw=(x1-x0)/100,bh=(y1-y0)/100,s=Math.min(w/bw,h/bh),lx=(x0-300)/100,ly=(y0-330)/100;
+ const ox=flip?x+(w+bw*s)/2+lx*s:x+(w-bw*s)/2-lx*s,oy=y+(h-bh*s)/2-ly*s;return{ox,oy,s,flip}}
+function withT(c,T,fn){c.save();c.translate(T.ox,T.oy);c.scale(T.flip?-T.s:T.s,T.s);fn();c.restore()}
+
+/* ---------- 상태 ---------- */
+const BX=20,BY=66,CS=30,COLS=12,ROWS=12;
+let state='intro',site=0,dig=null,digN=0,score=0,digsDone=[],dex=store.get('dex',{}),fdex=store.get('fdex',{}),best=store.get('best',0),scans=1,tool='brush',quizRes=null,clock=0,parts=[];
+const dexCount=()=>Object.keys(dex).length;
+function hud(){$('hSite').textContent=`${SITES[site].short} · 발굴 ${digN}/3`;$('hE').textContent=dig?`체력 ${dig.energy}`:'';$('hP').textContent=score+'점'}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2600)}
+function toast(h,ms){const d=document.createElement('div');d.innerHTML=h;$('toast').appendChild(d);setTimeout(()=>d.remove(),ms||1800);while($('toast').children.length>3)$('toast').firstChild.remove()}
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+let lastB=0;
+const SFX={brush:()=>{if(clock-lastB<.05)return;lastB=clock;nz(.08,.06,2600)},hammer:()=>{nz(.15,.2,500);tn(180,90,.12,'square',.05)},crack:()=>{tn(900,200,.2,'sawtooth',.06)},rock:()=>tn(200,180,.06,'square',.04),
+ part:()=>[659,880].forEach((f,i)=>tn(f,f,.12,'triangle',.08,i*.08)),bonus:()=>[784,988,1319].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.07)),scan:()=>tn(400,1600,.5,'sine',.06),
+ snap:()=>{tn(520,780,.08,'triangle',.08)},nope:()=>tn(220,160,.12,'triangle',.05),roar:()=>{tn(160,70,.9,'sawtooth',.07);nz(.8,.08,300)},done:()=>[523,659,784,1047].forEach((f,i)=>tn(f,f,.16,'square',.05,i*.1)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 발굴 만들기 ---------- */
+function pickDino(){const L=DINOS.filter(d=>d.site===site);let s=0;const w=d=>RW[d.rar]*(dex[d.id]?1:2.2);L.forEach(d=>s+=w(d));let r=Math.random()*s;for(const d of L){r-=w(d);if(r<=0)return d}return L[0]}
+function newDig(){
+ const d=pickDino(),flip=Math.random()<.5,rot=rnd(-0.12,0.12);
+ const T=fitT(d,BX+16,BY+20,COLS*CS-32,ROWS*CS-40,flip);T.rot=rot;
+ /* 마스크 */
+ const mc=document.createElement('canvas');mc.width=W;mc.height=H;const m=mc.getContext('2d');m.translate(W/2,BY+ROWS*CS/2);m.rotate(rot);m.translate(-W/2,-(BY+ROWS*CS/2));
+ withT(m,T,()=>{m.globalCompositeOperation='source-over';for(const p of PARTS){drawDino(m,d,'mask',p)}});
+ const im=m.getImageData(0,0,W,H).data;
+ const cells=[];for(let r=0;r<ROWS;r++)for(let cc=0;cc<COLS;cc++){const cnt=new Array(6).fill(0);for(let y=0;y<CS;y+=2)for(let x=0;x<CS;x+=2){const px=BX+cc*CS+x,py=BY+r*CS+y,i=(py*W+px)*4;if(im[i+3]>100){const k=Math.round((im[i]-20)/40);if(k>=0&&k<6)cnt[k]++}}
+  let best=-1,bv=10;cnt.forEach((v,k)=>{if(v>bv){bv=v;best=k}});cells.push({r,c:cc,part:best,depth:Math.random()<0.45?2:1,rock:false,bonus:null,dmg:false,seen:false})}
+ const free=cells.filter(c=>c.part<0);shuffle(free).slice(0,9+site*2).forEach(c=>{c.rock=true});
+ const fr2=free.filter(c=>!c.rock);if(Math.random()<0.75){const b=BONUS[Math.random()*BONUS.length|0];shuffle(fr2)[0].bonus=b.id}
+ /* 화석층 그림 */
+ const fc=document.createElement('canvas');fc.width=W;fc.height=H;const f=fc.getContext('2d');
+ const S=SITES[site];f.fillStyle=S.soil[2];f.fillRect(BX,BY,COLS*CS,ROWS*CS);
+ for(let i=0;i<500;i++){f.fillStyle=`rgba(${i%2?255:0},${i%2?240:0},${i%2?220:0},${0.05+Math.random()*0.06})`;f.fillRect(BX+Math.random()*COLS*CS,BY+Math.random()*ROWS*CS,2+Math.random()*4,2+Math.random()*3)}
+ f.save();f.translate(W/2,BY+ROWS*CS/2);f.rotate(rot);f.translate(-W/2,-(BY+ROWS*CS/2));withT(f,T,()=>{f.shadowColor='rgba(0,0,0,.35)';f.shadowBlur=4;drawDino(f,d,'bone')});f.restore();
+ const pc={};PARTS.forEach((p,k)=>pc[p]={total:cells.filter(c=>c.part===k).length,open:0,dmg:0,found:false});
+ const boneD=cells.filter(c=>c.part>=0).reduce((a,c)=>a+c.depth,0);
+ dig={d,T,cells,fossil:fc,pc,energy:Math.round(boneD*0.95+24+site*2),bonusGot:null,scanT:0,flip};
+ state='dig';tool='brush';setBar();hud();
+ banner(`발굴 ${digN}/3 · ${SITES[site].short}`,`뼈 ${PARTS.filter(p=>pc[p].total>0).length}조각이 묻혀 있어요. 붓으로 문질러 찾아요!`,3200);
+}
+function cellAt(x,y){const c=Math.floor((x-BX)/CS),r=Math.floor((y-BY)/CS);if(c<0||c>=COLS||r<0||r>=ROWS)return null;return dig.cells[r*COLS+c]}
+function openCell(c,byHammer){
+ if(c.depth<=0)return;
+ if(byHammer){c.depth=0;if(c.rock)c.rock=false}else{if(c.rock){SFX.rock();return 'rock'}c.depth--;}
+ for(let i=0;i<4;i++)parts.push({x:BX+c.c*CS+CS/2+rnd(-10,10),y:BY+c.r*CS+CS/2,vx:rnd(-60,60),vy:rnd(-90,-20),t:rnd(.3,.6),col:SITES[site].soil[c.depth===1?1:0]});
+ if(c.depth===0){c.seen=true;
+  if(c.part>=0){const P=dig.pc[PARTS[c.part]];P.open++;if(!P.found&&P.open/P.total>=0.6){P.found=true;SFX.part();toast(`🦴 <b>${PNAME[PARTS[c.part]]}</b> 찾았다! <em>${PARTS.filter(p=>dig.pc[p].found).length}/${PARTS.filter(p=>dig.pc[p].total>0).length}조각</em>`)}}
+  if(c.bonus&&!dig.bonusGot){dig.bonusGot=c.bonus;const isNew=!fdex[c.bonus];fdex[c.bonus]=(fdex[c.bonus]||0)+1;store.set('fdex',fdex);score+=isNew?150:60;SFX.bonus();toast(`✨ <b>${BB[c.bonus].name}</b>${isNew?' 🆕':''} +${isNew?150:60} <em>${BB[c.bonus].fact.slice(0,34)}…</em>`,2600);hud()}}
+}
+function act(x,y,first){
+ if(state!=='dig'||dig.energy<=0)return;const c=cellAt(x,y);if(!c)return;
+ if(tool==='brush'){if(c.depth<=0)return;const r=openCell(c,false);if(r==='rock'){if(first)toast('🪨 단단한 바위예요! <em>🔨 망치로 깨요</em>',1200);return}dig.energy--;SFX.brush()}
+ else{if(!first)return;dig.energy-=2;SFX.hammer();let cracked=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const cc=dig.cells[(c.r+dr)*COLS+(c.c+dc)];if(!cc||c.r+dr<0||c.r+dr>=ROWS||c.c+dc<0||c.c+dc>=COLS)continue;if(cc.part>=0&&!cc.dmg){cc.dmg=true;dig.pc[PARTS[cc.part]].dmg++;cracked=true}openCell(cc,true)}
+  if(cracked){SFX.crack();toast('💥 뼈에 금이 갔어요! <em>뼈 근처는 붓으로</em>',1500)}shake=0.2}
+ dig.energy=Math.max(0,dig.energy);hud();
+ const need=PARTS.filter(p=>dig.pc[p].total>0);
+ if(need.every(p=>dig.pc[p].found)){state='digdone';setTimeout(()=>toBuild(),900);toast('🎉 뼈를 모두 찾았어요!')}
+ else if(dig.energy<=0){state='digdone';toast('😮‍💨 체력이 다 됐어요. 찾은 뼈로 복원해요');setTimeout(()=>toBuild(),1300)}
+}
+let shake=0;
+
+/* ---------- 조립 ---------- */
+let build=null,dragP=null;
+function toBuild(){
+ const d=dig.d,T=fitT(d,30,60,W-60,240,false),pieces=[];
+ const found=PARTS.filter(p=>dig.pc[p].found);
+ for(const p of found){const tc=document.createElement('canvas');tc.width=W;tc.height=H;const c=tc.getContext('2d');withT(c,T,()=>drawDino(c,d,'bone',p));
+  const im=c.getImageData(0,0,W,H).data;let x0=W,x1=0,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(im[(y*W+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<x0)continue;const w=x1-x0+3,h=y1-y0+3,pc=document.createElement('canvas');pc.width=w;pc.height=h;const q=pc.getContext('2d');q.drawImage(tc,x0-1,y0-1,w,h,0,0,w,h);
+  if(dig.pc[p].dmg>0){q.strokeStyle='#5a2a14';q.lineWidth=1.6;for(let k=0;k<Math.min(3,dig.pc[p].dmg);k++){let x=rnd(w*0.2,w*0.8),y=rnd(0,h*0.3);q.beginPath();q.moveTo(x,y);for(let s=0;s<5;s++){x+=rnd(-6,6);y+=h*0.15;q.lineTo(x,y)}q.stroke()}}
+  pieces.push({p,cv:pc,sx:x0-1,sy:y0-1,w,h,x:0,y:0,sc:1,placed:false})}
+ /* 쟁반에 흩어 놓기 */
+ const tray=shuffle(pieces.slice());let tx=14,ty=318,rowH=0;
+ for(const pc of tray){pc.sc=Math.min(1,74/Math.max(pc.w,pc.h)*1.4);const w=pc.w*pc.sc,h=pc.h*pc.sc;if(tx+w>W-10){tx=14;ty+=rowH+8;rowH=0}pc.x=tx;pc.y=ty;pc.hx=tx;pc.hy=ty;tx+=w+10;rowH=Math.max(rowH,h)}
+ build={T,pieces,revealT:-1};state='build';setBar();hud();
+ banner('복원하기',pieces.length?'뼈 조각을 끌어다 흐린 그림자 위 제자리에 놓아요!':'찾은 뼈가 없어요…',3000);
+ if(!pieces.length)setTimeout(finishDig,1500);
+}
+function pieceAt(x,y){for(let i=build.pieces.length-1;i>=0;i--){const p=build.pieces[i];if(p.placed)continue;const w=p.w*p.sc,h=p.h*p.sc;if(x>=p.x-6&&x<=p.x+w+6&&y>=p.y-6&&y<=p.y+h+6)return p}return null}
+function placeAll(){for(const p of build.pieces){p.placed=true;p.x=p.sx;p.y=p.sy;p.sc=1}checkBuilt()}
+function checkBuilt(){if(build.pieces.every(p=>p.placed)&&build.revealT<0){build.revealT=0;state='reveal';SFX.roar();setBar();setTimeout(finishDig,2300)}}
+
+/* ---------- 입력 ---------- */
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+let down=false,lastCell=null;
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);down=true;
+ if(state==='dig'){const c=cellAt(p.x,p.y);lastCell=c;act(p.x,p.y,true)}
+ else if(state==='build'){const pc=pieceAt(p.x,p.y);if(pc){dragP={pc,dx:p.x-pc.x,dy:p.y-pc.y};build.pieces.splice(build.pieces.indexOf(pc),1);build.pieces.push(pc);pc.sc=1;dragP.dx=(p.x-pc.x)*1;dragP.dy=(p.y-pc.y)*1;pc.x=p.x-pc.w/2;pc.y=p.y-pc.h/2;dragP.dx=pc.w/2;dragP.dy=pc.h/2}}});
+cv.addEventListener('pointermove',e=>{const p=pos(e);if(state==='dig'&&down&&tool==='brush'){const c=cellAt(p.x,p.y);if(c&&c!==lastCell){lastCell=c;act(p.x,p.y,false)}}
+ if(state==='build'&&dragP){dragP.pc.x=p.x-dragP.dx;dragP.pc.y=p.y-dragP.dy}});
+const up=()=>{down=false;lastCell=null;if(state==='build'&&dragP){const pc=dragP.pc;dragP=null;if(Math.hypot(pc.x-pc.sx,pc.y-pc.sy)<38){pc.x=pc.sx;pc.y=pc.sy;pc.placed=true;SFX.snap();toast(`✅ <b>${PNAME[pc.p]}</b> 제자리!`,900);checkBuilt()}else{pc.sc=Math.min(1,74/Math.max(pc.w,pc.h)*1.4);pc.x=pc.hx;pc.y=pc.hy;SFX.nope()}}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* ---------- 아래 막대 ---------- */
+function setBar(){
+ const b=$('cbar');
+ if(state==='dig'||state==='digdone'){b.innerHTML=`<button class="cb ${tool==='brush'?'on':''}" id="tB">🖌️ 붓</button><button class="cb ${tool==='hammer'?'on':''}" id="tH">🔨 망치</button><button class="cb" id="tS" ${scans?'':'disabled'}>📡 탐지 ${scans}</button><button class="cb" id="tD">조립 ▶</button>`;
+  $('tB').onclick=()=>{tool='brush';setBar()};$('tH').onclick=()=>{tool='hammer';setBar()};$('tS').onclick=()=>{if(scans>0&&state==='dig'){scans--;dig.scanT=2.6;SFX.scan();setBar()}};$('tD').onclick=()=>{if(state==='dig'){state='digdone';toBuild()}}}
+ else if(state==='build'){b.innerHTML=`<span class="ctip">조각을 끌어다 흐린 그림자 위에 놓아요</span><button class="cb" id="tA" style="flex:none;padding:8px 12px">자동 맞추기</button>`;$('tA').onclick=()=>{placeAll();toast('🤖 자동으로 맞췄어요 <em>보너스 점수는 없어요</em>',1500);build.auto=true}}
+ else b.innerHTML=`<span class="ctip">${state==='reveal'?'공룡이 깨어나요!':'발굴을 준비해요'}</span>`;
+}
+
+/* ---------- 발굴 끝 ---------- */
+function finishDig(){
+ state='card';const d=dig.d,need=PARTS.filter(p=>dig.pc[p].total>0),found=need.filter(p=>dig.pc[p].found),clean=found.filter(p=>dig.pc[p].dmg===0),all=found.length===need.length;
+ const isNew=!dex[d.id],pct=Math.round(found.length/need.length*100);
+ let pts=found.length*100+clean.length*60+(all?300:0)+(all?RP[d.rar]:0)+(isNew&&found.length?200:0);if(build&&build.auto)pts=Math.round(pts*0.85);
+ score+=pts;if(found.length){const r=dex[d.id]||{n:0,best:0};dex[d.id]={n:r.n+1,best:Math.max(r.best,pct)};store.set('dex',dex)}
+ digsDone.push({id:d.id,pct,pts,clean:clean.length,found:found.length,need:need.length});hud();SFX.done();
+ const unlock=SITES.find(s=>s.need>0&&s.need===dexCount()&&isNew&&found.length);
+ show(`<h2>${isNew&&found.length?'<span class="tag new">새 공룡!</span>':''}${esc(d.name)} ${all?'복원 완료!':'일부 복원'}</h2>
+ <canvas class="dc" id="dcv" width="680" height="380"></canvas>
+ <p><span class="tag t${d.rar}">${RAR[d.rar]}</span> 복원 ${pct}% · 뼈 ${found.length}/${need.length}조각${found.length?` · 깨끗한 뼈 ${clean.length}`:''} · <b style="color:var(--ink)">+${pts}점</b></p>
+ <p>🕰️ ${esc(SITES[d.site].years)} · 📏 ${esc(d.len)} · 🍽️ ${esc(d.food)} · 📍 ${esc(d.where)}</p>
+ <div class="fact">📘 ${esc(d.fact)}</div>
+ ${clean.length<found.length?'<p class="res">💡 망치로 친 곳의 뼈에 금이 갔어요. 뼈 가까이는 붓으로 살살 파요.</p>':''}
+ ${unlock?`<p class="res">🔓 <b>${esc(unlock.name)}</b>이(가) 열렸어요!</p>`:''}
+ <button class="go" id="cNext">${digN<3?'다음 발굴 ▶':'탐사 결과 보기'}</button>`);
+ paintScene($('dcv'),d,site,true);
+ $('cNext').onclick=()=>{hide();if(digN<3){digN++;newDig()}else over()};
+}
+function paintScene(cn,d,si,flesh){const c=cn.getContext('2d'),w=cn.width,h=cn.height,S=SITES[si];const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,S.sky[0]);gr.addColorStop(1,S.sky[1]);c.fillStyle=gr;c.fillRect(0,0,w,h);
+ c.fillStyle=shade(S.ground,20);c.beginPath();c.moveTo(0,h*0.62);for(let x=0;x<=w;x+=20)c.lineTo(x,h*0.62-Math.sin(x*0.01+si)*h*0.06-h*0.05);c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ c.fillStyle=S.ground;c.fillRect(0,h*0.82,w,h);
+ for(let k=0;k<5;k++){const x=(k*0.23+0.05)*w,y=h*0.82;c.strokeStyle='#5a4a2a';c.lineWidth=w*0.012;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h*0.25);c.stroke();c.fillStyle=si===0?'#8a9a4a':'#3a7a3a';for(let a=0;a<6;a++){c.save();c.translate(x,y-h*0.25);c.rotate(-2.6+a*0.42);c.beginPath();c.ellipse(w*0.04,0,w*0.045,h*0.02,0,0,7);c.fill();c.restore()}}
+ const T=fitT(d,w*0.08,h*0.1,w*0.84,h*0.74,false);withT(c,T,()=>drawDino(c,d,flesh?'flesh':'bone'));}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);const S=SITES[site];
+ const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#3a2a1a');sk.addColorStop(1,'#2a1e12');g.fillStyle=sk;g.fillRect(0,0,W,H);
+ if(state==='dig'||state==='digdone'){
+  const sx=shake>0?(Math.random()-.5)*shake*20:0;g.save();g.translate(sx,0);
+  g.drawImage(dig.fossil,0,0,W,H);
+  for(const c of dig.cells){const x=BX+c.c*CS,y=BY+c.r*CS;
+   if(c.depth>0){g.fillStyle=c.rock?'#7a7670':S.soil[c.depth===2?0:1];g.fillRect(x,y,CS,CS);
+    g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x,y+CS-3,CS,3);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x,y,CS,2);
+    if(c.rock){g.fillStyle='#9a958e';g.beginPath();g.ellipse(x+CS/2,y+CS/2,CS*0.42,CS*0.34,0.3,0,7);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(x+CS*0.4,y+CS*0.38,CS*0.15,CS*0.08,0.3,0,7);g.fill()}
+    else{g.fillStyle='rgba(0,0,0,.1)';for(let k=0;k<3;k++)g.fillRect(x+((c.r*7+c.c*13+k*11)%26)+2,y+((c.r*5+c.c*3+k*17)%24)+3,3,2)}
+    if(c.depth===1&&!c.rock&&c.part>=0){g.fillStyle='rgba(239,227,200,.17)';g.fillRect(x,y,CS,CS)}}
+   else if(c.dmg&&c.part>=0){g.strokeStyle='rgba(90,40,20,.7)';g.lineWidth=1.2;g.beginPath();g.moveTo(x+6,y+4);g.lineTo(x+14,y+14);g.lineTo(x+10,y+24);g.stroke()}
+   if(c.bonus&&c.depth===0&&dig.bonusGot===c.bonus){g.font='18px sans-serif';g.textAlign='center';g.fillText({ammo:'🐚',egg:'🥚',track:'🐾',amber:'🟠',cycad:'🌿'}[c.bonus],x+CS/2,y+CS/2+6);g.textAlign='left'}
+   if(dig.scanT>0&&c.part>=0&&c.depth>0){g.fillStyle=`rgba(120,255,200,${0.35*Math.min(1,dig.scanT)*(0.6+0.4*Math.sin(clock*10))})`;g.fillRect(x+2,y+2,CS-4,CS-4)}}
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.strokeRect(BX,BY,COLS*CS,ROWS*CS);
+  g.restore();
+  /* 찾은 조각 표시 */
+  let x=14;g.font='13px Jua,sans-serif';for(const p of PARTS){if(!dig.pc[p].total)continue;const f=dig.pc[p].found;g.fillStyle=f?'#2f8a5a':'rgba(255,255,255,.15)';const w=g.measureText(PNAME[p]).width+14;g.beginPath();g.roundRect?g.roundRect(x,BY+ROWS*CS+8,w,22,8):g.rect(x,BY+ROWS*CS+8,w,22);g.fill();g.fillStyle=f?'#fff':'rgba(255,255,255,.6)';g.fillText(PNAME[p],x+7,BY+ROWS*CS+24);x+=w+5}
+  /* 체력 막대 */
+  const mx=dig.maxE||(dig.maxE=dig.energy);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(14,BY+ROWS*CS+36,W-28,8);g.fillStyle=dig.energy/mx<0.25?'#e5484d':'#f5b942';g.fillRect(14,BY+ROWS*CS+36,(W-28)*dig.energy/mx,8);
+  /* 도구 커서 안내 */
+ }
+ if(state==='build'||state==='reveal'||(state==='card'&&build)){
+  const d=dig.d,T=build.T;
+  const gr=g.createLinearGradient(0,40,0,310);gr.addColorStop(0,SITES[site].sky[0]);gr.addColorStop(1,SITES[site].sky[1]);g.fillStyle=gr;g.fillRect(10,44,W-20,262);
+  g.fillStyle=SITES[site].ground;g.fillRect(10,286,W-20,20);
+  g.globalAlpha=0.16;withT(g,T,()=>{g.filter='brightness(0)';drawDino(g,d,'flesh')});g.filter='none';g.globalAlpha=1;
+  if(state==='reveal'||state==='card'){build.revealT+=0.016;const a=Math.min(1,build.revealT/1.4);g.globalAlpha=a;withT(g,T,()=>drawDino(g,d,'flesh'));g.globalAlpha=1}
+  g.fillStyle='rgba(255,255,255,.08)';g.fillRect(10,312,W-20,H-322);
+  g.fillStyle='rgba(255,255,255,.5)';g.font='12px "Noto Sans KR",sans-serif';g.fillText('찾은 뼈 조각',16,328);
+  for(const p of build.pieces){if(state!=='build'&&!p.placed)continue;if(state!=='build'&&build.revealT>1.2)continue;g.globalAlpha=state==='build'?1:Math.max(0,1-build.revealT/1.2);g.drawImage(p.cv,p.x,p.y,p.w*p.sc,p.h*p.sc);g.globalAlpha=1;if(!p.placed&&state==='build'){g.strokeStyle='rgba(255,255,255,.25)';g.setLineDash([3,3]);g.strokeRect(p.x-3,p.y-3,p.w*p.sc+6,p.h*p.sc+6);g.setLineDash([])}}
+ }
+ for(const p of parts){g.globalAlpha=Math.min(1,p.t*3);g.fillStyle=p.col;g.fillRect(p.x,p.y,3,3)}g.globalAlpha=1;
+}
+
+/* ---------- 화면 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['공룡 화석이 가장 많이 발견되는 암석은?',['퇴적암','화강암','현무암','대리암'],'생물이 진흙과 모래에 묻혀 함께 굳으면서 화석이 돼요. 그래서 화석은 주로 퇴적암에서 나와요.'],
+ ['공룡이 살았던 중생대의 세 시기를 순서대로 고른 것은?',['트라이아스기→쥐라기→백악기','쥐라기→백악기→트라이아스기','백악기→쥐라기→트라이아스기','쥐라기→트라이아스기→백악기'],'중생대는 트라이아스기, 쥐라기, 백악기 순서예요. 백악기 말에 공룡 대부분이 사라졌어요.'],
+ ['공룡 대부분이 사라진 때는 약 몇 년 전일까?',['6600만 년 전','6600년 전','66만 년 전','66억 년 전'],'약 6600만 년 전 큰 소행성이 지구에 부딪힌 뒤 공룡 대부분이 사라졌다고 여겨져요.'],
+ ['오늘날 살아 있는 동물 가운데 공룡의 후손으로 여겨지는 것은?',['새','악어','도마뱀','상어'],'새는 깃털 달린 작은 육식 공룡에서 진화했다고 여겨져요. 그래서 새를 살아 있는 공룡이라고도 해요.'],
+ ['화석을 발굴할 때 뼈 근처를 붓으로 살살 파는 까닭은?',['화석이 부서지지 않게','더 빨리 파려고','흙을 모으려고','소리를 줄이려고'],'오래된 뼈 화석은 깨지기 쉬워요. 그래서 뼈 가까이는 붓과 작은 도구로 조심스럽게 파요.'],
+ ['우리나라 경남 고성 덕명리 해안에서 많이 발견되는 화석은?',['공룡 발자국','매머드 뼈','삼엽충','공룡 깃털'],'고성 덕명리를 비롯한 남해안에는 공룡 발자국 화석이 아주 많아요.'],
+ ['트리케라톱스라는 이름의 뜻은?',['뿔이 세 개 달린 얼굴','폭군 도마뱀','빠른 도둑','지붕 도마뱀'],'트리(셋)+케라(뿔)+톱스(얼굴)라서 "뿔이 세 개 달린 얼굴"이에요.'],
+ ['살은 썩어 없어지고 화석으로 잘 남는 부분은?',['뼈와 이빨','눈','근육','피부색'],'단단한 뼈와 이빨이 오래 남아 광물로 바뀌며 화석이 돼요.']
+];
+let qBag=[],qBonus=0;
+function intro(){
+ state='intro';hide();dig=null;build=null;setBar();hud();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>공룡 발굴 도감</h2><p>흙을 걷어 뼈를 찾고, 맞춰서 공룡을 복원해요! 도감 ${dexCount()}/${DINOS.length}종 · 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🦕 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();qBonus=right?2:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'📡 <b>탐지기 2번</b>을 더 받았어요 (모두 3번).':'탐지기는 1번이에요.'}</p><div id="siteBox"></div>`;
+  sitePicker($('siteBox'));
+ });
+}
+function sitePicker(box){
+ box.innerHTML=`<p style="color:var(--ink);font-weight:700;margin-top:10px">어느 지층을 팔까요?</p><div class="sites">${SITES.map((s,i)=>`<button data-i="${i}" ${dexCount()<s.need?'disabled':''}>${dexCount()<s.need?'🔒 ':''}${esc(s.name)}<small>${dexCount()<s.need?`도감 ${s.need}종이면 열려요`:`${DINOS.filter(d=>d.site===i&&dex[d.id]).length}/${DINOS.filter(d=>d.site===i).length}종`}</small></button>`).join('')}</div><button class="sec" id="qDex" style="margin-top:8px">📖 도감 보기</button>`;
+ [...box.querySelectorAll('.sites button')].forEach(b=>b.onclick=()=>startTrip(+b.dataset.i));$('qDex').onclick=()=>openDex('pick');
+}
+function startTrip(i){hide();site=i;score=0;digN=1;digsDone=[];scans=1+qBonus;newDig()}
+function over(){
+ state='end';const nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('dino',score);
+ renderEnd(nb);
+}
+let endNB=false;
+function tlSVG(){return`<svg class="tl" viewBox="0 0 380 92" role="img" aria-label="공룡 시대 연표"><g font-family="Jua,sans-serif" font-size="13" text-anchor="middle">
+<rect x="10" y="20" width="100" height="30" fill="#f2c27a"/><rect x="110" y="20" width="120" height="30" fill="#9ed6a0"/><rect x="230" y="20" width="140" height="30" fill="#f0b080"/>
+<text x="60" y="40">트라이아스기</text><text x="170" y="40">쥐라기</text><text x="300" y="40">백악기</text></g>
+<g font-family="Noto Sans KR,sans-serif" font-size="10" fill="#76684e" text-anchor="middle"><text x="10" y="64">2억 5200만</text><text x="110" y="64">2억 100만</text><text x="230" y="64">1억 4500만</text><text x="368" y="64">6600만 년 전</text>
+<text x="190" y="84">← 오래전 · · · · · · · · · · · · 최근 →</text></g><path d="M370 14 L370 56" stroke="#c03030" stroke-width="2"/><text x="352" y="12" font-family="Jua" font-size="11" fill="#c03030">대멸종</text></svg>`}
+function renderEnd(nb){if(nb!==undefined)endNB=nb;
+ show(`<h2>${endNB?'🏆 최고 기록!':'🦖 탐사 끝!'} ${score.toLocaleString()}점</h2><p>${esc(SITES[site].name)} · 발굴 ${digsDone.length}번 · 최고 기록 ${best.toLocaleString()}점</p>
+ <p style="margin:6px 0 0">공룡 도감 ${dexCount()}/${DINOS.length}종 · 화석 ${Object.keys(fdex).length}/${BONUS.length}종</p><div class="bar"><i style="width:${dexCount()/DINOS.length*100}%"></i></div>
+ <ul class="learn">${digsDone.map(x=>`<li><b>${esc(DB[x.id].name)}</b> 복원 ${x.pct}% · 깨끗한 뼈 ${x.clean}/${x.found} · +${x.pts}점</li>`).join('')}</ul>
+ <div class="btnrow"><button class="go" id="eRe">다시 탐사!</button><button class="sec" id="eDex">📖 도감 보기</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 공룡 이야기</p>${tlSVG()}
+ <ul class="learn"><li><b>화석이 생기는 과정</b> 진흙에 빨리 묻힘 → 살은 썩고 뼈가 남음 → 흙이 쌓여 굳고 뼈에 광물이 스며듦 → 오랜 세월 뒤 땅 위로 드러남</li>
+ <li><b>발굴의 원칙</b> 넓은 곳은 빠르게, 뼈 가까이는 붓으로 살살. 부서진 화석은 되돌릴 수 없어요.</li>
+ ${[...new Set(digsDone.map(x=>x.id))].map(id=>`<li><b>${esc(DB[id].name)}</b> ${esc(DB[id].fact)}</li>`).join('')}
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eDex').onclick=()=>openDex('end');
+ $('eShare').onclick=()=>share(`공룡 발굴 도감 ${score.toLocaleString()}점! 공룡 ${dexCount()}/${DINOS.length}종 복원했어 🦖 너도 발굴해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('dino',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function openDex(from){
+ const n=dexCount();
+ show(`<h2>📖 공룡 도감</h2><p>공룡 ${n}/${DINOS.length}종 · 화석 ${Object.keys(fdex).length}/${BONUS.length}종</p><div class="bar"><i style="width:${n/DINOS.length*100}%"></i></div>
+ ${SITES.map((s,i)=>`<p style="color:var(--ink);font-weight:700;margin:10px 0 0">${esc(s.name)} <span style="font-weight:400;color:var(--mut);font-size:13px">${esc(s.years)}</span></p><div class="dex">${DINOS.filter(d=>d.site===i).map(d=>{const r=dex[d.id];return`<div><canvas width="240" height="130" data-id="${d.id}" data-on="${r?1:0}"></canvas><b>${r?esc(d.name):'???'}</b>${r?`<span class="tag t${d.rar}" style="font-size:11px">${RAR[d.rar]}</span> 최고 복원 ${r.best}%<br>${esc(d.len)} · ${esc(d.food)}<br>${esc(d.fact)}`:`<span style="font-size:11px">${RAR[d.rar]}</span><br>${esc(s.short)} 지층에서 찾을 수 있어요`}</div>`}).join('')}</div>`).join('')}
+ <p style="color:var(--ink);font-weight:700;margin:10px 0 0">특별한 화석</p><ul class="learn">${BONUS.map(b=>`<li>${fdex[b.id]?`<b>${esc(b.name)}</b> ${esc(b.fact)}`:'??? 발굴하다 보면 가끔 나와요'}</li>`).join('')}</ul>
+ <button class="go" id="dBack">돌아가기</button>`);
+ [...card.querySelectorAll('canvas[data-id]')].forEach(cn=>{const d=DB[cn.dataset.id],c=cn.getContext('2d');const T=fitT(d,10,8,220,114,false);if(cn.dataset.on==='1')withT(c,T,()=>drawDino(c,d,'flesh'));else{c.globalAlpha=0.3;c.filter='brightness(0)';withT(c,T,()=>drawDino(c,d,'flesh'));c.filter='none';c.globalAlpha=1}});
+ $('dBack').onclick=()=>{if(from==='end')renderEnd();else if(from==='play')hide();else{show(`<h2>공룡 발굴 도감</h2><p>도감 ${dexCount()}/${DINOS.length}종</p><div id="siteBox"></div>`);sitePicker($('siteBox'))}};
+}
+$('bDex').onclick=()=>{au();if(state==='end')openDex('end');else if(state==='intro'){if(quizRes)openDex('pick')}else if(state==='dig'&&ov.hidden)openDex('play')};
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/dino.html';
+ try{if(navigator.share){await navigator.share({title:'공룡 발굴 도감',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-70)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;clock+=dt;shake=Math.max(0,shake-dt);if(dig&&dig.scanT>0)dig.scanT-=dt;
+ for(const p of parts){p.t-=dt;p.vy+=300*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t>0);
+ if(state!=='intro'&&dig)render();else{g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#3a2a1a';g.fillRect(0,0,W,H);const d=DINOS[(Math.floor(clock/3))%DINOS.length];const T=fitT(d,40,90,W-80,300,false);g.globalAlpha=0.9;withT(g,T,()=>drawDino(g,d,'bone'));g.globalAlpha=1}
+ requestAnimationFrame(loop)}
+/* fitT 결과 기억(같은 공룡을 매 프레임 다시 재지 않도록) */
+const _fit=fitT,_fc=new Map();fitT=function(d,x,y,w,h,f){const k=[d.id,x,y,w,h,f].join(',');if(!_fc.has(k))_fc.set(k,_fit(d,x,y,w,h,f));return _fc.get(k)};
+window.__dino={st:()=>({state,digN,score,energy:dig&&dig.energy,parts:dig&&Object.fromEntries(PARTS.map(p=>[p,dig.pc[p]])),dex:dexCount()}),start:i=>{quizRes=quizRes||{};startTrip(i)},
+ cheatDig:()=>{for(const c of dig.cells)if(c.part>=0){while(c.depth>0&&state==='dig'){tool='brush';act(BX+c.c*CS+5,BY+c.r*CS+5,true)}}},placeAll:()=>placeAll(),setDex:d=>{dex=d;store.set('dex',d)},all:()=>DINOS,draw:(id,mode)=>{state='zoo';const d=DB[id];g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#e8dcc8';g.fillRect(0,0,W,H);const T=_fit(d,20,40,W-40,H-80,false);withT(g,T,()=>drawDino(g,d,mode))}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="dino"></script>
+</body>
+</html>

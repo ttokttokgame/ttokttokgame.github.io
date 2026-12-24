@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 드라이빙 3D | 똑똑게임</title>
+<meta name="description" content="운전하면서 속력, 마찰, 가속도, 관성을 직접 재보는 3D 레이싱 물리 게임. 초등·중등·고등 학년별 퀴즈와 공식 풀이가 나와요.">
+<meta property="og:title" content="물리 드라이빙 3D | 똑똑게임">
+<meta property="og:description" content="휴대폰을 운전대처럼 돌리며 배우는 초중고 물리 레이싱 게임">
+<link rel="canonical" href="https://ttokttokgame.com/physics-drive.html">
+<script>
+/* 카톡 안에서 열면 외부 브라우저로 넘김 (카톡 브라우저는 기울기 센서를 막을 수 있음) */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(!/KAKAOTALK/i.test(ua))return;
+  var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  document.addEventListener('DOMContentLoaded',function(){
+    var bar=document.createElement('div');
+    bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#1C1D2B;color:#fff;padding:10px 12px;font:15px/1.4 sans-serif;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
+    bar.innerHTML='카톡에서는 소리와 운전대(기울기) 조작이 안 될 수 있어요. <a href="'+ext+'" style="background:#FFC531;color:#1C1D2B;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700">크롬으로 열기</a>';
+    document.body.appendChild(bar);
+    var first=true;try{first=!sessionStorage.getItem('kakaoOut');sessionStorage.setItem('kakaoOut','1');}catch(e){}
+    if(first)setTimeout(function(){location.href=ext;},300);
+  });
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 오락실 3D 레이싱처럼 경쾌하게, 공식과 숫자는 교과서처럼 정확하게
+IDEA: 운전하면서 직접 재는 물리 실험실
+PICTURE: 3D 도로·신호등·결승선·퀴즈 게이트, 화면 위 실시간 계산 패널
+COLOUR/TYPE: 하늘색, 아스팔트, 노랑 #ffd23f, 시안 #19c3e6 / Black Han Sans + Noto Sans KR
+LAYOUT: 전체화면 게임, 위 HUD·계산 패널, 아래 페달·속도계, 시작·종료 카드 */
+:root{color-scheme:dark;--bg:#14161b;--ink:#f4f6fa;--y:#ffd23f;--c:#19c3e6;--r:#ff4d5e;--g:#2bd17e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:900;min-height:48px;border-radius:14px;border:0;padding:10px 16px;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head><body>
+
+<style>
+#game{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#9fd3ff;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hitfx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle,rgba(255,0,0,0) 40%,rgba(255,30,30,.6) 100%)}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none}
+.pill{background:rgba(10,12,16,.75);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+#lives{color:var(--r);letter-spacing:2px;font-size:18px}
+.col{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.hrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bSnd{pointer-events:auto;min-height:40px;font-size:13px;padding:6px 12px;background:rgba(10,12,16,.75);border:1px solid rgba(255,255,255,.2)}
+#center{pointer-events:auto;min-height:40px;font-size:13px;padding:6px 12px;background:rgba(10,12,16,.75);border:1px solid rgba(255,255,255,.2)}
+#lcol{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:min(44vw,240px);display:flex;flex-direction:column;gap:5px;pointer-events:none}
+#panel{background:rgba(10,12,16,.72);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 8px;font-size:11.5px;line-height:1.38;max-height:22vh;overflow:hidden}
+#panel:empty{display:none}
+#panel b.t{display:block;color:var(--y);font-size:12px}
+#panel .ok{color:var(--g);font-weight:700}#panel .bad{color:var(--r);font-weight:700}
+#panel .f{font-weight:700;color:#bfefff}
+#banner{display:none;background:rgba(10,12,16,.82);border:2px solid var(--y);border-radius:10px;padding:4px 8px;line-height:1.3}
+#banner.on{display:block}
+#banner b{display:block;font-size:13px;color:var(--y);font-weight:900}
+#banner span{font-size:11px}
+#tip{display:none;background:rgba(25,195,230,.92);color:#03222a;border-radius:10px;padding:5px 8px;font-size:11px;font-weight:700;line-height:1.35;max-height:13vh;overflow:hidden}
+#tip.on{display:block}
+#mq{position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:min(44vw,240px);background:rgba(10,12,16,.78);border:2px solid var(--y);border-radius:10px;padding:5px 7px;font-size:11px;line-height:1.3;pointer-events:auto;transition:border-color .2s}
+#mq[hidden]{display:none}
+#mq .mqh{color:var(--y);font-weight:900;font-size:11px;display:flex;justify-content:space-between}
+#mqQ{font-weight:700;font-size:12px;margin:2px 0 4px}
+#mqA{display:grid;gap:3px}
+#mqA button{min-height:30px;padding:3px 7px;border-radius:8px;background:#2e333d;font-size:11.5px;font-weight:700;text-align:left;line-height:1.2}
+#mqA button.ok{background:var(--g);color:#03220f}#mqA button.no{background:var(--r)}
+#mqR{margin-top:4px;font-size:11px;max-height:3.9em;overflow:hidden}#mqR:empty{display:none}#mqR b{color:var(--y)}
+#mq.good{border-color:var(--g)}#mq.bad{border-color:var(--r)}
+#lbtn{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px);display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:auto}
+.sbtn{min-height:40px;width:100px;font-size:13px;padding:4px;background:rgba(10,12,16,.78);border:2px solid rgba(255,255,255,.3);line-height:1.15;touch-action:none}
+.sbtn small{display:block;font-size:11px;font-weight:700}.sbtn.on{background:#19c3e6;color:#03222a;border-color:#fff}
+.boost{width:86px;height:86px;min-height:0;padding:0;border-radius:50%;color:#fff;font-size:15px;line-height:1.1;background:conic-gradient(#ff2d3d var(--p,0%),rgba(40,20,25,.85) 0);border:3px solid rgba(255,255,255,.35);touch-action:none}
+.boost small{display:block;font-size:11px}.boost.full{animation:bpulse .9s infinite;border-color:#fff}
+@keyframes bpulse{50%{box-shadow:0 0 22px 8px rgba(255,45,61,.85)}}
+#game.warn::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 7px #ff2d3d,inset 0 0 70px rgba(255,0,0,.55);animation:wblink .35s steps(2) infinite}
+@keyframes wblink{50%{opacity:.15}}
+#game.boosting::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(80,200,255,.28) 100%)}
+@media (max-height:480px){
+ #lbtn{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 84px);gap:5px}.sbtn{width:84px;min-height:34px;font-size:12px}.boost{width:62px;height:62px;font-size:12px}
+ #mq{width:min(40vw,300px)}#mqA{grid-template-columns:repeat(3,minmax(0,1fr))}#mqA button{min-height:28px;font-size:11px;padding:2px 5px}
+ #mqR{max-height:1.4em}#mqR br,#mqR b~*{display:none}
+ #panel{max-height:30vh}
+ .pads{grid-template-columns:repeat(6,28px);gap:6px}.pads .steer{height:44px}.pads .jump,.pads .brk,.pads .gas{height:52px}
+}
+#spd{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));max-width:100px;padding:4px 8px!important;text-align:center;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:4px 14px;pointer-events:none;white-space:nowrap}
+#spd b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:26px;line-height:1.1}
+#spd span{font-size:13px;margin-left:3px}
+#spd small{display:block;font-size:11px;color:#bfc7d4;white-space:pre-line;line-height:1.3}
+#ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
+.grp{display:flex;gap:8px;pointer-events:auto}
+.pad{width:66px;height:66px;min-height:0;padding:0;border-radius:18px;background:rgba(10,12,16,.72);border:2px solid rgba(255,255,255,.28);font-size:24px;touch-action:none;transition:transform .08s}
+.pad.on{transform:scale(.92);border-color:#fff}
+.brk{background:rgba(220,50,60,.88);font-size:14px}
+.gas{background:rgba(35,180,105,.9);font-size:15px;line-height:1.15}.gas small{display:block;font-size:12px;font-weight:700}.gas.man{background:rgba(70,80,95,.92)}
+.pad[hidden]{display:none}
+.pads{display:grid;grid-template-columns:repeat(6,32px);gap:8px;pointer-events:auto}
+.pads .pad{width:auto}
+.pads .steer{grid-column:span 3;height:56px}
+.pads .jump,.pads .brk,.pads .gas{grid-column:span 2;height:68px}
+.jump{background:rgba(255,190,40,.94);color:#1a1400;font-size:16px;border-color:rgba(255,255,255,.6)}
+</style>
+<div id="game">
+  <canvas id="cv"></canvas>
+  <div id="hitfx"></div>
+  <div id="hud">
+    <div class="hrow"><div class="pill" id="lives">♥♥♥</div><button id="bSnd" aria-label="소리 켜기/끄기">소리 켬</button><button id="center" hidden>중앙</button></div>
+    <div class="col"><div class="pill" id="score">0점</div></div>
+  </div>
+  <div id="lcol"><div id="banner"><b id="bT"></b><span id="bH"></span></div><div id="panel"></div><div id="tip"></div></div>
+  <div id="mq" hidden><div class="mqh"><span>달리며 퀴즈</span><span id="mqT">맞히면 강화</span></div><div id="mqQ"></div><div id="mqA"></div><div id="mqR"></div></div>
+  <div id="spd"><small id="carN"></small><b id="kmh">0</b><span>km/h</span><small id="ms">0.0 m/s</small></div>
+  <div id="lbtn"><button id="bAuto" class="sbtn">자율주행<small id="autoS">꺼짐</small></button><button id="bBoost" class="boost"><span>부스터</span><small id="bstP">0%</small></button></div>
+  <div id="ctl">
+    <div class="pads" id="pads"><button class="pad steer" id="bLeft" aria-label="왼쪽">◀</button><button class="pad steer" id="bRight" aria-label="오른쪽">▶</button><button class="pad jump" id="bJump">점프</button><button class="pad brk" id="bBrake">브레이크</button><button class="pad gas" id="bGas">가속<small id="gMode">오토</small></button></div>
+  </div>
+
+<style>
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,10,14,.55);overflow:auto;touch-action:pan-y}
+.ov[hidden]{display:none}
+.card{width:min(100%,440px);background:rgba(29,32,39,.96);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(34px,9vw,48px);line-height:1.05;margin:0 0 6px;color:var(--y)}
+h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 4px;color:var(--y)}
+.card p{margin:0 0 6px}
+.lbl{font-size:13px;color:#aab2c0;margin:14px 0 6px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lv button{background:#2e333d;font-size:16px}
+.lv button.sel{background:var(--c);color:#03222a}
+.lv.two{grid-template-columns:repeat(2,minmax(0,1fr))}.lv button small{display:block;font-size:12px;font-weight:700;opacity:.8}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.miss span{background:#262a33;border-radius:999px;padding:4px 10px;font-size:13px}
+.main{background:var(--y);color:#1a1400;width:100%;font-size:18px;margin-top:6px}
+.sub{background:#2e333d}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.note{font-size:13px;color:#aab2c0;margin:12px 0 0}
+.big{font-family:"Black Han Sans",sans-serif;font-size:52px;line-height:1;color:var(--ink)}
+.tips{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.tips li{background:#262a33;border-radius:12px;padding:10px 12px;font-size:14px}
+.tips li b{color:var(--c)}
+.phone .ph{transform-origin:60px 60px;animation:rot 1.8s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.ready .phone .ph{animation:none;transform:rotate(-90deg)}
+.qq{font-size:19px;font-weight:900;line-height:1.4;margin:8px 0 12px}
+.qa{display:grid;gap:8px}
+.qa button{background:#2e333d;text-align:left;font-size:16px;font-weight:700}
+.qa button.ok{background:var(--g);color:#03220f}.qa button.no{background:var(--r)}
+.qa button:disabled{cursor:default}
+.qe{background:#262a33;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 4px}
+.qe b{color:var(--y)}
+.endad{margin:12px 0}.endad p{font-size:12px;color:#aab2c0;margin:0 0 6px;line-height:1.4}
+.endad iframe{display:block;margin:0 auto;border:0;border-radius:10px;background:#fff}
+</style>
+<div class="ov" id="start">
+  <div class="card">
+    <h1>물리 드라이빙 3D</h1>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 똑똑게임을 하고 있어요</span></p><style>[data-online][hidden]{display:none!important}</style>
+    <p>직접 운전하면서 속력, 마찰, 가속도, 관성을 재보는 레이싱입니다. 달리는 동안 오른쪽 위 퀴즈를 맞히면 차가 강화, 틀리면 퇴화돼요. 게임은 멈추지 않아요.</p>
+    <div class="miss"><span>속력 미션</span><span>신호등 정지(마찰)</span><span>가속도 측정</span><span>커브(관성·원운동)</span><span>달리며 퀴즈</span></div>
+    <div class="lbl">학년 선택</div>
+    <div class="lv" id="lvBox"><button data-lv="0">초등</button><button data-lv="1" class="sel">중등</button><button data-lv="2">고등</button></div>
+    <div class="lbl">조작 방법 (하나 고르기)</div>
+    <div class="lv two" id="ctlBox"><button data-m="tilt" class="sel">휴대폰 운전대<small>기울여서 조향</small></button><button data-m="touch">화면 버튼<small>◀ ▶ 버튼으로 조향</small></button></div>
+    <button class="sub" id="bInv" style="width:100%;margin-top:8px">좌우 방향: 정상</button>
+    <button class="main" id="bStart">시작</button>
+    <p class="note">휴대폰 운전대: 시작을 누르면 휴대폰을 옆으로 눕히라는 안내가 나오고, 눕히면 게임 시작 버튼이 떠요. 화면 버튼: 오른쪽 아래 ◀ ▶로 조향. 두 방식 모두 점프·브레이크·가속 버튼은 오른쪽 아래, 가속은 자동(한 번 누르면 수동, 다시 누르면 오토). PC: 방향키, ↓ 브레이크, J 점프.</p>
+    <p class="note" id="best"></p>
+    <p class="note"><a href="#guide">게임 설명 보기 ↓</a> · <a href="./">← 똑똑게임 홈</a></p>
+  </div>
+</div>
+<div class="ov" id="rot" hidden>
+  <div class="card" style="text-align:center">
+    <svg class="phone" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g class="ph"><rect x="38" y="14" width="44" height="92" rx="8" fill="#2e333d" stroke="#ffd23f" stroke-width="4"/><rect x="44" y="24" width="32" height="68" rx="3" fill="#19c3e6"/><circle cx="60" cy="99" r="3" fill="#ffd23f"/></g></svg>
+    <h2 id="rotT">휴대폰을 옆으로 눕혀 주세요</h2>
+    <p id="rotP">운전대처럼 가로로 잡으면 게임 시작 버튼이 나타나요.</p>
+    <button class="main" id="bGo" hidden>게임 시작</button>
+    <div class="row"><button class="sub" id="rotTouch">버튼으로 하기</button><button class="sub" id="rotBack">뒤로</button></div>
+    <p class="note">화면 자동 회전을 켜 두면 더 크게 보여요.</p>
+  </div>
+</div>
+<div class="ov" id="quiz" hidden>
+  <div class="card">
+    <h2>보너스 퀴즈</h2>
+    <p class="note" id="qCar" style="margin:0 0 4px"></p>
+    <p class="qq" id="qQ"></p>
+    <div class="qa" id="qA"></div>
+    <p class="qe" id="qE" hidden></p>
+    <button class="main" id="qGo" hidden>계속 달리기</button>
+    <div class="endad" id="qAdWrap"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="qAd"></div></div>
+  </div>
+</div>
+<div class="ov" id="end" hidden>
+  <div class="card">
+    <h2>운전 끝!</h2>
+    <div class="big" id="eScore">0점</div>
+    <p class="note" id="eInfo" style="margin-top:6px"></p>
+    <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+    <ul class="tips" id="eTips"></ul>
+    <button class="main" id="bAgain">다시 달리기</button>
+    <div class="row"><button class="sub" id="bShare">친구에게 자랑하기</button><button class="sub" id="bHome">학년 바꾸기</button></div>
+    <p class="note"><a href="#guide">게임 설명 보기 ↓</a> · <a href="./">다른 게임 하기</a></p>
+  </div>
+</div>
+<div id="toast"></div>
+</div>
+
+<style>
+.guide-wrap{max-width:720px;margin:0 auto;padding:28px 16px 8px}
+.guide{background:#1d2027;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px}
+.guide h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:28px;line-height:1.15;color:var(--y);margin:0 0 10px}
+.guide h3{font-size:18px;margin:20px 0 6px;color:var(--c)}
+.guide p,.guide li{font-size:15px;line-height:1.75;margin:0 0 8px;color:#e4e7ee}
+.guide ul{margin:0 0 8px;padding-left:20px}
+.guide table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+.guide th,.guide td{border:1px solid rgba(255,255,255,.14);padding:8px;text-align:left;vertical-align:top}
+.guide th{background:#262a33;white-space:nowrap}
+.card a,.guide a,.foot a{color:var(--c)}
+.cp-ad{padding:0 12px 16px;max-width:680px;margin:16px auto 0;overflow:hidden;text-align:center}
+.cp-ad iframe{max-width:100%!important}
+.foot{max-width:720px;margin:0 auto;padding:16px 16px 32px;font-size:13px;color:#aab2c0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2340;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:5}
+#toast.on{opacity:1}
+</style>
+<div class="guide-wrap">
+<section class="guide" id="guide">
+<h2>물리 드라이빙 3D 게임 방법</h2>
+<p>물리 드라이빙 3D는 자동차를 직접 운전하면서 속력, 마찰력, 가속도, 관성을 재보는 교육용 레이싱 게임이에요. 교과서에서 공식으로만 보던 내용을 화면 속 숫자와 움직임으로 확인할 수 있어요. 설치 없이 휴대폰과 PC 브라우저에서 바로 할 수 있어요.</p>
+<h3>조작법</h3>
+<ul>
+<li><b>운전대 모드(휴대폰)</b>: 시작 화면에서 ‘휴대폰 운전대’를 고르고 시작을 누르면 휴대폰을 옆으로 눕히라는 안내가 나와요. 가로로 눕히면 ‘게임 시작’ 버튼이 나타나고, 누르는 순간의 자세가 가운데로 맞춰져요. 휴대폰을 가로로 잡고 운전대처럼 좌우로 돌리면 차가 움직여요. 왼손 엄지로 점프, 오른손 엄지로 브레이크를 눌러요. 가속은 처음에 오토라 저절로 빨라지고, 가속 버튼을 한 번 누르면 수동(누르고 있는 동안만 가속), 한 번 더 누르면 다시 오토가 돼요. 아이폰은 처음에 센서 사용을 허용해야 해요. 방향이 반대로 움직이면 시작 화면의 ‘좌우 정상’ 버튼을 눌러 바꿔요.</li>
+<li><b>점프</b>: 오른쪽 아래 노란 점프 버튼을 누르면 차가 튀어 올라 앞차와 고깔을 넘어가요. 공중에서는 바닥과의 마찰이 없어서 브레이크가 듣지 않아요. 고등은 포물선 운동과 체공 시간 계산이 나와요. PC는 J 키.</li>
+<li><b>버튼 모드</b>: 오른쪽 아래 가속·브레이크 바로 위의 ◀ ▶ 버튼으로 방향을 바꾸고, 브레이크로 속력을 조절해요. 가속 버튼은 오토/수동 전환이에요.</li>
+<li><b>드리프트</b>: 빠르게 달리면서(시속 50km 이상) 브레이크를 누른 채 방향을 꺾으면 드리프트가 돼요. 차가 옆으로 미끄러지면서도 원하는 쪽으로 돌 수 있어서, 고속 커브를 바깥으로 밀리지 않고 통과할 수 있어요. 타이어 연기와 소리가 나고, 0.5초 넘게 하면 보너스 점수를 받아요. 미끄러지는 동안 마찰이 운동 에너지를 열로 바꿔서 속력이 조금씩 줄어요.</li>
+<li><b>부스터</b>: 달리거나 드리프트하거나 퀴즈를 맞히면 에너지가 쌓여요. 100%가 되면 왼쪽 아래 빨간 부스터 버튼이 반짝이고, 누르면 차가 살짝 떠올라 4초 동안 폭발적으로 달려요. 부스터 중에는 장애물을 튕겨내요. 작용 반작용 원리를 보여주는 게임 속 상상 기능이에요.</li>
+<li><b>자율주행</b>: 자율주행 버튼을 누르면 차가 알아서 차선을 바꾸며 달려요. 그런데 가끔 센서가 앞의 멈춘 차를 놓치면 화면 테두리가 빨갛게 깜빡이며 ‘운전대를 잡으세요!’ 경고가 떠요. 바로 방향이나 브레이크를 조작하면 성공(+200점), 그대로 두면 사고가 나요. 실제 자율주행도 운전자가 항상 지켜봐야 한다는 걸 배울 수 있어요. 신호등 구간에서는 자동으로 꺼져요.</li>
+<li><b>PC</b>: ← → 키로 방향, ↑ 키로 가속, ↓ 키나 스페이스바로 브레이크.</li>
+<li><b>소리</b>: 엔진, 브레이크, 충돌, 정답 효과음이 나와요. 오른쪽 위 ‘소리 켬/끔’ 버튼으로 끌 수 있어요. 아이폰은 무음 모드를 풀어야 소리가 나요.</li>
+</ul>
+<h3>학년을 골라요</h3>
+<p>시작 화면에서 초등, 중등, 고등 중 하나를 고르면 화면에 나오는 설명과 공식, 퀴즈 문제가 학년에 맞게 바뀌어요. 초등은 개념을 쉬운 말로, 중등은 관성·마찰력·단위 바꾸기를, 고등은 v²/(2μg), F = ma, 운동량처럼 식을 이용한 계산까지 보여줘요. 학년 구분은 대략적인 기준이에요.</p>
+<h3>미션 소개</h3>
+<table>
+<tr><th>미션</th><th>무엇을 배우나요</th></tr>
+<tr><td>달리며 퀴즈</td><td>게임을 멈추지 않고, 달리는 동안 화면 오른쪽 위에 작은 퀴즈가 나와요. 보기를 눌러 맞히면 그 자리에서 차가 한 단계 강화되고(경차 → 소형차 → 세단 → 스포츠카 → 슈퍼카 → 레이싱카) 최고 속력과 가속력이 올라가요. 틀리면 한 단계 퇴화해요. 게임이 끝나면 보너스 퀴즈가 나오고, 맞히면 다음 판을 한 단계 좋은 차로 시작해요.</td></tr>
+<tr><td>속력 미션</td><td>결승선까지 300m를 제한 시간 안에 달려요. 달리는 동안 ‘속력 = 거리 ÷ 시간’이 실시간으로 계산되고, m/s를 km/h로 바꾸는 방법(× 3.6)도 볼 수 있어요.</td></tr>
+<tr><td>신호등 정지</td><td>마른 도로, 빗길, 빙판길 중 하나가 나오고 빨간불 앞 정지선에 맞춰 멈춰야 해요. 도로 위에 예상 제동 거리 선이 보여서, 초록이면 지금 브레이크를 밟아도 정지선 전에 멈추고 빨강이면 이미 늦었다는 뜻이에요. 미끄러운 길일수록(마찰 계수 μ가 작을수록), 빠를수록 제동 거리가 길어지는 것을 직접 느낄 수 있어요.</td></tr>
+<tr><td>가속도 측정</td><td>초록불이 켜지면 출발해서 20 m/s(72 km/h)까지 걸린 시간을 재고, 가속도 = 속도 변화 ÷ 걸린 시간으로 계산해요. 고등에서는 1000 kg 자동차에 필요한 힘(F = ma)도 함께 보여줘요.</td></tr>
+<tr><td>커브</td><td>너무 빠르게 커브에 들어가면 차가 바깥으로 미끄러져요. 중등은 관성으로, 고등은 구심 가속도 v²/r이 타이어 마찰 한계 μg를 넘으면 미끄러진다는 원리로 설명해요.</td></tr>
+</table>
+<h3>점수와 목숨</h3>
+<p>다른 차나 고깔에 부딪히거나 도로 밖으로 나가면 목숨이 하나 줄어요. 목숨 3개를 모두 잃으면 게임이 끝나고, 그동안 배운 공식이 정리되어 나와요. 미션을 잘할수록, 퀴즈를 맞힐수록 점수가 올라가요. 최고 기록은 학년별로 기기에 저장돼요.</p>
+<h3>실제 운전과 연결해 보기</h3>
+<p>게임 속 숫자는 실제 물리 공식으로 계산돼요. 예를 들어 마른 도로(μ = 0.7)에서 20 m/s(72 km/h)로 달리다 브레이크를 밟으면 제동 거리는 약 29m지만, 속력이 2배인 40 m/s에서는 약 117m로 4배가 돼요. 빙판길(μ = 0.12)에서는 20 m/s에서도 약 170m가 필요해요. 그래서 빗길과 빙판길에서는 속력을 줄이고 앞차와 거리를 넉넉히 둬야 해요. 실제 자동차는 타이어, 브레이크, 경사에 따라 값이 달라질 수 있어요.</p>
+<h3>선생님·부모님께</h3>
+<p>수업 도입이나 복습 시간에 학생들이 직접 운전하며 숫자를 확인하게 하면 공식의 의미를 이해하는 데 도움이 돼요. 게임이 끝난 뒤 ‘속력을 두 배로 올리면 제동 거리는 어떻게 될까?’ 같은 질문으로 이어가 보세요.</p>
+</section>
+</div>
+<div class="cp-ad">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<div class="foot"><span>개발 김성훈 · © 2026 똑똑게임</span><span><a href="./">똑똑게임 홈</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="about.html">소개</a></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),hitEl=$('hitfx');
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const THREE=window.THREE;
+if(!THREE){$('best').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'}
+else{
+
+/* ---------- 학습 내용 ---------- */
+let LV=1;const L=(a,b,c)=>[a,b,c][LV];
+const GRAV=9.8,VIS=.25,LANES=[-2.6,0,2.6],XMAX=3.4;
+const SURF=[{n:'마른 도로',mu:.7,col:0x2e3138},{n:'빗길',mu:.4,col:0x1e2b3b},{n:'빙판길',mu:.12,col:0xa9cfe2}];
+const QUIZ=[
+ [{q:'속력을 구하는 식은?',a:['이동 거리 ÷ 걸린 시간','이동 거리 × 걸린 시간','걸린 시간 ÷ 이동 거리'],e:'속력은 일정한 시간 동안 이동한 거리예요.'},
+  {q:'100m를 20초에 달린 차의 속력은?',a:['5 m/s','20 m/s','2000 m/s'],e:'100 ÷ 20 = 5, 1초에 5m씩 가요.'},
+  {q:'빙판길에서 브레이크를 밟으면?',a:['더 멀리 미끄러진다','더 빨리 멈춘다','마른 길과 똑같다'],e:'빙판은 마찰이 작아서 잘 멈추지 않아요.'},
+  {q:'1시간에 60km를 가는 차의 속력은?',a:['60 km/h','1 km/h','3600 km/h'],e:'km/h는 1시간 동안 간 거리예요.'},
+  {q:'빠르게 달릴수록 멈추는 데 필요한 거리는?',a:['길어진다','짧아진다','같다'],e:'빠를수록 멈추기 어려워서 미리 속력을 줄여야 해요.'},
+  {q:'같은 시간에 더 먼 거리를 간 차는?',a:['더 빠르다','더 느리다','알 수 없다'],e:'같은 시간이면 많이 간 쪽이 더 빨라요.'},
+  {q:'커브를 돌 때 몸은 어느 쪽으로 쏠릴까?',a:['바깥쪽','안쪽','쏠리지 않는다'],e:'원래 가던 방향으로 계속 가려고 해서 바깥쪽으로 쏠려요.'},
+  {q:'자전거가 2초에 10m를 갔어요. 속력은?',a:['5 m/s','20 m/s','12 m/s'],e:'10 ÷ 2 = 5, 1초에 5m씩 가요.'},
+  {q:'눈 오는 날 바퀴에 체인을 감는 까닭은?',a:['미끄러지지 않게 하려고','차를 가볍게 하려고','더 빨리 달리려고'],e:'체인이 바닥을 꽉 잡아 마찰을 크게 해 줘요.'},
+  {q:'같은 거리를 더 짧은 시간에 간 차는?',a:['더 빠르다','더 느리다','속력이 같다'],e:'같은 거리면 시간이 짧을수록 빨라요.'}],
+ [{q:'차가 갑자기 멈출 때 몸이 앞으로 쏠리는 까닭은?',a:['관성','마찰력','중력'],e:'움직이던 몸은 계속 움직이려는 성질(관성)이 있어요.'},
+  {q:'72 km/h는 몇 m/s일까?',a:['20 m/s','72 m/s','7.2 m/s'],e:'km/h ÷ 3.6 = m/s, 72 ÷ 3.6 = 20.'},
+  {q:'마찰력의 방향은?',a:['운동 방향과 반대','운동 방향과 같음','항상 위쪽'],e:'마찰력은 움직임을 방해하는 쪽으로 작용해요.'},
+  {q:'등속 직선 운동에서 일정한 것은?',a:['속력과 운동 방향','이동 거리','걸린 시간'],e:'등속 직선 운동은 속력과 방향이 변하지 않아요.'},
+  {q:'질량이 클수록 관성은?',a:['커진다','작아진다','상관없다'],e:'무거운 트럭이 멈추기 더 어려운 이유예요.'},
+  {q:'차가 벽을 미는 힘과 벽이 차를 미는 힘은?',a:['크기 같고 방향 반대','차가 더 크다','벽이 더 크다'],e:'작용 반작용: 두 힘은 크기가 같고 방향이 반대예요.'},
+  {q:'1 m/s는 몇 km/h일까?',a:['3.6 km/h','1 km/h','60 km/h'],e:'1시간은 3600초라서 1 m/s × 3600 = 3600 m = 3.6 km예요.'},
+  {q:'빙판길에서 차가 잘 멈추지 않는 까닭은?',a:['마찰력이 작아서','중력이 커서','관성이 없어서'],e:'빙판은 타이어와의 마찰력이 아주 작아요.'},
+  {q:'버스가 갑자기 출발하면 승객의 몸은?',a:['뒤로 쏠린다','앞으로 쏠린다','그대로다'],e:'정지해 있던 몸은 계속 멈춰 있으려는 관성 때문에 뒤로 쏠려요.'},
+  {q:'힘을 받지 않는 움직이는 물체는?',a:['같은 빠르기로 계속 움직인다','곧 멈춘다','점점 빨라진다'],e:'관성 법칙: 힘이 없으면 운동 상태가 그대로 유지돼요.'}],
+ [{q:'가속도의 정의는?',a:['속도 변화량 ÷ 걸린 시간','이동 거리 ÷ 걸린 시간','힘 × 질량'],e:'a = Δv / Δt, 단위는 m/s²예요.'},
+  {q:'1000kg 차를 2 m/s²로 가속할 때 알짜힘은?',a:['2000 N','500 N','1002 N'],e:'F = ma = 1000 × 2 = 2000 N.'},
+  {q:'속력이 2배가 되면 제동 거리는?',a:['4배','2배','같다'],e:'d = v²/(2μg), 제동 거리는 속력의 제곱에 비례해요.'},
+  {q:'운동량을 나타내는 식은?',a:['p = mv','p = ma','p = ½mv²'],e:'운동량은 질량 × 속도예요.'},
+  {q:'에어백이 충격을 줄이는 원리는?',a:['충돌 시간을 늘려 힘을 줄임','충격량을 0으로 만듦','운동량을 늘림'],e:'충격량 FΔt가 같으면 Δt가 길수록 힘 F가 작아져요.'},
+  {q:'20 m/s로 달리는 1000kg 차의 운동 에너지는?',a:['200,000 J','20,000 J','10,000 J'],e:'½mv² = ½ × 1000 × 20² = 200,000 J.'},
+  {q:'마찰 계수가 절반이 되면 제동 거리는?',a:['2배','절반','4배'],e:'d = v²/(2μg), μ가 작아지면 거리가 늘어나요.'},
+  {q:'정지에서 2 m/s²으로 5초 가속하면 속력은?',a:['10 m/s','2.5 m/s','7 m/s'],e:'v = at = 2 × 5 = 10 m/s.'},
+  {q:'속력이 2배가 되면 운동 에너지는?',a:['4배','2배','같다'],e:'운동 에너지 ½mv²는 속력의 제곱에 비례해요.'},
+  {q:'반지름 r 커브를 속력 v로 돌 때 구심 가속도는?',a:['v²/r','v/r','vr'],e:'원운동의 구심 가속도는 a = v²/r이에요.'},
+  {q:'충격량과 크기가 같은 것은?',a:['운동량의 변화량','운동 에너지의 변화량','가속도의 변화량'],e:'충격량 FΔt = Δp (운동량 변화량).'}]
+];
+const LEARN={
+ speed:()=>L('속력 = 이동 거리 ÷ 걸린 시간','속력 = 이동 거리 ÷ 걸린 시간, m/s × 3.6 = km/h','평균 속력 v = Δs / Δt'),
+ brake:()=>L('미끄러운 길일수록, 빠를수록 멈추는 거리가 길어요','마찰력은 운동을 방해하는 힘. 빙판은 마찰이 작아 잘 안 멈춰요','제동 거리 d = v² / (2μg): 속력 2배면 거리 4배'),
+ accel:()=>L('','가속도 = 속도 변화 ÷ 걸린 시간','a = Δv / Δt, 알짜힘 F = ma'),
+ curve:()=>L('커브에서는 미리 속력을 줄여야 안전해요','커브에서 바깥으로 쏠리는 건 관성 때문이에요','구심 가속도 v²/r 이 마찰 한계 μg 를 넘으면 미끄러져요'),
+ quiz:()=>''
+};
+const NAMES={speed:'속력 미션',brake:'신호등 정지 미션',curve:'커브 미션',quiz:'달리며 퀴즈'};
+const CARS=[{name:'경차',col:0xb8c0c8,s:.8,top:28,acc:3.2},{name:'소형차',col:0xff4d5e,s:.9,top:32,acc:3.8},{name:'세단',col:0x2f7bff,s:1,top:36,acc:4.3},
+ {name:'스포츠카',col:0xffcf33,s:1.08,top:40,acc:4.9},{name:'슈퍼카',col:0x15171c,s:1.16,top:44,acc:5.5},{name:'레이싱카',col:0xff2bd6,s:1.24,top:48,acc:6.1}];
+
+/* ---------- 3D 장면 ---------- */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('best').textContent='이 기기는 3D(WebGL)를 지원하지 않아요.'}
+const scene=new THREE.Scene();const sky=new THREE.Color(0x9fd3ff);scene.background=sky;scene.fog=new THREE.Fog(sky,40,175);
+const camera=new THREE.PerspectiveCamera(65,1,.1,400);camera.position.set(0,3.4,7.5);
+scene.add(new THREE.HemisphereLight(0xdff0ff,0x3a5a2a,1));const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(6,12,4);scene.add(sun);
+function resize(){const W=innerWidth,H=innerHeight;if(renderer){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,H,false)}camera.aspect=W/H;camera.fov=W<H?78:60;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+const G={body:new THREE.BoxGeometry(1.7,.55,3.4),cab:new THREE.BoxGeometry(1.4,.5,1.7),wheel:new THREE.CylinderGeometry(.36,.36,.3,14),light:new THREE.BoxGeometry(.42,.14,.06),
+ cone:new THREE.ConeGeometry(.4,1,14),band:new THREE.CylinderGeometry(.24,.3,.15,14),base:new THREE.BoxGeometry(.9,.08,.9),
+ tile:new THREE.PlaneGeometry(9.4,4.5),dash:new THREE.BoxGeometry(.16,.02,2),edge:new THREE.BoxGeometry(.16,.02,4.05),curb:new THREE.BoxGeometry(.5,.2,2),
+ trunk:new THREE.CylinderGeometry(.18,.25,1.4,8),leaf:new THREE.ConeGeometry(1.2,3,9),post:new THREE.BoxGeometry(.25,4.4,.25),board:new THREE.PlaneGeometry(2.5,1.3),ball:new THREE.SphereGeometry(.2,12,10)};
+const cache={};const mat=c=>cache[c]||(cache[c]=new THREE.MeshLambertMaterial({color:c}));
+const roadMat=new THREE.MeshLambertMaterial({color:0x2e3138});
+const M={glass:mat(0x1b2430),wheel:mat(0x111111),white:mat(0xeeeeee),red:mat(0xd83a3a),
+ tail:new THREE.MeshLambertMaterial({color:0xff2030,emissive:0xff1020,emissiveIntensity:.9}),
+ head:new THREE.MeshLambertMaterial({color:0xfff3c0,emissive:0xfff0b0,emissiveIntensity:.9})};
+
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(500,600),mat(0x3f8a44));grass.rotation.x=-Math.PI/2;grass.position.set(0,-30,-220);scene.add(grass);
+const grassStrip=new THREE.PlaneGeometry(220,5),grassM=mat(0x3f8a44);
+const movers=[];
+function addMover(m,span,bx,onWrap){m.userData.bx=bx;scene.add(m);movers.push({m,span,onWrap})}
+for(let i=0;i<50;i++){const t=new THREE.Group();t.userData.roll=true;const p=new THREE.Mesh(G.tile,roadMat);p.rotation.x=-Math.PI/2;t.add(p);const gs=new THREE.Mesh(grassStrip,grassM);gs.rotation.x=-Math.PI/2;gs.position.y=-.05;t.add(gs);
+ for(const sx of[-1,1]){const d=new THREE.Mesh(G.dash,M.white);d.position.set(sx*1.3,.015,-1);const e=new THREE.Mesh(G.edge,M.white);e.position.set(sx*4.35,.012,0);
+  const c1=new THREE.Mesh(G.curb,M.red);c1.position.set(sx*4.95,.1,-1);const c2=new THREE.Mesh(G.curb,M.white);c2.position.set(sx*4.95,.1,1);t.add(d,e,c1,c2)}
+ t.position.z=8-i*4;addMover(t,200,0)}
+const treeX=()=>(Math.random()<.5?-1:1)*(7.5+Math.random()*14);
+for(let i=0;i<46;i++){const t=new THREE.Group();const tr=new THREE.Mesh(G.trunk,mat(0x6b4a2b));tr.position.y=.7;const lf=new THREE.Mesh(G.leaf,mat(i%3?0x2e7a3d:0x24683a));lf.position.y=2.6;t.add(tr,lf);
+ const s=.8+Math.random()*.8;t.scale.set(s,s,s);t.position.z=10-i*5;addMover(t,230,treeX(),m=>{m.userData.bx=treeX()})}
+
+function makeCar(color,player){
+ const c=new THREE.Group();const b=new THREE.Mesh(G.body,mat(color));b.position.y=.6;c.add(b);
+ const cab=new THREE.Mesh(G.cab,M.glass);cab.position.set(0,1.1,.25);c.add(cab);
+ for(const[x,z]of[[-.85,1.1],[.85,1.1],[-.85,-1.1],[.85,-1.1]]){const w=new THREE.Mesh(G.wheel,M.wheel);w.rotation.z=Math.PI/2;w.position.set(x,.36,z);c.add(w)}
+ for(const sx of[-.55,.55]){const t=new THREE.Mesh(G.light,M.tail);t.position.set(sx,.68,1.71);c.add(t);if(player){const h=new THREE.Mesh(G.light,M.head);h.position.set(sx,.68,-1.71);c.add(h)}}
+ return c;
+}
+function makeCone(){const c=new THREE.Group();const a=new THREE.Mesh(G.cone,mat(0xff7a1a));a.position.y=.55;const b=new THREE.Mesh(G.band,M.white);b.position.y=.55;const d=new THREE.Mesh(G.base,mat(0xd85a00));d.position.y=.04;c.add(a,b,d);return c}
+function wrapLines(x,str,maxW){const out=[];let line='';for(const ch of str){const t=line+ch;if(x.measureText(t).width>maxW&&line){const sp=line.lastIndexOf(' ');if(sp>0&&ch!==' '){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch===' '?'':ch}}else line=t}if(line)out.push(line);return out}
+function textTex(str,bg,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let size=64,lines;
+ do{x.font=`900 ${size}px "Noto Sans KR",sans-serif`;lines=wrapLines(x,str,w-40);size-=4}while(lines.length*size*1.2>h-30&&size>20);
+ const lh=(size+4)*1.2;lines.forEach((l,i)=>x.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*lh));const t=new THREE.CanvasTexture(c);return t}
+function makeGate(opts){const gt=new THREE.Group();const cols=['#2a6fdb','#1f9d5c','#d9661f'];gt.userData.tex=[];
+ opts.forEach((o,i)=>{const tex=textTex(o,cols[i],512,266);gt.userData.tex.push(tex);const b=new THREE.Mesh(G.board,new THREE.MeshBasicMaterial({map:tex}));b.position.set(LANES[i],3.4,0);
+  const p1=new THREE.Mesh(G.post,mat(0x888888));p1.position.set(LANES[i]-1.1,2.2,-.05);const p2=p1.clone();p2.position.x=LANES[i]+1.1;gt.add(b,p1,p2)});return gt}
+function makeFinish(){const f=new THREE.Group();const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');
+ for(let i=0;i<32;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*32,j*32,32,32)}
+ x.fillStyle='rgba(0,0,0,.75)';x.fillRect(352,14,320,100);x.fillStyle='#ffd23f';x.font='900 72px "Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('결승선',512,66);
+ const tex=new THREE.CanvasTexture(c);f.userData.tex=[tex];const ban=new THREE.Mesh(new THREE.PlaneGeometry(10.6,1.3),new THREE.MeshBasicMaterial({map:tex}));ban.position.y=4.6;
+ const p1=new THREE.Mesh(G.post,mat(0xdddddd));p1.position.set(-5.3,2.2,0);const p2=p1.clone();p2.position.x=5.3;
+ const line=new THREE.Mesh(new THREE.BoxGeometry(9.4,.03,.8),M.white);line.position.y=.02;f.add(ban,p1,p2,line);return f}
+function makeStop(){const s=new THREE.Group();const line=new THREE.Mesh(new THREE.BoxGeometry(9.4,.03,.7),M.white);line.position.y=.02;
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,4.6,8),mat(0x555555));pole.position.set(5.6,2.3,0);
+ const box=new THREE.Mesh(new THREE.BoxGeometry(.6,1.6,.5),mat(0x1a1a1a));box.position.set(5.6,4.9,0);
+ const lights={};[['r',0xff2a2a,5.4],['y',0xffc400,4.9],['g',0x22e07a,4.4]].forEach(([k,c,y])=>{const m=new THREE.MeshLambertMaterial({color:0x333333,emissive:c,emissiveIntensity:0});const b=new THREE.Mesh(G.ball,m);b.position.set(5.6,y,.27);s.add(b);lights[k]=m});
+ s.add(line,pole,box);s.userData.lights=lights;setLight(s,'r');return s}
+function setLight(s,k){for(const n in s.userData.lights){const m=s.userData.lights[n];m.emissiveIntensity=n===k?1.2:0;m.color.setHex(n===k?0xffffff:0x333333)}}
+const ghostMat=new THREE.MeshBasicMaterial({color:0x2bd17e,transparent:true,opacity:.55,depthWrite:false});
+const ghost=new THREE.Mesh(new THREE.BoxGeometry(9,.06,.5),ghostMat);ghost.visible=false;scene.add(ghost);
+const SPORT=(()=>{
+ const sh=(pts)=>{const p=new THREE.Shape();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p};
+ const body=new THREE.ExtrudeGeometry(sh([[-1.9,.26],[-1.97,.4],[-1.88,.54],[-1.2,.65],[-.5,.74],[1.3,.8],[1.9,.77],[1.97,.52],[1.88,.3],[1.5,.2],[-1.6,.2]]),{depth:1.6,bevelEnabled:true,bevelThickness:.1,bevelSize:.1,bevelSegments:3,curveSegments:4});
+ body.translate(0,0,-.8);body.rotateY(-Math.PI/2);
+ const glass=new THREE.ExtrudeGeometry(sh([[-.55,.73],[.12,1.1],[.85,1.08],[1.38,.79]]),{depth:1.3,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2});
+ glass.translate(0,0,-.65);glass.rotateY(-Math.PI/2);
+ const shadowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+ return{body,glass,wheel:new THREE.CylinderGeometry(.37,.37,.32,20),rim:new THREE.CylinderGeometry(.24,.24,.34,12),
+  glassM:new THREE.MeshPhongMaterial({color:0x0c1118,shininess:120,specular:0x99aabb}),
+  dark:new THREE.MeshPhongMaterial({color:0x111214,shininess:30}),chrome:new THREE.MeshPhongMaterial({color:0xd8dde3,shininess:120,specular:0xffffff}),
+  gold:new THREE.MeshPhongMaterial({color:0xffcc33,emissive:0x553300,shininess:110,specular:0xffffff}),
+  headM:new THREE.MeshBasicMaterial({color:0xeaf6ff}),tailM:new THREE.MeshBasicMaterial({color:0xff1530}),
+  shadow:new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false})};
+})();
+const paint={};const paintM=c=>paint[c]||(paint[c]=new THREE.MeshPhongMaterial({color:c,shininess:90,specular:0x888888}));
+function makePlayerCar(n){
+ const c=new THREE.Group(),P=SPORT;
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.6,4.6),P.shadow);sh.rotation.x=-Math.PI/2;sh.position.y=.02;c.add(sh);
+ c.add(new THREE.Mesh(P.body,paintM(CARS[n].col)));c.add(new THREE.Mesh(P.glass,P.glassM));
+ for(const[x,z]of[[-.9,1.25],[.9,1.25],[-.9,-1.25],[.9,-1.25]]){const w=new THREE.Mesh(P.wheel,P.dark);w.rotation.z=Math.PI/2;w.position.set(x,.37,z);c.add(w);
+  const r=new THREE.Mesh(P.rim,n>=4?P.gold:P.chrome);r.rotation.z=Math.PI/2;r.position.set(x*1.01,.37,z);c.add(r)}
+ for(const sx of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.48,.07,.06),P.headM);h.position.set(sx*.58,.52,-1.99);h.rotation.z=sx*.12;c.add(h);
+  const sk=new THREE.Mesh(new THREE.BoxGeometry(.06,.1,2.5),P.dark);sk.position.set(sx*.93,.26,0);c.add(sk)}
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.05),P.tailM);tail.position.set(0,.68,2.0);c.add(tail);
+ const dif=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.08),P.dark);dif.position.set(0,.3,1.98);c.add(dif);
+ const grille=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,.05),P.dark);grille.position.set(0,.34,-1.99);c.add(grille);
+ if(n>=2)for(const sx of[-.22,.22]){const st=new THREE.Mesh(new THREE.BoxGeometry(.16,.02,1.6),paintM(n===4?0xd4a017:0xffffff));st.position.set(sx,.71,-1.1);st.rotation.x=-.14;c.add(st)}
+ if(n>=3){const w=new THREE.Mesh(new THREE.BoxGeometry(1.8,.06,.4),n>=4?P.gold:P.dark);w.position.set(0,1.08,1.7);c.add(w);
+  for(const sx of[-.6,.6]){const t=new THREE.Mesh(new THREE.BoxGeometry(.06,.3,.1),P.dark);t.position.set(sx,.92,1.7);c.add(t)}}
+ if(n>=5){const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.2),new THREE.MeshBasicMaterial({color:0x3df2ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.04;c.add(gl)}
+ c.userData.base=CARS[n].s;return c}
+let player=makePlayerCar(1);player.scale.setScalar(CARS[1].s);scene.add(player);
+function setCar(n,instant){const old=player.scale.x;scene.remove(player);player=makePlayerCar(n);player.scale.setScalar(instant?CARS[n].s:old);scene.add(player)}
+
+/* ---------- 드리프트 연기 ---------- */
+const smokeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(235,235,235,.9)');g.addColorStop(1,'rgba(235,235,235,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const puffs=[];let puffT=0;
+for(let i=0;i<36;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0}));sp.visible=false;scene.add(sp);puffs.push({sp,life:0})}
+function smoke(dt){
+ puffT-=dt;
+ if(running&&!paused&&(S.drifting||S.sliding)&&S.jy<.05&&puffT<=0){puffT=.035;
+  for(const sx of[-.75,.75]){const p=puffs.find(q=>q.life<=0);if(!p)break;p.life=1;p.sp.visible=true;const cs=CARS[S.car].s;p.sp.position.set(S.x+sx*cs+Math.sin(S.yaw||0)*1.2,.35,1.3*cs);p.sp.scale.set(.8,.8,1)}}
+ for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.4;const k=1-p.life;p.sp.position.z+=(running&&!paused?S.v*.6:0)*dt;p.sp.position.y+=dt*.8;const sc=.8+k*2.6;p.sp.scale.set(sc,sc,1);p.sp.material.opacity=Math.max(0,p.life*.55);if(p.life<=0)p.sp.visible=false}
+}
+
+/* ---------- 부스터 불꽃 ---------- */
+const flameTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(120,220,255,.9)');g.addColorStop(1,'rgba(60,120,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const fl=[0,1,2,3].map(()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.visible=false;scene.add(sp);return sp});
+function flames(){const on=S.boost>0;const cs=CARS[S.car].s;fl.forEach((sp,i)=>{sp.visible=on;if(!on)return;const sx=(i%2?.45:-.45)*cs,back=i<2?2.3:3.1;sp.position.set(S.x+sx,S.jy+.5*cs,back*cs);const k=(i<2?1.4:1)*(0.8+Math.random()*.5)*cs;sp.scale.set(k,k*(i<2?1:1.6),1)})}
+
+/* ---------- 상태 ---------- */
+let carryCar=1,paused=false,S,running=false,last=performance.now(),qOrder=[];
+const bend=z=>S.curve*z*z*.5*VIS;
+function removeObj(o){scene.remove(o.m);(o.m.userData.tex||[]).forEach(t=>t.dispose())}
+function newGame(){if(S)S.objs.forEach(removeObj);
+ S={t:0,dist:0,v:15,a:0,x:0,steer:0,curve:0,curveT:0,mu:.7,lives:3,score:0,objs:[],si:-1,st:null,hurt:0,cleared:0,qr:0,qt:0,learned:new Set(),sliding:false,car:carryCar,grade:0,vcurve:0,bank:0,bankT:0,ter:null,terNext:120,tipSeen:new Set(),energy:0,boost:0,auto:false,take:null,autoNext:0,autoTarget:0,autoBrake:false,qn:0,mq:null,jy:0,jv:0,jumps:0,jumpTip:false};setCar(carryCar,true);paused=false;$('quiz').hidden=true;
+ setSurface(0);qOrder=QUIZ[LV].map((_,i)=>i).sort(()=>Math.random()-.5);S.st={type:'free',t0:0,dur:3,nextObs:1}}
+function setSurface(i){const s=SURF[i];S&&(S.mu=s.mu);roadMat.color.setHex(s.col)}
+newGame();
+
+/* ---------- 입력 ---------- */
+let autoGas=true,mode='touch',keyDir=0,keyGas=false,keyBrk=false,padL=false,padR=false,gasDown=false,brkDown=false,tilt=0,g0=null,gNow=0,invert=false,gotMotion=false;
+let rawX=0,rawY=0,motionOn=false;
+const sideways=()=>Math.abs(rawX)>5.5&&Math.abs(rawX)>Math.abs(rawY);
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;gotMotion=true;rawX=isIOS?-a.x:a.x;rawY=isIOS?-a.y:a.y;
+ let ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+ if(ang===0&&sideways())ang=rawX>0?90:270;
+ let g;if(ang===90)g=a.y;else if(ang===270||ang===-90)g=-a.y;else if(ang===180)g=a.x;else g=-a.x;
+ if(isIOS)g=-g;if(invert)g=-g;gNow=g;if(g0===null)g0=g;let v=(g-g0)/4.2;if(Math.abs(v)<.06)v=0;tilt=Math.max(-1,Math.min(1,v))}
+function pad(id,set){const b=$(id);const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true);b.classList.add('on')};const off=()=>{set(false);b.classList.remove('on')};
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
+pad('bLeft',v=>padL=v);$('bJump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('bJump').addEventListener('contextmenu',e=>e.preventDefault());pad('bRight',v=>padR=v);{const b=$('bGas');let t0=0,toggled=false;
+ const setMode=()=>{b.classList.toggle('man',!autoGas);$('gMode').textContent=autoGas?'오토':'수동'};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');t0=performance.now();
+  if(autoGas){autoGas=false;toggled=true;showTip('가속 수동: 누르고 있는 동안만 가속해요. 한 번 더 누르면 오토',2500)}else{toggled=false;gasDown=true}setMode()});
+ const up=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');gasDown=false;
+  if(!toggled&&performance.now()-t0<250){autoGas=true;showTip('가속 오토: 저절로 가속해요. 브레이크로 조절하세요',2500)}setMode()};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault());
+ window.syncGas=setMode}pad('bBrake',v=>brkDown=v);
+addEventListener('keydown',e=>{const k=e.key;if(running&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='j'||k==='x'||k==='Shift')jump();if(k==='ArrowLeft'||k==='a')keyDir=-1;if(k==='ArrowRight'||k==='d')keyDir=1;if(k==='ArrowUp'||k==='w')keyGas=true;if(k==='ArrowDown'||k==='s'||k===' ')keyBrk=true});
+addEventListener('keyup',e=>{const k=e.key;if((k==='ArrowLeft'||k==='a')&&keyDir<0)keyDir=0;if((k==='ArrowRight'||k==='d')&&keyDir>0)keyDir=0;if(k==='ArrowUp'||k==='w')keyGas=false;if(k==='ArrowDown'||k==='s'||k===' ')keyBrk=false});
+$('center').addEventListener('click',()=>{g0=gNow;tilt=0});
+$('bInv').addEventListener('click',()=>{invert=!invert;$('bInv').textContent=invert?'좌우 방향: 반대':'좌우 방향: 정상';g0=null});
+for(const b of document.querySelectorAll('#lvBox button'))b.addEventListener('click',()=>{LV=+b.dataset.lv;document.querySelectorAll('#lvBox button').forEach(x=>x.classList.toggle('sel',x===b));showBest()});
+function layout(){const tiltMode=mode==='tilt';$('mq').hidden=!running;$('bLeft').hidden=tiltMode;$('bRight').hidden=tiltMode;$('center').hidden=!tiltMode||!running}
+
+/* ---------- 안내 ---------- */
+let bTimer=0,tTimer=0,lastPanel='';
+function banner(t,h,ms){$('bT').textContent=t;$('bH').textContent=h;$('banner').classList.add('on');clearTimeout(bTimer);bTimer=setTimeout(()=>$('banner').classList.remove('on'),ms||2400)}
+function showTip(t,ms){const el=$('tip');el.textContent=t;el.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>el.classList.remove('on'),ms||5000)}
+function panel(title,lines){const h=title?`<b class="t">${title}</b>`+lines.filter(Boolean).join('<br>'):'';if(h!==lastPanel){$('panel').innerHTML=h;lastPanel=h}}
+const f1=n=>n.toFixed(1),f0=n=>Math.round(n).toLocaleString('ko-KR');
+
+/* ---------- 시작/종료 ---------- */
+const bestKey=()=>'pd3Best'+LV;let best=0;
+function showBest(){try{best=+localStorage.getItem(bestKey())||0}catch(_){best=0}if(renderer)$('best').textContent=best?`${['초등','중등','고등'][LV]} 최고 기록 ${f0(best)}점`:''}showBest();
+let ctlMode='tilt',rotT0=0;
+for(const b of document.querySelectorAll('#ctlBox button'))b.addEventListener('click',()=>{ctlMode=b.dataset.m;document.querySelectorAll('#ctlBox button').forEach(x=>x.classList.toggle('sel',x===b));$('bInv').hidden=ctlMode!=='tilt'});
+function start(m){
+ audioInit();mode=m;g0=null;tilt=0;
+ if(m==='tilt')setTimeout(()=>{if(mode==='tilt'&&!gotMotion){mode='touch';layout();showTip('이 화면에서는 기울기 센서를 쓸 수 없어요. 화면 버튼으로 운전하세요.',5000)}},1500);
+ autoGas=true;gasDown=false;window.syncGas&&window.syncGas(); newGame();$('game').classList.remove('warn','boosting');$('bAuto').classList.remove('on');$('autoS').textContent='꺼짐';$('mq').className='';$('mqQ').textContent='곧 문제가 나와요';$('mqA').innerHTML='';$('mqR').textContent='';$('mqT').textContent='맞히면 강화';$('start').hidden=true;$('end').hidden=true;$('rot').hidden=true;running=true;layout();last=performance.now();
+ banner(['초등','중등','고등'][LV]+' 물리 드라이빙','자동으로 출발해요. 브레이크로 속력을 조절하세요!');
+}
+async function askTilt(){
+ audioInit();
+ let denied=false;
+ try{if(isIOS&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();denied=r!=='granted'}}catch(_){denied=isIOS}
+ if(denied){start('touch');showTip('센서 사용이 허용되지 않아 버튼으로 진행해요.',4000);return}
+ if(!motionOn){try{addEventListener('devicemotion',onMotion);motionOn=true}catch(_){}}
+ $('start').hidden=true;$('end').hidden=true;$('rot').hidden=false;$('bGo').hidden=true;$('rotP').textContent='운전대처럼 가로로 잡으면 게임 시작 버튼이 나타나요.';rotT0=performance.now();checkRot();
+}
+function checkRot(){
+ if($('rot').hidden)return;
+ const land=innerWidth>innerHeight||sideways();
+ $('rot').classList.toggle('ready',land);$('bGo').hidden=!land;$('rotT').textContent=land?'좋아요! 이대로 잡고 시작하세요':'휴대폰을 옆으로 눕혀 주세요';
+ if(land)$('rotP').textContent='운전대를 똑바로 잡은 상태에서 게임 시작을 누르세요. 그 자세가 가운데가 돼요.';
+ else if(!gotMotion&&performance.now()-rotT0>2500)$('rotP').textContent='기울기 센서가 응답하지 않아요. 크롬에서 열거나 ‘버튼으로 하기’를 누르세요.';
+ setTimeout(checkRot,200);
+}
+$('bStart').addEventListener('click',()=>{if(ctlMode==='tilt')askTilt();else start('touch')});
+$('bGo').addEventListener('click',()=>start('tilt'));
+$('rotTouch').addEventListener('click',()=>start('touch'));
+$('rotBack').addEventListener('click',()=>{$('rot').hidden=true;$('start').hidden=false});
+$('bAgain').addEventListener('click',()=>{if(mode==='tilt')askTilt();else start('touch')});
+$('bHome').addEventListener('click',()=>{carryCar=1;$('end').hidden=true;$('start').hidden=false});
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2200)}
+$('bShare').addEventListener('click',async()=>{const url='https://ttokttokgame.com/physics-drive.html';const text=`물리 드라이빙 3D ${['초등','중등','고등'][LV]} ${f0(Math.floor(S.score))}점! 나보다 잘할 수 있어? 🚗\n${url}`;
+ try{if(navigator.share){await navigator.share({title:'물리 드라이빙 3D',text,url});return}}catch(_){return}
+ try{await navigator.clipboard.writeText(text);toast('복사했어요! 카톡에 붙여넣기 하세요')}catch(_){toast('주소창의 링크를 복사해서 보내주세요')}});
+function gameOver(){
+ $('game').classList.remove('warn','boosting');
+ setTimeout(()=>sfx('over'),300);
+ running=false;layout();const sc=Math.floor(S.score);if(sc>best){best=sc;try{localStorage.setItem(bestKey(),best)}catch(_){}}
+ $('eScore').textContent=f0(sc)+'점';
+ $('eInfo').textContent=`완료한 미션 ${S.cleared}개 · 퀴즈 ${S.qr}/${S.qt} 정답 · 주행 ${f1(S.dist/1000)}km · 최고 ${f0(best)}점`;
+ const ks=['speed','brake','accel','curve'].filter(k=>S.learned.has(k)&&LEARN[k]());
+ $('eTips').innerHTML=ks.length?ks.map(k=>`<li><b>${k==='accel'?'가속도':NAMES[k]}</b><br>${LEARN[k]()}</li>`).join(''):'<li>다음엔 미션을 끝까지 해보세요. 속력, 마찰, 관성을 직접 재볼 수 있어요.</li>';
+ $('eInfo').textContent+=` · 최종 차량 ${CARS[S.car].name}`;
+ openQuiz();
+}
+function adFrame(box){const W=Math.max(280,Math.min(680,Math.round(box.clientWidth||320))),H=W<500?150:140;
+ box.innerHTML=`<iframe src="cp-banner.html?w=${W}&h=${H}&r=${Date.now()}" width="${W}" height="${H}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="width:${W}px;height:${H}px;max-width:100%"></iframe>`}
+function showEnd(){
+ $('quiz').hidden=true;$('end').hidden=false;
+ adFrame($('endAd'));
+ $('quiz').hidden=true;paused=false;panel('',[]);ghost.visible=false;
+}
+
+/* ---------- 미션 ---------- */
+const SEQ=['speed','brake','curve'];
+function addObj(k,m,x,z,v){m.position.set(x,0,z);scene.add(m);const o={k,m,x,v:v||0};S.objs.push(o);return o}
+function laneFree(x,z){return!S.objs.some(o=>(o.k==='car'||o.k==='cone')&&Math.abs(o.x-x)<.5&&Math.abs(o.m.position.z-z)<16)}
+function spawnObs(){
+ const lanes=[...LANES].sort(()=>Math.random()-.5),n=Math.random()<Math.min(.15+S.t/200,.4)?2:1;
+ for(let i=0;i<n;i++){const car=Math.random()<.7,cv2=car?9+Math.random()*7:0;if(car&&S.v<cv2+4)continue;if(!car&&S.v<5)continue;if(!laneFree(lanes[i],-170))continue;
+  addObj(car?'car':'cone',car?makeCar([0x3d8bfd,0xf2f2f2,0x2bd17e,0xffcf33,0x9b6bff,0xff8a3d][Math.floor(Math.random()*6)],false):makeCone(),lanes[i],-170,cv2)}
+}
+function clearAhead(z){S.objs=S.objs.filter(o=>{if((o.k==='car'||o.k==='cone')&&o.m.position.z<z){removeObj(o);return false}return true})}
+function nextStage(){S.si++;startStage(SEQ[S.si%SEQ.length])}
+function endStage(){if(S.st.type!=='quiz')S.cleared++;S.learned.add(S.st.type==='brake'&&S.st.accelDone?'accel':S.st.type);if(S.st.type==='brake'){S.learned.add('brake');setSurface(0);ghost.visible=false}
+ S.curveT=0;S.st={type:'free',t0:S.t,dur:5,nextObs:S.t+.8}}
+function startStage(type){
+ const st=S.st={type,t0:S.t,d0:S.dist,nextObs:S.t+2};
+ if(type==='speed'){st.limit=L(22,17,14);st.obj=addObj('finish',makeFinish(),0,-300);banner('속력 미션',`결승선까지 300m, ${st.limit}초 안에 달리세요!`)}
+ if(type==='quiz'){const pool=QUIZ[LV],q=pool[qOrder[S.qt%pool.length]];const idx=[0,1,2].sort(()=>Math.random()-.5);
+  st.q=q;st.ci=idx.indexOf(0);st.obj=addObj('gate',makeGate(idx.map(i=>q.a[i])),0,-200);clearAhead(-150);banner('퀴즈 게이트',q.q,3200)}
+ if(type==='brake'){if(S.auto)setAuto(false,'신호등 구간이라 자율주행을 껐어요. 직접 멈추세요!');const s=SURF[Math.floor(Math.random()*3)];setSurface(SURF.indexOf(s));st.s=s;st.phase='approach';st.vb=null;
+  clearAhead(-40);st.obj=addObj('stop',makeStop(),0,-400);ghost.visible=true;
+  banner(`${s.n} 신호등 미션`,'빨간불! 정지선 바로 앞에 멈추세요',3000)}
+ if(type==='curve'){st.dir=Math.random()<.5?-1:1;st.r=90;st.phase='in';st.off=false;st.len=320;clearAhead(-60);
+  banner(st.dir>0?'오른쪽 커브!':'왼쪽 커브!',L('미리 속력을 줄이세요','속력이 빠르면 관성 때문에 바깥으로 밀려요','v²/r 이 μg 보다 크면 미끄러져요'),3000)}
+}
+function updateStage(dt,gas,brk){
+ const st=S.st;
+ if(st.type==='free'){if(S.t>=st.nextObs){spawnObs();st.nextObs=S.t+Math.max(.6,1.2-S.t/300)}
+  panel('자유 주행',[`다음: <b>${NAMES[SEQ[(S.si+1)%SEQ.length]]}</b>`,'차와 고깔을 피하세요']);
+  if(S.t-st.t0>=st.dur)nextStage();return}
+ if(st.type==='speed'){
+  if(S.t>=st.nextObs){spawnObs();st.nextObs=S.t+2}
+  const d=Math.min(300,S.dist-st.d0),t=S.t-st.t0,v=d/Math.max(t,.1);
+  panel('속력 미션',[`이동 거리 <b>${f0(d)} m</b> / 300 m`,`걸린 시간 <b>${f1(t)} 초</b> (목표 ${st.limit}초)`,
+   `<span class="f">${L('속력 = 거리 ÷ 시간','속력 = 거리 ÷ 시간','평균 속력 v = Δs/Δt')} = ${f0(d)} ÷ ${f1(t)} = ${f1(v)} m/s</span>`,
+   LV>0?`${f1(v)} m/s × 3.6 = ${f0(v*3.6)} km/h`:'',t>st.limit?'<span class="bad">시간 초과! 그래도 결승선까지</span>':`필요한 평균 속력 ${f1(300/st.limit)} m/s 이상`]);
+  if(st.obj.m.position.z>=-1.7){const avg=300/t,ok=t<=st.limit;S.score+=ok?500:150;
+   sfx(ok?'win':'no');banner(ok?'미션 성공! +500':'시간 초과 +150',`평균 속력 ${f1(avg)} m/s (${f0(avg*3.6)} km/h)`);
+   showTip(L(`속력 = 이동 거리 ÷ 걸린 시간 = 300 ÷ ${f1(t)} = ${f1(avg)} m/s. 1초에 ${f1(avg)}m씩 달렸어요.`,`속력 = 300 ÷ ${f1(t)} = ${f1(avg)} m/s, × 3.6 하면 ${f0(avg*3.6)} km/h예요.`,`평균 속력 = 300 m ÷ ${f1(t)} s = ${f1(avg)} m/s. 순간 속력은 계속 변했지만 평균은 하나예요.`),6000);endStage()}
+  return}
+ if(st.type==='quiz'){
+  panel('퀴즈 게이트',[`<b>Q. ${st.q.q}</b>`,'정답이 적힌 차선으로 통과하세요']);
+  if(st.obj.m.position.z>=-1.7){let li=0;LANES.forEach((l,i)=>{if(Math.abs(S.x-l)<Math.abs(S.x-LANES[li]))li=i});S.qt++;
+   const ok=li===st.ci;if(ok){S.qr++;S.score+=300;banner('정답! +300',st.q.a[0])}else banner('아쉬워요!','정답: '+st.q.a[0]);
+   showTip(st.q.e,5000);endStage()}
+  return}
+ if(st.type==='brake'){
+  const remain=-st.obj.m.position.z-1.7,dp=S.v*S.v/(2*S.mu*GRAV);
+  if(st.phase==='approach'){
+   ghost.visible=true;ghost.position.z=-1.7-dp;ghost.position.x=bend(ghost.position.z);ghost.position.y=hgt(ghost.position.z)+.03;ghost.rotation.z=S.bank;const okD=dp<=remain;ghostMat.color.setHex(okD?0x2bd17e:0xff4d5e);
+   if(brk&&!st.wasBrk){st.vb=S.v;st.zb=S.dist}st.wasBrk=brk;
+   panel(`${st.s.n} 신호등 미션`,[LV>0?`노면: ${st.s.n} · 마찰 계수 μ = ${st.s.mu}`:`노면: ${st.s.n} (${st.s.mu<.3?'아주 미끄러워요':st.s.mu<.6?'조금 미끄러워요':'잘 멈춰요'})`,
+    `정지선까지 <b>${f0(Math.max(0,remain))} m</b>`,
+    `<span class="f">${L(`멈추는 데 필요한 거리 약 ${f0(dp)} m`,`제동 거리 약 ${f0(dp)} m (미끄러울수록 길어짐)`,`d = v²/(2μg) = ${f1(S.v)}²/(2×${st.s.mu}×9.8) = ${f0(dp)} m`)}</span>`,
+    okD?'<span class="ok">초록 선: 지금 브레이크 밟으면 정지선 전에 멈춰요</span>':'<span class="bad">빨간 선: 이미 늦었어요! 정지선을 넘어요</span>']);
+   if(remain<-.3){S.score+=0;sfx('no');banner('신호 위반!','정지선을 넘었어요');showTip(L('빠를수록, 미끄러울수록 미리 브레이크를 밟아야 해요.','마찰력이 작은 길에서는 제동 거리가 길어져요. 더 일찍 브레이크!',`이 노면에서 ${f1(S.v)} m/s로는 ${f0(dp)} m가 필요해요. 속력 2배 → 거리 4배!`),6000);setLight(st.obj.m,'g');endStage();return}
+   if(S.v<.15&&remain<=30){const act=st.vb!=null?S.dist-st.zb:0,theo=st.vb!=null?st.vb*st.vb/(2*S.mu*GRAV):0,pts=remain<=3?500:remain<=12?300:150;S.score+=pts;
+    sfx('win');banner(remain<=3?'완벽한 정지! +500':`정지 성공 +${pts}`,`정지선 ${f1(remain)} m 앞`);
+    showTip(L(`${st.s.n}에서 ${f0((st.vb||0)*3.6)} km/h로 달리다 멈추는 데 ${f0(act)} m가 걸렸어요.`,`${st.s.n}(μ=${st.s.mu})에서 ${f1(st.vb||0)} m/s로 브레이크 → ${f0(act)} m 미끄러졌어요. 마찰이 작을수록 길어져요.`,`실제 제동 거리 ${f0(act)} m, 공식 v²/(2μg) = ${f0(theo)} m (공기 저항으로 조금 차이가 나요)`),6500);
+    st.phase='wait';st.tw=S.t;ghost.visible=false}
+   else if(S.v<.15&&remain>30){if(!st.warned){showTip('정지선까지 조금 더 가서 멈추세요.',2500);st.warned=true}}else st.warned=false;
+  }else if(st.phase==='wait'){panel('신호 대기',['빨간불… 잠시 기다리세요']);
+   if(S.t-st.tw>1.6){setLight(st.obj.m,'g');sfx('light');if(LV===0){banner('초록불!','출발하세요');endStage()}else{st.phase='go';st.ta=null;banner('초록불! 가속도 측정','브레이크를 떼고 가속! 수동이면 가속 버튼을 계속 눌러 20 m/s(72 km/h)까지!',3000)}}
+  }else if(st.phase==='go'){
+   if(gas&&st.ta==null){st.ta=S.t;st.va=S.v}const dt2=st.ta==null?0:S.t-st.ta;
+   panel('가속도 측정',[`현재 속력 <b>${f1(S.v)} m/s</b> / 목표 20 m/s`,`걸린 시간 ${f1(dt2)} 초`,`<span class="f">${L('','가속도 = 속도 변화 ÷ 걸린 시간','a = Δv / Δt')} = ${f1(S.v-(st.va||0))} ÷ ${f1(Math.max(dt2,.1))} = ${f1(dt2>0?(S.v-(st.va||0))/dt2:0)} m/s²</span>`]);
+   if(st.ta!=null&&S.v>=20){const a=(S.v-st.va)/dt2;S.score+=300;st.accelDone=true;sfx('win');banner('측정 완료 +300',`평균 가속도 ${f1(a)} m/s²`);
+    showTip(L('',`가속도 = (20 − 0) ÷ ${f1(dt2)} = ${f1(a)} m/s². 1초마다 속력이 평균 ${f1(a)} m/s씩 늘었어요.`,`a = Δv/Δt = ${f1(a)} m/s². 1000 kg 차라면 필요한 알짜힘 F = ma = ${f0(1000*a)} N이에요.`),6500);endStage()}
+  }
+  return}
+ if(st.type==='curve'){
+  const d=S.dist-st.d0,safe=Math.sqrt(S.mu*GRAV*st.r),need=S.v*S.v/st.r,lim=S.mu*GRAV;
+  if(st.phase==='in'){S.curveT=st.dir/st.r;S.bankT=-st.dir*.1;if(d>st.len){st.phase='out';S.curveT=0}}
+  panel(st.dir>0?'오른쪽 커브':'왼쪽 커브',[L(`안전 속력 <b>${f0(safe*3.6)} km/h</b> 이하로 달리세요`,`안전 속력 <b>${f0(safe*3.6)} km/h</b> 이하 · 지금 ${f0(S.v*3.6)} km/h`,`필요한 구심 가속도 v²/r = ${f1(S.v)}²/${st.r} = <b>${f1(need)} m/s²</b>`),
+   LV===2?`타이어 마찰 한계 μg = ${S.mu}×9.8 = ${f1(lim)} m/s²`:LV===1?'빠를수록 관성 때문에 바깥으로 밀려요':'',
+   S.drifting?'<span class="ok">드리프트 중! 방향을 유지하세요</span>':S.sliding?'<span class="bad">미끄러지는 중! 브레이크+방향 = 드리프트</span>':'<span class="ok">안전하게 돌고 있어요</span>',`남은 거리 ${f0(Math.max(0,st.len-d))} m`]);
+  if(st.phase==='out'&&Math.abs(S.curve)<.0015){const ok=!st.off;S.score+=ok?500:100;sfx(ok?'win':'no');banner(ok?'커브 통과! +500':'커브 이탈 +100',ok?'차선을 잘 지켰어요':'속력이 너무 빨랐어요');
+   showTip(L('커브에서는 미리 속력을 줄여야 밖으로 밀려나지 않아요.','커브에서 몸이 바깥으로 쏠리는 건 원래 가던 방향으로 계속 가려는 관성 때문이에요.',`반지름 ${st.r} m 커브에서 μ=${S.mu}이면 안전 속력은 √(μgr) = ${f1(safe)} m/s(${f0(safe*3.6)} km/h)예요.`),6500);endStage()}
+ }
+}
+
+/* ---------- 소리 ---------- */
+const SND={ctx:null,on:true};let lastGas=false,lastBrk=false;
+try{SND.on=localStorage.getItem('pdSnd')!=='0'}catch(_){}
+function sndBtn(){$('bSnd').textContent=SND.on?'소리 켬':'소리 끔'}sndBtn();
+$('bSnd').addEventListener('click',()=>{SND.on=!SND.on;try{localStorage.setItem('pdSnd',SND.on?'1':'0')}catch(_){}audioInit();sndBtn();if(SND.on)sfx('tick')});
+function audioInit(){
+ try{
+  if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=SND.ctx=new AC();
+   SND.master=c.createGain();SND.master.gain.value=1;const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=4;SND.master.connect(comp);comp.connect(c.destination);
+   SND.lp=c.createBiquadFilter();SND.lp.type='lowpass';SND.lp.frequency.value=500;SND.eng=c.createGain();SND.eng.gain.value=0;
+   SND.o1=c.createOscillator();SND.o1.type='sawtooth';SND.o2=c.createOscillator();SND.o2.type='square';
+   SND.o3=c.createOscillator();SND.o3.type='triangle';SND.o1.connect(SND.lp);SND.o2.connect(SND.lp);SND.o3.connect(SND.lp);SND.lp.connect(SND.eng);SND.eng.connect(SND.master);SND.o1.start();SND.o2.start();SND.o3.start();
+   const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;SND.noise=buf;
+   const loopN=(type,f,q,gainNode)=>{const n=c.createBufferSource();n.buffer=buf;n.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;n.connect(fl);fl.connect(gainNode);gainNode.connect(SND.master);n.start();return fl};
+   SND.sc=c.createGain();SND.sc.gain.value=0;loopN('bandpass',2400,8,SND.sc);
+   SND.rd=c.createGain();SND.rd.gain.value=0;SND.rdF=loopN('bandpass',700,.8,SND.rd);
+  }
+  if(SND.ctx.state==='suspended')SND.ctx.resume();
+ }catch(_){}
+}
+function sndUpdate(){
+ if(!SND.ctx)return;const t=SND.ctx.currentTime,live=running&&!paused&&SND.on,v=S.v;
+ const f=70+v*5.5+(lastGas?15:0);SND.o1.frequency.setTargetAtTime(f,t,.06);SND.o2.frequency.setTargetAtTime(f*.5,t,.06);SND.o3.frequency.setTargetAtTime(f*2,t,.06);
+ SND.lp.frequency.setTargetAtTime(900+v*60+(lastGas?700:0),t,.08);
+ SND.eng.gain.setTargetAtTime(live?.12+(lastGas?.1:0)+v*.002:0,t,.12);
+ SND.sc.gain.setTargetAtTime(live&&((lastBrk&&v>4)||S.sliding||S.drifting)?(S.drifting?.38:.3):0,t,.05);
+ SND.rd.gain.setTargetAtTime(live?Math.min(.25,v*.006):0,t,.2);SND.rdF.frequency.setTargetAtTime(400+v*25,t,.2);
+}
+function tone(f,dur,type,vol,when,to){const c=SND.ctx,t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(Math.min(.6,(vol||.15)*1.8),t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+dur+.05)}
+function sfx(k){
+ if(!SND.ctx||!SND.on)return;const c=SND.ctx;
+ try{
+  if(k==='ok'){tone(660,.12,'square',.12);tone(880,.12,'square',.12,.1);tone(1320,.3,'square',.12,.2)}
+  else if(k==='no'){tone(320,.22,'sawtooth',.12);tone(200,.4,'sawtooth',.12,.2)}
+  else if(k==='up')[523,659,784,1047,1319].forEach((f,i)=>tone(f,.16,'triangle',.18,i*.08));
+  else if(k==='down')[784,622,523,392].forEach((f,i)=>tone(f,.2,'triangle',.16,i*.1));
+  else if(k==='win'){[523,659,784].forEach((f,i)=>tone(f,.14,'square',.11,i*.1));tone(1047,.45,'square',.11,.3)}
+  else if(k==='tick')tone(880,.08,'sine',.2);
+  else if(k==='light'){tone(1000,.12,'sine',.22);tone(1500,.25,'sine',.22,.14)}
+  else if(k==='over')[440,392,349,262].forEach((f,i)=>tone(f,.3,'triangle',.16,i*.2));
+  else if(k==='jump')tone(260,.3,'square',.12,0,760);
+  else if(k==='land'){tone(110,.15,'sine',.35,0,50)}
+  else if(k==='boost'){tone(180,.8,'sawtooth',.22,0,1200);tone(90,.9,'square',.15,0,300);const t=c.currentTime,n=c.createBufferSource();n.buffer=SND.noise;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(400,t);fl.frequency.exponentialRampToValueAtTime(3000,t+.8);const g=c.createGain();g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+1);n.connect(fl);fl.connect(g);g.connect(SND.master);n.start(t);n.stop(t+1.1)}
+  else if(k==='alarm'){tone(1180,.14,'square',.2);tone(880,.14,'square',.2,.16)}
+  else if(k==='crash'){const t=c.currentTime,n=c.createBufferSource();n.buffer=SND.noise;const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(3000,t);fl.frequency.exponentialRampToValueAtTime(200,t+.5);
+   const g=c.createGain();g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);n.connect(fl);fl.connect(g);g.connect(SND.master);n.start(t);n.stop(t+.7);tone(90,.4,'sine',.5,0,35)}
+ }catch(_){}
+}
+
+/* ---------- 보너스 퀴즈 (게임 끝) ---------- */
+function pickQ(){const pool=QUIZ[LV];return pool[qOrder[(S.qn++)%pool.length]]}
+function openQuiz(){
+ gasDown=brkDown=padL=padR=false;document.querySelectorAll('.pad.on').forEach(b=>b.classList.remove('on'));
+ const q=pickQ(),idx=[0,1,2].sort(()=>Math.random()-.5);
+ $('qCar').textContent=`맞히면 다음 판을 ${CARS[Math.min(5,S.car+1)].name}(으)로, 틀리면 ${CARS[Math.max(0,S.car-1)].name}(으)로 시작해요`;
+ $('qQ').textContent=q.q;$('qE').hidden=true;$('qGo').hidden=true;$('qGo').textContent='결과 보기';
+ $('qA').innerHTML=idx.map(i=>`<button data-i="${i}">${q.a[i]}</button>`).join('');
+ for(const b of $('qA').querySelectorAll('button'))b.addEventListener('click',()=>answer(q,+b.dataset.i));
+ $('quiz').hidden=false;adFrame($('qAd'));
+}
+function answer(q,i){
+ const ok=i===0,old=S.car;S.qt++;if(ok)S.qr++;
+ for(const b of $('qA').querySelectorAll('button')){b.disabled=true;const j=+b.dataset.i;if(j===0)b.classList.add('ok');else if(j===i)b.classList.add('no')}
+ carryCar=ok?Math.min(5,old+1):Math.max(0,old-1);
+ const msg=ok?`정답! 다음 판은 ${CARS[carryCar].name}(으)로 시작해요`:`아쉬워요. 다음 판은 ${CARS[carryCar].name}(으)로 시작해요`;
+ $('qE').innerHTML=`<b>${msg}</b><br>${q.e}`;$('qE').hidden=false;$('qGo').hidden=false;
+ if(carryCar!==old)setCar(carryCar);sfx(ok?'ok':'no');if(carryCar!==old)setTimeout(()=>sfx(carryCar>old?'up':'down'),450);
+ $('eInfo').textContent=$('eInfo').textContent.replace(/ · 다음 차량 .*$/,'')+` · 다음 차량 ${CARS[carryCar].name}`;
+}
+$('qGo').addEventListener('click',()=>{audioInit();showEnd()});
+
+/* ---------- 달리며 퀴즈 (오른쪽 위, 멈추지 않음) ---------- */
+function mqNext(){
+ const q=pickQ(),idx=[0,1,2].sort(()=>Math.random()-.5);S.mq={q,state:'ask'};
+ $('mq').className='';$('mqT').textContent='맞히면 강화';$('mqQ').textContent=q.q;$('mqR').textContent='';
+ $('mqA').innerHTML=idx.map((i,k)=>`<button data-i="${i}">${k+1}. ${q.a[i]}</button>`).join('');
+ for(const b of $('mqA').querySelectorAll('button'))b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mqAnswer(+b.dataset.i)});
+}
+function mqAnswer(i){
+ if(!running||!S.mq||S.mq.state!=='ask')return;
+ const q=S.mq.q,ok=i===0,old=S.car;S.qt++;S.mq.state='done';S.mq.next=S.t+(ok?4:6);
+ for(const b of $('mqA').querySelectorAll('button')){b.disabled=true;const j=+b.dataset.i;if(j===0)b.classList.add('ok');else if(j===i)b.classList.add('no')}
+ if(ok){S.qr++;S.score+=300;S.energy=Math.min(100,S.energy+25);S.car=Math.min(5,S.car+1)}else S.car=Math.max(0,S.car-1);
+ $('mq').className=ok?'good':'bad';
+ $('mqT').textContent=ok?'+300점':'';
+ $('mqR').innerHTML=`<b>${ok?(S.car>old?`정답! ${CARS[S.car].name}(으)로 강화`:'정답! 최고 차량'):(S.car<old?`오답! ${CARS[S.car].name}(으)로 퇴화`:'오답!')}</b><br>${q.e}`;
+ if(S.car!==old)setCar(S.car);sfx(ok?'ok':'no');if(S.car!==old)setTimeout(()=>sfx(S.car>old?'up':'down'),350);
+}
+
+function jump(){
+ if(!running||paused||S.jy>.01||S.jv>0||(S.st&&S.st.stopping))return;
+ audioInit();S.jv=6.5;S.jumps++;S.score+=5;sfx('jump');
+ if(!S.jumpTip){S.jumpTip=true;showTip(L('점프! 위로 올라갔다가 중력 때문에 다시 떨어져요. 공중에서는 브레이크가 안 들어요.','점프하면 중력이 아래로 당겨서 다시 떨어져요. 공중에서는 바닥과 마찰이 없어서 브레이크가 안 들어요.','수직 방향은 중력 가속도 g로 감속, 수평 속력은 그대로 → 포물선 운동. 체공 시간 2v₀/g = 2×6.5/9.8 ≈ 1.3초.'),6000)}
+}
+
+/* ---------- 부스터 ---------- */
+function syncBoost(){const b=$('bBoost'),e=Math.floor(S.energy);b.style.setProperty('--p',(S.boost>0?100:e)+'%');b.classList.toggle('full',e>=100&&S.boost<=0);$('bstP').textContent=S.boost>0?'가속 중!':e+'%'}
+function tryBoost(){
+ if(!running||paused)return;audioInit();
+ if(S.boost>0)return;
+ if(S.energy<100){showTip('에너지가 100%가 되면 쓸 수 있어요. 달리기·드리프트·퀴즈 정답으로 모여요.',2500);return}
+ S.energy=0;S.boost=4;S.jv=0;$('game').classList.add('boosting');sfx('boost');banner('부스터!','살짝 떠올라 폭발적으로 가속',1500);
+ if(!S.boostTip){S.boostTip=true;showTip(L('부스터! 뒤로 힘차게 가스를 내뿜으면 그 반대쪽인 앞으로 밀려나요. (게임 속 상상 기능)','작용 반작용: 뒤로 가스를 밀어내면 가스가 차를 앞으로 밀어요. 로켓도 같은 원리예요. (게임 속 상상 기능)','작용 반작용으로 큰 추진력 F가 생기면 가속도 a = F/m가 커져요. 공중에 떠서 바닥 마찰도 사라져요. (게임 속 상상 기능)'),6000)}
+}
+$('bBoost').addEventListener('pointerdown',e=>{e.preventDefault();tryBoost()});
+
+/* ---------- 자율주행 ---------- */
+function setAuto(on,why){
+ if(!running)return;S.auto=on;S.take=null;$('game').classList.remove('warn');
+ $('bAuto').classList.toggle('on',on);$('autoS').textContent=on?'켜짐':'꺼짐';
+ if(on){S.autoNext=S.t+8+Math.random()*8;if(!S.autoTip){S.autoTip=true;showTip(L('자율주행 켬! 그래도 운전자는 항상 앞을 보고 있어야 해요.','자율주행 켬! 지금의 자율주행은 운전자가 계속 지켜보다가 위험하면 바로 운전대를 잡아야 해요.','자율주행 켬! 레벨 2 자율주행은 운전자가 항상 감독해야 해요. 센서가 놓친 위험은 사람이 책임져요.'),5500)}}
+ else if(why)showTip(why,3000);
+}
+$('bAuto').addEventListener('click',()=>{audioInit();if(S.st&&S.st.type==='brake'&&S.st.phase==='approach'&&!S.auto){showTip('신호등 구간은 직접 운전하세요.',2500);return}setAuto(!S.auto)});
+function autoPilot(dt){
+ if(!S.auto)return;
+ const manual=keyDir||padL||padR||brkDown||keyBrk||(mode==='tilt'&&Math.abs(tilt)>.35);
+ if(manual){const wasTake=!!S.take;setAuto(false);if(wasTake){S.score+=200;banner('운전자 개입 성공! +200','위험할 땐 바로 운전대를 잡아요');sfx('ok')}else showTip('직접 조작해서 자율주행을 껐어요.',2000);return}
+ if(S.st&&S.st.type==='brake'&&S.st.phase==='approach'){setAuto(false,'신호등 구간이라 자율주행을 껐어요. 직접 멈추세요!');return}
+ // 차선 고르기
+ let cur=0;LANES.forEach((l,i)=>{if(Math.abs(S.x-l)<Math.abs(S.x-LANES[cur]))cur=i});
+ let best=cur,bestSc=-1e9,frontClear=999;
+ LANES.forEach((l,i)=>{let clear=200;for(const o of S.objs){if((o.k!=='car'&&o.k!=='cone')||o.ignore)continue;const z=-o.m.position.z;if(z<-4)continue;if(Math.abs(o.x-l)<1.3)clear=Math.min(clear,z)}
+  if(i===cur)frontClear=clear;const sc=clear-Math.abs(i-cur)*10;if(sc>bestSc){bestSc=sc;best=i}});
+ S.autoTarget=S.take?0:Math.max(-1,Math.min(1,(LANES[best]-S.x)*.9));
+ // 속도: 커브는 안전 속력, 앞이 막히면 감속
+ let brakeIt=false;
+ if(Math.abs(S.curve)>.0005&&S.v*S.v*Math.abs(S.curve)>S.mu*GRAV*.85)brakeIt=true;
+ if(!S.take&&frontClear<18&&best===cur)brakeIt=true;
+ S.autoBrake=brakeIt;
+ // 위험 상황(센서 오류) 만들기
+ if(S.take){
+  if(S.t-S.take.beep>.35){S.take.beep=S.t;sfx('alarm')}
+  if(S.take.obj.dead||S.take.obj.m.position.z>6){S.take=null;$('game').classList.remove('warn');S.autoNext=S.t+10+Math.random()*8}
+ }else if(S.t>S.autoNext&&S.v>12&&S.st&&S.st.type!=='brake'){
+  const lane=LANES[cur];if(!laneFree(lane,-55)){S.autoNext=S.t+2;return}
+  const o=addObj('car',makeCar(0xff8a3d,false),lane,-55,0);o.ignore=true;
+  S.take={t0:S.t,obj:o,beep:0};$('game').classList.add('warn');
+  banner('⚠ 운전대를 잡으세요!','센서가 멈춘 차를 놓쳤어요. 방향·브레이크를 조작하세요',3500);sfx('alarm');
+ }
+}
+function autoCrash(){
+ setAuto(false);
+ banner('자율주행 사고!','운전자가 개입하지 않았어요',2500);
+ showTip(L('자율주행 중에도 운전자는 항상 앞을 보고 있어야 해요.','경고가 뜨면 바로 운전대를 잡아야 해요. 사고 책임은 운전자에게 있어요.','레벨 2 자율주행은 운전자가 감독 책임을 져요. 반응 시간 동안에도 차는 v×t만큼 나아가요.'),5000);
+}
+
+/* ---------- 지형: 언덕·급경사·기울어진 도로·굽은 길 ---------- */
+function tipOnce(k,txt){if(S.tipSeen.has(k))return;S.tipSeen.add(k);showTip(txt,5500)}
+function newTer(){
+ const r=Math.random,sg=r()<.5?-1:1,T=[
+  {k:'hill',A:10+r()*8,len:240+r()*80},
+  {k:'steep',A:22+r()*8,len:180+r()*40},
+  {k:'valley',A:-(10+r()*10),len:220+r()*80},
+  {k:'curve',curve:sg/(130+r()*80),bank:-sg*.1,len:200+r()*100},
+  {k:'bank',bank:sg*.12,len:160+r()*60},
+  {k:'hillcurve',A:12+r()*6,curve:sg/(150+r()*60),bank:-sg*.08,len:260+r()*60}];
+ const t=T[Math.floor(r()*T.length)];t.s0=S.dist;return t;
+}
+function terrain(dt,air){
+ const st=S.st&&S.st.type,ok=st==='free'||st==='speed';
+ S.bankT=0;let g=0,K=0;
+ if(!S.ter&&ok&&S.dist>S.terNext)S.ter=newTer();
+ const T=S.ter;
+ if(T){const x=S.dist-T.s0,u=x/T.len;
+  if(u>=1){S.ter=null;S.terNext=S.dist+60+Math.random()*120;if(T.curve&&ok)S.curveT=0}
+  else{
+   if(T.A){const w=2*Math.PI/T.len;g=T.A*w/2*Math.sin(w*x);K=T.A*w*w/2*Math.cos(w*x)}
+   if(T.curve){if(ok)S.curveT=u>.08&&u<.85?T.curve:0;else if(st!=='curve')S.curveT=0}
+   if(T.bank)S.bankT=T.bank*Math.sin(Math.PI*u);
+   const deg=Math.round(Math.atan(Math.abs(g))*180/Math.PI),sn=(9.8*Math.abs(g)/Math.sqrt(1+g*g)).toFixed(1);
+   if(g>.08)tipOnce('up',L('오르막! 중력이 뒤로 당겨서 속력이 줄어요.','오르막에서는 중력의 일부가 차를 뒤로 당겨요. 경사가 급할수록 더 세게 당겨요.',`빗면에서는 중력의 빗면 성분 g·sinθ가 운동 반대로 작용해요. 지금 θ≈${deg}° → ${sn} m/s²`));
+   if(g<-.08)tipOnce('down',L('내리막! 중력 때문에 저절로 빨라져요. 브레이크를 미리 준비해요.','내리막에서는 중력의 일부가 차를 앞으로 당겨 속력이 늘어요.',`내리막에서는 g·sinθ가 운동 방향으로 작용해 가속돼요. θ≈${deg}° → ${sn} m/s²`));
+   if(Math.abs(S.bank)>.07&&!T.curve)tipOnce('bank',L('도로가 기울어서 차가 낮은 쪽으로 밀려요.','기울어진 도로에서는 중력 때문에 차가 낮은 쪽으로 밀려요.','기울어진 노면에서는 중력의 옆 성분 g·sinθ가 낮은 쪽으로 작용해요.'));
+   if(T.curve&&Math.abs(S.bank)>.05)tipOnce('bankc',L('커브 길은 바깥쪽이 높게 만들어져 있어요.','커브 바깥쪽을 높이면 차가 바깥으로 덜 밀려요.','커브 바깥을 높인 경사(뱅크)는 중력의 옆 성분이 구심력을 도와줘요.'));
+   if(K<0&&!air&&!T.flew&&S.v*S.v*(-K)*3>GRAV){T.flew=true;S.jv=Math.min(5,1.5+S.v*.08);tipOnce('fly',L('언덕 꼭대기에서 너무 빨라서 차가 붕 떴어요!','언덕 꼭대기에서 빠르면 관성 때문에 차가 떠올라요.','언덕 꼭대기에서 v²/r > g가 되면 바닥이 받쳐주는 힘이 0이 되어 차가 떠요.'))}
+  }}
+ S.grade+=(g-S.grade)*Math.min(1,dt*6);S.vcurve+=(K-S.vcurve)*Math.min(1,dt*6);
+}
+
+/* ---------- 물리 ---------- */
+function hit(){sfx('crash');S.lives--;S.hurt=1.4;const v0=S.v;S.v*=.4;hitEl.style.opacity='1';setTimeout(()=>hitEl.style.opacity='0',250);try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
+ showTip(L('충돌! 빠를수록 멈추기 어렵고 더 세게 부딪혀요.','충돌! 관성 때문에 몸이 앞으로 쏠려요. 그래서 안전벨트를 매요.',`충돌! 운동량 p = mv = 1000 kg × ${f1(v0)} m/s = ${f0(1000*v0)} kg·m/s. 에어백은 충돌 시간을 늘려 힘을 줄여요.`),4500);
+ if(S.lives<=0)gameOver()}
+function update(dt){
+ S.t+=dt;S.hurt=Math.max(0,S.hurt-dt);
+ autoPilot(dt);
+ const C=CARS[S.car],stopping=!!(S.st&&S.st.stopping),brk=brkDown||keyBrk||(S.auto&&S.autoBrake),redWait=S.st&&S.st.type==='brake'&&S.st.phase==='wait',gas=!stopping&&(gasDown||keyGas||(autoGas&&!brk&&!redWait));
+ const air=S.jy>.01;
+ const tgt0=keyDir||(padL?-1:padR?1:0)||(mode==='tilt'?tilt:0);
+ const brakeMission=S.st&&S.st.type==='brake'&&S.st.phase==='approach';
+ const drifting=brk&&!S.auto&&!air&&!stopping&&!brakeMission&&S.v>14&&Math.abs(tgt0)>.3;
+ if(drifting){S.driftT=(S.driftT||0)+dt;S.driftDir=Math.sign(tgt0);if(!S.driftTip){S.driftTip=true;showTip(L('드리프트! 바퀴를 일부러 미끄러뜨려 차 방향을 돌려요. 미끄러지는 동안 마찰 때문에 속력이 줄어요.','드리프트는 타이어를 미끄러뜨려 차의 방향을 먼저 돌리는 기술이에요. 미끄럼 마찰이 운동 에너지를 열로 바꿔서 속력이 줄어요.','정지 마찰 한계 μg를 넘으면 미끄럼(운동) 마찰이 돼요. 드리프트는 그 상태로 방향을 조절하는 기술이고, 마찰력이 한 일만큼 운동 에너지가 열로 바뀌어요.'),6000)}}
+ else if(S.driftT){if(S.driftT>.5){const pts=Math.round(S.driftT*150);S.score+=pts;banner(`드리프트 ${f1(S.driftT)}초`,`+${pts}점`,1500)}S.driftT=0}
+ S.drifting=drifting;
+ let a=stopping?-10:air?-.2:drifting?-1.8:brk?-S.mu*GRAV:gas?C.acc*(1-S.v/(C.top+4)):-.5;const v0=S.v;
+ const sinT=S.grade/Math.sqrt(1+S.grade*S.grade),topE=C.top+Math.max(0,-S.grade)*30;
+ if(!air&&S.boost<=0)a-=GRAV*sinT;
+ if(S.boost>0){S.boost-=dt;S.v=Math.min(C.top+20,S.v+14*dt);if(S.boost<=0){S.boost=0;$('game').classList.remove('boosting')}}
+ else if(S.v>topE)S.v=Math.max(topE,S.v-8*dt+(brk?a*dt:0));
+ else S.v=Math.max(0,Math.min(topE,S.v+a*dt));
+ if(S.boost<=0)S.energy=Math.min(100,S.energy+dt*(S.v>15?2.2:.8)+(drifting?dt*10:0));
+ lastGas=gas||S.boost>0;lastBrk=brk&&!drifting;S.a+=((S.v-v0)/dt-S.a)*Math.min(1,dt*4);
+ S.dist+=S.v*dt;S.score+=S.v*dt*.1;
+ terrain(dt,air);
+ S.curve+=(S.curveT-S.curve)*Math.min(1,dt*.9);
+ const target=S.auto?S.autoTarget:(keyDir||(padL?-1:padR?1:0)||(mode==='tilt'?tilt:0));S.steer+=(target-S.steer)*Math.min(1,dt*9);
+ let steerK=Math.min(1,S.v/5)*(air?.6:1)*(drifting?1.1:1);S.sliding=false;
+ if(Math.abs(S.curve)>.0005){const need=S.v*S.v*Math.abs(S.curve),lim=S.mu*GRAV,out=-Math.sign(S.curve);
+  if(need>lim){if(drifting){S.x+=out*(need-lim)*.25*dt}else{S.sliding=true;steerK*=.4;S.x+=out*(need-lim)*1.1*dt;if(!S.slideTip){S.slideTip=true;showTip('미끄러져요! 브레이크를 누른 채 방향을 꺾으면 드리프트로 돌 수 있어요.',4500)}}}else S.x+=out*need*.04*dt}
+ S.x+=S.steer*7.5*steerK*dt;
+ if(!air)S.x-=Math.sin(S.bank)*GRAV*.5*dt;
+ if(S.boost>0){S.jy+=(.75-S.jy)*Math.min(1,dt*5);S.jv=0}
+ else if(air||S.jv>0){S.jv-=GRAV*dt;S.jy+=S.jv*dt;if(S.jy<=0){S.jy=0;S.jv=0;sfx('land')}}
+ if(Math.abs(S.x)>4.7){const sg=Math.sign(S.x);S.x=sg*3;if(S.hurt<=0&&S.boost<=0){if(S.st.type==='curve')S.st.off=true;hit();if(!running)return}}
+ S.x=Math.max(-4.8,Math.min(4.8,S.x));
+ for(const o of S.objs){const p=o.m.position;p.z+=(S.v-o.v)*dt;
+  if((o.k==='car'||o.k==='cone')&&S.hurt<=0&&S.jy<(o.k==='car'?1.3:.8)){const dx=Math.abs(o.x-S.x),dz=Math.abs(p.z),cs=CARS[S.car].s,hx=(o.k==='car'?.7:.25)+.85*cs,hz=(o.k==='car'?1.5:.55)+1.7*cs*.5;if(dx<hx&&dz<hz){o.dead=true;if(S.boost>0){S.score+=50;sfx('crash');showTip('부스터로 장애물을 튕겨냈어요! +50',1200)}else{const wasAuto=S.take;hit();if(wasAuto)autoCrash();if(!running)return}}}}
+ updateStage(dt,gas,brk);
+ S.bank+=(S.bankT-S.bank)*Math.min(1,dt*1.5);
+ if(!S.mq&&S.t>3)mqNext();else if(S.mq&&S.mq.state==='done'&&S.t>=S.mq.next)mqNext();
+ S.objs=S.objs.filter(o=>{const z=o.m.position.z;if(o.dead||z>16||z<-460){removeObj(o);return false}return true});
+}
+const hgt=z=>S.grade*(-z)+.5*S.vcurve*z*z;
+function place(m,bx,roll){const z=m.position.z;m.position.x=bx+bend(z);m.position.y=(m.userData.y0||0)+hgt(z)+bx*Math.sin(S.bank);
+ m.rotation.y=Math.atan(S.curve*z*VIS);m.rotation.x=Math.atan(S.grade-S.vcurve*z);m.rotation.z=roll?S.bank:0}
+function hud(){
+ $('lives').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives));$('score').textContent=f0(S.score)+'점';
+ $('carN').textContent=`${CARS[S.car].name} Lv.${S.car}`;syncBoost();$('kmh').textContent=Math.round(S.v*3.6);$('ms').textContent=`${f1(S.v)} m/s`+(LV>0?`\na ${f1(S.a)} m/s²`:'');
+}
+function loop(now){
+ requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(running&&!paused)update(dt);else S.t+=dt;
+ const sp=running?(paused?0:S.v):12;
+ for(const mv of movers){const p=mv.m.position;p.z+=sp*dt;if(p.z>10){p.z-=mv.span;if(mv.onWrap)mv.onWrap(mv.m)}place(mv.m,mv.m.userData.bx,mv.m.userData.roll)}
+ for(const o of S.objs)place(o.m,o.x,true);
+ {const sc=player.scale.x,ts=player.userData.base;player.scale.setScalar(sc+(ts-sc)*Math.min(1,dt*3))}
+ S.yaw=(S.yaw||0)+(((S.drifting?-S.driftDir*.5:0))-(S.yaw||0))*Math.min(1,dt*6);
+ player.position.x=S.x;player.position.y=S.jy+S.x*Math.sin(S.bank);player.rotation.x=S.jv*.025+Math.atan(S.grade);
+ smoke(dt);player.rotation.y=-S.steer*.18+(S.yaw||0)+(S.sliding?Math.sin(S.t*20)*.05:0);player.rotation.z=S.steer*.04+S.bank;
+ player.visible=!(S.hurt>0&&Math.floor(S.hurt*10)%2);
+ const shake=S.hurt>1.1?(Math.random()-.5)*.4:0;
+ camera.position.x+=(S.x*.6-camera.position.x)*Math.min(1,dt*5);camera.position.x+=shake;
+ camera.position.y=3.4+hgt(7.5)*.9;
+ camera.lookAt(S.x*.4+bend(-14),1+hgt(-14),-14);camera.rotateZ(S.bank*.5);
+ {const base=innerWidth<innerHeight?78:60,tf=base+(S.boost>0?16:0);if(Math.abs(camera.fov-tf)>.1){camera.fov+=(tf-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
+ flames(dt);
+ if(running)hud();
+ sndUpdate();
+ if(renderer)renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+}
+}
+</script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="online.js" data-page="physics-drive"></script>
+</body></html>

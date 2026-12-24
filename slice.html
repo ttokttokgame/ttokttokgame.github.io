@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 과일 썰기</title>
+<meta name="description" content="휙휙 튀어 오르는 과일을 손가락으로 쓱 그어 썰어요! 폭탄은 피하고, 한 번에 여러 개를 썰면 콤보. 과일은 진짜 중력으로 포물선을 그리며 날아서, 꼭대기에서 가장 느려지는 순간을 노리면 '꼭대기 컷' 보너스. 포물선과 중력 가속도를 배우는 게임.">
+<meta property="og:title" content="물리 과일 썰기">
+<meta property="og:description" content="쓱 그어 썰어라! 포물선과 중력을 배우는 과일 썰기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시원하게 "썰었다! 3콤보! 꼭대기 컷!"
+   IDEA: 나무 도마 위로 과일이 휙휙. 그은 자리에 빛나는 칼자국, 바닥엔 과즙 자국
+   COLOUR and TYPE: 도마 #6b4a2e · 칼빛 #fff · 점수 #ffd23a / Jua + Noto Sans KR */
+:root{--bg:#fbf1e4;--panel:#fff;--line:#eed8bc;--ink:#2a1a0c;--mut:#6a5640;--acc:#e8452a;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(72vh,680px)*4/5));margin:0 auto;border:3px solid #2a1a0c;border-radius:18px;overflow:hidden;background:#6b4a2e;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tb{position:absolute;top:44px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.45);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:30%;transform:translate(-50%,-6px);z-index:5;width:min(90%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(42,26,12,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(20,12,4,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(10,6,2,.45)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#fdf6ea;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff7a5a,#e8452a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #9a2a14}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #9a2a14}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#e8452a}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdecd8;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#4a3a28}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>과일 썰기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+ </div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 손가락(마우스)으로 쓱 그으면 칼자국이 생겨요. 과일을 썰고 💣 폭탄은 피해요. 한 번 그을 때 3개 이상 썰면 콤보! 과일이 가장 높이 올라 멈칫하는 순간에 썰면 '꼭대기 컷' 보너스예요. 과일을 3개 놓치면 끝나요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 과일 썰기, 이렇게 놀고 이렇게 배워요</h2>
+<p>도마 아래에서 과일이 휙휙 튀어 올라요. 손가락으로 쓱 그어서 썰어요! 과일은 진짜 지구 중력(9.8m/s²)을 받아 포물선을 그리며 날아요. 화면 높이는 5m짜리 무대예요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 중력과 포물선 문제가 하나 나와요. 맞히면 목숨이 하나 더 생겨요(과일 4개까지 놓쳐도 돼요). 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>썰기:</strong> 화면을 누른 채 빠르게 그어요. 칼자국에 닿은 과일이 반으로 갈라져요.</li>
+<li><strong>콤보:</strong> 한 번 그을 때 3개 이상 썰면 콤보 점수가 붙어요.</li>
+<li><strong>꼭대기 컷:</strong> 과일이 가장 높이 올라간 순간에는 위아래 빠르기가 거의 0이에요. 그때 썰면 보너스!</li>
+<li><strong>❄️ 얼음 과일:</strong> 썰면 몇 초 동안 시간이 느려져요.</li>
+<li><strong>💣 폭탄:</strong> 건드리면 바로 끝나요. 과일을 놓쳐도 목숨이 줄어요.</li>
+</ul>
+
+<h3>과일 썰기 속 물리</h3>
+<ul>
+<li><strong>포물선:</strong> 옆으로는 같은 빠르기로 가고, 위아래로는 중력 때문에 점점 느려지다가 다시 빨라져요. 그래서 길이 둥근 포물선이 돼요.</li>
+<li><strong>꼭대기에서 멈칫:</strong> 위로 가는 빠르기가 1초마다 9.8m/s씩 줄어들다가 꼭대기에서 0이 돼요.</li>
+<li><strong>떠 있는 시간:</strong> 위로 v의 빠르기로 던지면 꼭대기까지 v ÷ g초, 다시 내려오는 데 똑같이 걸려서 모두 2v ÷ g초예요.</li>
+<li><strong>올라가는 높이:</strong> v² ÷ 2g. 빠르기가 2배면 높이는 4배예요.</li>
+<li><strong>느린 화면:</strong> 시간이 느려져도 포물선의 모양은 그대로예요. 지나가는 시간만 길어져요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 빠르기, 무게와 중력</li>
+<li><strong>중학 과학:</strong> 중력, 운동의 변화</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 등가속도 운동</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-sl-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-sl-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 무대: 화면 높이 5m → 1m = 100px, 중력 9.8m/s² = 980px/s² ---------- */
+const PX=100,G=9.8*PX;
+const FR=[
+ {nm:'수박',r:36,skin:'#2f9e44',dark:'#1b6e2c',in:'#ff4d5e',rim:'#e9f7d8',seed:'#2a1a0c'},
+ {nm:'오렌지',r:25,skin:'#ff9f1c',dark:'#e07800',in:'#ffc15e',rim:'#fff0cc'},
+ {nm:'사과',r:25,skin:'#e63946',dark:'#a8202c',in:'#fff3d6',rim:'#ffe1e1',seed:'#5a3a1a'},
+ {nm:'키위',r:21,skin:'#8d6e4a',dark:'#5e4630',in:'#8bc34a',rim:'#cfe9a0',seed:'#1a1a10'},
+ {nm:'레몬',r:22,skin:'#ffe14d',dark:'#d9b400',in:'#fff6a8',rim:'#fffbe0'},
+ {nm:'복숭아',r:25,skin:'#ffb4a2',dark:'#ef7f6a',in:'#ffd8a8',rim:'#fff0e0',pit:'#a0522d'},
+ {nm:'얼음 과일',r:24,skin:'#9fe3ff',dark:'#4ab4e8',in:'#e8f9ff',rim:'#ffffff',ice:1}
+];
+
+/* ---------- 상태 ---------- */
+let state='intro',T=0,clock=0,score=0,lives=3,maxLives=3,O=[],HALF=[],SPL=[],PT=[],POP=[],trail=[],stroke=null,waveT=1,slowT=0,shake=0,flash=0,best=store.get('best',0),quizRes=null,bombHit=null,
+ stats={cut:0,missed:0,combo:0,apex:0,maxH:0,maxAir:0,ice:0,fastV:0};
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f,hp){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type=hp?'highpass':'lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+let lastSw=0;
+const SFX={swish:()=>{if(clock-lastSw<0.18)return;lastSw=clock;nz(.12,.05,2500,1)},slice:n=>{nz(.1,.18,1800,1);tn(420+n*60,180,.12,'triangle',.07);nz(.15,.08,600)},launch:()=>tn(180,320,.12,'sine',.04),
+ combo:n=>[0,1,2,3].slice(0,Math.min(4,n-1)).forEach(i=>tn(660*Math.pow(1.26,i),660*Math.pow(1.26,i),.1,'square',.05,i*.06)),apex:()=>{tn(1320,1760,.1,'triangle',.06);tn(1760,2200,.12,'triangle',.05,.08)},
+ miss:()=>tn(300,150,.3,'triangle',.08),boom:()=>{nz(.8,.4,500);tn(90,30,.8,'sine',.2)},fuse:()=>nz(.05,.02,4000,1),ice:()=>[1568,1319,1047,880].forEach((f,i)=>tn(f,f*0.98,.2,'sine',.06,i*.07)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),over:()=>[392,311,247].forEach((f,i)=>tn(f,f*0.95,.2,'triangle',.08,i*.12)),start:()=>[523,659,784].forEach((f,i)=>tn(f,f,.1,'square',.05,i*.07))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2200)}
+function pop(x,y,s,c,big){POP.push({x,y,s,c:c||'#ffd23a',t:0,big})}
+
+/* ---------- 던지기: 꼭대기 높이 h → 위로 빠르기 v = √(2gh), 떠 있는 시간 2v ÷ g ---------- */
+function launch(kind){const x0=rnd(50,W-50),hTop=rnd(0.5,0.92)*H,vy=Math.sqrt(2*G*hTop),tAir=2*vy/G,xt=rnd(50,W-50),vx=(xt-x0)/tAir;
+ const f=kind==='bomb'?{bomb:1,r:22}:FR[kind];O.push({...f,k:kind,x:x0,y:H+f.r+4,vx,vy:-vy,a:rnd(0,6),va:rnd(-4,4),hTop,v0:vy,t:0,id:Math.random()});SFX.launch()}
+function wave(){const n=1+Math.floor(Math.random()*Math.min(5,2+T/15)),pb=Math.min(0.3,0.05+T*0.003);let bombs=0;
+ const pat=Math.random();const stag=pat<0.35;
+ for(let i=0;i<n;i++){const go=()=>{if(state!=='play')return;let k;if(Math.random()<pb&&bombs<2&&T>6){k='bomb';bombs++}else if(Math.random()<0.05&&slowT<=0)k=6;else k=Math.random()*6|0;launch(k)};if(stag)setTimeout(go,i*180);else go()}}
+
+/* ---------- 업데이트 ---------- */
+function update(rdt){
+ const sl=slowT>0?0.45:1,dt=rdt*sl;if(slowT>0)slowT-=rdt;
+ for(const p of PT){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=G*0.6*dt;p.t-=dt}PT=PT.filter(p=>p.t>0);
+ for(const s of SPL)s.t-=rdt;SPL=SPL.filter(s=>s.t>0);
+ for(const p of POP)p.t+=rdt;POP=POP.filter(p=>p.t<0.9);
+ for(const h of HALF){h.vy+=G*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.a+=h.va*dt}HALF=HALF.filter(h=>h.y<H+80);
+ trail=trail.filter(p=>clock-p.t<0.14);
+ if(shake>0)shake-=rdt;if(flash>0)flash-=rdt;
+ if(state!=='play')return;T+=dt;
+ waveT-=dt;if(waveT<=0){wave();waveT=Math.max(0.7,1.6-T*0.012)*rnd(.85,1.15)}
+ for(const o of O){o.vy+=G*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.va*dt;o.t+=dt;
+  if(o.bomb&&Math.random()<0.4)PT.push({x:o.x+Math.cos(o.a-1)*o.r,y:o.y+Math.sin(o.a-1)*o.r,vx:rnd(-40,40),vy:rnd(-80,-20),t:0.25,c:Math.random()<.5?'#ffd23a':'#ff6a2a',s:2});
+  if(o.vy>0&&o.y>H+o.r+10){o.gone=true;if(!o.bomb&&!o.ice){lives--;stats.missed++;SFX.miss();pop(cl(o.x,30,W-30),H-30,'놓쳤어요!','#ff8a7a');if(lives<=0)gameOver()}}}
+ O=O.filter(o=>!o.gone&&!o.cut)}
+
+/* ---------- 썰기 ---------- */
+function segHit(x1,y1,x2,y2,o){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((o.x-x1)*dx+(o.y-y1)*dy)/l2;t=cl(t,0,1);return hyp(x1+dx*t-o.x,y1+dy*t-o.y)<o.r+4}
+function swipe(x1,y1,x2,y2){if(state!=='play')return;const len=hyp(x2-x1,y2-y1);if(len<3)return;const ang=Math.atan2(y2-y1,x2-x1);
+ for(const o of O){if(o.cut||!segHit(x1,y1,x2,y2,o))continue;
+  if(o.bomb){o.cut=true;bombHit=o;explode(o);return}
+  o.cut=true;cutFruit(o,ang)}}
+function cutFruit(o,ang){stats.cut++;stroke.n++;score+=10;
+ const vyM=Math.abs(o.vy)/PX,hM=(H-o.y)/PX,air=o.v0*2/G;stats.maxH=Math.max(stats.maxH,o.hTop/PX);stats.maxAir=Math.max(stats.maxAir,air);stats.fastV=Math.max(stats.fastV,hyp(o.vx,o.vy)/PX);
+ /* 꼭대기: 위아래 빠르기가 거의 0 */
+ if(vyM<0.9){score+=20;stats.apex++;pop(o.x,o.y-o.r-14,`꼭대기 컷! +20 · 위아래 ${vyM.toFixed(1)}m/s`,'#7fe0ff');SFX.apex()}
+ else pop(o.x,o.y-o.r-10,'+10','#fff');
+ SFX.slice(stroke.n);
+ const nx=-Math.sin(ang),ny=Math.cos(ang);
+ for(const s of[1,-1])HALF.push({k:o.k,f:o,x:o.x,y:o.y,vx:o.vx*0.6+nx*s*70,vy:o.vy*0.6+ny*s*70-40,a:o.a,a0:o.a,va:o.va*0.3+s*2.5,cut:ang,side:s});
+ for(let i=0;i<14;i++)PT.push({x:o.x,y:o.y,vx:rnd(-160,160),vy:rnd(-200,60),t:rnd(.3,.6),c:o.in,s:rnd(2,4)});
+ SPL.push({x:o.x+rnd(-8,8),y:o.y+rnd(-8,8),r:o.r*rnd(1,1.5),c:o.in,t:2.6,seed:Math.random()*99});if(SPL.length>18)SPL.shift();
+ if(o.ice){slowT=4.5;stats.ice++;SFX.ice();banner('❄️ 느린 화면!','시간이 느려져도 포물선 모양은 그대로예요',2200)}}
+function endStroke(){if(!stroke)return;if(stroke.n>=3){const b=stroke.n*10;score+=b;stats.combo=Math.max(stats.combo,stroke.n);pop(cl(stroke.x,80,W-80),cl(stroke.y,90,H-60),`${stroke.n} 콤보! +${b}`,'#ffd23a',1);SFX.combo(stroke.n)}stroke=null}
+function explode(o){state='boom';SFX.boom();shake=0.6;flash=0.5;for(let i=0;i<40;i++)PT.push({x:o.x,y:o.y,vx:rnd(-400,400),vy:rnd(-400,200),t:rnd(.4,.9),c:Math.random()<.5?'#ffd23a':'#ff6a2a',s:rnd(2,5)});setTimeout(gameOver,1100)}
+
+/* ---------- 입력 ---------- */
+let ptr=null;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();au();$('ban').classList.remove('on');const[x,y]=pos(e);ptr={id:e.pointerId,x,y};stroke={n:0,x,y};trail=[{x,y,t:clock}];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;const[x,y]=pos(e);swipe(ptr.x,ptr.y,x,y);if(hyp(x-ptr.x,y-ptr.y)>14)SFX.swish();ptr.x=x;ptr.y=y;if(stroke){stroke.x=x;stroke.y=y}trail.push({x,y,t:clock})});
+const up=e=>{if(ptr&&ptr.id===e.pointerId){ptr=null;endStroke()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+const board=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8a5f3a');gr.addColorStop(1,'#5e3f24');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ for(let i=0;i<5;i++){x.fillStyle=i%2?'rgba(0,0,0,.06)':'rgba(255,255,255,.04)';x.fillRect(i*80,0,80,H);x.strokeStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(i*80,0);x.lineTo(i*80,H);x.stroke()}
+ x.strokeStyle='rgba(40,20,5,.18)';x.lineWidth=1.2;for(let i=0;i<60;i++){const xx=(i*53)%W,y=(i*97)%H;x.beginPath();x.moveTo(xx,y);x.bezierCurveTo(xx+6,y+30,xx-6,y+60,xx+2,y+90);x.stroke()}
+ x.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<14;i++){x.beginPath();x.ellipse((i*137)%W,(i*71)%H,14,5,0.3,0,7);x.fill()}return c})();
+function drawSkin(f,r){if(f.bomb){g.fillStyle='#22222a';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(-r*.35,-r*.35,r*.3,0,7);g.fill();g.fillStyle='#55555e';g.fillRect(-5,-r-5,10,6);g.strokeStyle='#c8a060';g.lineWidth=2;g.beginPath();g.moveTo(0,-r-5);g.quadraticCurveTo(6,-r-12,3,-r-16);g.stroke();
+  g.fillStyle='#ff3a3a';g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('✕',0,2);g.textAlign='left';g.textBaseline='alphabetic';return}
+ const gr=g.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);gr.addColorStop(0,'#fff');gr.addColorStop(0.2,f.skin);gr.addColorStop(1,f.dark);g.fillStyle=gr;
+ g.beginPath();if(f.nm==='레몬')g.ellipse(0,0,r*1.12,r*0.86,0,0,7);else g.arc(0,0,r,0,7);g.fill();
+ if(f.nm==='수박'){g.save();g.beginPath();g.arc(0,0,r,0,7);g.clip();g.strokeStyle=f.dark;g.lineWidth=4;for(const k of[-0.6,-0.2,0.2,0.6]){g.beginPath();g.moveTo(r*k,-r);g.bezierCurveTo(r*k+5,-r*0.4,r*k-5,r*0.4,r*k,r);g.stroke()}g.restore()}
+ if(f.nm==='사과'||f.nm==='복숭아'){g.strokeStyle='#5a3a1a';g.lineWidth=3;g.beginPath();g.moveTo(0,-r+3);g.lineTo(2,-r-6);g.stroke();g.fillStyle='#4caf50';g.beginPath();g.ellipse(9,-r-3,8,4,-0.4,0,7);g.fill()}
+ if(f.nm==='오렌지'){g.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<12;i++){g.beginPath();g.arc(Math.cos(i*2.4)*r*.6,Math.sin(i*1.7)*r*.6,1.4,0,7);g.fill()}}
+ if(f.nm==='키위'){g.strokeStyle='rgba(60,40,20,.4)';g.lineWidth=1;for(let i=0;i<30;i++){const a=i*0.7,rr=r*((i*37)%10)/11;g.beginPath();g.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);g.lineTo(Math.cos(a)*rr+2,Math.sin(a)*rr+2);g.stroke()}}
+ if(f.ice){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;for(let i=0;i<3;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(Math.cos(a)*r*.6,Math.sin(a)*r*.6);g.lineTo(-Math.cos(a)*r*.6,-Math.sin(a)*r*.6);g.stroke()}}}
+function drawInside(f,r){g.fillStyle=f.rim;g.beginPath();g.arc(0,0,r*0.94,0,7);g.fill();g.fillStyle=f.in;g.beginPath();g.arc(0,0,r*(f.nm==='수박'?0.84:0.86),0,7);g.fill();
+ if(f.nm==='오렌지'||f.nm==='레몬'){g.strokeStyle=f.rim;g.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r*.84,Math.sin(a)*r*.84);g.stroke()}}
+ if(f.nm==='키위'){g.fillStyle='#f4ffe0';g.beginPath();g.arc(0,0,r*.28,0,7);g.fill();g.fillStyle=f.seed;for(let i=0;i<14;i++){const a=i/14*6.28;g.beginPath();g.ellipse(Math.cos(a)*r*.45,Math.sin(a)*r*.45,1.6,1,a,0,7);g.fill()}}
+ if(f.nm==='수박'){g.fillStyle=f.seed;for(let i=0;i<10;i++){const a=i*2.3,rr=r*(0.3+(i%3)*0.17);g.beginPath();g.ellipse(Math.cos(a)*rr,Math.sin(a)*rr,2.4,1.5,a,0,7);g.fill()}}
+ if(f.nm==='사과'){g.fillStyle=f.seed;g.beginPath();g.ellipse(-4,0,2.4,4,0.3,0,7);g.ellipse(4,0,2.4,4,-0.3,0,7);g.fill()}
+ if(f.pit){g.fillStyle=f.pit;g.beginPath();g.ellipse(0,0,r*.35,r*.45,0,0,7);g.fill()}}
+function render(){g.setTransform(DPR,0,0,DPR,0,0);
+ if(shake>0)g.translate(rnd(-6,6)*shake,rnd(-6,6)*shake);
+ g.drawImage(board,0,0,W,H);
+ for(const s of SPL){g.globalAlpha=Math.min(1,s.t/1.5)*0.45;g.fillStyle=s.c;g.beginPath();g.arc(s.x,s.y,s.r*0.75,0,7);g.fill();for(let i=0;i<7;i++){const a=s.seed+i*0.9,d=s.r*(0.7+0.5*((i*37)%10)/10);g.beginPath();g.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,s.r*(0.12+0.1*((i*13)%5)/5),0,7);g.fill()}}g.globalAlpha=1;
+ /* 꼭대기 표시: 꼭대기 가까이 있는 과일 */
+ for(const o of O){if(o.bomb)continue;const vyM=Math.abs(o.vy)/PX;if(vyM<1.6&&state==='play'){g.strokeStyle=`rgba(127,224,255,${(1.6-vyM)/1.6*0.8})`;g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.arc(o.x,o.y,o.r+7,0,7);g.stroke();g.setLineDash([])}}
+ for(const h of HALF){const q=h.cut+(h.a-h.a0);g.save();g.translate(h.x,h.y);g.rotate(q);g.beginPath();g.rect(-70,h.side>0?0:-70,140,70);g.clip();
+  g.save();g.rotate(h.a0-h.cut);drawSkin(h.f,h.f.r);g.restore();g.save();g.scale(1,0.42);drawInside(h.f,h.f.r);g.restore();g.restore()}
+ for(const o of O){g.save();g.translate(o.x,o.y);g.rotate(o.a);drawSkin(o,o.r);g.restore()}
+ for(const p of PT){g.globalAlpha=cl(p.t*3,0,1);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s||3,0,7);g.fill()}g.globalAlpha=1;
+ /* 칼자국 */
+ if(trail.length>1){for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],k=i/trail.length;g.strokeStyle=`rgba(255,255,255,${k})`;g.lineWidth=2+k*7;g.lineCap='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  g.strokeStyle='rgba(160,220,255,.5)';g.lineWidth=14;g.globalAlpha=0.3;g.beginPath();g.moveTo(trail[0].x,trail[0].y);for(const p of trail)g.lineTo(p.x,p.y);g.stroke();g.globalAlpha=1}
+ for(const p of POP){const a=p.t<0.6?1:1-(p.t-0.6)/0.3;g.globalAlpha=cl(a,0,1);g.font=(p.big?'26px':'15px')+' Jua,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(42,26,12,.85)';const y=p.y-p.t*30;g.strokeText(p.s,cl(p.x,90,W-90),y);g.fillStyle=p.c;g.fillText(p.s,cl(p.x,90,W-90),y);g.textAlign='left'}g.globalAlpha=1;
+ if(slowT>0){g.fillStyle=`rgba(120,200,255,${Math.min(0.22,slowT*0.1)})`;g.fillRect(0,0,W,H)}
+ if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*1.6})`;g.fillRect(0,0,W,H)}
+ g.setTransform(DPR,0,0,DPR,0,0);hud()}
+function hud(){g.fillStyle='rgba(42,26,12,.75)';g.fillRect(0,0,W,38);g.font='22px Jua,sans-serif';g.fillStyle='#ffd23a';g.fillText(`🍉 ${score}`,10,27);
+ g.font='12px "Noto Sans KR",sans-serif';g.fillStyle='#f2e2c8';g.fillText(`최고 ${Math.max(best,score)}`,120,25);
+ g.textAlign='right';g.font='20px Jua,sans-serif';let s='';for(let i=0;i<maxLives;i++)s+=i<maxLives-lives?'✖':'○';g.fillStyle='#ff6a5a';g.fillText(s.split('').join(' '),W-10,27);g.textAlign='left';
+ if(slowT>0){g.font='13px Jua,sans-serif';g.fillStyle='#bfeaff';g.fillText(`❄️ 느린 화면 ${slowT.toFixed(1)}초`,10,56)}}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['위로 던진 과일이 가장 높은 곳에 있을 때, 위아래 빠르기는?',['0이에요','가장 빨라요','던질 때와 같아요','점점 빨라져요'],'위로 가는 빠르기가 중력 때문에 줄다가 꼭대기에서 0이 돼요. 그래서 잠깐 멈춘 것처럼 보여요.'],
+ ['과일을 더 세게 위로 던지면 공중에 떠 있는 시간은?',['길어져요','짧아져요','똑같아요','0이 돼요'],'떠 있는 시간은 2v ÷ g라서, 빠르기 v가 클수록 길어져요.'],
+ ['비스듬히 던진 과일이 날아가는 길 모양은?',['포물선','곧은 직선','동그란 원','지그재그'],'옆으로는 같은 빠르기, 위아래로는 중력 때문에 빠르기가 바뀌어서 둥근 포물선이 돼요.'],
+ ['지구에서 떨어지는 물체는 1초마다 얼마씩 빨라질까요?',['약 9.8m/s','약 1m/s','약 100m/s','안 빨라져요'],'중력 가속도는 약 9.8m/s²예요. 1초마다 9.8m/s씩 빨라져요.'],
+ ['공기 저항이 없을 때 수박과 사과를 같은 높이에서 떨어뜨리면?',['동시에 떨어져요','수박이 먼저','사과가 먼저','둘 다 떠 있어요'],'중력은 무거운 것이든 가벼운 것이든 똑같이 빨라지게 해요.'],
+ ['초속 10m로 위로 던지면 꼭대기까지 몇 초 걸릴까요? (g는 10으로 계산)',['1초','10초','0.1초','100초'],'꼭대기까지 시간 = v ÷ g = 10 ÷ 10 = 1초예요.']
+];
+let qBag=[];
+function intro(){state='intro';O=[];HALF=[];PT=[];POP=[];
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 과일 썰기</h2><p>튀어 오르는 과일을 쓱 그어 썰어요! 💣 폭탄은 피하고, 과일은 놓치지 마요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🍉 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();maxLives=right?4:3;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'○ 목숨이 <b>4개</b>! 과일을 4개까지 놓쳐도 돼요.':'목숨 3개로 시작해요. 다음엔 맞혀서 4개로!'}</p><button class="go" id="goPlay">썰기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();start()};
+ });
+}
+function start(){state='play';T=0;score=0;lives=maxLives;O=[];HALF=[];SPL=[];PT=[];POP=[];waveT=0.8;slowT=0;bombHit=null;stats={cut:0,missed:0,combo:0,apex:0,maxH:0,maxAir:0,ice:0,fastV:0};SFX.start();
+ banner('쓱 그어서 썰어요!','과일이 꼭대기에서 멈칫할 때 썰면 보너스 ✨',2600)}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 170" role="img" aria-label="과일의 포물선과 꼭대기"><rect width="340" height="170" rx="10" fill="#7a5232"/>
+ <path d="M40 160 Q170 -60 300 160" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="170" cy="50" r="12" fill="#e63946"/>
+ <path d="M70 120 l-8 -26" stroke="#7fe0ff" stroke-width="3" marker-end="url(#m)"/><path d="M270 120 l8 26" stroke="#7fe0ff" stroke-width="3" marker-end="url(#m)"/><path d="M186 50 h26" stroke="#ffd23a" stroke-width="3" marker-end="url(#m)"/>
+ <defs><marker id="m" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker></defs>
+ <g font-family="Jua" font-size="12" fill="#fff"><text x="128" y="26">꼭대기: 위아래 빠르기 0</text><text x="10" y="100">올라가며 느려져요</text><text x="236" y="100">내려가며 빨라져요</text><text x="96" y="160">떠 있는 시간 = 2v ÷ g</text></g></svg>`}
+function gameOver(){if(state==='end')return;state='end';ptr=null;SFX.over();const nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('slice',score);
+ show(`<h2>${bombHit?'💥 펑! 폭탄을 썰었어요':'🍉 과일을 다 놓쳤어요'} ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>썬 과일 ${stats.cut}개 · 가장 큰 콤보 ${stats.combo} · 꼭대기 컷 ${stats.apex}번 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">다시 하기!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>포물선</b> 과일은 옆으로는 같은 빠르기, 위아래로는 중력 때문에 빠르기가 바뀌어 둥근 길을 그려요.</li>
+ <li><b>꼭대기에서 멈칫</b> 위로 가는 빠르기가 1초마다 9.8m/s씩 줄어 꼭대기에서 0이 돼요. 꼭대기 컷 ${stats.apex}번!</li>
+ <li><b>올라간 높이 v² ÷ 2g</b> 오늘 가장 높이 올라간 과일은 ${stats.maxH.toFixed(1)}m였어요. 그러려면 초속 ${Math.sqrt(2*9.8*stats.maxH).toFixed(1)}m로 던져야 해요.</li>
+ <li><b>떠 있는 시간 2v ÷ g</b> 가장 오래 떠 있던 과일은 ${stats.maxAir.toFixed(1)}초 동안 날았어요.</li>
+ ${stats.ice?`<li><b>느린 화면</b> 시간이 느려져도 포물선 모양은 같아요. 지나가는 시간만 길어져요.</li>`:''}
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 과일 썰기 ${score.toLocaleString()}점! 🍉 ${stats.combo}콤보 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('slice',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'))}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/slice.html';
+ try{if(navigator.share){await navigator.share({title:'물리 과일 썰기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;const n=window.__TS||1;for(let i=0;i<n;i++){clock+=dt;update(dt)}render();requestAnimationFrame(loop)}
+window.__sl={st:()=>({state,score,lives,T:+T.toFixed(1),n:O.length,cut:stats.cut,apex:stats.apex,combo:stats.combo}),objs:()=>O,swipe:(x1,y1,x2,y2)=>{if(!stroke)stroke={n:0,x:x2,y:y2};swipe(x1,y1,x2,y2);trail.push({x:x1,y:y1,t:clock},{x:x2,y:y2,t:clock})},end:endStroke};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;ptr=null});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="slice"></script>
+</body>
+</html>

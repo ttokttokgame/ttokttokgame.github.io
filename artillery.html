@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>똑똑 포격전 - 각도·힘·바람 탱크 대결</title>
+<meta name="description" content="각도와 힘을 정하고 바람까지 읽어서 상대 탱크를 맞히는 무료 턴제 포격전 게임이에요. 컴퓨터와 3단계로 겨루거나 둘이서 번갈아 쏴요. 맞은 땅은 움푹 파이고, 포물선과 중력, 45°가 가장 멀리 가는 이유, 조선의 로켓 화살 신기전 이야기까지 배워요.">
+<meta property="og:title" content="똑똑 포격전">
+<meta property="og:description" content="각도·힘·바람을 읽어라! 포물선으로 맞히는 탱크 대결">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#24344d;--ink:#1a1f2b;--bg:#edf3f8;--acc:#e8622c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:960px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#24344d;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none}
+#game{display:block;width:100%;height:auto;aspect-ratio:25/14;border-radius:12px;touch-action:none;background:#9fd3ff}
+.ctl{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:720px){.ctl{grid-template-columns:1.1fr 1.3fr 1fr}}
+@media(max-width:719px){.ctl{grid-template-columns:1fr;gap:6px}.ctl .grp:nth-child(2){order:-1}.grp button{min-width:64px}}
+.grp{background:#0003;border-radius:12px;padding:6px 8px;color:#fff;font-family:Jua,sans-serif;display:flex;align-items:center;gap:6px}
+.grp .lab{font-size:15px;color:#cfe0f5;white-space:nowrap;min-width:34px}
+.grp b{font:400 22px Jua,sans-serif;color:#ffd24a;min-width:46px;text-align:center;flex:1}
+.grp button{border:0;border-radius:10px;min-width:44px;min-height:44px;font:400 20px Jua,sans-serif;background:#fff;color:var(--dark);box-shadow:0 3px 0 #0006;cursor:pointer;touch-action:manipulation}
+.grp button:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.grp input[type=range]{flex:1;accent-color:#ffd24a;height:30px}
+.grp.fire{grid-column:1/-1;padding:0;background:none}
+@media(min-width:720px){.grp.fire{grid-column:auto}}
+#fireBtn{flex:1;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:400 26px Jua,sans-serif;box-shadow:0 5px 0 #8f3510;cursor:pointer}
+#fireBtn:disabled,.grp button:disabled{opacity:.45}
+.wpn{display:flex;gap:6px}
+.wpn button{flex:1;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;min-height:42px;font:400 15px Jua,sans-serif;cursor:pointer;white-space:nowrap}
+.wpn button.on{background:#ffd24a;color:#4a3700;border-color:#ffd24a}
+.wpn button:disabled{opacity:.35}
+#msg{background:#fff;border-radius:12px;padding:8px 12px;font-size:15px;min-height:48px}
+#msg strong{color:var(--acc);font:400 17px Jua,sans-serif}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#13203599;border-radius:20px;z-index:5;backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:18px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 10px}
+.tipbox{text-align:left;font-size:14px;background:#eef4fb;border-radius:12px;padding:10px 12px;margin:8px 0}
+.seg{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.seg button{font:400 16px Jua,sans-serif;border:2px solid #d3deea;background:#fff;color:var(--dark);border-radius:10px;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.b{font:400 21px Jua,sans-serif;border:0;border-radius:12px;padding:10px 22px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #8f3510}
+.score{font-size:14px;color:#667;margin-top:6px}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>포격전</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <canvas id="game" width="1000" height="560" aria-label="포격전 게임 화면"></canvas>
+ <div class="wpn" id="wpn"><button data-w="0" class="on">💥 일반탄</button><button data-w="1">💣 큰 폭탄 ×2</button><button data-w="2">🎆 신기전 ×1</button></div>
+ <div class="ctl">
+  <div class="grp"><span class="lab">각도</span><button id="aDn">−</button><b id="aV">45°</b><button id="aUp">+</button></div>
+  <div class="grp"><span class="lab">힘</span><input type="range" id="pw" min="10" max="100" value="60"><b id="pV">60</b></div>
+  <div class="grp"><span class="lab">이동</span><button id="mL">◀</button><b id="fuel" style="font-size:16px">⛽100</b><button id="mR">▶</button></div>
+  <div class="grp fire"><button id="fireBtn">발사!</button></div>
+ </div>
+ <div id="msg"></div>
+ <div class="ov on" id="start"><div class="card">
+  <h2>🎯 똑똑 포격전</h2>
+  <p><b>각도</b>와 <b>힘</b>을 정하고 <b>바람</b>을 읽어서<br>상대 탱크를 먼저 쓰러뜨려요!</p>
+  <div class="tipbox">🎯 바람이 오른쪽(→)으로 불면 포탄도 오른쪽으로 밀려요<br>📐 바람이 없으면 45°로 쏠 때 가장 멀리 가요<br>⛰ 맞은 땅은 움푹 파여요. 땅이 꺼지면 탱크가 떨어져요<br>컴퓨터: ←→ 각도, ↑↓ 힘, A·D 이동, 스페이스 발사</div>
+  <div class="seg" id="modeSeg"><button data-m="cpu" class="on">컴퓨터와</button><button data-m="two">둘이서</button></div>
+  <div class="seg" id="lvSeg"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <button class="b" id="go">대결 시작!</button>
+  <p class="score">전적 — 이김 <b id="rW">0</b> · 짐 <b id="rL">0</b></p>
+ </div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">빗나가면 포탄이 떨어진 자리를 보고 각도나 힘을 조금씩 고쳐 보세요. 점선은 처음 날아가는 방향을 보여 줘요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 포격전, 이렇게 하고 이렇게 배워요</h2>
+<p>언덕 위의 두 탱크가 번갈아 대포를 쏘는 턴제 대결이에요. 각도와 힘을 정해 쏘면 포탄이 포물선을 그리며 날아가요. 바람에 따라 포탄이 밀리니까 바람의 방향과 세기를 잘 읽어야 해요. 상대 탱크의 체력을 먼저 0으로 만들면 이겨요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>각도:</strong> − + 버튼으로 대포의 각도를 바꿔요. 길게 누르면 빨리 바뀌어요.</li>
+<li><strong>힘:</strong> 막대를 밀어 힘을 정해요. 힘이 셀수록 멀리 날아가요.</li>
+<li><strong>이동:</strong> 연료가 남아 있으면 탱크를 조금 옮길 수 있어요. 구덩이에서 빠져나올 때 좋아요.</li>
+<li><strong>포탄:</strong> 일반탄은 무제한, 큰 폭탄은 2발, 세 발이 퍼져 나가는 신기전은 1발이에요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>포물선:</strong> 던진 물체는 앞으로 나아가면서 중력 때문에 점점 아래로 휘어져요. 이 곡선이 포물선이에요.</li>
+<li><strong>45°의 비밀:</strong> 공기 저항과 바람이 없으면 45°로 쏠 때 가장 멀리 가요. 30°와 60°처럼 더해서 90°가 되는 두 각도는 같은 거리에 떨어져요.</li>
+<li><strong>바람과 힘:</strong> 바람은 포탄을 옆으로 계속 밀어요. 힘이 계속 작용하면 속도가 점점 바뀌는 원리를 배워요.</li>
+<li><strong>역사:</strong> 조선 세종 때 만든 '신기전'은 화약의 힘으로 날아가는 로켓 화살이었어요. 화차에 실으면 한 번에 100발까지 쏠 수 있었대요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(v=.25,f=800,d=.2,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={fire:()=>{noise(.5,1200,.25);snd(160,.25,'sawtooth',.05,-90)},boom:big=>{noise(big?.9:.6,big?380:600,big?.9:.55);snd(70,.5,'sine',.08,-30)},tick:()=>snd(900,.03,'square',.015),hit:()=>tune([300,200],.06,.12,'square',.04),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25),turn:()=>snd(660,.1,'sine',.04),move:()=>snd(120,.06,'sawtooth',.02)};
+
+const W=1000,H=560,G=210;
+const WP=[{n:'일반탄',r:34,d:32,k:1},{n:'큰 폭탄',r:58,d:48,k:1},{n:'신기전',r:26,d:22,k:3}];
+const store={get(k,d){try{const v=localStorage.getItem('arty-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('arty-'+k,JSON.stringify(v))}catch(e){}}};
+let mode=store.get('mode','cpu'),lv=store.get('lv',1),rec=store.get('rec',{w:0,l:0});
+let ground,tanks,turn,wind,shells,booms,state='idle',wpn=0,shots,lastLand=null,turnNo=0,trail=[];
+const TIPS=[
+ '던진 물체는 앞으로 나아가면서 중력 때문에 점점 아래로 휘어요. 이 곡선을 <b>포물선</b>이라고 해요. 분수 물줄기도, 농구공도 포물선을 그려요.',
+ '바람과 공기 저항이 없으면 <b>45°</b>로 쏠 때 가장 멀리 가요. 30°와 60°처럼 합이 90°인 두 각도는 같은 거리에 떨어져요.',
+ '지구의 중력은 물체를 1초마다 초속 9.8m씩 더 빠르게 떨어지게 해요. 이걸 <b>중력 가속도</b>라고 해요.',
+ '400년 전 이탈리아의 <b>갈릴레이</b>는 대포알이 포물선으로 날아간다는 걸 수학으로 처음 밝혔어요.',
+ '조선 세종 때 만든 <b>신기전</b>은 화약의 힘으로 날아가는 로켓 화살이었어요. 화차에 실으면 한 번에 100발까지 쏠 수 있었대요.',
+ '바람이 계속 밀면 포탄의 옆 방향 속도가 점점 빨라져요. 힘이 계속 작용하면 속도가 계속 바뀌는 거예요(<b>가속도</b>).',
+ '조선의 <b>비격진천뢰</b>는 날아가서 땅에 떨어진 뒤 터지는 폭탄이었어요. 임진왜란 때 큰 활약을 했어요.',
+ '포탄이 가장 높이 올라간 순간에는 위아래 속도가 0이에요. 앞으로 가는 속도만 남아 있어요.'];
+
+/* ---------- 지형 ---------- */
+function makeGround(){ground=new Float32Array(W+1);const a=[Math.random()*6,Math.random()*6,Math.random()*6],h=[60+Math.random()*40,25+Math.random()*25,10+Math.random()*10],f=[1+Math.random(),2.5+Math.random()*2,6+Math.random()*4];
+ const hill=(Math.random()<.7?1:-0.4)*(60+Math.random()*80);
+ for(let x=0;x<=W;x++){const t=x/W;let y=H*0.68;for(let i=0;i<3;i++)y-=h[i]*Math.sin(t*Math.PI*f[i]+a[i]);y-=hill*Math.exp(-Math.pow((t-.5)/.13,2));ground[x]=Math.max(H*0.32,Math.min(H-30,y))}
+ for(const px of[140,860])for(let x=px-30;x<=px+30;x++){const c=ground[px];ground[x]=ground[x]*0.4+c*0.6}}
+function gy(x){x=Math.max(0,Math.min(W,x));const i=Math.floor(x),f=x-i;return ground[i]*(1-f)+ground[Math.min(W,i+1)]*f}
+function crater(cx,cy,r){for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(W,Math.ceil(cx+r));x++){const dx=x-cx,dy=Math.sqrt(r*r-dx*dx);if(ground[x]<cy+dy)ground[x]=Math.min(H-4,Math.max(ground[x],cy+dy))}}
+
+/* ---------- 탱크 ---------- */
+function mkTank(x,side,col,name){return{x,y:gy(x),side,col,name,hp:100,ang:side?135:45,pow:60,fuel:100,ammo:[99,2,1]}}
+function tankAngle(t){return Math.atan2(gy(t.x+12)-gy(t.x-12),24)}
+function settle(){let fell=false;for(const t of tanks){const gyy=gy(t.x);if(gyy>t.y+1){const drop=gyy-t.y;t.y=gyy;if(drop>45){const d=Math.round((drop-45)/5);t.hp=Math.max(0,t.hp-d);if(d>0){floatTxt(t.x,t.y-40,'-'+d+' 떨어짐');fell=true}}}else t.y=gyy}return fell}
+
+/* ---------- 물리 ---------- */
+function launch(t,ang,pow,w){const rad=ang*Math.PI/180,v=pow*7.2,bx=t.x+Math.cos(rad)*24,by=t.y-14-Math.sin(rad)*24;
+ const list=[];const n=WP[w].k;for(let i=0;i<n;i++){const da=n>1?(i-1)*4:0,r2=(ang+da)*Math.PI/180;list.push({x:bx,y:by,vx:Math.cos(r2)*v,vy:-Math.sin(r2)*v,w,owner:t,alive:true,maxY:by,t:0})}return list}
+function step(s,dt){s.vx+=wind*14*dt;s.vy+=G*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.t+=dt;if(s.y<s.maxY)s.maxY=s.y}
+function collide(s){if(s.x<-80||s.x>W+80||s.y>H+20)return'out';if(s.x>=0&&s.x<=W&&s.y>=gy(s.x))return'ground';
+ for(const t of tanks){if(s.t<.12&&t===s.owner)continue;if(Math.abs(s.x-t.x)<22&&s.y>t.y-26&&s.y<t.y+2)return'tank'}return null}
+function simulate(t,ang,pow,w=0){const ss=launch(t,ang,pow,w)[0];for(let i=0;i<2400;i++){step(ss,1/120);const c=collide(ss);if(c)return{x:ss.x,y:ss.y,c}}return{x:ss.x,y:ss.y,c:'out'}}
+
+/* ---------- 진행 ---------- */
+function newGame(){makeGround();tanks=[mkTank(140,0,'#3f8ff0','나'),mkTank(860,1,'#e8452c',mode==='cpu'?'컴퓨터':'2P')];if(mode==='two')tanks[0].name='1P';
+ tanks.forEach(t=>t.y=gy(t.x));turn=0;turnNo=0;shells=[];booms=[];shots=[[],[]];lastLand=[null,null];trail=[];newWind();$('start').classList.remove('on');$('over').classList.remove('on');beginTurn()}
+function newWind(){const max=[4,7,10][lv];wind=Math.round((Math.random()*2-1)*max*10)/10}
+function cur(){return tanks[turn]}
+function isCpu(){return mode==='cpu'&&turn===1}
+function beginTurn(){turnNo++;state=isCpu()?'cpu':'aim';const t=cur();t.fuel=100;wpn=0;
+ if(!isCpu()){$('pw').value=t.pow;syncCtl()}
+ const wd=wind===0?'바람 없음':`바람 ${wind>0?'→':'←'} ${Math.abs(wind)}`;
+ say(isCpu()?`<strong>🤖 컴퓨터 차례</strong> ${wd}. 컴퓨터가 겨누고 있어요…`:`<strong>${mode==='two'?t.name+' 차례':'내 차례'}!</strong> ${wd}. ${turnNo<=2?'각도와 힘을 정하고 발사!':TIPS[turnNo%TIPS.length]}`);
+ SFX.turn();uiLock();if(isCpu())setTimeout(cpuShot,900)}
+function syncCtl(){const t=cur();$('aV').textContent=Math.round(t.side?180-t.ang:t.ang)+'°';$('pV').textContent=t.pow;$('fuel').textContent='⛽'+Math.round(t.fuel);
+ document.querySelectorAll('#wpn button').forEach(b=>{const w=+b.dataset.w;b.classList.toggle('on',w===wpn);b.disabled=t.ammo[w]<=0;b.textContent=['💥 일반탄','💣 큰 폭탄','🎆 신기전'][w]+(w?` ×${t.ammo[w]}`:'')})}
+function uiLock(){const lock=state!=='aim';['aDn','aUp','mL','mR','fireBtn','pw'].forEach(i=>$(i).disabled=lock);document.querySelectorAll('#wpn button').forEach(b=>{if(lock)b.disabled=true});if(!lock)syncCtl()}
+function fire(ang,pow,w){const t=cur();if(t.ammo[w]<=0)w=0;if(w)t.ammo[w]--;shells=launch(t,ang,pow,w);trail=[];state='fly';uiLock();SFX.fire();shots[turn].push({ang,pow,wind})}
+function cpuShot(){if(state!=='cpu')return;const me=tanks[1],tg=tanks[0];
+ // 최선의 각도·힘 찾기
+ let best=null;for(let a=95;a<=170;a+=2.5){let lo=10,hi=100;for(let k=0;k<14;k++){const m=(lo+hi)/2;const r=simulate(me,a,m);if(r.c==='out'&&r.x>W){hi=m;continue}if(r.x>tg.x)lo=m;else hi=m}
+  const p=(lo+hi)/2,r=simulate(me,a,p),err=Math.abs(r.x-tg.x)+(r.c==='tank'?-20:0);if(!best||err<best.err)best={a,p,err}}
+ const sa=[7,3.2,1.3][lv],sp=[9,4,1.6][lv];const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+ let a=best.a+gauss()*sa,p=Math.max(10,Math.min(100,best.p+gauss()*sp));
+ let w=0;if(me.ammo[1]>0&&Math.random()<(tg.hp<50?.6:.25))w=1;else if(me.ammo[2]>0&&Math.random()<.2)w=2;
+ me.ang=a;me.pow=Math.round(p);setTimeout(()=>fire(a,p,w),500)}
+function endShot(){// 모든 포탄·폭발 끝
+ const fell=settle();const dead=tanks.find(t=>t.hp<=0);
+ if(dead){return finish(tanks.indexOf(dead)===0?1:0)}
+ turn=1-turn;newWind();setTimeout(beginTurn,fell?700:300)}
+function explode(s,where){const wp=WP[s.w];crater(s.x,s.y,wp.r*0.8);booms.push({x:s.x,y:s.y,r:wp.r,t:0});SFX.boom(s.w===1);
+ let hitAny=false;for(const t of tanks){const d=Math.hypot(t.x-s.x,(t.y-12)-s.y);if(d<wp.r+18){const dmg=Math.round(wp.d*Math.max(.25,1-d/(wp.r+18))*(where==='tank'?1.15:1));t.hp=Math.max(0,t.hp-dmg);floatTxt(t.x,t.y-46,'-'+dmg);hitAny=true;if(t!==s.owner)SFX.hit()}}
+ lastLand[turn]={x:s.x,y:s.y};
+ const tgt=tanks[1-turn],dx=Math.round(s.x-tgt.x);
+ if(!isCpu()&&shells.filter(o=>o.alive).length===0){
+  const hi=Math.round((cur().y-s.maxY)/10);
+  if(hitAny&&Math.abs(dx)<wp.r+18)say(`<strong>명중! 💥</strong> 포탄이 가장 높이 올라간 높이는 약 ${Math.max(0,hi)}m였어요. 포물선의 꼭대기에서는 위아래 속도가 0이에요.`);
+  else if(where==='out')say(`<strong>판 밖으로 날아갔어요!</strong> 힘을 줄이거나 각도를 바꿔 보세요.`);
+  else say(`<strong>${dx<0?'조금 짧아요':'너무 멀어요'}!</strong> 상대보다 ${Math.abs(dx)}만큼 ${dx<0?'앞에':'뒤에'} 떨어졌어요. ${dx<0?'힘을 조금 올리거나':'힘을 조금 줄이거나'} 각도를 바꿔 보세요.${wind!==0?` 바람(${wind>0?'→':'←'}${Math.abs(wind)})도 생각해요!`:''}`)}}
+let floats=[];function floatTxt(x,y,t){floats.push({x,y,t,a:0})}
+function finish(winner){state='over';uiLock();const youWin=mode==='two'?true:winner===0;
+ if(mode==='cpu'){youWin?rec.w++:rec.l++;store.set('rec',rec)}
+ setTimeout(()=>{youWin?SFX.win():SFX.lose();
+  $('oT').textContent=mode==='two'?`${tanks[winner].name} 승리!`:youWin?'🎉 이겼어요!':'아쉽게 졌어요';
+  const n=shots[winner].length;$('oS').innerHTML=mode==='cpu'?(youWin?`${n}번 쏴서 ${['쉬움','보통','어려움'][lv]} 컴퓨터를 이겼어요! 남은 체력 ${tanks[0].hp}`:`컴퓨터가 ${n}번 만에 이겼어요. 다음엔 바람을 더 잘 읽어 봐요!`):`${n}번 쏴서 이겼어요!`;
+  $('oTip').innerHTML='<b>포물선 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+  $('rW').textContent=rec.w;$('rL').textContent=rec.l;$('over').classList.add('on');adFrame($('endAd'))},900)}
+function say(h){$('msg').innerHTML=h}
+
+/* ---------- 그리기 ---------- */
+const cv=$('game'),g=cv.getContext('2d');let sc=1,U=1;
+function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr);if(w&&Math.abs(cv.width-w)>4){cv.width=w;cv.height=Math.round(w*H/W)}sc=cv.width/W;U=Math.max(1,Math.min(2.4,0.75/(r.width/W)))}
+new ResizeObserver(fit).observe(cv);
+function draw(){g.setTransform(sc,0,0,sc,0,0);
+ const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#7ec4ff');sky.addColorStop(1,'#d9efff');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.75)';const cOff=(performance.now()/1000*wind*6)%1200;for(const[cx,cy,r]of[[150,80,30],[520,60,38],[840,110,26],[340,130,22]]){const x=((cx+cOff)%1200+1200)%1200-100;g.beginPath();g.arc(x,cy,r,0,7);g.arc(x+r,cy+6,r*.8,0,7);g.arc(x-r,cy+8,r*.7,0,7);g.fill()}
+ if(!ground)return;
+ g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=2)g.lineTo(x,ground[x]);g.lineTo(W,H);g.closePath();const gr=g.createLinearGradient(0,H*0.3,0,H);gr.addColorStop(0,'#6fbf5a');gr.addColorStop(.12,'#8a6a3e');gr.addColorStop(1,'#5c4426');g.fillStyle=gr;g.fill();
+ g.strokeStyle='#4f9e3c';g.lineWidth=6;g.beginPath();for(let x=0;x<=W;x+=2)x?g.lineTo(x,ground[x]+2):g.moveTo(x,ground[x]+2);g.stroke();
+ // 마지막 착탄 표시
+ for(let i=0;i<2;i++){const L=lastLand&&lastLand[i];if(L&&state==='aim'&&i===turn){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.moveTo(L.x-8,L.y-8);g.lineTo(L.x+8,L.y+8);g.moveTo(L.x+8,L.y-8);g.lineTo(L.x-8,L.y+8);g.stroke()}}
+ // 탱크
+ for(const t of tanks){g.save();g.translate(t.x,t.y);g.rotate(tankAngle(t));
+  const rad=t.ang*Math.PI/180;g.strokeStyle='#333';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,-16);g.lineTo(Math.cos(rad-tankAngle(t)*0)*26,-16-Math.sin(rad)*26);g.stroke();
+  g.fillStyle='#333';g.beginPath();g.roundRect(-24,-9,48,10,5);g.fill();g.fillStyle='#777';for(let i=-18;i<=18;i+=9){g.beginPath();g.arc(i,-4,3,0,7);g.fill()}
+  g.fillStyle=t.col;g.beginPath();g.roundRect(-20,-20,40,13,6);g.fill();g.beginPath();g.arc(0,-18,10,Math.PI,0);g.fill();g.restore();
+  // 체력바
+  const bw=56*U,bh=9*U,by=t.y-50-bh;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(t.x-bw/2,by,bw,bh);g.fillStyle=t.hp>50?'#3fd16b':t.hp>25?'#ffb020':'#ff4a3a';g.fillRect(t.x-bw/2+1,by+1,(bw-2)*t.hp/100,bh-2);
+  g.font=`400 ${15*U}px Jua,sans-serif`;g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=3*U;g.strokeText(t.name+' '+t.hp,t.x,by-5);g.fillText(t.name+' '+t.hp,t.x,by-5);
+  if(tanks[turn]===t&&(state==='aim'||state==='cpu')){const ay=t.y-58-bh-17*U;g.fillStyle='#ffd24a';g.beginPath();g.moveTo(t.x,ay);g.lineTo(t.x-7*U,ay-12*U);g.lineTo(t.x+7*U,ay-12*U);g.fill()}}
+ // 조준선
+ if(state==='aim'){const t=cur(),rad=t.ang*Math.PI/180,len=[11,7,4][lv];const ss=launch(t,t.ang,t.pow,0)[0];g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<len*6;i++){step(ss,1/60);if(i%6===0){g.beginPath();g.arc(ss.x,ss.y,3,0,7);g.fill()}if(ss.y>gy(ss.x))break}}
+ // 포탄 꼬리
+ g.fillStyle='rgba(255,255,255,.5)';for(const p of trail){g.beginPath();g.arc(p[0],p[1],2.2,0,7);g.fill()}
+ for(const s of shells)if(s.alive){g.fillStyle=s.w===1?'#222':s.w===2?'#ff7a2f':'#333';g.beginPath();g.arc(s.x,s.y,s.w===1?8:5,0,7);g.fill();if(s.w===2){g.fillStyle='#ffd24a';g.beginPath();g.arc(s.x-s.vx*.02,s.y-s.vy*.02,4,0,7);g.fill()}}
+ for(const b of booms){const k=b.t/.6;g.fillStyle=`rgba(255,${180-k*120|0},60,${1-k})`;g.beginPath();g.arc(b.x,b.y,b.r*(0.5+k*0.8),0,7);g.fill();g.fillStyle=`rgba(255,240,180,${.9-k})`;g.beginPath();g.arc(b.x,b.y,b.r*0.4*(1-k),0,7);g.fill()}
+ for(const f of floats){g.globalAlpha=Math.max(0,1-f.a);g.font=`400 ${24*U}px Jua,sans-serif`;g.fillStyle='#fff';g.strokeStyle='#7a1a0a';g.lineWidth=4*U;g.textAlign='center';g.strokeText(f.t,f.x,f.y-f.a*40);g.fillText(f.t,f.x,f.y-f.a*40);g.globalAlpha=1}
+ // 바람
+ g.save();g.translate(W/2,10);g.scale(U,U);g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.roundRect(-110,0,220,40,12);g.fill();g.font='400 20px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+ g.fillText(wind===0?'바람 없음':`바람 ${Math.abs(wind)}`,-38,20);if(wind!==0){const L=14+Math.abs(wind)*5,cx=50;g.strokeStyle='#ffd24a';g.lineWidth=5;g.beginPath();g.moveTo(cx-L*Math.sign(wind),20);g.lineTo(cx+L*Math.sign(wind),20);g.stroke();g.fillStyle='#ffd24a';g.beginPath();g.moveTo(cx+(L+8)*Math.sign(wind),20);g.lineTo(cx+L*Math.sign(wind),12);g.lineTo(cx+L*Math.sign(wind),28);g.fill()}g.restore();
+ g.textBaseline='alphabetic'}
+let lastT=0,holdMove=0;
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+ if(state==='fly'){for(let k=0;k<Math.round(dt*120*1.6);k++){for(const s of shells){if(!s.alive)continue;step(s,1/120);if(k%3===0)trail.push([s.x,s.y]);const c=collide(s);if(c){s.alive=false;if(c!=='out')explode(s,c);else{lastLand[turn]={x:Math.max(0,Math.min(W,s.x)),y:gy(Math.max(0,Math.min(W,s.x)))};explode.out=true;if(!isCpu())say('<strong>판 밖으로 날아갔어요!</strong> 힘을 줄이거나 각도를 바꿔 보세요.')}}}}
+  if(shells.every(s=>!s.alive)&&booms.length===0){state='wait';setTimeout(endShot,250)}}
+ for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.6);
+ for(const f of floats)f.a+=dt;floats=floats.filter(f=>f.a<1.2);
+ if(state==='aim'&&holdMove){const t=cur();if(t.fuel>0){const nx=Math.max(30,Math.min(W-30,t.x+holdMove*60*dt));const slope=(gy(nx)-gy(t.x));if(slope>-3.5){t.x=nx;t.y=gy(nx);t.fuel=Math.max(0,t.fuel-40*dt);if(Math.random()<.2)SFX.move();$('fuel').textContent='⛽'+Math.round(t.fuel)}}}
+ draw();requestAnimationFrame(loop)}
+
+/* ---------- 입력 ---------- */
+function setAng(d){if(state!=='aim')return;const t=cur();const shown=(t.side?180-t.ang:t.ang)+d;const v=Math.max(0,Math.min(90,shown));t.ang=t.side?180-v:v;syncCtl();SFX.tick()}
+function holdBtn(id,fn){let tm=null,iv=null;const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn();tm=setTimeout(()=>{iv=setInterval(fn,60)},300)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{clearTimeout(tm);clearInterval(iv)}))}
+holdBtn('aUp',()=>setAng(1));holdBtn('aDn',()=>setAng(-1));
+$('pw').addEventListener('input',()=>{if(state!=='aim')return;cur().pow=+$('pw').value;syncCtl()});
+['mL','mR'].forEach((id,i)=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();holdMove=i?1:-1});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>holdMove=0))});
+$('fireBtn').onclick=()=>{if(state==='aim'){const t=cur();fire(t.ang,t.pow,wpn)}};
+document.querySelectorAll('#wpn button').forEach(b=>b.onclick=()=>{if(state!=='aim')return;const w=+b.dataset.w;if(cur().ammo[w]<=0)return;wpn=w;syncCtl();
+ if(w===2)say('<strong>🎆 신기전</strong> 조선 세종 때 만든 로켓 화살이에요. 세 발이 부채꼴로 퍼져 날아가요!');else if(w===1)say('<strong>💣 큰 폭탄</strong> 폭발 범위가 넓어서 조금 빗나가도 피해를 줄 수 있어요.')});
+addEventListener('keydown',e=>{if($('start').classList.contains('on')||$('over').classList.contains('on')){if(e.key===' '||e.key==='Enter'){e.preventDefault();newGame()}return}
+ if(state!=='aim')return;const t=cur();
+ if(e.key==='ArrowLeft'){e.preventDefault();setAng(t.side?-1:1)}else if(e.key==='ArrowRight'){e.preventDefault();setAng(t.side?1:-1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();t.pow=Math.min(100,t.pow+1);$('pw').value=t.pow;syncCtl()}else if(e.key==='ArrowDown'){e.preventDefault();t.pow=Math.max(10,t.pow-1);$('pw').value=t.pow;syncCtl()}
+ else if(e.key==='a'||e.key==='A')holdMove=-1;else if(e.key==='d'||e.key==='D')holdMove=1;else if(e.key===' '){e.preventDefault();fire(t.ang,t.pow,wpn)}
+ else if('123'.includes(e.key)){const w=+e.key-1;if(t.ammo[w]>0){wpn=w;syncCtl()}}});
+addEventListener('keyup',e=>{if('aAdD'.includes(e.key))holdMove=0});
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x.dataset[key]===String(val)))}
+$('modeSeg').onclick=e=>{const x=e.target.closest('button');if(!x)return;mode=x.dataset.m;store.set('mode',mode);seg('modeSeg','m',mode);$('lvSeg').style.display=mode==='cpu'?'':'none'};
+$('lvSeg').onclick=e=>{const x=e.target.closest('button');if(!x)return;lv=+x.dataset.l;store.set('lv',lv);seg('lvSeg','l',lv)};
+$('go').onclick=newGame;$('again').onclick=()=>{$('over').classList.remove('on');$('start').classList.add('on')};
+seg('modeSeg','m',mode);seg('lvSeg','l',lv);$('lvSeg').style.display=mode==='cpu'?'':'none';$('rW').textContent=rec.w;$('rL').textContent=rec.l;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/artillery.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 포격전',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 포격전에서 ${$('oT').textContent} ${$('oS').textContent} 너도 바람 읽고 쏴 봐!`);
+window.__ar={get tanks(){return tanks},get state(){return state},get turn(){return turn},get wind(){return wind},simulate:(a,p)=>simulate(tanks[0],a,p),fire:(a,p,w=0)=>fire(a,p,w),newGame};
+makeGround();tanks=[mkTank(140,0,'#3f8ff0','나'),mkTank(860,1,'#e8452c','컴퓨터')];wind=3;turn=0;shells=[];booms=[];lastLand=[null,null];fit();requestAnimationFrame(loop);
+say('<strong>각도·힘·바람을 읽어 상대 탱크를 맞혀요!</strong> 시작 버튼을 눌러 주세요.');
+}
+</script>
+<script src="online.js" data-page="artillery"></script>
+</body>
+</html>

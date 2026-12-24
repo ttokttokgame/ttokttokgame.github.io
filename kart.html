@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 카트 레이싱</title>
+<meta name="description" content="드리프트로 커브를 미끄러지듯 돌고, 모은 부스터로 쭉 치고 나가는 카트 레이싱! 커브에서 바깥으로 밀리는 까닭(관성), 타이어가 붙잡아 주는 힘(마찰·구심력), 빠를수록 4배로 커지는 힘을 세 개의 서킷에서 배워요.">
+<meta property="og:title" content="물리 카트 레이싱">
+<meta property="og:description" content="드리프트하고 부스터! 관성과 구심력을 배우는 카트 레이싱">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 레이싱 중계처럼 "드리프트! 부스터 발동! 추월!"
+   IDEA: 카트 뒤에서 바라본 서킷, 하늘과 산, 빨강·하양 연석
+   COLOUR and TYPE: 하늘 #6ec6ff · 잔디 #5bb04a · 아스팔트 #5a5f6b · 부스터 #ffcf2e · 내 카트 #ff4a3d / Jua + Noto Sans KR */
+:root{--bg:#e8f4ff;--panel:#fff;--line:#cfe0f0;--ink:#13233a;--mut:#56677c;--acc:#ff4a3d;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #13233a;border-radius:18px;overflow:hidden;background:#5bb04a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:34%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(19,35,58,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(28px,8vw,44px)/1.1 Jua,sans-serif;color:#ffcf2e;text-shadow:0 3px 0 #5a2400,0 0 14px rgba(0,0,0,.4);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,10,24,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#eef5fc;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff6b5e,#e8352a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #8a1a12}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1a12}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#eef5fc;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.tbl td{padding:4px 6px;border-bottom:1px solid var(--line)}.tbl tr.me td{background:#fff0ee;font-weight:700}.tbl td:last-child{text-align:right}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#eef5fc;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#e8352a}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fde9e6;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#13233a;border-top:2px solid #060d1c;min-height:62px}
+.cb{flex:1;font:400 20px/1.1 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#34507a;box-shadow:0 3px 0 #1a2a48;touch-action:none}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb.on{background:#5a86c8;transform:translateY(2px);box-shadow:0 1px 0 #1a2a48}
+.gap{flex:.25}
+#bDrift{flex:1.5;background:#2f9fd8;box-shadow:0 3px 0 #155a80;font-size:17px}
+#bDrift.on{background:#6fd0ff}
+#bBoost{flex:1.1;color:#3a2a00;background:#ffcf2e;box-shadow:0 3px 0 #b8901a;font-size:17px}
+#bBoost:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#34445a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>카트 레이싱</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bL">◀</button><button class="cb" id="bR">▶</button><span class="gap"></span><button class="cb" id="bDrift">🌀 드리프트<small>커브에서 꾹!</small></button><button class="cb" id="bBoost">🚀 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">카트는 저절로 달려요. 왼손으로 ◀ ▶ 를 눌러 방향을 틀고, 커브에서는 오른손으로 🌀 드리프트를 꾹 누르면 커브 쪽으로 미끄러지듯 돌아요. 드리프트로 아래 막대를 채우면 🚀 부스터가 생겨요. 키보드: ←→ 방향, Shift 드리프트, ↑ 부스터.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 카트 레이싱, 이렇게 놀고 이렇게 배워요</h2>
+<p>카트 뒤에서 바라보며 네 대가 달려요(예선 3바퀴, 준결승·결승 2바퀴). 커브에서는 드리프트로 미끄러지며 돌고, 드리프트로 모은 부스터로 직선에서 치고 나가요. 예선에서 3등 안, 준결승에서 2등 안에 들고, 결승에서 1등을 하면 우승 트로피를 받아요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 운동과 힘에 관한 문제가 하나 나와요. 맞히면 🚀 부스터 1개를 들고 출발해요. 경주 중에는 문제가 나오지 않아요.</li>
+<li><strong>달리기:</strong> 카트는 저절로 앞으로 달려요. ◀ ▶ 로 방향만 틀면 돼요.</li>
+<li><strong>드리프트:</strong> 커브에서 🌀 를 꾹 누르면 커브 쪽으로 뒤가 미끄러지며 돌아요. 누른 채 ◀ ▶ 로 더 꺾거나 덜 꺾을 수 있어요. 미끄러지는 각도는 35°까지라 빙글빙글 돌지 않아요. 손을 떼면 다시 타이어가 길을 붙잡아요.</li>
+<li><strong>부스터:</strong> 드리프트를 하면 아래 파란 막대가 차고, 가득 차면 🚀 부스터가 1개 생겨요(최대 2개). 노란 화살표 발판을 밟아도 빨라져요.</li>
+<li><strong>출발 부스터:</strong> 'GO!'가 뜨는 순간 🚀 를 누르면 출발 부스터가 터져요.</li>
+<li><strong>잔디:</strong> 길 밖 잔디는 마찰이 커서 많이 느려져요.</li>
+</ul>
+
+<h3>카트 속 물리</h3>
+<ul>
+<li><strong>관성:</strong> 움직이는 물체는 계속 같은 방향으로 가려고 해요. 그래서 커브를 빨리 돌면 몸과 카트가 바깥으로 밀리는 것처럼 느껴져요.</li>
+<li><strong>구심력과 마찰:</strong> 둥글게 돌려면 안쪽으로 당기는 힘이 필요해요. 카트는 타이어와 길 사이의 마찰력이 그 힘을 줘요. 필요한 힘은 빠르기의 제곱에 비례해서, 2배 빨리 돌면 4배의 힘이 필요해요.</li>
+<li><strong>드리프트:</strong> 타이어가 붙잡을 수 있는 힘보다 큰 힘이 필요하면 바퀴가 미끄러져요. 드리프트는 일부러 뒤를 미끄러뜨려 카트 방향을 먼저 돌려 놓는 기술이에요.</li>
+<li><strong>힘과 가속도:</strong> 부스터는 카트를 미는 힘을 키워요. 힘이 커지면 더 빨리 빨라져요(가속도 = 힘 ÷ 질량).</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 빠르기, 마찰</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 관성, 마찰력</li>
+<li><strong>고등 물리:</strong> 원운동과 구심력, 뉴턴 운동 법칙</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-kt-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-kt-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const angN=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 물리 (m, s) ----------
+ 커브에 필요한 안쪽 힘(구심 가속도) = v²/r, 타이어가 줄 수 있는 최대 = μ·g */
+const G=9.8,MU=1.15,HW=7,FENCE=HW+9,VMAX=26,VOFF=11;let LAPS=3;
+const TRACKS=[
+ {name:'새싹 서킷',pts:[[0,0],[100,0],[150,20],[160,70],[120,100],[20,100],[-30,70],[-30,25]],pads:[0.12,0.6],laps:3},
+ {name:'구불구불 계곡',pts:[[0,0],[90,-10],[140,30],[120,80],[60,70],[30,110],[70,160],[20,190],[-50,160],[-60,90],[-30,40]],pads:[0.08,0.45,0.75],laps:2},
+ {name:'머리핀 시티',pts:[[0,0],[110,0],[140,30],[100,50],[40,50],[20,80],[60,110],[150,110],[170,150],[120,180],[-20,180],[-60,140],[-40,90],[-60,40],[-35,8]],pads:[0.05,0.42,0.68],laps:2}
+];
+const RACES=[{name:'예선',ti:0,adv:3,ai:[0.8,0.84,0.88]},{name:'준결승',ti:1,adv:2,ai:[0.93,0.97,1.0]},{name:'결승',ti:2,adv:1,ai:[0.94,0.98,1.02]}];
+const RIVALS=[['번개 토끼','#3a7fd0'],['초록 거북','#2fbf71'],['노랑 병아리','#ffcf2e'],['보라 여우','#9a5ad0'],['주황 고양이','#ff8a2a'],['하늘 펭귄','#5ec8ff']];
+
+/* ---------- 트랙 만들기: 닫힌 캣멀-롬 곡선을 1m 간격으로 ---------- */
+let TK=null;
+function buildTrack(t){
+ const P=t.pts,n=P.length,raw=[];
+ for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];for(let k=0;k<40;k++){const u=k/40,u2=u*u,u3=u2*u;
+  raw.push([0.5*((2*p1[0])+(-p0[0]+p2[0])*u+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*u2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*u3),0.5*((2*p1[1])+(-p0[1]+p2[1])*u+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*u2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*u3)])}}
+ /* 1m 간격으로 다시 나누기 */
+ const S=[];let acc=0,prev=raw[0];S.push(prev.slice());
+ for(let i=1;i<=raw.length;i++){const q=raw[i%raw.length];let d=Math.hypot(q[0]-prev[0],q[1]-prev[1]);while(acc+d>=1){const f=(1-acc)/d;const np=[prev[0]+(q[0]-prev[0])*f,prev[1]+(q[1]-prev[1])*f];S.push(np);prev=np;d=Math.hypot(q[0]-prev[0],q[1]-prev[1]);acc=0}acc+=d;prev=q}
+ if(Math.hypot(S[S.length-1][0]-S[0][0],S[S.length-1][1]-S[0][1])<0.6)S.pop();
+ const L=S.length,ang=[],kap=[];
+ for(let i=0;i<L;i++){const a=S[(i+1)%L],b=S[(i-1+L)%L];ang.push(Math.atan2(a[1]-b[1],a[0]-b[0]))}
+ for(let i=0;i<L;i++){kap.push(angN(ang[(i+3)%L]-ang[(i-3+L)%L])/6)}
+ /* 커브별 안전한 빠르기 (AI용) */
+ let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;for(const p of S){minX=Math.min(minX,p[0]);minY=Math.min(minY,p[1]);maxX=Math.max(maxX,p[0]);maxY=Math.max(maxY,p[1])}
+ const M=FENCE+30;minX-=M;minY-=M;maxX+=M;maxY+=M;
+ return{S,L,ang,kap,minX,minY,maxX,maxY,pads:t.pads.map(f=>Math.floor(f*L)),name:t.name}}
+/* 바닥 그림(텍스처) */
+const PXM=3;let TEX=null,TW=0,TH=0,MINI=null;
+const GRASS=0xff4ab05b;
+function buildTexture(){
+ const tw=Math.ceil((TK.maxX-TK.minX)*PXM),th=Math.ceil((TK.maxY-TK.minY)*PXM);const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');
+ x.fillStyle='#5bb04a';x.fillRect(0,0,tw,th);
+ x.fillStyle='#53a443';for(let i=0;i<tw;i+=48)for(let j=0;j<th;j+=48)if(((i+j)/48)%2===0)x.fillRect(i,j,48,48);
+ const path=()=>{x.beginPath();TK.S.forEach((p,i)=>{const a=(p[0]-TK.minX)*PXM,b=(p[1]-TK.minY)*PXM;i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()};
+ x.lineJoin='round';
+ path();x.strokeStyle='#2c2c2c';x.lineWidth=(FENCE*2+2)*PXM;x.stroke();
+ path();x.strokeStyle='#e8e8e8';x.setLineDash([2*PXM,2*PXM]);x.lineWidth=(FENCE*2+2)*PXM;x.globalAlpha=0.0;x.stroke();x.globalAlpha=1;x.setLineDash([]);
+ path();x.strokeStyle='#7cc768';x.lineWidth=FENCE*2*PXM;x.stroke();
+ path();x.strokeStyle='#d9c79a';x.lineWidth=(HW*2+5)*PXM;x.stroke();
+ path();x.strokeStyle='#fff';x.lineWidth=(HW*2+1.6)*PXM;x.stroke();
+ path();x.strokeStyle='#e33a2e';x.setLineDash([3*PXM,3*PXM]);x.lineWidth=(HW*2+1.6)*PXM;x.stroke();x.setLineDash([]);
+ path();x.strokeStyle='#5a5f6b';x.lineWidth=HW*2*PXM;x.stroke();
+ path();x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([4*PXM,6*PXM]);x.lineWidth=0.35*PXM;x.stroke();x.setLineDash([]);
+ /* 출발선 체크무늬 */
+ const s0=TK.S[0],a0=TK.ang[0],nx=-Math.sin(a0),ny=Math.cos(a0),tx=Math.cos(a0),ty=Math.sin(a0);
+ for(let i=-7;i<7;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#111':'#fff';const cx=s0[0]+nx*(i+0.5)+tx*(j-1),cy=s0[1]+ny*(i+0.5)+ty*(j-1);
+  x.save();x.translate((cx-TK.minX)*PXM,(cy-TK.minY)*PXM);x.rotate(a0);x.fillRect(-0.5*PXM,-0.5*PXM,PXM,PXM);x.restore()}
+ /* 부스터 발판 */
+ for(const pi of TK.pads){for(let k=0;k<3;k++){const p=TK.S[(pi+k*2)%TK.L],a=TK.ang[(pi+k*2)%TK.L];x.save();x.translate((p[0]-TK.minX)*PXM,(p[1]-TK.minY)*PXM);x.rotate(a);x.fillStyle='#ffcf2e';
+  x.beginPath();x.moveTo(1.2*PXM,0);x.lineTo(-0.6*PXM,-3.6*PXM);x.lineTo(-1.6*PXM,-3.6*PXM);x.lineTo(0.2*PXM,0);x.lineTo(-1.6*PXM,3.6*PXM);x.lineTo(-0.6*PXM,3.6*PXM);x.closePath();x.fill();x.restore()}}
+ const d=x.getImageData(0,0,tw,th);TEX=new Uint32Array(d.data.buffer);TW=tw;TH=th;
+ /* 작은 지도 */
+ const m=document.createElement('canvas');const mw=86,mh=80;m.width=mw*2;m.height=mh*2;const mx=m.getContext('2d');const sc=Math.min(mw/(TK.maxX-TK.minX-60),mh/(TK.maxY-TK.minY-60))*2;
+ mx.strokeStyle='rgba(255,255,255,.9)';mx.lineWidth=5;mx.lineJoin='round';mx.beginPath();TK.S.forEach((p,i)=>{const a=(p[0]-TK.minX-30)*sc,b=(p[1]-TK.minY-30)*sc;i?mx.lineTo(a,b):mx.moveTo(a,b)});mx.closePath();mx.stroke();MINI={c:m,sc:sc/2,w:mw,h:mh}}
+
+/* ---------- 상태 ---------- */
+let state='intro',ri=0,karts=[],me=null,T=0,countdown=0,clock=0,quizRes=null,best=store.get('best',0),history=[],keys={l:false,r:false,d:false},startBoostWin=0,
+ stats={drifts:0,boosts:0,maxV:0,bestLap:null,walls:0,overtakes:0,driftT:0};
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true),eng:null,eg:null,scr:null,sg:null};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+function engineOn(){const c=AU.c;if(!c||AU.eng)return;const o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),gg=c.createGain();o.type='sawtooth';o2.type='square';o2.detune.value=-1200;f.type='lowpass';f.frequency.value=700;gg.gain.value=0;o.connect(f);o2.connect(f);f.connect(gg);gg.connect(c.destination);o.start();o2.start();AU.eng=[o,o2];AU.eg=gg;
+ const n=c.sampleRate,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;s.loop=true;const bf=c.createBiquadFilter();bf.type='bandpass';bf.frequency.value=2600;bf.Q.value=3;const sg=c.createGain();sg.gain.value=0;s.connect(bf);bf.connect(sg);sg.connect(c.destination);s.start();AU.scr=s;AU.sg=sg}
+function engineSet(v,drift){if(!AU.eng)return;const t=AU.c.currentTime;const f=55+v*5.2;AU.eng[0].frequency.setTargetAtTime(f,t,0.05);AU.eng[1].frequency.setTargetAtTime(f,t,0.05);AU.eg.gain.setTargetAtTime(AU.on&&state==='race'?0.035:0,t,0.08);AU.sg.gain.setTargetAtTime(AU.on&&drift&&state==='race'?0.05:0,t,0.05)}
+const SFX={beep:f=>tn(f,f,.22,'square',.07),go:()=>{tn(880,880,.4,'square',.08);tn(1320,1320,.4,'square',.05)},boost:()=>{nz(.6,.25,1800);tn(200,900,.5,'sawtooth',.05)},get:()=>[880,1175,1568].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.06)),
+ wall:()=>{nz(.25,.35,400);tn(120,60,.2,'sine',.12)},pass:()=>tn(660,990,.12,'triangle',.06),lap:()=>[784,988].forEach((f,i)=>tn(f,f,.2,'square',.05,i*.12)),pad:()=>tn(500,1400,.25,'triangle',.06),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06)};
+/* 배경 음악: 똑똑게임이 직접 만든 8비트 곡 (도·레·미·솔·라) */
+const MF=m=>440*Math.pow(2,(m-69)/12);
+const MEL=[76,79,81,79,76,74,72,74, 76,79,81,84,81,79,76,0, 74,76,79,76,74,72,69,72, 74,0,76,0,72,0,0,0,
+ 72,76,79,76,81,79,76,79, 84,83,81,79,76,79,81,0, 79,76,74,72,74,76,79,81, 79,0,76,0,72,0,72,0];
+const BAS=[48,48,43,43, 45,45,41,43, 41,41,48,48, 43,43,48,43, 45,45,40,40, 41,41,43,43, 41,41,43,43, 43,43,48,48];
+const MU2={next:0,step:0};
+function musicTick(){const c=AU.c;if(!c||!AU.on||state!=='race'){MU2.next=0;return}
+ const lastLap=me&&me.lap>=LAPS,sp=(lastLap?0.17:0.19);if(!MU2.next||MU2.next<c.currentTime-0.2){MU2.next=c.currentTime+0.05}
+ while(MU2.next<c.currentTime+0.25){const t=MU2.next-c.currentTime,i=MU2.step%64,m=MEL[i];
+  if(m)tn(MF(m),MF(m),sp*0.9,'square',.028,t);if(i%2===0){const b=BAS[(i>>1)%32];tn(MF(b),MF(b),sp*1.8,'triangle',.07,t)}
+  if(i%4===0)tn(150,45,.12,'sine',.1,t);if(i%2===1)hat(t);MU2.step++;MU2.next+=sp}}
+function hat(t0){const c=AU.c;const n=c.sampleRate*0.04|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=7000;gg.gain.value=0.04;s.connect(f);f.connect(gg);gg.connect(c.destination);s.start(c.currentTime+t0)}
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2200)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffcf2e';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||900)}
+
+/* ---------- 카트 ---------- */
+function newKart(i,name,col,isMe,skill,s,d){const p=TK.S[s],a=TK.ang[s];const nx=-Math.sin(a),ny=Math.cos(a);
+ return{i,name,col,me:isMe,skill,x:p[0]+nx*d,y:p[1]+ny*d,th:a,ph:a,v:0,s,idx:s,d,lap:0,cp:true,done:false,finT:null,drift:0,gauge:0,boosts:0,boostT:0,lapT0:0,wrongT:0,tilt:0,lane:d,aiT:0,
+  prog:0}}
+function startRace(){const r=RACES[ri];TK=buildTrack(TRACKS[r.ti]);LAPS=TRACKS[r.ti].laps;buildTexture();
+ const opp=shuffle(RIVALS).slice(0,3);const L=TK.L;
+ const grid=[[L-6,-3.5],[L-12,3.5],[L-18,-3.5],[L-24,3.5]];const meSlot=ri===0?1:2;
+ const slots=grid.map(g=>g);karts=[];let oi=0;
+ for(let k=0;k<4;k++){const[s,d]=slots[k];if(k===meSlot)karts.push(newKart(k,'나','#ff4a3d',true,1,s,d));else{const o=opp[oi];karts.push(newKart(k,o[0],o[1],false,r.ai[oi],s,d));oi++}}
+ me=karts.find(k=>k.me);if(quizRes&&quizRes.right&&ri===0)me.boosts=1;
+ for(const k of karts){k.prog=progressOf(k)}
+ T=0;state='count';countdown=3.4;startBoostWin=0;
+ banner(`${r.name} · ${TK.name}`,ri===0?'◀▶로 방향, 커브에선 🌀 드리프트를 꾹! 3등 안에 들면 통과!':ri===1?'구불구불한 계곡! 드리프트로 부스터를 모아 2등 안에!':'결승! 머리핀 커브가 많아요. 1등만 우승!',3000);ui()}
+function nearest(k,wide){const L=TK.L;let bi=k.idx,bd=1e18;const R=wide?L/2:45;for(let o=-R;o<=R;o++){const i=((k.idx+o)%L+L)%L,p=TK.S[i],d=(p[0]-k.x)**2+(p[1]-k.y)**2;if(d<bd){bd=d;bi=i}}
+ k.idx=bi;const p=TK.S[bi],a=TK.ang[bi];k.d=(k.x-p[0])*-Math.sin(a)+(k.y-p[1])*Math.cos(a);return bi}
+function progressOf(k){return k.lap*TK.L+k.idx}
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ if(state==='count'){const p=Math.ceil(countdown);countdown-=dt;if(Math.ceil(countdown)!==p&&countdown>0)SFX.beep(440);if(countdown<=0){state='race';SFX.go();pop('GO!','#7fffb0',700);startBoostWin=0.35;engineOn()}
+  engineSet(0,false);return}
+ if(state!=='race'&&state!=='finish'){engineSet(0,false);return}
+ T+=dt;if(startBoostWin>0)startBoostWin-=dt;
+ for(const k of karts){const prev=k.idx;if(k.me){drivePlayer(k,dt);nearest(k,false)}else driveAI(k,dt);
+  /* 바퀴 · 체크포인트 */
+  const L=TK.L;
+  if(Math.abs(k.idx-L/2)<25)k.cp=true;
+  if(prev>L-60&&k.idx<60&&k.cp){k.lap++;k.cp=false;if(k.me&&k.lap>1){const lt=T-k.lapT0;if(!stats.bestLap||lt<stats.bestLap)stats.bestLap=lt;if(!k.bestLap||lt<k.bestLap)k.bestLap=lt;if(k.lap<=LAPS){SFX.lap();banner('',k.lap===LAPS?'🏁 마지막 바퀴!':`${k.lap}바퀴째 · 지난 바퀴 ${lt.toFixed(2)}초`,1400)}}k.lapT0=T}
+  if(prev<60&&k.idx>L-60&&k.lap>0){k.lap--;k.cp=true}
+  k.prog=progressOf(k);
+  if(!k.done&&k.lap>LAPS){k.done=true;k.finT=T;if(k.me)finish()}
+  /* 부스터 발판 */
+  for(const pi of TK.pads){const ds=((k.idx-pi)%L+L)%L;if(ds<7&&Math.abs(k.d)<4.5&&k.padT!==pi){k.padT=pi;k.boostT=Math.max(k.boostT,0.9);if(k.me){SFX.pad();pop('발판 부스터!','#ffcf2e',500)}}}
+  if(k.padT!=null&&((k.idx-k.padT)%L+L)%L>20)k.padT=null}
+ /* 카트끼리 부딪힘 */
+ for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=karts[i],b=karts[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<1.7&&d>0.01){const push=(1.7-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*push;a.y-=uy*push;b.x+=ux*push;b.y+=uy*push;const av=a.v,bv=b.v;a.v=av*0.9+bv*0.1;b.v=bv*0.9+av*0.1;if(a.me||b.me)nz(.12,.1,600)}}
+ /* 순위 */
+ const rk=rankOf(me);if(me.lastRk&&rk<me.lastRk&&state==='race'&&T-(me.passT||-9)>1.5&&rk<(me.heldRk||9)){stats.overtakes++;me.passT=T;SFX.pass();pop(`${rk}위!`,'#ffcf2e',600)}if(rk!==me.lastRk)me.rkSince=T;if(T-(me.rkSince||0)>1.5)me.heldRk=rk;me.lastRk=rk;
+ engineSet(me.v,me.drift!==0);
+ updParts(dt)}
+function rankOf(k){const o=karts.slice().sort((a,b)=>(b.done?1e9-b.finT:b.prog)-(a.done?1e9-a.finT:a.prog));return o.indexOf(k)+1}
+function drivePlayer(k,dt){
+ const steer=(keys.r?1:0)-(keys.l?1:0);const onRoad=Math.abs(k.d)<HW+0.8;
+ if(k.done){k.v*=1-dt*0.8;k.th+=0;k.ph=k.th;k.x+=Math.cos(k.ph)*k.v*dt;k.y+=Math.sin(k.ph)*k.v*dt;k.drift=0;return}
+ if(k.boostT>0)k.boostT-=dt;
+ const vmax=(onRoad?VMAX:VOFF)*(k.boostT>0?1.3:1);
+ let a=(k.boostT>0?16:8)*(1-k.v/vmax);if(k.v>vmax)a=-(k.v-vmax)*(onRoad?1.2:2.5);
+ /* 드리프트 시작·끝 */
+ if(keys.d&&k.v>8&&!k.drift){let dir=steer;if(!dir){let cs=0;for(let o=4;o<30;o++)cs+=TK.kap[(k.idx+o)%TK.L];dir=Math.abs(cs)>0.05?Math.sign(cs):(k.lastSteer||1)}
+  k.drift=dir;k.dT=0;k.th+=dir*0.22;pop('🌀 드리프트!','#9fe0ff',450)}
+ if(steer)k.lastSteer=steer;
+ if(k.drift){k.dT+=dt;if(!keys.d||k.v<6){if(k.dT>0.35)stats.drifts++;k.drift=0}}
+ k.under=false;
+ if(k.drift){const dir=k.drift,yaw=(steer===dir?1.7:steer===-dir?-0.5:0.5)*dir;k.th+=yaw*dt;
+  /* 뒤가 미끄러지는 각도는 35°까지만: 그 이상 돌지 않아요 */let slip=cl(angN(k.th-k.ph),-0.6,0.6);k.th=k.ph+slip;
+  k.ph+=slip*Math.min(1,1.8*dt);/* 진행 방향은 카트 머리를 천천히 따라와요 */
+  a=a*0.25-1.4*Math.abs(Math.sin(slip))*2;k.gauge+=Math.abs(Math.sin(slip))*k.v*4.2*dt;stats.driftT+=dt;
+  if(k.gauge>=100){k.gauge=0;if(k.boosts<2){k.boosts++;SFX.get();pop('🚀 부스터 +1','#ffcf2e',700)}}}
+ else{/* 타이어가 붙잡을 수 있는 만큼만 돌아요: ω ≤ μg/v */const lim=MU*G/Math.max(k.v,3),want=steer*1.7;let yaw=cl(want,-lim,lim);
+  if(Math.abs(want)>lim&&steer){k.under=true;a-=3.2}k.th+=yaw*dt;const slip=angN(k.th-k.ph);k.ph+=slip*Math.min(1,8*dt)}
+ k.v=Math.max(0,k.v+a*dt);k.x+=Math.cos(k.ph)*k.v*dt;k.y+=Math.sin(k.ph)*k.v*dt;
+ k.tilt+=((k.drift?-k.drift*0.12:0)+steer*-0.03-k.tilt)*Math.min(1,8*dt);
+ stats.maxV=Math.max(stats.maxV,k.v);
+ /* 울타리 */
+ nearest(k,false);if(Math.abs(k.d)>FENCE){const p=TK.S[k.idx],an=TK.ang[k.idx],sg=Math.sign(k.d);k.x=p[0]-Math.sin(an)*sg*FENCE;k.y=p[1]+Math.cos(an)*sg*FENCE;k.v*=0.55;k.ph=an+angN(k.ph-an)*0.3;k.th=an+angN(k.th-an)*0.3;k.drift=0;stats.walls++;SFX.wall();pop('쿵!','#ff9a8a',500)}
+ /* 역주행 */
+ const rel=Math.abs(angN(k.th-TK.ang[k.idx]));if(rel>Math.PI*0.6&&k.v>3){k.wrongT+=dt;if(k.wrongT>1.2&&k.wrongT-dt<=1.2)banner('','↩ 거꾸로 가고 있어요! 방향을 돌려요.',1500)}else k.wrongT=0;
+ if(k.drift&&Math.random()<0.7)smoke(k)}
+function driveAI(k,dt){const L=TK.L;
+ if(k.boostT>0)k.boostT-=dt;
+ /* 앞 길의 커브를 보고 빠르기를 정해요: v ≤ √(μ·g / 곡률) */
+ let vt=VMAX*k.skill;const mu=1.45*k.skill;for(let o=4;o<46;o+=3){const kp=Math.abs(TK.kap[(k.idx+o)%L])+1e-4;const vc=Math.sqrt(mu*G/kp)+o*0.12;vt=Math.min(vt,vc)}
+ if(k.boostT>0)vt=Math.max(vt,VMAX*1.25);
+ if(k.done)vt=8;
+ const acc=k.v<vt?(k.boostT>0?16:8)*(1-k.v/(VMAX*1.3))*k.skill+0.5:-9;k.v=Math.max(0,Math.min(k.v+acc*dt,k.v<vt?vt:1e9));
+ const curv=TK.kap[k.idx];k.drift=Math.abs(curv)>0.035&&k.v>12?Math.sign(curv):0;if(k.drift){k.gauge+=k.v*0.6*dt;if(k.gauge>=100){k.gauge=0;k.boosts=Math.min(2,k.boosts+1)}}
+ /* 직선에서 부스터 */
+ k.aiT-=dt;if(k.aiT<=0){k.aiT=rnd(0.5,1.2);if(k.boosts&&!k.done&&Math.abs(TK.kap[(k.idx+25)%L])<0.012&&Math.random()<0.6*k.skill){k.boosts--;k.boostT=1.4}
+  k.lane=cl(rnd(-3.5,3.5)-curv*40,-4.5,4.5);const ahead=karts.find(o=>o!==k&&((o.idx-k.idx+L)%L)<10&&((o.idx-k.idx+L)%L)>0&&Math.abs(o.d-k.d)<2.2);if(ahead)k.lane=cl(ahead.d+(ahead.d>0?-3.2:3.2),-5,5)}
+ const nd=k.d+cl(k.lane-k.d,-3*dt,3*dt);
+ /* 가운데 선을 따라 움직여요 */
+ const ds=k.v*dt;let s=k.sAcc=(k.sAcc||0)+ds;let idx=k.idx;while(s>=1){s-=1;idx=(idx+1)%L}k.sAcc=s;
+ const p0=TK.S[idx],p1=TK.S[(idx+1)%L],a=TK.ang[idx];const px=p0[0]+(p1[0]-p0[0])*s,py=p0[1]+(p1[1]-p0[1])*s;
+ k.idx=idx;k.x=px-Math.sin(a)*nd;k.y=py+Math.cos(a)*nd;k.th=a+k.drift*0.32;k.ph=a;k.d=nd;
+ k.tilt+=((k.drift?-k.drift*0.12:0)-k.tilt)*Math.min(1,6*dt)}
+function finish(){const r=RACES[ri];state='finish';pop(`${rankOf(me)}위로 골인!`,'#ffcf2e',1500);
+ setTimeout(()=>{state='card';
+  for(const k of karts)if(!k.done){const left=(LAPS+1)*TK.L-k.prog;k.finT=T+left/Math.max(14,k.v);k.done=true}
+  const ord=karts.slice().sort((a,b)=>a.finT-b.finT),rank=ord.indexOf(me)+1,ok=rank<=r.adv,last=ri===RACES.length-1;history.push({rank,ok,t:me.finT});ok?SFX.win():SFX.sad();
+  show(`<h2>${ok?(last?'🏆 우승!!':`🎉 ${rank}위로 통과!`):`😭 ${rank}위, 탈락`}</h2><p>${r.name} · ${TK.name} · 기록 ${me.finT.toFixed(2)}초${me.bestLap?` · 가장 빠른 바퀴 ${me.bestLap.toFixed(2)}초`:''}</p>
+  <table class="tbl">${ord.map((k,i)=>`<tr class="${k.me?'me':''}"><td>${i+1}</td><td>${esc(k.name)}</td><td>${k.finT.toFixed(2)}초</td></tr>`).join('')}</table>
+  <div class="brk">${RACES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.name}${history[i]?`<br>${history[i].rank}위`:''}</div>`).join('')}</div>
+  <div class="fact">📘 ${['커브를 돌려면 안쪽으로 당기는 힘이 필요해요. 카트는 타이어와 길 사이의 마찰력이 그 힘이에요. 너무 빠르면 마찰이 모자라 바깥으로 밀려요.','2배 빠르게 돌면 필요한 힘은 4배! 그래서 빠를 때는 드리프트로 카트 방향을 먼저 돌려 놓아요.','부스터는 카트를 미는 힘을 키워요. 힘이 커지면 가속도도 커져서 더 빨리 빨라져요.'][ri]}</div>
+  <button class="go" id="gNext">${ok&&!last?'다음 경주 ▶':'결과 보기'}</button>`);
+  $('gNext').onclick=()=>{hide();if(ok&&!last){ri++;startRace()}else over(ok&&last)}},1800)}
+
+/* ---------- 연기 · 불꽃 ---------- */
+let parts=[];
+function smoke(k){for(const s of[-1,1])parts.push({x:k.x-Math.cos(k.th)*0.9+(-Math.sin(k.th))*s*0.6,y:k.y-Math.sin(k.th)*0.9+Math.cos(k.th)*s*0.6,z:0.2,vz:rnd(0.4,1),t:rnd(0.4,0.7),r:rnd(0.25,0.45),c:k.gauge>70?'180,230,255':'235,235,235'})}
+function updParts(dt){for(const p of parts){p.z+=p.vz*dt;p.r+=dt*0.8;p.t-=dt}parts=parts.filter(p=>p.t>0);if(parts.length>160)parts.splice(0,parts.length-160)}
+
+/* ---------- 입력 ---------- */
+function ui(){$('bBoost').textContent='🚀 '+(me?me.boosts:0);$('bBoost').disabled=!me||!me.boosts||state!=='race';$('bL').classList.toggle('on',keys.l);$('bR').classList.toggle('on',keys.r);$('bDrift').classList.toggle('on',keys.d)}
+function hold(id,k){const b=$(id);const dn=e=>{e.preventDefault();au();keys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}ui()},up=()=>{keys[k]=false;ui()};b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
+hold('bL','l');hold('bR','r');hold('bDrift','d');
+function useBoost(){au();if(!me||state!=='race')return;
+ if(startBoostWin>0&&T<0.4){startBoostWin=0;me.boostT=1.6;me.v=Math.max(me.v,12);SFX.boost();pop('출발 부스터!','#7fffb0',800);stats.boosts++;ui();return}
+ if(!me.boosts)return;me.boosts--;me.boostT=1.5;stats.boosts++;SFX.boost();pop('🚀 부스터!','#ffcf2e',600);ui()}
+$('bBoost').addEventListener('pointerdown',e=>{e.preventDefault();useBoost()});
+/* 화면 터치: 왼쪽·오른쪽 아래를 누르면 방향 */
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;$('ban').classList.remove('on');const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;const k=x<0.5?'l':'r';keys[k]=true;cv.__k=cv.__k||{};cv.__k[e.pointerId]=k;ui()});
+const cvUp=e=>{const k=cv.__k&&cv.__k[e.pointerId];if(k){keys[k]=false;delete cv.__k[e.pointerId];ui()}};cv.addEventListener('pointerup',cvUp);cv.addEventListener('pointercancel',cvUp);
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')keys.l=true;else if(e.key==='ArrowRight')keys.r=true;else if(e.key==='Shift'||e.key===' '){keys.d=true;e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='Control'){useBoost();e.preventDefault()}else return;ui()});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=false;else if(e.key==='ArrowRight')keys.r=false;else if(e.key==='Shift'||e.key===' ')keys.d=false;ui()});
+addEventListener('blur',()=>{keys.l=keys.r=keys.d=false;ui()});
+
+/* ---------- 그리기: 바닥을 원근으로 펼쳐 보여 줘요 ---------- */
+let DPR=1;const HOR=150,F=300,CH=4.6,BACK=5.5,BW=200,BHt=(H-HOR)/2|0;
+const low=document.createElement('canvas');low.width=BW;low.height=BHt;const lg=low.getContext('2d');const LIMG=lg.createImageData(BW,BHt);const LBUF=new Uint32Array(LIMG.data.buffer);
+let cam={x:0,y:0,a:0};
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ if(!TK||!me){g.fillStyle='#6ec6ff';g.fillRect(0,0,W,H);g.fillStyle='#5bb04a';g.fillRect(0,HOR,W,H-HOR);return}
+ const ta=me.ph+angN(me.th-me.ph)*0.35;cam.a=cam.a+angN(ta-cam.a)*0.12;const fx=Math.cos(cam.a),fy=Math.sin(cam.a),rx=-fy,ry=fx;
+ cam.x=me.x-fx*BACK;cam.y=me.y-fy*BACK;
+ /* 하늘 */
+ const sk=g.createLinearGradient(0,0,0,HOR);sk.addColorStop(0,'#3aa0f0');sk.addColorStop(1,'#bfe6ff');g.fillStyle=sk;g.fillRect(0,0,W,HOR);
+ const off=((cam.a/(Math.PI*2))*1200)%400;
+ g.fillStyle='#8fb0d8';for(let k=-1;k<3;k++){const bx=k*400-off;g.beginPath();g.moveTo(bx,HOR);for(let i=0;i<=8;i++)g.lineTo(bx+i*50,HOR-24-Math.abs(Math.sin(i*1.7+k*0.5))*34);g.lineTo(bx+400,HOR);g.fill()}
+ g.fillStyle='#6f9a6a';for(let k=-1;k<3;k++){const bx=k*400-off*1.4%400;g.beginPath();g.moveTo(bx,HOR);for(let i=0;i<=10;i++)g.lineTo(bx+i*40,HOR-8-Math.abs(Math.sin(i*2.3+k))*14);g.lineTo(bx+400,HOR);g.fill()}
+ g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const x=((i*130-off*0.6)%560+560)%560-80;g.beginPath();g.ellipse(x,40+i*14%30,34,10,0,0,7);g.ellipse(x+22,34+i*14%30,22,10,0,0,7);g.fill()}
+ /* 바닥 */
+ const mnX=TK.minX,mnY=TK.minY;
+ for(let j=0;j<BHt;j++){const sy=(j+0.5)*2;const z=CH*F/sy;const cx=cam.x+fx*z,cy=cam.y+fy*z,k=z/F;const row=j*BW;
+  for(let i=0;i<BW;i++){const sx=(i+0.5)*2-W/2;const wx=cx+rx*sx*k,wy=cy+ry*sx*k;const u=((wx-mnX)*PXM)|0,v=((wy-mnY)*PXM)|0;LBUF[row+i]=(u>=0&&u<TW&&v>=0&&v<TH)?TEX[v*TW+u]:GRASS}}
+ lg.putImageData(LIMG,0,0);g.imageSmoothingEnabled=true;g.drawImage(low,0,HOR,W,BHt*2);
+ const hz=g.createLinearGradient(0,HOR,0,HOR+40);hz.addColorStop(0,'rgba(200,230,255,.85)');hz.addColorStop(1,'rgba(200,230,255,0)');g.fillStyle=hz;g.fillRect(0,HOR,W,40);
+ /* 카트 · 연기 (먼 것부터) */
+ const list=[];
+ for(const k of karts){const dx=k.x-cam.x,dy=k.y-cam.y,dz=dx*fx+dy*fy,dl=dx*rx+dy*ry;if(dz>(k.me?0.8:BACK-1.6)&&dz<160)list.push({dz,dl,k})}
+ for(const p of parts){const dx=p.x-cam.x,dy=p.y-cam.y,dz=dx*fx+dy*fy,dl=dx*rx+dy*ry;if(dz>BACK-1.2)list.push({dz,dl,p})}
+ list.sort((a,b)=>b.dz-a.dz);
+ for(const o of list){const sc=F/o.dz,sx=W/2+o.dl*sc,sy=HOR+CH*sc;
+  if(o.p){g.fillStyle=`rgba(${o.p.c},${o.p.t*0.9})`;g.beginPath();g.arc(sx,sy-o.p.z*sc,o.p.r*sc,0,7);g.fill();continue}
+  drawKart(o.k,sx,sy,sc,angN(o.k.th-cam.a))}
+ hud()}
+function drawKart(k,x,y,s,rel){if(s<2)return;
+ g.save();g.translate(x,y);g.rotate(k.tilt);
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,0,0.95*s,0.2*s,0,0,7);g.fill();
+ const side=cl(rel,-0.9,0.9);/* 옆모습이 조금 보이게 */
+ g.fillStyle='#1d1d1d';g.fillRect(-0.85*s,-0.42*s,0.34*s,0.42*s);g.fillRect(0.51*s,-0.42*s,0.34*s,0.42*s);
+ g.fillStyle=k.col;g.beginPath();g.moveTo(-0.62*s,-0.12*s);g.lineTo(0.62*s,-0.12*s);g.lineTo(0.5*s+side*0.3*s,-0.55*s);g.lineTo(-0.5*s+side*0.3*s,-0.55*s);g.closePath();g.fill();
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-0.62*s,-0.2*s,1.24*s,0.08*s);
+ g.fillStyle='#333';g.fillRect(-0.7*s+side*0.2*s,-0.72*s,1.4*s,0.1*s);g.fillRect(-0.5*s+side*0.2*s,-0.64*s,0.08*s,0.1*s);g.fillRect(0.42*s+side*0.2*s,-0.64*s,0.08*s,0.1*s);
+ g.fillStyle=k.me?'#fff':shadeC(k.col);g.beginPath();g.arc(side*0.35*s,-0.92*s,0.27*s,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=Math.max(1,s*0.03);g.stroke();
+ g.fillStyle=k.col;g.fillRect(-0.27*s+side*0.35*s,-0.98*s,0.54*s,0.08*s);
+ if(k.boostT>0){g.fillStyle=`rgba(255,${150+Math.random()*80|0},40,.9)`;for(const sx of[-0.3,0.3]){g.beginPath();g.moveTo(sx*s-0.1*s,-0.2*s);g.lineTo(sx*s,(0.25+Math.random()*0.35)*s);g.lineTo(sx*s+0.1*s,-0.2*s);g.fill()}}
+ g.restore();
+ if(!k.me&&s>8){g.font='11px Jua,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;g.strokeText(k.name,x,y-1.35*s);g.fillText(k.name,x,y-1.35*s);g.textAlign='left'}}
+function shadeC(c){return c+'cc'}
+function hud(){const r=RACES[ri];
+ g.fillStyle='rgba(10,16,34,.72)';g.fillRect(0,0,W,44);g.fillStyle='#ffcf2e';g.font='15px Jua,sans-serif';g.fillText(`${r.name} · ${TK.name}`,10,18);
+ g.fillStyle='#fff';g.font='12px "Noto Sans KR",sans-serif';g.fillText(`바퀴 ${cl(me.lap,1,LAPS)}/${LAPS} · ${T.toFixed(1)}초`,10,36);
+ const rk=rankOf(me);g.font='30px Jua,sans-serif';g.fillStyle=rk<=r.adv?'#7fe0a0':'#ff9a8a';g.textAlign='right';g.fillText(`${rk}`,W-108,34);g.font='14px Jua,sans-serif';g.fillText('위',W-92,34);g.textAlign='left';
+ /* 작은 지도 */
+ const mx=W-MINI.w-8,my=50;g.fillStyle='rgba(10,16,34,.45)';g.beginPath();g.roundRect(mx-4,my-4,MINI.w+8,MINI.h+8,8);g.fill();g.drawImage(MINI.c,mx,my,MINI.w,MINI.h);
+ for(const k of karts){g.fillStyle=k.col;g.beginPath();g.arc(mx+(k.x-TK.minX-30)*MINI.sc,my+(k.y-TK.minY-30)*MINI.sc,k.me?4:3,0,7);g.fill();if(k.me){g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}}
+ /* 빠르기 · 드리프트 게이지 */
+ g.fillStyle='rgba(10,16,34,.7)';g.beginPath();g.roundRect(8,H-58,150,50,10);g.fill();
+ g.fillStyle=me.boostT>0?'#ffcf2e':'#fff';g.font='24px Jua,sans-serif';g.fillText(`${Math.round(me.v*3.6)}`,16,H-30);g.font='12px Jua,sans-serif';g.fillText('km/h',62,H-30);
+ g.fillStyle='rgba(255,255,255,.2)';g.fillRect(16,H-22,134,8);g.fillStyle='#5ec8ff';g.fillRect(16,H-22,134*me.gauge/100,8);
+ for(let i=0;i<2;i++){g.font='16px sans-serif';g.globalAlpha=i<me.boosts?1:0.25;g.fillText('🚀',104+i*24,H-32);g.globalAlpha=1}
+ if(me.under&&state==='race'){g.font='13px Jua,sans-serif';g.fillStyle='#ffd23a';g.textAlign='center';g.fillText('타이어가 미끄러져요 → 🌀 드리프트!',W/2,H-70);g.textAlign='left'}
+ if(state==='count'&&countdown>0){g.fillStyle='rgba(10,16,34,.6)';g.beginPath();g.arc(W/2,H*0.3,42,0,7);g.fill();g.fillStyle='#fff';g.font='46px Jua,sans-serif';g.textAlign='center';g.fillText(Math.ceil(countdown),W/2,H*0.3+16);g.textAlign='left'}}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['커브를 빠르게 돌 때 몸이 바깥으로 쏠리는 까닭은?',['계속 똑바로 가려는 성질(관성) 때문에','바람이 불어서','길이 기울어서','카트가 가벼워서'],'움직이는 물체는 계속 같은 방향으로 가려고 해요. 카트는 돌지만 몸은 똑바로 가려 해서 바깥으로 쏠리는 것처럼 느껴져요.'],
+ ['같은 커브를 2배 빠르게 돌려면 안쪽으로 당기는 힘이 몇 배 필요할까요?',['4배','2배','그대로','절반'],'필요한 힘은 빠르기의 제곱에 비례해요. 2배 빠르면 2×2=4배!'],
+ ['카트가 커브를 돌 때 안쪽으로 당겨 주는 힘은?',['타이어와 길 사이의 마찰력','엔진의 힘','공기의 힘','중력'],'타이어가 길을 붙잡는 마찰력이 카트를 안쪽으로 당겨요. 마찰이 모자라면 미끄러져요.'],
+ ['잔디로 나가면 카트가 느려지는 까닭은?',['바퀴를 막는 저항이 커서','잔디가 카트를 당겨서','엔진이 꺼져서','중력이 커져서'],'잔디는 바퀴가 굴러가는 걸 많이 방해해요. 그래서 같은 힘으로 밀어도 느려져요.'],
+ ['부스터를 쓰면 카트가 더 빨리 빨라지는 까닭은?',['미는 힘이 커져서 가속도가 커지니까','카트가 가벼워져서','길이 짧아져서','마찰이 커져서'],'가속도 = 힘 ÷ 질량. 미는 힘이 커지면 더 빨리 빨라져요.'],
+ ['시속 90km는 초속 몇 m일까요?',['25m','9m','90m','150m'],'1시간은 3600초라서 90000m ÷ 3600초 = 초속 25m예요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';ri=0;history=[];karts=[];me=null;TK=null;stats={drifts:0,boosts:0,maxV:0,bestLap:null,walls:0,overtakes:0,driftT:0};ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 카트 레이싱</h2><p>◀▶로 방향, 🌀 드리프트로 커브, 🚀 부스터로 추월! 예선 3등 안, 준결승 2등 안, 결승 1등이면 우승. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🏎️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();quizRes={q:q[0],a:q[1][0],exp:q[2],right};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🚀 <b>부스터 1개</b>를 들고 출발해요!':'다음엔 맞혀서 부스터를 받아 봐요.'}</p><button class="go" id="goPlay">출발선으로!</button>`;
+  $('goPlay').onclick=()=>{hide();startRace()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 160" role="img" aria-label="커브에서 관성과 마찰"><rect width="340" height="160" rx="10" fill="#5bb04a"/>
+<path d="M30 150 A120 120 0 0 1 150 30 L320 30" fill="none" stroke="#5a5f6b" stroke-width="34"/><circle cx="150" cy="150" r="4" fill="#fff"/>
+<rect x="56" y="62" width="20" height="14" rx="3" fill="#ff4a3d" transform="rotate(-45 66 69)"/>
+<path d="M78 58 L118 18" stroke="#fff" stroke-width="4" marker-end="url(#a1)"/><path d="M72 74 L120 122" stroke="#ffcf2e" stroke-width="4" marker-end="url(#a2)"/>
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker><marker id="a2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffcf2e"/></marker></defs>
+<g font-family="Jua" font-size="12"><text x="124" y="16" fill="#fff">관성: 똑바로 가려 해요</text><text x="128" y="128" fill="#ffcf2e">마찰: 안쪽으로 당겨요</text><text x="180" y="62" fill="#fff">필요한 힘 ∝ 빠르기²÷반지름</text></g></svg>`}
+function over(champ){
+ state='end';engineSet(0,false);const sc=history.reduce((a,h)=>a+(h.ok?600:0)+(5-h.rank)*120,0)+(champ?800:0)+stats.drifts*10+stats.overtakes*30+Math.round(stats.driftT*15)-stats.walls*20;const S2=Math.max(0,sc);const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('kart',S2);
+ show(`<h2>${champ?'🏆 카트 레이싱 우승!':'🏎️ 대회 끝!'} ${S2.toLocaleString()}점${nb?' ✨':''}</h2><p>드리프트 ${stats.drifts}번(${stats.driftT.toFixed(1)}초) · 부스터 ${stats.boosts}번 · 추월 ${stats.overtakes}번 · 벽 꽝 ${stats.walls}번 · 최고 시속 ${Math.round(stats.maxV*3.6)}km${stats.bestLap?` · 가장 빠른 바퀴 ${stats.bestLap.toFixed(2)}초`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${RACES.map((x,i)=>`<div class="${history[i]?(history[i].ok?'w':'l'):''}">${x.name}${history[i]?`<br>${history[i].rank}위`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>관성</b> 움직이는 물체는 계속 똑바로 가려 해요. 그래서 커브에서 바깥으로 밀려요.</li><li><b>구심력과 마찰</b> 커브를 돌게 하는 안쪽 힘은 타이어의 마찰력이에요. 빠르기가 2배면 4배가 필요해요.</li><li><b>드리프트</b> 마찰이 모자랄 때 일부러 뒤를 미끄러뜨려 방향을 먼저 돌려요.</li><li><b>힘과 가속도</b> 부스터가 미는 힘을 키우면 더 빨리 빨라져요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 카트 레이싱 ${S2.toLocaleString()}점! ${champ?'우승 🏆':''} 드리프트 ${stats.drifts}번 🏎️ 너도 달려 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('kart',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));ui();
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/kart.html';
+ try{if(navigator.share){await navigator.share({title:'물리 카트 레이싱',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-66)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);musicTick();render();ui();requestAnimationFrame(loop)}
+window.__kt={st:()=>({state,ri,T:+T.toFixed(1),lap:me&&me.lap,idx:me&&me.idx,L:TK&&TK.L,v:me&&+me.v.toFixed(1),d:me&&+me.d.toFixed(1),rank:me&&rankOf(me),boosts:me&&me.boosts,gauge:me&&Math.round(me.gauge)}),keys,useBoost,me:()=>me,TK:()=>TK,karts:()=>karts};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;keys.l=keys.r=keys.d=false});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="kart"></script>
+</body>
+</html>

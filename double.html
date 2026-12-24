@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>두 배 합치기 2048</title>
+<meta name="description" content="화면을 쓱 밀어 같은 숫자끼리 합쳐요! 2+2=4, 4+4=8… 두 배씩 커지는 숫자로 2048을 만드는 퍼즐. 2의 거듭제곱과 두 배의 원리를 놀면서 익혀요.">
+<meta property="og:title" content="두 배 합치기 2048">
+<meta property="og:description" content="쓱 밀어서 합치면 두 배! 2048까지 가 보자">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정한 수학 선생님
+   IDEA: 따뜻한 나무 쟁반 위에서 숫자 타일을 밀어 두 배로 키우는 놀이
+   COLOUR and TYPE: 크림 #fbf3e4 / 나무 #b98a5a / 호박 #f39c3b / Jua + Noto Sans KR */
+:root{--bg:#fbf3e4;--panel:#fff;--line:#ead9bd;--ink:#3a2a18;--mut:#7a6650;--acc:#e0802a;--ok:#22a06b;--no:#e5484d;--tray:#b98a5a;--cell:#d9bd98}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(70vh,660px)*0.78));margin:0 auto;border:3px solid #8a5f36;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#f6e6c8,#efd8b0);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.top{display:flex;gap:6px;padding:10px 10px 0;align-items:stretch}
+.box{flex:1;background:#8a5f36;color:#fff;border-radius:12px;padding:4px 6px;text-align:center;line-height:1.15}
+.box small{display:block;font-size:11px;opacity:.8}
+.box b{font:400 clamp(17px,4.6vw,22px) Jua,sans-serif}
+.box.hl{background:var(--acc)}
+.tb{display:flex;gap:5px;flex:none}
+.tb button{font:700 15px "Noto Sans KR",sans-serif;color:#fff;background:rgba(90,55,20,.75);border:0;border-radius:10px;padding:0 10px;cursor:pointer}
+.boardWrap{padding:10px;touch-action:none}
+.board{position:relative;width:100%;aspect-ratio:1;background:var(--tray);border-radius:16px;box-shadow:inset 0 3px 8px rgba(60,30,0,.35);--g:2.4%;--s:calc((100% - var(--g)*5)/4)}
+.board.n5{--g:2%;--s:calc((100% - var(--g)*6)/5)}
+.board.n5 .tile .p{font-size:10px}
+.cellbg,.tile{position:absolute;width:var(--s);height:var(--s);border-radius:12px}
+.cellbg{background:var(--cell);opacity:.75}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;transition:left .11s ease-out,top .11s ease-out;z-index:2;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.tile .v{font:400 var(--fs,44px)/1 Jua,sans-serif}
+.tile .p{font:700 12px/1 "Noto Sans KR",sans-serif;opacity:.8;margin-top:3px}
+.tile .p sup{font-size:9px}
+.hideP .tile .p{display:none}
+.tile.new{animation:pop .16s ease-out}
+.tile.merged{animation:bump .18s ease-out;z-index:3}
+@keyframes pop{from{transform:scale(.2);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes bump{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.ban{position:absolute;left:50%;top:44%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(24px,6.5vw,34px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #6a3a10,0 0 14px rgba(0,0,0,.45)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(50,30,10,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(40,20,4,.4)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#fdf6ea;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f7a64a,#e0802a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a5561a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a5561a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.ladder{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}
+.ladder span{font:400 15px Jua,sans-serif;border-radius:8px;padding:3px 7px}
+.ladder em{font-style:normal;color:var(--mut);font-size:12px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#b0601a}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdf0dc;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:8px;padding:0 10px 10px;min-height:54px}
+.cb{flex:1;white-space:nowrap;font:400 clamp(14px,4.2vw,17px) Jua,sans-serif;border:0;border-radius:12px;padding:8px 6px;cursor:pointer;color:#fff;background:#8a5f36;box-shadow:0 3px 0 #5a3a1a}
+.cb:active{transform:translateY(2px);box-shadow:0 1px 0 #5a3a1a}
+.cb:disabled{opacity:.45;cursor:default}
+#bUndo{background:#3fa38a;box-shadow:0 3px 0 #23705c}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs>.top,.stage.fs>.boardWrap,.stage.fs>.cbar{width:min(100vw,(100vh - 130px));max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#4a3a28}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>두 배 합치기 <b>2048</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="top">
+  <div class="box hl"><small>점수</small><b id="hS">0</b></div>
+  <div class="box"><small>최고</small><b id="hB">0</b></div>
+  <div class="box"><small>가장 큰 수</small><b id="hM">2</b></div>
+  <div class="tb"><button id="bSnd" aria-label="소리">🔊</button><button id="bFs" aria-label="전체 화면">⛶</button></div>
+ </div>
+ <div class="boardWrap" id="bw"><div class="board" id="board"></div></div>
+ <div class="cbar"><button class="cb" id="bUndo">↩️ 되돌리기 0</button><button class="cb" id="bPow">2ⁿ 보기</button><button class="cb" id="bEnd">🏁 끝내기</button></div>
+ <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">화면을 위·아래·왼쪽·오른쪽으로 쓱 밀어요(키보드는 방향키). 모든 타일이 한꺼번에 움직이고, 같은 숫자끼리 부딪히면 합쳐져 두 배가 돼요. 숫자 아래 작은 글씨는 2를 몇 번 곱했는지 알려 줘요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>두 배 합치기 2048, 이렇게 놀고 이렇게 배워요</h2>
+<p>4×4 나무 쟁반 위에 숫자 타일이 놓여 있어요. 화면을 한 방향으로 밀면 모든 타일이 그쪽 끝까지 미끄러지고, 같은 숫자 두 개가 부딪히면 하나로 합쳐져 두 배가 돼요. 2와 2가 4, 4와 4가 8, 이렇게 두 배씩 키워서 <strong>2048</strong> 타일을 만들면 성공이에요. 한 번 밀 때마다 빈칸에 새 타일(2, 가끔 4)이 하나씩 나타나고, 더 밀 수 없을 만큼 쟁반이 가득 차면 끝나요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 두 배와 거듭제곱에 관한 문제가 하나 나와요. 맞히면 '↩️ 되돌리기'를 3번, 틀려도 1번 받아요. 노는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>판 고르기:</strong> 처음이라면 칸이 25개인 <strong>쉬운 판 5×5</strong>로 시작해요. 익숙해지면 진짜 2048인 <strong>기본 4×4</strong>에 도전해요. 순위표는 판마다 따로예요.</li>
+<li><strong>밀기:</strong> 화면을 쓱 밀거나 방향키를 눌러요. 합쳐진 숫자만큼 점수가 올라가요.</li>
+<li><strong>되돌리기:</strong> 실수로 민 한 번을 되돌려요. 아껴 쓰세요.</li>
+<li><strong>2ⁿ 보기:</strong> 타일 아래에 2⁵처럼 "2를 몇 번 곱한 수인지"를 보여 주거나 숨겨요.</li>
+<li><strong>이어 하기:</strong> 하던 판은 이 기기에 저장돼서, 다음에 와도 그대로 이어 할 수 있어요.</li>
+<li><strong>2048 다음:</strong> 2048을 만든 뒤에도 계속해서 4096, 8192에 도전할 수 있어요.</li>
+</ul>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li><strong>큰 수는 한 모서리에:</strong> 가장 큰 타일을 한쪽 구석에 두고, 그 옆으로 큰 순서대로 줄 세우면 합치기가 쉬워요.</li>
+<li><strong>두 방향 위주로:</strong> 예를 들어 '아래'와 '왼쪽'을 주로 쓰고, 꼭 필요할 때만 다른 방향으로 밀어요.</li>
+<li><strong>한 줄을 꽉 채워 두기:</strong> 맨 아래 줄이 가득 차 있으면 옆으로 밀어도 큰 타일이 구석에서 빠져나오지 않아요.</li>
+<li><strong>미리 짝 찾기:</strong> 밀기 전에 "이번에 어떤 숫자끼리 만나게 될까?"를 먼저 생각해 보세요.</li>
+</ul>
+
+<h3>2048과 수학</h3>
+<ul>
+<li><strong>두 배:</strong> 같은 수 두 개를 더하면 그 수의 두 배예요. 8 + 8 = 8 × 2 = 16.</li>
+<li><strong>거듭제곱:</strong> 2를 여러 번 곱한 수를 2ⁿ으로 써요. 2 × 2 × 2 = 2³ = 8이고, 2048 = 2¹¹이에요.</li>
+<li><strong>얼마나 모아야 할까:</strong> 2048 타일 하나에는 2 타일 1024개가 들어 있어요. 한 단계 올라갈 때마다 필요한 타일 수가 두 배가 돼요.</li>
+<li><strong>컴퓨터의 수:</strong> 컴퓨터는 0과 1 두 가지로 수를 나타내서, 256(2⁸), 1024(2¹⁰)처럼 2의 거듭제곱이 자주 나와요.</li>
+<li><strong>체스판의 쌀알:</strong> 첫 칸에 쌀 1톨, 다음 칸에 2톨, 그다음 4톨… 이렇게 두 배씩 놓으면 64번째 칸에는 엄청난 양이 필요해요. 두 배씩 커지는 힘은 생각보다 훨씬 커요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 수학:</strong> 덧셈과 곱셈, 두 배와 절반, 규칙 찾기</li>
+<li><strong>중학 수학:</strong> 거듭제곱과 지수, 소인수분해</li>
+<li><strong>고등 수학:</strong> 지수 함수, 등비수열</li>
+<li><strong>정보:</strong> 2진법, 비트와 바이트</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-double-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-double-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('ttok-double-'+k)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let N=4;const board=$('board'),stage=$('stage'),ov=$('ov'),card=$('card');
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>String(n).split('').map(d=>SUP[d]).join('');
+const lg=v=>Math.round(Math.log2(v));
+const COL=[null,['#fff6e0','#6a4a28'],['#ffe7b0','#6a4a28'],['#ffc978','#5a3208'],['#ffa552','#fff'],['#ff8048','#fff'],['#f2584f','#fff'],['#f3c93e','#fff'],['#7cc66c','#fff'],['#3cb2a4','#fff'],['#4a8fe0','#fff'],['#7a5ce0','#fff'],['#2a2350','#ffd86a']];
+const colOf=v=>COL[Math.min(12,lg(v))];
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+const SCALE=[0,262,294,330,349,392,440,494,523,587,659,698,784,880];
+const SFX={slide:()=>tn(180,120,.05,'triangle',.03),merge:e=>{const f=SCALE[Math.min(13,e)];tn(f,f*1.01,.12,'triangle',.07);tn(f*1.5,f*1.5,.1,'sine',.03,.03)},
+ big:()=>[523,659,784,1047].forEach((f,i)=>tn(f,f,.14,'triangle',.06,i*.08)),win:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tn(f,f,.18,'square',.05,i*.1)),
+ undo:()=>tn(700,400,.12,'sine',.06),bump:()=>tn(120,90,.06,'sine',.04),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),over:()=>[392,330,262].forEach((f,i)=>tn(f,f*.98,.22,'triangle',.06,i*.16))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 상태 ---------- */
+let grid,tiles,score=0,best=store.get('best',0),undos=0,hist=[],state='intro',won=false,keepGoing=false,moves=0,seen=new Set(),quizRes=null,tid=0,busy=0;
+let showPow=store.get('pow',true);
+const FACT={
+ 16:['16 = 2⁴','2를 4번 곱했어요. 2 × 2 × 2 × 2 = 16'],
+ 32:['32 = 2⁵','2 타일 16개가 모였어요!'],
+ 64:['64 = 2⁶','체스판의 칸 수와 같아요. 8 × 8 = 64'],
+ 128:['128 = 2⁷','한 번만 더 두 배 하면 256이에요'],
+ 256:['256 = 2⁸','컴퓨터 1바이트(8비트)로 나타낼 수 있는 경우의 수예요'],
+ 512:['512 = 2⁹','2048까지 두 단계 남았어요!'],
+ 1024:['1024 = 2¹⁰','컴퓨터에서 1킬로바이트를 1024바이트로 세기도 해요'],
+ 2048:['🎉 2048 = 2¹¹','2 타일 1024개를 모았어요!'],
+ 4096:['4096 = 2¹²','2048을 넘어섰어요. 대단해요!'],
+ 8192:['8192 = 2¹³','진짜 고수예요!']};
+
+function pos(r,c){return{left:`calc(var(--g) + ${c}*(var(--s) + var(--g)))`,top:`calc(var(--g) + ${r}*(var(--s) + var(--g)))`}}
+function buildBg(){board.innerHTML='';board.classList.toggle('n5',N===5);for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement('div');d.className='cellbg';Object.assign(d.style,pos(r,c));board.appendChild(d)}}
+function paint(t){const el=t.el,[bg,fg]=colOf(t.v),e=lg(t.v),s=String(t.v).length;el.style.background=bg;el.style.color=fg;
+ const k=N===5?.8:1,f=(a,b,c)=>`clamp(${Math.round(a*k)}px,${(b*k).toFixed(1)}vw,${Math.round(c*k)}px)`;el.style.setProperty('--fs',s<=2?f(26,9,48):s===3?f(22,7.6,40):s===4?f(18,6,32):f(15,4.8,25));
+ el.style.boxShadow=e>=7?`0 3px 0 rgba(0,0,0,.18),0 0 ${Math.min(22,(e-6)*4)}px ${bg}`:'';
+ el.innerHTML=`<span class="v">${t.v}</span><span class="p">2<sup>${e}</sup></span>`}
+function mk(r,c,v,cls){const el=document.createElement('div');el.className='tile'+(cls?' '+cls:'');Object.assign(el.style,pos(r,c));const t={id:++tid,r,c,v,el};paint(t);board.appendChild(el);return t}
+function empties(){const a=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grid[r][c])a.push([r,c]);return a}
+function spawn(){const e=empties();if(!e.length)return;const[r,c]=e[Math.random()*e.length|0];const t=mk(r,c,Math.random()<.9?2:4,'new');grid[r][c]=t}
+function maxV(){let m=0;for(const row of grid)for(const t of row)if(t&&t.v>m)m=t.v;return m}
+function hud(){$('hS').textContent=score.toLocaleString();$('hB').textContent=Math.max(best,score).toLocaleString();const m=maxV()||2;$('hM').textContent=m.toLocaleString();
+ $('bUndo').textContent='↩️ 되돌리기 '+undos;$('bUndo').disabled=!undos||!hist.length||state!=='play';board.parentNode.classList.toggle('hideP',!showPow);$('bPow').textContent=showPow?'2ⁿ 숨기기':'2ⁿ 보기'}
+function snap(){return{g:grid.map(row=>row.map(t=>t?t.v:0)),s:score,m:moves,n:N}}
+function load(sn){N=sn.n||sn.g.length;buildBg();grid=[...Array(N)].map(()=>Array(N).fill(null));for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(sn.g[r][c])grid[r][c]=mk(r,c,sn.g[r][c]);score=sn.s;moves=sn.m||0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(sn.g[r][c])seen.add(sn.g[r][c])}
+function save(){if(state==='play')store.set('game',{...snap(),u:undos,won,keep:keepGoing,seen:[...seen],h:hist.slice(-1)})}
+function newGame(n){if(n)N=n;buildBg();grid=[...Array(N)].map(()=>Array(N).fill(null));score=0;moves=0;hist=[];won=false;keepGoing=false;seen=new Set([2,4]);spawn();spawn()}
+
+const DIRS={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]};
+function canMove(){if(empties().length)return true;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=grid[r][c].v;if(c<N-1&&grid[r][c+1].v===v)return true;if(r<N-1&&grid[r+1][c].v===v)return true}return false}
+function move(dir){
+ if(state!=='play'||busy)return false;const[dr,dc]=DIRS[dir];const before=snap();
+ const order=[...Array(N).keys()];const rs=dr>0?order.slice().reverse():order,cs=dc>0?order.slice().reverse():order;
+ const merged=[...Array(N)].map(()=>Array(N).fill(false));let moved=false,gain=0,topE=0;const dying=[];
+ for(const r of rs)for(const c of cs){const t=grid[r][c];if(!t)continue;let nr=r,nc=c;
+  while(true){const tr=nr+dr,tc=nc+dc;if(tr<0||tr>=N||tc<0||tc>=N)break;const o=grid[tr][tc];
+   if(!o){nr=tr;nc=tc;continue}
+   if(o.v===t.v&&!merged[tr][tc]){nr=tr;nc=tc;break}break}
+  if(nr===r&&nc===c)continue;moved=true;grid[r][c]=null;const o=grid[nr][nc];
+  if(o){merged[nr][nc]=true;o.v*=2;gain+=o.v;topE=Math.max(topE,lg(o.v));dying.push([t,o])}else grid[nr][nc]=t;
+  t.r=nr;t.c=nc;Object.assign(t.el.style,pos(nr,nc))}
+ if(!moved){SFX.bump();return false}
+ hist.push(before);if(hist.length>20)hist.shift();moves++;score+=gain;busy=1;
+ if(gain)SFX.merge(topE);else SFX.slide();
+ setTimeout(()=>{for(const[t,o]of dying){t.el.remove();paint(o);o.el.classList.remove('merged','new');void o.el.offsetWidth;o.el.classList.add('merged')}
+  spawn();busy=0;hud();after();save()},115);
+ return true}
+function after(){
+ const m=maxV();if(m>=16&&!seen.has(m)&&FACT[m]){seen.add(m);if(m!==2048){banner(FACT[m][0],FACT[m][1],2300);if(m>=128)SFX.big()}}else seen.add(m);
+ if(m>=2048&&!won){won=true;SFX.win();try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}winCard();return}
+ if(!canMove()){state='end';setTimeout(()=>{SFX.over();over(false)},500)}
+}
+function undo(){if(state!=='play'||!undos||!hist.length||busy)return;undos--;const sn=hist.pop();const keepSeen=seen;load(sn);seen=keepSeen;SFX.undo();hud();save()}
+
+/* ---------- 입력 ---------- */
+const bw=$('bw');let sw=null;
+bw.addEventListener('pointerdown',e=>{au();sw={x:e.clientX,y:e.clientY,id:e.pointerId,done:false};try{bw.setPointerCapture(e.pointerId)}catch(_){}} );
+bw.addEventListener('pointermove',e=>{if(!sw||sw.done||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,d=Math.max(Math.abs(dx),Math.abs(dy));if(d<26)return;sw.done=true;
+ move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
+const endSw=()=>{sw=null};bw.addEventListener('pointerup',endSw);bw.addEventListener('pointercancel',endSw);
+addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'}[e.key];
+ if(k&&state==='play'){e.preventDefault();au();move(k)}else if((e.key==='z'||e.key==='u')&&state==='play')undo()});
+$('bUndo').onclick=()=>{au();undo()};
+$('bPow').onclick=()=>{showPow=!showPow;store.set('pow',showPow);hud()};
+$('bEnd').onclick=()=>{if(state!=='play')return;au();show(`<h2>여기서 끝낼까요?</h2><p>지금 점수 ${score.toLocaleString()}점 · 가장 큰 수 ${maxV().toLocaleString()}</p><div class="btnrow"><button class="sec" id="eNo">계속하기</button><button class="go" id="eYes">끝내고 결과 보기</button></div>`);
+ $('eNo').onclick=hide;$('eYes').onclick=()=>{state='end';over(false)}};
+
+/* ---------- 화면 ---------- */
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function ladder(m){let h='';for(let v=2;v<=Math.max(m,2);v*=2){const[bg,fg]=colOf(v);h+=`<span style="background:${bg};color:${fg}">${v}</span>${v<m?'<em>×2→</em>':''}`}return`<div class="ladder">${h}</div>`}
+function winCard(){
+ state='card';
+ show(`<h2>🎉 2048 완성!</h2><p>${moves}번 밀어서 2를 11번 곱한 수, 2¹¹ = 2048을 만들었어요. 지금 점수 ${score.toLocaleString()}점</p>${ladder(2048)}
+ <p style="color:var(--ink)">2048 타일 하나에는 2 타일이 <b>1024개</b> 들어 있어요. 4096에 도전해 볼까요?</p>
+ <div class="btnrow"><button class="go" id="wGo">계속 도전! (4096)</button><button class="sec" id="wEnd">여기서 끝내기</button></div>`);
+ $('wGo').onclick=()=>{hide();keepGoing=true;state='play';hud();save();if(!canMove()){state='end';over(true)}};
+ $('wEnd').onclick=()=>{state='end';over(true)};
+}
+const QZ=[
+ ['2 × 2 × 2 는 얼마일까?',['8','6','9','16'],'2를 3번 곱하면 8이에요. 이것을 2³(2의 세제곱)이라고 써요.'],
+ ['64를 두 배 하면?',['128','96','124','256'],'64 + 64 = 64 × 2 = 128이에요.'],
+ ['2⁵ 는 얼마일까?',['32','10','25','64'],'2⁵는 2를 5번 곱한 수예요. 2 × 2 × 2 × 2 × 2 = 32. 2 × 5 = 10과 헷갈리지 마세요!'],
+ ['2048 타일을 만들려면 1024 타일이 몇 개 필요할까?',['2개','4개','1개','10개'],'같은 수 두 개가 합쳐져야 두 배가 되니까 1024 타일 2개가 필요해요.'],
+ ['1, 2, 4, 8, 16 다음에 올 수는?',['32','24','20','18'],'앞의 수에 2를 곱하는 규칙이에요. 16 × 2 = 32.'],
+ ['2048 타일 하나는 2 타일 몇 개를 합친 것일까?',['1024개','2048개','11개','512개'],'2048 ÷ 2 = 1024. 2 타일 1024개가 모여야 2048 하나가 돼요.'],
+ ['512의 절반은?',['256','250','128','216'],'512 ÷ 2 = 256이에요. 두 배의 반대는 절반이에요.'],
+ ['종이를 반으로 한 번 접을 때마다 두께는 어떻게 될까?',['두 배가 된다','절반이 된다','그대로다','세 배가 된다'],'겹이 두 배가 되니까 두께도 두 배가 돼요. 10번 접으면 2¹⁰ = 1024겹이에요.'],
+ ['컴퓨터의 1바이트는 8비트예요. 1바이트로 나타낼 수 있는 경우의 수는?',['256가지','8가지','16가지','64가지'],'비트 하나는 0 또는 1, 두 가지예요. 8개면 2⁸ = 256가지예요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';const sv=store.get('game',null);hide();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ if(!sv)newGame();else{load(sv);seen=new Set(sv.seen||[]);}
+ hud();
+ show(`<h2>두 배 합치기 2048</h2><p>쓱 밀어서 같은 숫자끼리 합치면 두 배! 2048을 만들어 보세요. 최고 기록 ${best.toLocaleString()}점</p>
+ ${sv?`<div class="btnrow" style="margin-bottom:8px"><button class="go" id="goCont">하던 판 이어 하기 (${sv.s.toLocaleString()}점)</button></div><p>새로 시작하려면 아래 문제를 풀어요.</p>`:''}
+ <p class="q">🧮 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ if(sv)$('goCont').onclick=()=>{au();undos=sv.u||0;won=!!sv.won;keepGoing=!!sv.keep;hist=sv.h||[];hide();state='play';hud();banner('이어 하기','쓱 밀어서 계속해요!',1600)};
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();undos=right?3:1;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  const c=$('goCont');if(c)c.disabled=true;
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'↩️ <b>되돌리기 3번</b>을 받았어요.':'↩️ 되돌리기 1번으로 시작해요.'}</p><p class="res">💡 요령: 가장 큰 수를 한쪽 구석에 두고, 그 방향으로만 계속 밀어요. 처음이면 칸이 넓은 <b>쉬운 판</b>을 추천해요.</p><div class="btnrow"><button class="go" id="goEasy">쉬운 판 5×5</button><button class="go" id="goPlay" style="background:linear-gradient(180deg,#a8774a,#8a5f36);box-shadow:0 4px 0 #5a3a1a">기본 4×4</button></div>`;
+  const start=n=>{store.del('game');newGame(n);hide();state='play';hud();save();banner('쓱 밀어 보세요!',n===5?'큰 수는 구석에! 칸이 넓어서 여유 있어요':'큰 수는 한쪽 구석에 모아요',2800)};$('goPlay').onclick=()=>start(4);$('goEasy').onclick=()=>start(5);
+ });
+}
+function over(champ){
+ state='end';store.del('game');const m=maxV();const nb=score>best;if(nb){best=score;store.set('best',best)}if(window.TTK&&TTK.submit)TTK.submit(N===5?'double5':'double',score);
+ const e=lg(m);
+ show(`<h2>${m>=2048?'🏆 2048 달성!':'🧮 판이 끝났어요!'} ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>${N===5?'쉬운 판 5×5':'기본 4×4'} · 가장 큰 수 ${m.toLocaleString()} (2<sup>${e}</sup>) · ${moves}번 밀기 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 오른 두 배 사다리</p>${ladder(m)}
+ <ul class="learn"><li><b>거듭제곱</b> ${m}은 2를 ${e}번 곱한 수예요. 그래서 2<sup>${e}</sup>라고 써요.</li><li><b>모은 타일</b> ${m} 타일 하나에는 2 타일이 ${(m/2).toLocaleString()}개 들어 있어요.</li><li><b>두 배의 힘</b> 한 칸 올라갈 때마다 필요한 타일이 두 배가 돼요. 그래서 뒤로 갈수록 어려워져요.</li>${m<2048?`<li><b>2048까지</b> 앞으로 ${11-e}번만 더 두 배 하면 돼요!</li>`:''}
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 ${N===5?'쉬운 판 5×5':'기본 4×4'} 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`두 배 합치기 2048에서 ${score.toLocaleString()}점! 가장 큰 수 ${m.toLocaleString()} 만들었어 🧮 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch(N===5?'double5':'double',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/double.html';
+ try{if(navigator.share){await navigator.share({title:'두 배 합치기 2048',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶'}});
+addEventListener('pagehide',save);
+window.__d2048={st:()=>({state,score,max:maxV(),undos,moves,won,g:snap().g}),move,undo,set:g=>{load({g,s:score,m:moves});hud()},play:()=>{hide();state='play';hud()}};
+intro();
+</script>
+<script src="online.js" data-page="double"></script>
+</body>
+</html>

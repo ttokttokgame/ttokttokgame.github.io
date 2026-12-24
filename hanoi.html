@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하노이의 탑</title>
+<meta name="description" content="크기가 다른 원판을 한 번에 하나씩, 작은 원판 위에 큰 원판을 올리지 않고 다른 기둥으로 모두 옮기는 하노이의 탑 퍼즐이에요. 원판 3개부터 8개까지, 최소 이동 횟수에 도전하고, 풀이 보기로 규칙을 배워요.">
+<meta property="og:title" content="하노이의 탑">
+<meta property="og:description" content="원판을 옮겨라! 최소 횟수 도전 두뇌 퍼즐">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#2b2d6e;--ink:#1d1f33;--bg:#f2efe8;--acc:#ff8a3d;--gold:#ffcf4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--sky)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#game{position:relative;background:linear-gradient(#2b2d6e,#4a3f8f 60%,#6d4c9a);border-radius:20px;padding:12px;font-family:Jua,sans-serif;color:#fff}
+.hud{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:18px;margin-bottom:8px}
+.hud b{font-weight:400;color:var(--gold)}
+.lv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.lv button{font:400 16px Jua,sans-serif;border:2px solid #ffffff55;background:transparent;color:#fff;border-radius:10px;padding:4px 10px;min-height:42px;min-width:56px;cursor:pointer}
+.lv button.on{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+.lv button small{display:block;font-size:11px;color:#ffd98a;line-height:1}
+.lv button.on small{color:#7a5a00}
+#board{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;touch-action:manipulation;cursor:pointer;user-select:none}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.ctl button{font:400 16px Jua,sans-serif;border:0;border-radius:10px;padding:6px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--sky);box-shadow:0 4px 0 #0005}
+.ctl button.hl{background:var(--gold);color:#3a2800}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#info{margin-top:10px;background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px;min-height:70px;font:15px/1.5 "Noto Sans KR",sans-serif}
+#info strong{color:var(--sky);font:400 18px Jua,sans-serif}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#1b1c4acc;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;color:var(--ink);border-radius:18px;padding:20px 16px;text-align:center;font-family:"Noto Sans KR",sans-serif}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--sky)}
+.stars{font-size:38px;color:#f2a516;letter-spacing:4px}
+.tipbox{text-align:left;font-size:14px;background:#f2efe8;border-radius:12px;padding:10px 12px;margin:8px 0}
+.tbl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px;text-align:center;font-size:13px}
+.tbl span{background:#fff;border-radius:6px;padding:2px}
+.tbl b{display:block;color:var(--acc)}
+.b{font:400 20px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #b3561c}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hint{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--sky)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>하노이의 <b>탑</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="game">
+ <div class="hud"><span>원판 <b id="nn">3</b>개</span><span>이동 <b id="mv">0</b> / 최소 <b id="mn">7</b></span><span><b id="time">0:00</b></span></div>
+ <div class="lv" id="lv"></div>
+ <svg id="board" viewBox="0 0 600 360" aria-label="하노이의 탑 판"></svg>
+ <div class="ctl"><button id="undo">↩ 되돌리기</button><button id="hint" class="hl">💡 다음 한 수</button><button id="demo">▶ 풀이 보기</button><button id="reset">처음부터</button></div>
+ <div id="info"><strong>원판을 모두 깃발 기둥으로 옮겨요!</strong><br>기둥을 톡 누르면 맨 위 원판을 들고, 다른 기둥을 누르면 내려놓아요. 큰 원판은 작은 원판 위에 못 올려요.</div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">탑을 다 옮겼어요!</h2>
+  <div class="stars" id="stars"></div>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="next">다음 단계</button>
+  <button class="b" id="again" style="background:#e9e6ff;color:#2b2d6e;box-shadow:0 5px 0 #b9b3e6">다시 하기</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hint">컴퓨터는 1·2·3 키로 기둥을 골라도 돼요. 막히면 '다음 한 수'가, 처음이면 '풀이 보기'가 도와줘요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>하노이의 탑, 이렇게 하고 이렇게 배워요</h2>
+<p>기둥 세 개 가운데 첫 기둥에 크기가 다른 원판이 탑처럼 쌓여 있어요. 이 탑을 통째로 깃발이 꽂힌 기둥으로 옮기면 성공이에요. 규칙은 두 가지뿐이에요. 한 번에 원판 하나만 옮길 것, 그리고 작은 원판 위에 큰 원판을 올리지 말 것. 단순한 규칙인데 원판이 늘어날수록 놀랄 만큼 머리를 써야 하는, 세계에서 가장 유명한 두뇌 퍼즐 가운데 하나예요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>옮기기:</strong> 기둥을 누르면 맨 위 원판이 들려요. 옮길 기둥을 누르면 내려놓아요. 같은 기둥을 다시 누르면 제자리로 돌아가요.</li>
+<li><strong>단계:</strong> 원판 3개부터 8개까지 여섯 단계예요. 최소 횟수로 풀면 별 세 개!</li>
+<li><strong>다음 한 수:</strong> 지금 상태에서 가장 빠른 다음 한 수를 알려 줘요.</li>
+<li><strong>풀이 보기:</strong> 처음부터 끝까지 가장 짧은 풀이를 천천히 보여 줘요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>2배의 규칙:</strong> 원판이 하나 늘 때마다 최소 이동 횟수는 두 배에 하나를 더한 만큼 늘어요. 3개는 7번, 4개는 15번, 5개는 31번. 식으로 쓰면 2ⁿ−1번이에요.</li>
+<li><strong>큰 문제를 작게 나누기:</strong> 원판 n개를 옮기려면 위의 n−1개를 옆으로 치우고, 가장 큰 것을 옮긴 뒤, n−1개를 다시 올리면 돼요. 컴퓨터 프로그램의 '재귀'라는 생각법이 바로 이거예요.</li>
+<li><strong>전설:</strong> 인도의 한 사원에서 승려들이 원판 64개를 옮기고 있는데, 다 옮기면 세상이 끝난다는 이야기가 있어요. 1초에 한 번씩 옮겨도 5,800억 년이 넘게 걸려요!</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.35,f=700,d=.07){if(!ac)return;try{const n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const tune=(fs,st=.08,d=.14,ty='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,ty,v,0,i*st));
+const store={get(k,d){try{const v=localStorage.getItem('hanoi-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hanoi-'+k,JSON.stringify(v))}catch(e){}}};
+const COL=['#ff5a5f','#ff9f1c','#ffd23f','#3ddc97','#2ec4ff','#5b6cff','#b15cff','#ff6fb5'];
+const PX=[110,300,490],BASEY=300,TOP=70;
+let n=store.get('n',3),P,held=null,moves=0,hist=[],t0=0,tm=0,done=false,demo=null,best=store.get('best',{});
+const minMoves=k=>2**k-1;
+function reset(){stopDemo();P=[[],[],[]];for(let d=n;d>=1;d--)P[0].push(d);held=null;moves=0;hist=[];t0=0;clearInterval(tm);done=false;$('time').textContent='0:00';$('over').classList.remove('on');
+ say('<strong>원판을 모두 깃발 기둥으로 옮겨요!</strong><br>기둥을 톡 누르면 맨 위 원판을 들고, 다른 기둥을 누르면 내려놓아요. 큰 원판은 작은 원판 위에 못 올려요.');render()}
+function levels(){$('lv').innerHTML=[3,4,5,6,7,8].map(k=>`<button data-n="${k}" class="${k===n?'on':''}">${k}개<small>${best[k]?'★'.repeat(best[k]):'&nbsp;'}</small></button>`).join('')}
+const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;const el=()=>t0?Math.floor((Date.now()-t0)/1000):0;
+function say(h){$('info').innerHTML=h}
+function dw(d){return 44+(d-1)*(150/Math.max(1,n-1))*(n>1?1:0)} /* 원판 너비 */
+function dh(){return Math.min(30,180/n)}
+function disc(d,x,y,extra=''){const w=dw(d),h=dh()-3;return`<g ${extra}><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="${h/2}" fill="${COL[(d-1)%8]}" stroke="#0003" stroke-width="2"/><rect x="${x-w/2+6}" y="${y-h+3}" width="${w-12}" height="${h*.3}" rx="${h*.15}" fill="#fff6"/>${n<=6?`<text x="${x}" y="${y-h/2+5}" text-anchor="middle" font-family="Jua, sans-serif" font-size="${Math.min(16,h*.7)}" fill="#0008">${d}</text>`:''}</g>`}
+function render(){let s=`<defs><linearGradient id="wd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c58a4a"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient></defs>`;
+ s+=`<rect x="20" y="${BASEY}" width="560" height="22" rx="8" fill="url(#wd)"/>`;
+ PX.forEach((x,i)=>{s+=`<rect class="peg" x="${x-7}" y="${TOP+20}" width="14" height="${BASEY-TOP-20}" rx="7" fill="url(#wd)"/>`;
+  if(i===2)s+=`<path d="M${x+7} ${TOP+20}v-34l34 10-34 10" fill="#ff5a5f" stroke="#fff" stroke-width="2"/>`;
+  s+=`<text x="${x}" y="${BASEY+44}" text-anchor="middle" font-family="Jua, sans-serif" font-size="18" fill="#ffffffaa">${i+1}</text>`});
+ const h=dh();P.forEach((pg,i)=>pg.forEach((d,k)=>{if(held&&held.from===i&&k===pg.length-1)return;s+=disc(d,PX[i],BASEY-k*h)}));
+ if(held){const pg=P[held.from];s+=disc(pg[pg.length-1],PX[held.at??held.from],TOP-6,'style="filter:drop-shadow(0 6px 6px #0006)"')}
+ s+=`<rect x="0" y="0" width="200" height="360" fill="transparent" data-p="0"/><rect x="200" y="0" width="200" height="360" fill="transparent" data-p="1"/><rect x="400" y="0" width="200" height="360" fill="transparent" data-p="2"/>`;
+ $('board').innerHTML=s;$('nn').textContent=n;$('mv').textContent=moves;$('mn').textContent=minMoves(n);$('undo').disabled=!hist.length||done||!!demo;$('hint').disabled=done||!!demo;$('demo').textContent=demo?'■ 멈추기':'▶ 풀이 보기';levels()}
+function legal(a,b){if(a===b||!P[a].length)return false;const t=P[b][P[b].length-1];return!t||t>P[a][P[a].length-1]}
+function move(a,b,quiet){const d=P[a].pop();P[b].push(d);moves++;hist.push([a,b]);knock(.35,500+d*60);if(!quiet)startT();render()}
+function startT(){if(!t0){t0=Date.now();tm=setInterval(()=>$('time').textContent=fmt(el()),1000)}}
+function tap(i){if(done||demo)return;
+ if(!held){if(!P[i].length){snd(200,.1,'square',.02);return}held={from:i};snd(700,.06,'sine',.04,200);render();return}
+ if(i===held.from){held=null;knock(.2,900);render();return}
+ if(!legal(held.from,i)){snd(180,.18,'square',.03);say(`<strong>앗, 거긴 안 돼요!</strong><br>${P[held.from][P[held.from].length-1]}번 원판이 더 작은 ${P[i][P[i].length-1]}번 원판 위에 올라갈 수 없어요.`);return}
+ const a=held.from;held=null;move(a,i);
+ const left=minMoves(n)-moves;if(!check())say(moves<=minMoves(n)?`<strong>${moves}번째 이동</strong><br>최소 ${minMoves(n)}번 안에 끝내면 별 세 개! ${left>0?`남은 최소 이동 ${left}번 이상`:''}`:`<strong>${moves}번째 이동</strong><br>최소 횟수(${minMoves(n)}번)는 넘었지만 끝까지 가 봐요!`)}
+function check(){if(P[2].length===n){win();return true}return false}
+/* 지금 상태에서 최적의 다음 한 수 */
+function nextMove(){const pos=[];P.forEach((pg,i)=>pg.forEach(d=>pos[d]=i));
+ const solveTo=(k,t)=>{if(k===0)return null;if(pos[k]===t)return solveTo(k-1,t);const o=3-pos[k]-t;const m=solveTo(k-1,o);return m||[pos[k],t]};return solveTo(n,2)}
+function hint(){if(done||demo)return;if(held){held=null}const m=nextMove();if(!m)return;
+ say(`<strong>💡 다음 한 수: ${m[0]+1}번 기둥 → ${m[1]+1}번 기둥</strong><br>맨 위 ${P[m[0]][P[m[0]].length-1]}번 원판을 옮겨요. 가장 큰 원판을 옮기려면 그 위의 원판들을 먼저 다른 기둥으로 치워야 해요.`);
+ held={from:m[0]};render();setTimeout(()=>{if(held&&held.from===m[0]){held={from:m[0],at:m[1]};render()}},350);setTimeout(()=>{if(held&&held.from===m[0]){held={from:m[0]};render()}},900)}
+function stopDemo(){if(demo){clearInterval(demo);demo=null}}
+function runDemo(){if(demo){stopDemo();render();return}
+ P=[[],[],[]];for(let d=n;d>=1;d--)P[0].push(d);held=null;moves=0;hist=[];done=false;t0=0;clearInterval(tm);$('time').textContent='0:00';
+ const seq=[];const rec=(k,a,b,c)=>{if(!k)return;rec(k-1,a,c,b);seq.push([a,b,k]);rec(k-1,c,b,a)};rec(n,0,2,1);
+ let i=0;say(`<strong>▶ 풀이 보기 (원판 ${n}개, ${seq.length}번)</strong><br>위의 원판들을 가운데로 치우고 → 가장 큰 원판을 깃발 기둥으로 → 치운 원판들을 다시 그 위로. 이 순서가 계속 되풀이돼요.`);
+ const sp=n<=4?650:n<=6?320:140;
+ demo=setInterval(()=>{if(i>=seq.length){stopDemo();say(`<strong>풀이 끝! 딱 ${seq.length}번</strong><br>원판 ${n}개의 최소 이동 횟수는 2를 ${n}번 곱하고 1을 뺀 ${seq.length}번이에요. 이제 직접 해 볼까요? '처음부터'를 누르세요.`);render();return}
+  const[a,b,k]=seq[i++];const d=P[a].pop();P[b].push(d);moves++;knock(.3,500+d*60);render()},sp);render()}
+function win(){done=true;clearInterval(tm);const sec=el(),mn=minMoves(n);
+ const star=moves===mn?3:moves<=mn*1.5?2:1;if(!best[n]||star>best[n]){best[n]=star;store.set('best',best)}
+ tune([523,659,784,1046,1318],.1,.22);
+ $('stars').textContent='★'.repeat(star)+'☆'.repeat(3-star);
+ $('oT').textContent=star===3?'완벽해요! 최소 횟수!':'탑을 다 옮겼어요!';
+ $('oS').innerHTML=`원판 ${n}개 · ${moves}번 이동 (최소 ${mn}번) · ${fmt(sec)}`;
+ $('oTip').innerHTML=`<b>2배의 규칙</b><br>원판이 하나 늘 때마다 최소 횟수는 두 배+1이 돼요.<div class="tbl">${[3,4,5,6,7,8].map(k=>`<span>${k}개<b>${minMoves(k)}</b></span>`).join('')}</div><br>${n>=6?'전설 속 원판 64개는 1초에 한 번씩 옮겨도 5,800억 년이 넘게 걸려요!':'비결: 원판 n개를 옮기려면 위의 n−1개를 옆으로 치우고, 가장 큰 것을 옮긴 뒤, n−1개를 다시 올려요.'}`;
+ $('next').hidden=n>=8;
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},500);render()}
+$('board').addEventListener('click',e=>{const r=$('board').getBoundingClientRect();const x=(e.clientX-r.left)/r.width*600;tap(x<200?0:x<400?1:2)});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;n=+b.dataset.n;store.set('n',n);reset()});
+$('undo').onclick=()=>{if(!hist.length||done||demo)return;const[a,b]=hist.pop();P[a].push(P[b].pop());moves--;held=null;knock(.2,900);render()};
+$('hint').onclick=hint;$('demo').onclick=runDemo;$('reset').onclick=reset;$('again').onclick=reset;
+$('next').onclick=()=>{n=Math.min(8,n+1);store.set('n',n);reset()};
+document.addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)){tap(+e.key-1);e.preventDefault()}});
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/hanoi.html';
+ try{if(navigator.share){await navigator.share({title:'하노이의 탑',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`하노이의 탑 원판 ${n}개를 ${moves}번 만에 옮겼어! ${$('stars').textContent} 너도 해 봐!`);
+window.__hn={get P(){return P},tap,nextMove,get done(){return done},get moves(){return moves}};
+reset();
+}
+</script>
+<script src="online.js" data-page="hanoi"></script>
+</body>
+</html>

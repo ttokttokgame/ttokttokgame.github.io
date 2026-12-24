@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 체스</title>
+<meta name="description" content="컴퓨터나 가족과 두는 무료 체스 게임이에요. 쉬움·보통·어려움 컴퓨터, 둘이 두기, 무르기와 힌트, 말마다 갈 수 있는 칸 표시가 있어요. King·Queen 같은 영어 이름과 Nf3 같은 기보 읽는 법, 인도에서 시작된 체스 역사와 체스판 밀알 이야기도 함께 배워요.">
+<meta property="og:title" content="똑똑 체스">
+<meta property="og:description" content="컴퓨터와 체스 한 판! 영어 말 이름과 체스 역사까지 배워요">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#26324a;--ink:#1a1f2b;--bg:#eef1f6;--acc:#3a6fd8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#2c3954;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #1a2338}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.turn{display:flex;align-items:center;gap:10px;background:#0003;border-radius:14px;padding:10px 12px;font-size:20px}
+.turn i{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid #fff8}
+.turn i.w{background:#fff}.turn i.b{background:#222}
+.turn em{margin-left:auto;font-style:normal;font-size:15px;color:#ffd24a}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#9cc0ff;color:var(--dark);border-color:#9cc0ff}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:110px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+#msg .en{display:inline-block;background:#eaf1ff;color:#1d4fb0;border-radius:6px;padding:0 6px;font-weight:700}
+#log{background:#0003;border-radius:12px;padding:8px 10px;font:14px/1.6 "Noto Sans KR",monospace;max-height:86px;overflow-y:auto;color:#dfe7f7}
+#log b{color:#ffd24a;font-weight:400}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+#promo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008;border-radius:12px;z-index:4}
+#promo.on{display:flex}
+#promo div{background:#fff;border-radius:16px;padding:14px;text-align:center;font:400 20px Jua,sans-serif;color:var(--dark)}
+#promo button{font:40px/1 serif;width:64px;height:64px;margin:6px 3px 0;border-radius:12px;border:2px solid #cfd8ea;background:#f4f7fd;cursor:pointer}
+#promo small{display:block;font:13px "Noto Sans KR",sans-serif;color:#556}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#141c2ecc;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#eef3fb;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #1f4699}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide td,.guide th{border:1px solid #dfe5f0;padding:6px 8px;text-align:left}
+.guide th{background:#eef3fb}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>체스</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><canvas id="board" width="600" height="600" aria-label="체스판"></canvas>
+  <div id="promo"><div>폰이 끝줄에 닿았어요! 무엇으로 승진할까요?<small>Promotion(승진): 폰은 킹 말고 무엇이든 될 수 있어요</small><div id="promoB"></div></div></div></div>
+ <div class="side">
+  <div class="turn"><i id="tStone" class="w"></i><span id="tText">백(나) 차례</span><em id="tPly"></em></div>
+  <div class="row ctl"><button id="undo">↩ 무르기</button><button id="hint" class="hint">💡 힌트 3</button><button id="newg">새 판</button></div>
+  <div id="msg"></div>
+  <div id="log">기보(棋譜)가 여기에 적혀요</div>
+  <div class="row seg" id="mode"><button data-m="cpu" class="on">컴퓨터와</button><button data-m="two">둘이서</button></div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="row seg" id="side"><button data-s="0" class="on">내가 백(먼저)</button><button data-s="1">내가 흑</button></div>
+  <div class="score">전적 — 이김 <b id="sW">0</b> · 짐 <b id="sL">0</b> · 비김 <b id="sD">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">내 말을 톡 누르면 갈 수 있는 칸이 점으로 보여요. 점을 누르면 그 칸으로 움직여요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 체스, 이렇게 두고 이렇게 배워요</h2>
+<p>체스는 8×8, 64칸 판에서 백과 흑이 번갈아 말을 움직여 상대 킹을 꼼짝 못 하게(체크메이트) 만들면 이기는 세계 공통 게임이에요. 컴퓨터와 쉬움·보통·어려움 세 단계로 겨루거나 가족과 둘이 둘 수 있어요. 말을 누르면 갈 수 있는 칸과 말의 영어 이름, 움직이는 법을 알려 줘서 처음 배우는 아이도 바로 둘 수 있어요.</p>
+<h3>말 이름과 움직이는 법</h3>
+<table>
+<tr><th>말</th><th>움직이는 법</th><th>점수</th></tr>
+<tr><td>King 킹 (왕)</td><td>모든 방향으로 한 칸</td><td>-</td></tr>
+<tr><td>Queen 퀸 (여왕)</td><td>가로·세로·대각선으로 몇 칸이든</td><td>9</td></tr>
+<tr><td>Rook 룩 (성)</td><td>가로·세로로 몇 칸이든. 장기의 차와 같아요</td><td>5</td></tr>
+<tr><td>Bishop 비숍 (주교)</td><td>대각선으로 몇 칸이든</td><td>3</td></tr>
+<tr><td>Knight 나이트 (기사)</td><td>L자로 뛰어요. 다른 말을 뛰어넘을 수 있어요</td><td>3</td></tr>
+<tr><td>Pawn 폰 (병사)</td><td>앞으로 한 칸(처음엔 두 칸), 잡을 때는 대각선 앞</td><td>1</td></tr>
+</table>
+<h3>특별한 규칙</h3>
+<ul>
+<li><strong>캐슬링(Castling):</strong> 킹과 룩이 한 번도 안 움직였으면, 킹이 룩 쪽으로 두 칸 가고 룩이 킹 옆으로 넘어와요.</li>
+<li><strong>프로모션(Promotion):</strong> 폰이 맨 끝줄에 닿으면 퀸·룩·비숍·나이트 중 하나로 승진해요.</li>
+<li><strong>앙파상(En passant):</strong> 상대 폰이 두 칸 전진해 내 폰 옆에 서면, 바로 다음 수에 지나간 칸으로 잡을 수 있어요.</li>
+<li><strong>비기기:</strong> 둘 수가 없는데 체크도 아니면 스테일메이트로 비겨요. 킹만 남거나 같은 자리가 세 번 나와도 비겨요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>영어 단어:</strong> King, Queen, Rook, Bishop, Knight, Pawn, Check, Checkmate를 말을 움직이며 익혀요.</li>
+<li><strong>기보 읽기:</strong> 가로 a~h, 세로 1~8로 칸 이름을 붙여요. 'Nf3'은 나이트(N)가 f3으로 갔다는 뜻이에요. 수학의 좌표와 같아요.</li>
+<li><strong>역사:</strong> 체스는 약 1500년 전 인도의 '차투랑가'에서 시작돼 페르시아와 유럽으로 퍼졌어요. 우리 장기와 형제예요.</li>
+<li><strong>수학:</strong> 체스판 첫 칸에 쌀 1알, 다음 칸에 2알… 두 배씩 놓으면 64번째 칸까지 1800경 알이 넘어요. 거듭제곱의 힘이에요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={pick:()=>knock(.2,2600,.04),move:()=>knock(.45,1300,.07),cap:()=>{knock(.6,900,.1);knock(.35,1700,.05,.06)},check:()=>tune([988,784],.1,.16,'square',.035),promo:()=>tune([660,880,1100,1320],.06,.12),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+
+/* ---------- 규칙 ---------- sq = r*8+f, r=0 이 8번째 줄(위) */
+const P=1,N=2,B=3,R=4,Q=5,K=6;
+const col=c=>c>>3,typ=c=>c&7;
+const LET=['','','N','B','R','Q','K'];
+const EN=['','Pawn','Knight','Bishop','Rook','Queen','King'];
+const KO=['','폰','나이트','비숍','룩','퀸','킹'];
+const MEAN=['','병사','기사','주교','성(城)','여왕','왕'];
+const GLY=['','♟','♞','♝','♜','♛','♚'];
+const VAL=[0,100,320,330,500,900,0];
+const SIDE=['백','흑'];
+const sqName=s=>'abcdefgh'[s&7]+(8-(s>>3));
+const NOFF=[-17,-15,-10,-6,6,10,15,17],KOFF=[-9,-8,-7,-1,1,7,8,9];
+const DIRB=[[-1,-1],[-1,1],[1,-1],[1,1]],DIRR=[[-1,0],[1,0],[0,-1],[0,1]];
+const DESC={
+ 1:'<span class="en">Pawn 폰</span> = 병사. 앞으로 한 칸, 처음에만 두 칸 갈 수 있어요. 잡을 때는 대각선 앞으로! 끝줄에 닿으면 퀸 같은 다른 말로 승진(Promotion)해요. 1점.',
+ 2:'<span class="en">Knight 나이트</span> = 기사. 맨 앞 k는 소리가 안 나요. L자(두 칸 + 옆 한 칸)로 뛰고, 다른 말을 뛰어넘는 유일한 말이에요. 장기의 마와 닮았지만 멱이 없어요. 3점.',
+ 3:'<span class="en">Bishop 비숍</span> = 주교. 대각선으로 몇 칸이든 가요. 그래서 처음 시작한 색 칸에서 평생 못 벗어나요. 3점.',
+ 4:'<span class="en">Rook 룩</span> = 성. 원래 페르시아 말 \'루흐(전차)\'에서 왔어요. 가로·세로로 몇 칸이든 가요. 장기의 차와 똑같아요! 5점.',
+ 5:'<span class="en">Queen 퀸</span> = 여왕. 가로·세로·대각선 어디든 몇 칸이든 가는 가장 센 말이에요. 9점.',
+ 6:'<span class="en">King 킹</span> = 왕. 모든 방향으로 한 칸씩 가요. 킹이 공격받으면 \'체크(Check)\', 피할 길이 없으면 \'체크메이트(Checkmate)\'로 져요.'};
+const TIPS=[
+ '체스는 약 1500년 전 인도의 \'차투랑가\'에서 시작됐어요. 페르시아를 거쳐 유럽으로 퍼졌고, 동쪽으로 와서는 우리 장기가 되었어요. 체스와 장기는 형제예요!',
+ '\'체크메이트(checkmate)\'는 페르시아 말 \'샤 마트(shah mat)\'에서 왔어요. \'왕이 꼼짝 못 한다\'는 뜻이에요.',
+ '체스판 밀알 이야기: 첫 칸에 1알, 둘째 칸에 2알, 셋째 칸에 4알… 두 배씩 64칸을 채우면 1800경 알이 넘어요. 온 세상 쌀을 모아도 모자라요. 거듭제곱의 힘!',
+ '퀸은 옛날엔 대각선으로 한 칸만 가는 약한 말이었어요. 500여 년 전 유럽에서 규칙이 바뀌어 가장 센 말이 되었어요.',
+ '\'앙파상(en passant)\'은 프랑스어로 \'지나가는 길에\'라는 뜻이에요. 두 칸 지나간 폰을 한 칸만 간 것처럼 잡는 규칙이에요.',
+ '체스판은 오른쪽 아래(h1) 칸이 밝은 색이 되게 놓아요. 영어로 \'Light on the right(오른쪽은 밝게)\'라고 외워요.',
+ '기보에서 칸 이름은 세로줄 a~h(file)와 가로줄 1~8(rank)을 붙여 불러요. e4는 e줄 4번째 칸이에요. 수학의 좌표평면과 같은 원리예요.',
+ '기보 기호: N=Knight, B=Bishop, R=Rook, Q=Queen, K=King, x=잡기, +=체크, #=체크메이트, O-O=캐슬링이에요. 폰은 글자 없이 칸만 써요.',
+ '1997년 IBM의 컴퓨터 \'딥 블루\'가 세계 체스 챔피언 카스파로프를 이겼어요. 컴퓨터가 사람 챔피언을 이긴 첫 정식 대결이었어요.',
+ '\'스테일메이트(stalemate)\'는 체크는 아닌데 둘 수가 하나도 없는 상태예요. 이기고 있어도 비기니까 조심해요!'];
+
+let b,turn,castle,ep,half,stack,reps;
+function setup(){b=new Int8Array(64);const back=[R,N,B,Q,K,B,N,R];
+ for(let f=0;f<8;f++){b[f]=back[f]|8;b[8+f]=P|8;b[48+f]=P;b[56+f]=back[f]}
+ turn=0;castle=15;ep=-1;half=0;stack=[];reps={};reps[key()]=1}
+const key=()=>b.join(',')+turn+castle+ep;
+function attacked(s,by){const r=s>>3,f=s&7;
+ const pr=by===0?r+1:r-1;if(pr>=0&&pr<8){for(const df of[-1,1]){const ff=f+df;if(ff>=0&&ff<8&&b[pr*8+ff]===(P|by*8))return true}}
+ for(const o of NOFF){const t=s+o,tr=t>>3,tf=t&7;if(t>=0&&t<64&&Math.abs(tf-f)<=2&&Math.abs(tr-r)<=2&&b[t]===(N|by*8))return true}
+ for(const o of KOFF){const t=s+o;if(t>=0&&t<64&&Math.abs((t&7)-f)<=1&&b[t]===(K|by*8))return true}
+ for(const[dr,df]of DIRB){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const c=b[rr*8+ff];if(c){if(col(c)===by&&(typ(c)===B||typ(c)===Q))return true;break}rr+=dr;ff+=df}}
+ for(const[dr,df]of DIRR){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const c=b[rr*8+ff];if(c){if(col(c)===by&&(typ(c)===R||typ(c)===Q))return true;break}rr+=dr;ff+=df}}
+ return false}
+const kingSq=s=>{const k=K|s*8;for(let i=0;i<64;i++)if(b[i]===k)return i;return -1};
+const inCheck=s=>attacked(kingSq(s),1-s);
+/* 수: from | to<<6 | promo<<12 | flag<<15  (flag 1=앙파상 2=캐슬링 4=두 칸) */
+const mk=(f,t,pr=0,fl=0)=>f|t<<6|pr<<12|fl<<15;
+const mF=m=>m&63,mT=m=>m>>6&63,mP=m=>m>>12&7,mFl=m=>m>>15;
+function gen(s,capsOnly){const out=[];
+ for(let i=0;i<64;i++){const c=b[i];if(!c||col(c)!==s)continue;const t=typ(c),r=i>>3,f=i&7;
+  const add=j=>{const d=b[j];if(d&&col(d)===s)return;if(capsOnly&&!d)return;out.push(mk(i,j))};
+  if(t===P){const dir=s?8:-8,last=s?7:0,start=s?1:6,j=i+dir;
+   const push=(j,fl)=>{if((j>>3)===last){for(const pr of[Q,N,R,B])out.push(mk(i,j,pr,fl))}else out.push(mk(i,j,0,fl))};
+   if(j>=0&&j<64&&!b[j]){if(!capsOnly||(j>>3)===last)push(j,0);if(r===start&&!b[j+dir]&&!capsOnly)out.push(mk(i,j+dir,0,4))}
+   for(const df of[-1,1]){const ff=f+df;if(ff<0||ff>7)continue;const k=j+df;if(k<0||k>63)continue;
+    if(b[k]&&col(b[k])!==s)push(k,0);else if(k===ep)out.push(mk(i,k,0,1))}}
+  else if(t===N){for(const o of NOFF){const j=i+o;if(j>=0&&j<64&&Math.abs((j&7)-f)<=2&&Math.abs((j>>3)-r)<=2)add(j)}}
+  else if(t===K){for(const o of KOFF){const j=i+o;if(j>=0&&j<64&&Math.abs((j&7)-f)<=1)add(j)}
+   if(!capsOnly){const home=s?4:60,o=1-s;if(i===home&&!attacked(i,o)){
+    if(castle&(s?4:1)&&!b[i+1]&&!b[i+2]&&b[i+3]===(R|s*8)&&!attacked(i+1,o)&&!attacked(i+2,o))out.push(mk(i,i+2,0,2));
+    if(castle&(s?8:2)&&!b[i-1]&&!b[i-2]&&!b[i-3]&&b[i-4]===(R|s*8)&&!attacked(i-1,o)&&!attacked(i-2,o))out.push(mk(i,i-2,0,2))}}}
+  else{const D=t===B?DIRB:t===R?DIRR:DIRB.concat(DIRR);
+   for(const[dr,df]of D){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const j=rr*8+ff,d=b[j];if(d){if(col(d)!==s)out.push(mk(i,j));break}if(!capsOnly)out.push(mk(i,j));rr+=dr;ff+=df}}}
+ }return out}
+const CR=new Uint8Array(64).fill(15);CR[0]&=~8;CR[7]&=~4;CR[4]&=~12;CR[56]&=~2;CR[63]&=~1;CR[60]&=~3;
+function make(m){const f=mF(m),t=mT(m),fl=mFl(m),pc=b[f],s=col(pc);let cap=b[t],capSq=t;
+ stack.push([m,cap,castle,ep,half]);
+ if(fl&1){capSq=t+(s?-8:8);cap=b[capSq];b[capSq]=0;stack[stack.length-1][1]=cap}
+ b[t]=mP(m)?(mP(m)|s*8):pc;b[f]=0;
+ if(fl&2){if(t>f){b[t-1]=b[t+1];b[t+1]=0}else{b[t+1]=b[t-2];b[t-2]=0}}
+ castle&=CR[f]&CR[t];ep=fl&4?(f+t)>>1:-1;half=(typ(pc)===P||cap)?0:half+1;turn=1-turn}
+function unmake(){const[m,cap,c0,e0,h0]=stack.pop();const f=mF(m),t=mT(m),fl=mFl(m);turn=1-turn;const s=turn;
+ b[f]=mP(m)?(P|s*8):b[t];b[t]=0;
+ if(fl&1)b[t+(s?-8:8)]=cap;else b[t]=cap;
+ if(fl&2){if(t>f){b[t+1]=b[t-1];b[t-1]=0}else{b[t-2]=b[t+1];b[t+1]=0}}
+ castle=c0;ep=e0;half=h0}
+function legal(s){const out=[];for(const m of gen(s)){make(m);if(!inCheck(s))out.push(m);unmake()}return out}
+
+/* ---------- 컴퓨터 ---------- */
+const PST={
+ 1:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+ 2:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+ 3:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+ 4:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+ 5:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+ 6:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]};
+function evalB(s){let v=0;for(let i=0;i<64;i++){const c=b[i];if(!c)continue;const t=typ(c),w=VAL[t]+PST[t][col(c)?(7-(i>>3))*8+(i&7):i];v+=col(c)===s?w:-w}return v}
+const MATE=1e5;let nodes=0;
+function order(ms){return ms.map(m=>{const c=b[mT(m)];return[m,(c?VAL[typ(c)]*10-VAL[typ(b[mF(m)])]:0)+(mP(m)===Q?800:0)]}).sort((x,y)=>y[1]-x[1]).map(x=>x[0])}
+function qs(a,be,d){nodes++;const s=turn,st=evalB(s);if(st>=be)return st;if(st>a)a=st;if(d<=0)return st;
+ for(const m of order(gen(s,true))){if(typ(b[mT(m)])===K)return MATE;if(mP(m)&&mP(m)!==Q)continue;make(m);if(inCheck(s)){unmake();continue}const v=-qs(-be,-a,d-1);unmake();if(v>=be)return v;if(v>a)a=v}return a}
+function nega(d,a,be,ply){if(d<=0)return qs(a,be,5);nodes++;const s=turn;let best=-MATE*2,any=false;
+ for(const m of order(gen(s))){if(mP(m)&&mP(m)!==Q&&mP(m)!==N)continue;make(m);if(inCheck(s)){unmake();continue}any=true;const v=-nega(d-1,-be,-a,ply+1);unmake();
+  if(v>best)best=v;if(v>a)a=v;if(a>=be)break}
+ if(!any)return inCheck(s)?-MATE+ply:0;
+ return best}
+function search(depth,noise){nodes=0;const s=turn,ms=legal(s);if(!ms.length)return null;const res=[];
+ for(const m of order(ms)){if(mP(m)&&mP(m)!==Q&&mP(m)!==N)continue;make(m);let v;const k=key();if(reps[k]>=2||half>=100)v=0;else v=-nega(depth-1,-MATE*2,MATE*2,1);unmake();res.push([m,v+(noise?Math.random()*noise:0)])}
+ res.sort((x,y)=>y[1]-x[1]);return res}
+
+/* ---------- 기보 ---------- */
+function san(m){const f=mF(m),t=mT(m),pc=b[f],tp=typ(pc),s=col(pc);let str;
+ if(mFl(m)&2)str=t>f?'O-O':'O-O-O';
+ else{const cap=b[t]||mFl(m)&1;
+  if(tp===P)str=(cap?'abcdefgh'[f&7]+'x':'')+sqName(t)+(mP(m)?'='+LET[mP(m)]:'');
+  else{let dis='';const others=legal(s).filter(o=>o!==m&&mT(o)===t&&b[mF(o)]===pc&&mF(o)!==f);
+   if(others.length){if(others.every(o=>(mF(o)&7)!==(f&7)))dis='abcdefgh'[f&7];else if(others.every(o=>(mF(o)>>3)!==(f>>3)))dis=String(8-(f>>3));else dis=sqName(f)}
+   str=LET[tp]+dis+(cap?'x':'')+sqName(t)}}
+ make(m);const o=1-s;if(inCheck(o))str+=legal(o).length?'+':'#';unmake();return str}
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('chess-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('chess-'+k,JSON.stringify(v))}catch(e){}}};
+let over,hints,sel=-1,targets=[],hintM=null,busy=false,moves=[],last=null;
+let mode=store.get('mode','cpu'),lv=store.get('lv',1),me=store.get('me',0),score=store.get('score',{w:0,l:0,d:0});
+const flip=()=>mode==='cpu'&&me===1;
+const isCpu=s=>mode==='cpu'&&s!==me;
+
+/* ---------- 그리기 ---------- */
+const cv=$('board'),cx=cv.getContext('2d');let S,PD;
+function pos(i){let r=i>>3,f=i&7;if(flip()){r=7-r;f=7-f}return[PD+f*S,PD+r*S]}
+function draw(){const W=cv.width;PD=W*0.05;S=(W-2*PD)/8;
+ cx.fillStyle='#1f2a40';cx.fillRect(0,0,W,W);
+ for(let i=0;i<64;i++){const[x,y]=pos(i);const light=((i>>3)+(i&7))%2===0;cx.fillStyle=light?'#eedcbc':'#a77b55';cx.fillRect(x,y,S,S)}
+ if(last)for(const i of[mF(last),mT(last)]){const[x,y]=pos(i);cx.fillStyle='rgba(255,214,64,.42)';cx.fillRect(x,y,S,S)}
+ if(sel>=0){const[x,y]=pos(sel);cx.fillStyle='rgba(80,160,255,.5)';cx.fillRect(x,y,S,S)}
+ if(hintM!=null)for(const i of[mF(hintM),mT(hintM)]){const[x,y]=pos(i);cx.strokeStyle='#b03ad8';cx.lineWidth=S*0.08;cx.strokeRect(x+S*0.05,y+S*0.05,S*0.9,S*0.9)}
+ const ck=!over&&inCheck(turn)?kingSq(turn):-1;
+ if(ck>=0){const[x,y]=pos(ck);const g=cx.createRadialGradient(x+S/2,y+S/2,S*0.1,x+S/2,y+S/2,S*0.7);g.addColorStop(0,'rgba(255,40,40,.85)');g.addColorStop(1,'rgba(255,40,40,0)');cx.fillStyle=g;cx.fillRect(x,y,S,S)}
+ cx.font=`700 ${PD*0.62}px "Noto Sans KR",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#c9d4ea';
+ for(let k=0;k<8;k++){const f=flip()?7-k:k,r=flip()?7-k:k;cx.fillText('abcdefgh'[f],PD+k*S+S/2,W-PD/2);cx.fillText(String(8-r),PD/2,PD+k*S+S/2)}
+ for(let i=0;i<64;i++)if(b[i])piece(i,b[i]);
+ for(const m of targets){const[x,y]=pos(mT(m));if(b[mT(m)]||mFl(m)&1){cx.strokeStyle='rgba(30,90,200,.75)';cx.lineWidth=S*0.08;cx.beginPath();cx.arc(x+S/2,y+S/2,S*0.44,0,7);cx.stroke()}else{cx.fillStyle='rgba(30,90,200,.55)';cx.beginPath();cx.arc(x+S/2,y+S/2,S*0.15,0,7);cx.fill()}}
+}
+function piece(i,c){const[x,y]=pos(i),w=col(c)===0;const X=x+S/2,Y=y+S/2+S*0.04;
+ cx.font=`${S*0.82}px "Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Apple Symbols",serif`;cx.textAlign='center';cx.textBaseline='middle';
+ const g=GLY[typ(c)]+'\uFE0E';
+ cx.lineJoin='round';cx.lineWidth=S*0.07;cx.strokeStyle=w?'#2a2a2a':'#f3f3f3';cx.strokeText(g,X,Y);
+ cx.fillStyle=w?'#ffffff':'#1d1d1d';cx.fillText(g,X,Y)}
+function fit(){const w=$('boardBox').clientWidth;const W=Math.round(w*Math.min(2,window.devicePixelRatio||1));if(W&&Math.abs(cv.width-W)>4){cv.width=cv.height=W;draw()}}
+new ResizeObserver(fit).observe($('boardBox'));
+
+/* ---------- 진행 ---------- */
+function say(h){$('msg').innerHTML=h}
+function setTurn(){$('tStone').className=turn?'b':'w';$('tText').textContent=`${SIDE[turn]}${mode==='cpu'?(turn===me?'(나)':'(컴퓨터)'):''} 차례`;$('tPly').textContent=`${Math.floor(moves.length/2)+1}수째`;
+ $('hint').textContent='💡 힌트 '+hints;$('hint').disabled=!hints||over||busy||isCpu(turn);$('undo').disabled=!moves.length||over||busy}
+function showLog(){if(!moves.length){$('log').textContent='기보(棋譜)가 여기에 적혀요';return}let h='';for(let k=0;k<moves.length;k+=2)h+=`<b>${k/2+1}.</b> ${moves[k]} ${moves[k+1]||''} `;$('log').innerHTML=h;$('log').scrollTop=1e5}
+function insufficient(){const p=[];for(let i=0;i<64;i++)if(b[i]&&typ(b[i])!==K)p.push(typ(b[i]));return!p.length||(p.length===1&&(p[0]===N||p[0]===B))}
+function doMove(m){const s=turn,pc=b[mF(m)],cap=b[mT(m)]||(mFl(m)&1?(P|(1-s)*8):0),str=san(m);
+ make(m);moves.push(str);last=m;sel=-1;targets=[];hintM=null;const k=key();reps[k]=(reps[k]||0)+1;
+ const chk=inCheck(turn),opp=legal(turn);
+ mP(m)?SFX.promo():cap?SFX.cap():SFX.move();draw();showLog();
+ const who=mode==='cpu'?(s===me?'내가':'컴퓨터가'):SIDE[s]+'이';
+ if(!opp.length)return end(chk?s:-1,chk?'체크메이트':'스테일메이트');
+ if(reps[k]>=3)return end(-1,'세 번 같은 자리');
+ if(half>=100)return end(-1,'50수 규칙');
+ if(insufficient())return end(-1,'잡을 말 부족');
+ const note=`<br><small style="color:#667">기보: <b>${str}</b></small>`;
+ if(chk){setTimeout(SFX.check,120);say(`<strong>체크! Check! ♚</strong><br>${who} ${KO[typ(pc)]}(으)로 ${SIDE[turn]} 킹을 공격해요. ${isCpu(turn)?'':'킹을 피하거나, 막거나, 공격하는 말을 잡아야 해요!'}${note}`)}
+ else if(mFl(m)&2)say(`<strong>캐슬링! Castling 🏰</strong><br>${who} 킹과 룩을 한 번에 움직였어요. 킹은 안전한 구석으로, 룩은 가운데로 나오는 좋은 수예요.${note}`);
+ else if(mP(m))say(`<strong>프로모션! Promotion 👑</strong><br>폰이 끝줄에 닿아 <span class="en">${EN[mP(m)]} ${KO[mP(m)]}</span>(으)로 승진했어요!${note}`);
+ else if(mFl(m)&1)say(`<strong>앙파상! En passant</strong><br>프랑스어로 '지나가는 길에'. 두 칸 지나간 폰을 옆에서 잡았어요.${note}`);
+ else if(cap)say(`<strong>${who} ${SIDE[1-s]}의 ${KO[typ(cap)]}을(를) 잡았어요! (${VAL[typ(cap)]/100|0}점)</strong><br>${DESC[typ(cap)]}${note}`);
+ else say(`<strong>${SIDE[s]} <span class="en">${EN[typ(pc)]}</span> → ${sqName(mT(m))}</strong><br>${TIPS[moves.length%TIPS.length]}${note}`);
+ setTurn();if(isCpu(turn))cpuTurn()}
+function cpuTurn(){busy=true;setTurn();setTimeout(()=>{if(over){busy=false;return}
+ const res=search([1,2,4][lv],[120,25,4][lv]);busy=false;if(!res)return;let m=res[0][0];
+ if(lv===0&&res.length>2&&Math.random()<0.3&&res[0][1]<MATE/2){const pool=res.slice(0,5).filter(r=>r[1]>res[0][1]-250);m=pool[Math.random()*pool.length|0][0]}
+ doMove(m)},380)}
+function end(w,why){over=true;busy=false;setTurn();let t,s;
+ if(w===-1){t='비겼어요';score.d++;s={'스테일메이트':`스테일메이트(Stalemate)! ${SIDE[turn]}은 체크가 아닌데 둘 수가 없어서 비겼어요.`,'세 번 같은 자리':'같은 자리가 세 번 나와서 비겼어요.','50수 규칙':'50수 동안 잡지도, 폰을 움직이지도 않아서 비겼어요.','잡을 말 부족':'체크메이트를 만들 말이 부족해서 비겼어요.'}[why]}
+ else{t=mode==='two'?`${SIDE[w]} 승리!`:w===me?'이겼어요!':'아쉽게 졌어요';s=`체크메이트(Checkmate)! ${Math.ceil(moves.length/2)}수 만에 ${SIDE[1-w]} 킹이 꼼짝 못 하게 됐어요.`;
+  if(mode==='cpu'){if(w===me){score.w++;s+=` ${['쉬움','보통','어려움'][lv]} 컴퓨터를 이겼어요!`}else score.l++}}
+ store.set('score',score);showScore();
+ $('oT').textContent=t;$('oS').textContent=s;setTimeout(()=>(mode==='two'||w===me||w===-1)?SFX.win():SFX.lose(),250);
+ $('oTip').innerHTML='<b>체스 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+function showScore(){$('sW').textContent=score.w;$('sL').textContent=score.l;$('sD').textContent=score.d}
+function newGame(){setup();over=false;hints=3;sel=-1;targets=[];hintM=null;busy=false;moves=[];last=null;$('promo').classList.remove('on');
+ $('over').classList.remove('on');draw();showLog();setTurn();
+ say(`<strong>상대 킹을 체크메이트하면 이겨요!</strong><br>백(White)이 먼저 둬요. ${mode==='cpu'?(me===0?'내 말을 눌러 보세요. 갈 수 있는 칸과 영어 이름이 나와요.':'컴퓨터(백)가 먼저 둬요. 나는 흑(Black)이에요.'):'백부터 번갈아 두세요.'}`);
+ if(isCpu(0))cpuTurn()}
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x.dataset[key]===String(val)))}
+function syncUI(){seg('mode','m',mode);seg('lv','l',lv);seg('side','s',me);$('lv').style.display=$('side').style.display=mode==='cpu'?'':'none'}
+$('mode').onclick=e=>{const x=e.target.closest('button');if(!x)return;mode=x.dataset.m;store.set('mode',mode);syncUI();newGame()};
+$('lv').onclick=e=>{const x=e.target.closest('button');if(!x)return;lv=+x.dataset.l;store.set('lv',lv);syncUI();newGame()};
+$('side').onclick=e=>{const x=e.target.closest('button');if(!x)return;me=+x.dataset.s;store.set('me',me);syncUI();newGame()};
+function askPromo(ms){const s=turn;$('promoB').innerHTML='';for(const pr of[Q,R,B,N]){const m=ms.find(x=>mP(x)===pr);const bt=document.createElement('button');bt.textContent=GLY[pr]+'\uFE0E';bt.style.color=s?'#111':'#fff';bt.style.webkitTextStroke=s?'0':'1.5px #222';bt.title=EN[pr];bt.onclick=()=>{$('promo').classList.remove('on');doMove(m)};$('promoB').appendChild(bt)}$('promo').classList.add('on')}
+cv.addEventListener('pointerdown',e=>{if(over||busy||isCpu(turn)||$('promo').classList.contains('on'))return;const r=cv.getBoundingClientRect(),k=cv.width/r.width;
+ let f=Math.floor(((e.clientX-r.left)*k-PD)/S),rr=Math.floor(((e.clientY-r.top)*k-PD)/S);if(flip()){f=7-f;rr=7-rr}
+ if(f<0||rr<0||f>7||rr>7)return;const i=rr*8+f;
+ const tm=targets.filter(m=>mT(m)===i);if(tm.length){if(tm.length>1&&mP(tm[0]))return askPromo(tm);return doMove(tm[0])}
+ if(b[i]&&col(b[i])===turn){sel=i;targets=legal(turn).filter(m=>mF(m)===i);SFX.pick();draw();const t=typ(b[i]);
+  say(`<strong>${KO[t]} — ${MEAN[t]} (${sqName(i)}칸)${targets.length?` · 갈 수 있는 칸 ${new Set(targets.map(mT)).size}개`:' · 지금은 못 움직여요'}</strong><br>${DESC[t]}${!targets.length&&inCheck(turn)?'<br>체크를 받고 있어서 체크를 막는 수만 둘 수 있어요.':''}`)}
+ else if(sel>=0){sel=-1;targets=[];draw()}});
+$('undo').onclick=()=>{if(!moves.length||over||busy)return;let n=mode==='cpu'?2:1;if(mode==='cpu'&&moves.length===1)n=1;
+ for(let i=0;i<n&&moves.length;i++){const k=key();reps[k]--;unmake();moves.pop()}
+ last=stack.length?stack[stack.length-1][0]:null;sel=-1;targets=[];hintM=null;draw();showLog();setTurn();say('<strong>한 수 물렀어요.</strong><br>다시 잘 생각해서 둬 보세요.');
+ if(isCpu(turn))cpuTurn()};
+$('hint').onclick=()=>{if(!hints||over||busy||isCpu(turn))return;tune([1200,1500,1800],.05,.1,'sine',.04);hints--;
+ const res=search(3,0);if(!res)return;const m=res[0][0],f=mF(m),t=mT(m),pc=b[f],cap=b[t],str=san(m);hintM=m;sel=-1;targets=[];
+ const danger=attacked(f,1-turn)&&VAL[typ(pc)]>=300;let why;
+ if(res[0][1]>MATE/2)why='이 수로 체크메이트 길이 열려요!';
+ else if(inCheck(turn))why='체크를 받고 있어요. 이 수로 킹을 지켜요.';
+ else if(cap)why=`상대 ${KO[typ(cap)]}(${VAL[typ(cap)]/100|0}점)을(를) 잡을 수 있어요.`;
+ else if(str.endsWith('+'))why='상대 킹에 체크를 걸 수 있어요!';
+ else if(mFl(m)&2)why='캐슬링으로 킹을 안전하게 만들어요.';
+ else if(danger)why=`이 ${KO[typ(pc)]}은(는) 지금 잡힐 위험이 있어요. 안전한 칸으로 피해요.`;
+ else why=`${KO[typ(pc)]}을(를) 더 활발한 칸으로 옮겨 가운데를 차지해요.`;
+ draw();setTurn();say(`<strong>💡 힌트: ${str}</strong><br>${KO[typ(pc)]}을(를) ${sqName(f)}에서 ${sqName(t)}(으)로! ${why}`)};
+$('newg').onclick=newGame;$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/chess.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 체스',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 체스에서 ${$('oT').textContent} ${$('oS').textContent} 너도 한 판 둬 봐!`);
+window.__ch={get b(){return b},get turn(){return turn},get over(){return over},legal:()=>legal(turn),search:d=>search(d,0),doMove:m=>doMove(m),san:m=>san(m),get nodes(){return nodes},
+ perft:d=>{const pf=d=>{if(!d)return 1;let n=0;for(const m of gen(turn)){const s=turn;make(m);if(!inCheck(s))n+=pf(d-1);unmake()}return n};return pf(d)},
+ fen:f=>{const[p,t,c,e]=f.split(' ');b=new Int8Array(64);let i=0;for(const ch of p){if(ch==='/')continue;if(/\d/.test(ch)){i+=+ch;continue}const lo=ch.toLowerCase();b[i++]=' pnbrqk'.indexOf(lo)|(ch===lo?8:0)}turn=t==='w'?0:1;castle=(c.includes('K')?1:0)|(c.includes('Q')?2:0)|(c.includes('k')?4:0)|(c.includes('q')?8:0);ep=e==='-'?-1:('abcdefgh'.indexOf(e[0])+(8-e[1])*8);stack=[];half=0}};
+syncUI();showScore();newGame();fit();
+}
+</script>
+<script src="online.js" data-page="chess"></script>
+</body>
+</html>

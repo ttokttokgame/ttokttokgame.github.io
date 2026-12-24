@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>논리 지뢰찾기</title>
+<meta name="description" content="찍지 않고 논리만으로 풀 수 있는 판만 나오는 지뢰찾기! 숫자 단서를 읽어 지뢰를 피하고, 초급·중급·고급을 차례로 도전해요. 추론, 좌표, 확률을 익혀요.">
+<meta property="og:title" content="논리 지뢰찾기">
+<meta property="og:description" content="운이 아니라 논리로! 찍을 필요 없는 지뢰찾기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 탐정
+   IDEA: 잔디 블록을 한 칸씩 걷어 내며 숫자 단서로 추리하는 탐정 놀이
+   COLOUR and TYPE: 잔디 #7cc456 / 흙 #e8d4a8 / 깃발 빨강 #e5484d / Jua + Noto Sans KR */
+:root{--bg:#f1f5ec;--panel:#fff;--line:#dbe4d0;--ink:#1e2a16;--mut:#5e6e52;--acc:#4a9a2e;--ok:#22a06b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #3a6a22;border-radius:18px;overflow:hidden;background:#cfe6b8;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(20,40,10,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;max-width:66%}
+.hud span{font:400 15px Jua,sans-serif;color:#fff;background:rgba(20,40,10,.6);border-radius:9px;padding:2px 8px}
+.hud span.hl{background:rgba(74,154,46,.95)}
+.ban{position:absolute;left:50%;top:40%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #1e3a10,0 0 12px rgba(0,0,0,.5)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.95);border-radius:12px;padding:6px 10px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(20,30,10,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(10,20,4,.4)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f3f8ee;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#62b43e,#4a9a2e);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #2e6a18}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #2e6a18}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f3f8ee;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.pat{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.pat svg{width:150px;height:auto}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#3a7a22}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#eaf6e0;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:8px;padding:8px 10px;background:#2e4a1e;border-top:2px solid #182a0e;min-height:56px}
+.cb{flex:1;font:400 17px Jua,sans-serif;border:0;border-radius:12px;padding:8px 6px;cursor:pointer;color:#fff;background:#4a6a32;box-shadow:0 3px 0 #243a16}
+.cb.on{background:#e5484d;box-shadow:0 3px 0 #9c2226}
+.cb:disabled{opacity:.45;cursor:default}
+#bHint{flex:none;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a;padding:8px 12px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#36442c}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>논리 <b>지뢰찾기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hl" id="hLv">초급</span><span id="hM">💣 10</span><span id="hT">⏱ 0초</span><span id="hS">🛡️ 0</span></div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bOpen">⛏️ 열기</button><button class="cb" id="bFlag">🚩 깃발</button><button class="cb" id="bHint">💡 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">칸을 톡 누르면 열려요. 꾹 누르거나 🚩 깃발 모드에서 누르면 깃발을 꽂아요. 숫자는 주변 8칸에 있는 지뢰 수예요. 깃발을 다 꽂은 숫자를 누르면 나머지 칸이 한꺼번에 열려요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>논리 지뢰찾기, 이렇게 놀고 이렇게 배워요</h2>
+<p>잔디 칸 아래 숨은 지뢰를 피해 안전한 칸을 모두 여는 퍼즐이에요. 열린 칸의 숫자는 그 칸을 둘러싼 8칸 안에 지뢰가 몇 개 있는지 알려 줘요. 이 게임은 운에 맡겨 찍어야 하는 판이 나오지 않도록, 논리만으로 끝까지 풀 수 있는 판만 골라서 만들어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 추리와 확률에 관한 문제가 하나 나와요. 맞히면 '🛡️ 방패'와 '💡 힌트'를 받아요. 푸는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>열기:</strong> 칸을 톡 눌러요. 첫 칸은 언제나 안전하고, 넓게 열려요.</li>
+<li><strong>깃발:</strong> 지뢰라고 확신하는 칸을 꾹 누르거나, 🚩 깃발 모드로 바꿔 눌러요.</li>
+<li><strong>한꺼번에 열기:</strong> 숫자만큼 깃발을 꽂은 숫자 칸을 누르면 나머지 이웃 칸이 한 번에 열려요.</li>
+<li><strong>힌트:</strong> 지금 논리로 확실히 안전하다고 알 수 있는 칸 하나를 반짝여 알려 줘요.</li>
+<li><strong>방패:</strong> 지뢰를 밟아도 한 번은 버텨요.</li>
+<li><strong>도전:</strong> 초급(9×9, 지뢰 10개) → 중급(10×11, 18개) → 고급(12×13, 30개)을 차례로 풀어요. 빨리 풀수록 점수가 높아요.</li>
+</ul>
+
+<h3>꼭 알아 둘 추리 요령</h3>
+<ul>
+<li><strong>숫자 = 닫힌 칸 수:</strong> 숫자 3 둘레에 닫힌 칸이 딱 3개라면, 셋 다 지뢰예요.</li>
+<li><strong>숫자 = 깃발 수:</strong> 숫자 2 둘레에 깃발이 이미 2개라면, 나머지 닫힌 칸은 모두 안전해요.</li>
+<li><strong>1-2-1 무늬:</strong> 벽을 따라 1, 2, 1이 나란히 있으면 양 끝 1의 바깥쪽 칸이 지뢰이고 가운데는 안전해요.</li>
+<li><strong>1-1 무늬:</strong> 벽에서 시작하는 1, 1이 나란히 있으면, 두 번째 1 너머의 칸은 안전해요.</li>
+<li><strong>겹치는 단서 비교:</strong> 두 숫자가 같은 칸들을 함께 보고 있으면, 두 숫자의 차이로 남은 칸을 알아낼 수 있어요.</li>
+</ul>
+
+<h3>지뢰찾기와 수학</h3>
+<ul>
+<li><strong>논리적 추론:</strong> "이 칸이 지뢰라면 저 숫자가 맞지 않으니, 이 칸은 안전하다"처럼 가정하고 모순을 찾아요.</li>
+<li><strong>좌표:</strong> 칸의 위치를 가로줄·세로줄로 말해요. 고급에는 156칸이 있어요.</li>
+<li><strong>확률:</strong> 초급은 81칸 중 10칸이 지뢰라 처음 아무 칸을 고를 때 지뢰일 확률이 약 12%예요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 수학:</strong> 규칙 찾기, 수 세기, 좌표의 기초</li>
+<li><strong>중학 수학:</strong> 확률, 경우의 수</li>
+<li><strong>고등 수학:</strong> 명제와 논리, 귀류법</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-mine-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-mine-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+const LV=[{name:'초급',c:9,r:9,m:10,base:300,par:60},{name:'중급',c:10,r:11,m:18,base:600,par:120},{name:'고급',c:12,r:13,m:30,base:1000,par:240}];
+
+/* ---------- 판 ---------- */
+let L=null,LI=0,cells=[],cs=36,ox=0,oy=0,first=true,state='intro',timeS=0,flags=0,mode='open',shields=0,hints=0,hintCell=null,hintT=0,clock=0,score=0,results=[],quizRes=null,best=store.get('best',0),bestT=store.get('bestT',{}),parts=[],boomT=0,ripple=[];
+const idx=(x,y)=>y*L.c+x;
+function nb(i){const x=i%L.c,y=Math.floor(i/L.c),o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<L.c&&ny<L.r)o.push(idx(nx,ny))}return o}
+function setup(i){LI=i;L=LV[i];cells=[];for(let k=0;k<L.c*L.r;k++)cells.push({mine:false,n:0,open:false,flag:false,t:0});
+ cs=Math.floor(Math.min(380/L.c,410/L.r));ox=Math.round((W-cs*L.c)/2);oy=Math.round(58+(420-cs*L.r)/2);first=true;timeS=0;flags=0;hintCell=null;state='play';boomT=0;ripple=[];hud()}
+/* 단순한 추론으로 풀리는지 확인 */
+function solvable(mines,start){
+ const n=L.c*L.r,isM=new Array(n).fill(false);mines.forEach(m=>isM[m]=true);const num=i=>nb(i).filter(j=>isM[j]).length;
+ const open=new Array(n).fill(false),flag=new Array(n).fill(false);
+ const openCell=i=>{const st=[i];while(st.length){const c=st.pop();if(open[c])continue;open[c]=true;if(num(c)===0)for(const j of nb(c))if(!open[j]&&!flag[j])st.push(j)}};
+ openCell(start);
+ let changed=true,guard=0;
+ while(changed&&guard++<500){changed=false;
+  const front=[];for(let i=0;i<n;i++)if(open[i]&&num(i)>0){const un=nb(i).filter(j=>!open[j]&&!flag[j]);if(un.length)front.push({i,un,need:num(i)-nb(i).filter(j=>flag[j]).length})}
+  for(const f of front){if(f.need===0){f.un.forEach(j=>{if(!open[j]){openCell(j);changed=true}})}else if(f.need===f.un.length){f.un.forEach(j=>{if(!flag[j]){flag[j]=true;changed=true}})}}
+  if(changed)continue;
+  /* 부분집합 규칙 */
+  for(const a of front)for(const b of front){if(a===b)continue;if(a.un.every(j=>b.un.includes(j))){const rest=b.un.filter(j=>!a.un.includes(j)),d=b.need-a.need;if(!rest.length)continue;if(d===0){rest.forEach(j=>{if(!open[j]){openCell(j);changed=true}})}else if(d===rest.length){rest.forEach(j=>{if(!flag[j]){flag[j]=true;changed=true}})}}if(changed)break}
+ }
+ let closedSafe=0;for(let i=0;i<n;i++)if(!isM[i]&&!open[i])closedSafe++;return closedSafe===0;
+}
+function plant(start){
+ const n=L.c*L.r,ban=new Set([start,...nb(start)]),pool=[];for(let i=0;i<n;i++)if(!ban.has(i))pool.push(i);
+ let mines=null;for(let tries=0;tries<400;tries++){const m=shuffle(pool).slice(0,L.m);if(solvable(m,start)){mines=m;break}}
+ if(!mines)mines=shuffle(pool).slice(0,L.m);
+ mines.forEach(m=>cells[m].mine=true);cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].mine).length);
+}
+function openAt(i,wave){
+ const st=[[i,0]],seen=new Set();let cnt=0;
+ while(st.length){const[c,d]=st.shift();if(seen.has(c))continue;seen.add(c);const C=cells[c];if(C.open||C.flag)continue;C.open=true;C.t=clock+d*0.03;cnt++;if(C.n===0&&!C.mine)for(const j of nb(c))if(!seen.has(j))st.push([j,d+1])}
+ return cnt;
+}
+function tap(i){
+ if(state!=='play')return;const C=cells[i];$('ban').classList.remove('on');
+ if(mode==='flag'&&!C.open){toggleFlag(i);return}
+ if(C.flag)return;
+ if(first){first=false;plant(i);startT=clock}
+ if(C.open){chord(i);return}
+ if(C.mine){hitMine(i);return}
+ const n=openAt(i);SFX.open(n);if(hintCell===i)hintCell=null;checkWin();hud();
+}
+function chord(i){const C=cells[i];if(!C.n)return;const ns=nb(i),fl=ns.filter(j=>cells[j].flag).length;if(fl!==C.n){SFX.no2();return}
+ let boom=null;for(const j of ns){const D=cells[j];if(!D.open&&!D.flag){if(D.mine){boom=j}else openAt(j)}}
+ if(boom!=null){hitMine(boom);return}SFX.open(3);checkWin();hud()}
+function toggleFlag(i){const C=cells[i];if(C.open||state!=='play')return;if(first){toast('먼저 한 칸을 열어요');return}C.flag=!C.flag;flags+=C.flag?1:-1;SFX.flag(C.flag);hud()}
+function hitMine(i){
+ const C=cells[i];
+ if(shields>0){shields--;C.flag=true;flags++;SFX.shield();banner('🛡️ 방패로 막았어요!','그 칸은 지뢰라서 깃발을 꽂아 뒀어요.',1800);boomAt(i,true);hud();return}
+ C.open=true;C.t=clock;C.boom=true;state='lose';SFX.boom();boomAt(i,false);
+ setTimeout(()=>{cells.forEach(c=>{if(c.mine&&!c.flag){c.open=true;c.t=clock+Math.random()*0.5}if(c.flag&&!c.mine)c.wrong=true})},400);
+ setTimeout(()=>levelEnd(false),2000);
+}
+function boomAt(i,soft){const x=ox+(i%L.c+0.5)*cs,y=oy+(Math.floor(i/L.c)+0.5)*cs;boomT=soft?0.3:0.8;for(let k=0;k<(soft?14:40);k++){const a=Math.random()*Math.PI*2,s=rnd(60,240);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:rnd(.5,1),c:soft?'#7fd0ff':['#ff6a2a','#ffd23a','#555'][k%3],r:rnd(2,5)})}}
+function checkWin(){if(cells.every(c=>c.mine||c.open)){state='win';cells.forEach(c=>{if(c.mine&&!c.flag){c.flag=true}});flags=L.m;SFX.win();for(let k=0;k<60;k++)parts.push({x:rnd(40,360),y:rnd(60,120),vx:rnd(-60,60),vy:rnd(-40,80),t:rnd(1,2),c:['#ffd23a','#e5484d','#3a7bd5','#2fbf71'][k%4],r:rnd(2,4)});setTimeout(()=>levelEnd(true),1500)}}
+/* 힌트: 지금 확실히 안전한 칸 찾기 */
+function findSafe(){
+ const n=L.c*L.r,front=[];for(let i=0;i<n;i++){const C=cells[i];if(C.open&&C.n>0){const un=nb(i).filter(j=>!cells[j].open&&!cells[j].flag),fl=nb(i).filter(j=>cells[j].flag).length;if(un.length)front.push({un,need:C.n-fl})}}
+ for(const f of front)if(f.need===0)return f.un[0];
+ const known=new Set();for(const f of front)if(f.need===f.un.length)f.un.forEach(j=>known.add(j));
+ for(const a of front)for(const b of front){if(a===b)continue;if(a.un.every(j=>b.un.includes(j))){const rest=b.un.filter(j=>!a.un.includes(j));if(rest.length&&b.need===a.need)return rest[0]}}
+ /* 지뢰로 확정된 칸을 빼고 다시 */
+ for(const f of front){const u=f.un.filter(j=>!known.has(j)),k=f.un.length-u.length;if(u.length&&f.need-k===0)return u[0]}
+ const safe=[];for(let i=0;i<n;i++)if(!cells[i].open&&!cells[i].mine&&!cells[i].flag)safe.push(i);return safe.length?safe[Math.random()*safe.length|0]:null;
+}
+$('bHint').onclick=()=>{au();if(state!=='play'||!hints||first)return;const s=findSafe();if(s==null)return;hints--;hintCell=s;hintT=4;SFX.hint();hud()};
+$('bOpen').onclick=()=>{mode='open';hud()};$('bFlag').onclick=()=>{mode='flag';hud()};
+
+/* ---------- 화면 ---------- */
+let startT=0;
+function hud(){
+ $('hLv').textContent=L?`${L.name} ${LI+1}/3`:'지뢰찾기';$('hM').textContent=`💣 ${L?L.m-flags:0}`;$('hT').textContent=`⏱ ${Math.floor(timeS)}초`;$('hS').textContent=`🛡️ ${shields}`;
+ $('bOpen').classList.toggle('on',false);$('bOpen').style.outline=mode==='open'?'3px solid #bff0a0':'none';$('bFlag').classList.toggle('on',mode==='flag');$('bHint').textContent=`💡 ${hints}`;$('bHint').disabled=!hints||state!=='play'||first;
+}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+function toast(t){banner('',t,1200)}
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={open:n=>{nz(.06,.06,2200);if(n>8)[660,880,1100].forEach((f,i)=>tn(f,f,.06,'triangle',.04,i*.04))},flag:on=>tn(on?700:500,on?1000:400,.08,'triangle',.06),boom:()=>{nz(1,.35,500);tn(120,40,.8,'sawtooth',.1)},shield:()=>{tn(800,1600,.2,'sine',.08);nz(.3,.1,900)},
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.16,'square',.06,i*.09)),hint:()=>tn(900,1400,.25,'sine',.06),no2:()=>tn(220,200,.08,'triangle',.05),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 입력 ---------- */
+function cellAtPx(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,cx=Math.floor((x-ox)/cs),cy=Math.floor((y-oy)/cs);if(cx<0||cy<0||cx>=L.c||cy>=L.r)return null;return idx(cx,cy)}
+let press=null;
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden||state!=='play')return;const i=cellAtPx(e);if(i==null)return;press={i,t:clock,done:false,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>18)press=null});
+cv.addEventListener('pointerup',()=>{if(!press)return;const p=press;press=null;if(p.done)return;tap(p.i)});
+cv.addEventListener('pointercancel',()=>{press=null});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();const i=cellAtPx(e);if(i!=null)toggleFlag(i)});
+
+/* ---------- 그리기 ---------- */
+let DPR=1;const NC=['','#1f6fd1','#2f9e4a','#e5484d','#6a3ab8','#a8401a','#1a9a9a','#222','#777'];
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);const sh=boomT>0?(Math.random()-.5)*boomT*16:0;
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#bfe3a8');bg.addColorStop(1,'#a8d48c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.save();g.translate(sh,0);
+ if(!L){g.restore();return}
+ g.fillStyle='#6a4a2a';rr(ox-6,oy-6,cs*L.c+12,cs*L.r+12,10);g.fill();
+ for(let y=0;y<L.r;y++)for(let x=0;x<L.c;x++){const i=idx(x,y),C=cells[i],px=ox+x*cs,py=oy+y*cs;
+  if(C.open&&clock>=C.t){const k=Math.min(1,(clock-C.t)/0.15);g.fillStyle=(x+y)%2?'#ead8ae':'#e2cfa2';g.fillRect(px,py,cs,cs);
+   if(C.mine){g.fillStyle=C.boom?'#e5484d':'rgba(0,0,0,.08)';g.fillRect(px,py,cs,cs);drawMine(px+cs/2,py+cs/2,cs*0.3*k)}
+   else if(C.n){g.fillStyle=NC[C.n];g.font=`${Math.round(cs*0.62*(0.6+0.4*k))}px Jua,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(C.n,px+cs/2,py+cs/2+1);g.textAlign='left';g.textBaseline='alphabetic'}}
+  else{const lift=press&&press.i===i?2:0;g.fillStyle=(x+y)%2?'#7cc456':'#72ba4c';g.fillRect(px,py,cs,cs);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(px,py,cs,3);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(px,py+cs-3,cs,3);
+   g.strokeStyle='rgba(40,90,20,.35)';g.lineWidth=1.2;for(let k=0;k<3;k++){const gx=px+cs*(0.25+k*0.25),gy=py+cs*0.62;g.beginPath();g.moveTo(gx-2,gy+4);g.lineTo(gx,gy-2+lift);g.lineTo(gx+2,gy+4);g.stroke()}
+   if(C.flag)drawFlag(px+cs/2,py+cs/2,cs,C.wrong);
+   if(hintCell===i&&hintT>0){g.strokeStyle=`rgba(255,230,60,${0.5+0.5*Math.sin(clock*10)})`;g.lineWidth=4;g.strokeRect(px+2,py+2,cs-4,cs-4)}}
+  g.strokeStyle='rgba(60,40,20,.15)';g.lineWidth=1;g.strokeRect(px+0.5,py+0.5,cs-1,cs-1);
+ }
+ if(state==='play'&&first){g.fillStyle='rgba(255,255,255,.9)';g.font='15px Jua,sans-serif';g.textAlign='center';g.fillText('아무 칸이나 톡! 첫 칸은 안전해요',W/2,oy-14);g.textAlign='left'}
+ for(const p of parts){g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+ if(state==='lose'&&boomT>0){g.fillStyle=`rgba(255,120,40,${boomT*0.3})`;g.fillRect(0,0,W,H)}
+ g.restore();
+}
+function drawMine(x,y,r){g.fillStyle='#2a2a2a';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#2a2a2a';g.lineWidth=r*0.3;for(let k=0;k<4;k++){const a=k*Math.PI/4;g.beginPath();g.moveTo(x+Math.cos(a)*r*1.4,y+Math.sin(a)*r*1.4);g.lineTo(x-Math.cos(a)*r*1.4,y-Math.sin(a)*r*1.4);g.stroke()}g.fillStyle='#fff';g.beginPath();g.arc(x-r*0.35,y-r*0.35,r*0.25,0,7);g.fill()}
+function drawFlag(x,y,s,wrong){g.strokeStyle='#5a3a1a';g.lineWidth=Math.max(1.5,s*0.06);g.beginPath();g.moveTo(x-s*0.12,y+s*0.3);g.lineTo(x-s*0.12,y-s*0.3);g.stroke();g.fillStyle='#e5484d';g.beginPath();g.moveTo(x-s*0.12,y-s*0.3);g.lineTo(x+s*0.25,y-s*0.16+Math.sin(clock*4+x)*1.5);g.lineTo(x-s*0.12,y-s*0.02);g.fill();g.fillStyle='#5a3a1a';g.fillRect(x-s*0.24,y+s*0.26,s*0.26,s*0.06);if(wrong){g.strokeStyle='#e5484d';g.lineWidth=3;g.beginPath();g.moveTo(x-s*0.3,y-s*0.3);g.lineTo(x+s*0.3,y+s*0.3);g.moveTo(x+s*0.3,y-s*0.3);g.lineTo(x-s*0.3,y+s*0.3);g.stroke()}}
+
+/* ---------- 흐름 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function patSVG(nums,mines,label){/* 왼쪽이 벽 */const n=nums.length,w=n*30+10;return`<svg viewBox="0 0 ${w} 82" role="img" aria-label="${label}"><rect x="0" y="3" width="4" height="62" fill="#6a4a2a"/><g font-family="Jua" font-size="18" text-anchor="middle">${nums.map((v,i)=>`<rect x="${5+i*30}" y="5" width="28" height="28" rx="4" fill="${mines[i]===1?'#e5484d':mines[i]===0?'#bfe6a8':'#7cc456'}"/>${mines[i]===1?`<text x="${19+i*30}" y="25" fill="#fff">💣</text>`:mines[i]===0?`<text x="${19+i*30}" y="25" fill="#2a6a1a">✓</text>`:''}<rect x="${5+i*30}" y="35" width="28" height="28" rx="4" fill="#ead8ae"/>${v===''?'':`<text x="${19+i*30}" y="56" fill="${NC[v]||'#333'}">${v}</text>`}`).join('')}</g><text x="${w/2}" y="78" font-family="Noto Sans KR" font-size="10" text-anchor="middle" fill="#5e6e52">${label}</text></svg>`}
+function levelEnd(win){
+ state='card';const t=Math.floor(timeS);let pts=0;
+ if(win){pts=L.base+Math.max(0,Math.round((L.par*2-t)*L.base/(L.par*2)));score+=pts;const b=bestT[LI];if(!b||t<b){bestT[LI]=t;store.set('bestT',bestT)}}
+ results.push({lv:L.name,win,t,pts});
+ const last=LI===LV.length-1;
+ show(`<h2>${win?'🎉 '+L.name+' 성공!':'💥 지뢰를 밟았어요'}</h2><p>${win?`${t}초 · +${pts}점 · 최고 기록 ${bestT[LI]}초`:`${L.name} · ${t}초`}</p>
+ <div class="fact">${win?'📘 첫 칸을 빼면 모든 칸을 논리로 알아낼 수 있는 판이었어요. 숫자와 닫힌 칸 수, 깃발 수를 비교하는 것이 기본이에요.':'💡 확실하지 않을 때는 숫자와 닫힌 칸 수를 비교해 보세요. 이 게임은 찍지 않아도 풀리는 판만 나와요. 💡 힌트도 써 보세요.'}</div>
+ ${win&&!last?`<div class="pat">${patSVG([1,2,1],[1,0,1],'1-2-1: 양 끝 바깥이 지뢰')}</div>`:''}
+ <button class="go" id="lNext">${win&&!last?'다음: '+LV[LI+1].name+' ▶':'결과 보기'}</button>`);
+ $('lNext').onclick=()=>{hide();if(win&&!last){setup(LI+1);banner(L.name,`${L.c}×${L.r}칸, 지뢰 ${L.m}개`,2200)}else over(win&&last)};
+}
+const QZ=[
+ ['지뢰찾기에서 숫자 2가 적힌 칸 둘레에 닫힌 칸이 딱 2개 남았다면?',['둘 다 지뢰다','둘 다 안전하다','하나만 지뢰다','알 수 없다'],'숫자 2는 둘레에 지뢰가 2개라는 뜻이라, 닫힌 칸이 2개뿐이면 둘 다 지뢰예요.'],
+ ['81칸 중 10칸이 지뢰일 때, 아무 칸이나 골라 지뢰일 확률은 약?',['12%','50%','1%','90%'],'10 ÷ 81 ≈ 0.12, 약 12%예요.'],
+ ['"이 칸이 지뢰라고 하면 모순이 생기니 안전하다"처럼 푸는 방법을 무엇이라고 할까?',['귀류법','곱셈','어림하기','반올림'],'어떤 가정을 해서 모순이 생기면 그 가정이 틀렸다고 결론 내리는 방법을 귀류법이라고 해요.'],
+ ['숫자 1 둘레에 이미 깃발이 1개 꽂혀 있다면 나머지 닫힌 칸은?',['모두 안전하다','모두 지뢰다','하나는 지뢰다','알 수 없다'],'지뢰 1개를 이미 찾았으니 나머지 이웃 칸에는 지뢰가 없어요.'],
+ ['한 칸을 둘러싼 이웃 칸은 최대 몇 칸일까?',['8칸','4칸','6칸','9칸'],'가로·세로·대각선을 모두 합하면 8칸이에요. 모서리 칸은 3칸, 변의 칸은 5칸이에요.'],
+ ['9×9 판의 칸은 모두 몇 칸일까?',['81칸','18칸','72칸','99칸'],'가로 9칸 × 세로 9칸 = 81칸이에요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';score=0;results=[];shields=0;hints=0;parts=[];setup(0);state='intro';hud();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>논리 지뢰찾기</h2><p>운이 아니라 논리로! 찍지 않아도 풀리는 판만 나와요. 초급→중급→고급 도전. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🕵️ 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();shields=right?1:0;hints=right?3:1;quizRes={q:q[0],a:q[1][0],exp:q[2]};hud();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🛡️ <b>방패 1개</b>와 💡 <b>힌트 3개</b>를 받았어요.':'💡 힌트 1개로 시작해요.'}</p><button class="go" id="goPlay">초급 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();state='play';hud();banner('초급','아무 칸이나 톡! 꾹 누르면 깃발이에요.',2600)};
+ });
+}
+function over(champ){
+ state='end';const nb=score>best;if(nb){best=score;store.set('best',best)}if(window.TTK&&TTK.submit)TTK.submit('mines',score);
+ show(`<h2>${champ?'🏆 고급까지 모두 성공!':'🕵️ 도전 끝!'} ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>${results.map(r=>`${r.lv} ${r.win?`✅ ${r.t}초`:'❌'}`).join(' · ')} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 추리</p>
+ <div class="pat">${patSVG([1,2,1],[1,0,1],'1-2-1: 양 끝 바깥이 지뢰')}${patSVG([1,1,''],[null,null,0],'벽 옆 1-1: 세 번째 칸은 안전')}</div>
+ <ul class="learn"><li><b>숫자 = 닫힌 칸 수</b> 그 칸들은 모두 지뢰예요.</li><li><b>숫자 = 깃발 수</b> 나머지 닫힌 칸은 모두 안전해요.</li><li><b>겹치는 단서</b> 두 숫자가 함께 보는 칸을 빼고 남은 칸을 비교해요.</li><li><b>확률</b> 초급에서 처음 고른 칸이 지뢰일 확률은 약 12%지만, 이 게임은 첫 칸을 언제나 안전하게 만들어요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`논리 지뢰찾기 ${score.toLocaleString()}점! ${results.filter(r=>r.win).map(r=>r.lv+' '+r.t+'초').join(', ')||'다시 도전 중'} 🕵️ 너도 풀어 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('mines',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/mines.html';
+ try{if(navigator.share){await navigator.share({title:'논리 지뢰찾기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;clock+=dt;
+ if(state==='play'&&!first){timeS+=dt;if(Math.floor(timeS)!==Math.floor(timeS-dt))hud()}
+ if(press&&!press.done&&clock-press.t>0.38&&state==='play'){press.done=true;const C=cells[press.i];if(!C.open){toggleFlag(press.i);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}}
+ if(hintT>0){hintT-=dt;if(hintT<=0)hintCell=null}boomT=Math.max(0,boomT-dt);
+ for(const p of parts){p.t-=dt;p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t>0);
+ render();requestAnimationFrame(loop)}
+window.__mine={st:()=>({state,LI,flags,score,timeS:Math.floor(timeS),open:cells.filter(c=>c.open).length}),tap,flag:toggleFlag,go:()=>{hide();state='play'},
+ solveStep:()=>{/* 확실한 칸 하나를 열거나 깃발을 꽂아요(점검용) */if(first){tap(idx(Math.floor(L.c/2),Math.floor(L.r/2)));return'first'}
+  const n=L.c*L.r;for(let i=0;i<n;i++){const C=cells[i];if(!C.open||!C.n)continue;const un=nb(i).filter(j=>!cells[j].open&&!cells[j].flag),fl=nb(i).filter(j=>cells[j].flag).length;if(un.length&&C.n-fl===un.length){toggleFlag(un[0]);return'flag'}}
+  const s=findSafe();if(s!=null){tap(s);return'open'}return'none'},
+ test:(lv,k)=>{setup(lv);let ok=0;for(let t=0;t<k;t++){cells.forEach(c=>{c.mine=false});const st=idx(4,4);const n=L.c*L.r,ban=new Set([st,...nb(st)]),pool=[];for(let i=0;i<n;i++)if(!ban.has(i))pool.push(i);const t0=performance.now();let found=false;for(let tries=0;tries<400;tries++){const m=shuffle(pool).slice(0,L.m);if(solvable(m,st)){found=true;break}}if(found)ok++}return ok}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="mines"></script>
+</body>
+</html>

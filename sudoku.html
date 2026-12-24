@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 스도쿠</title>
+<meta name="description" content="가로줄·세로줄·네모 칸 안에 숫자가 한 번씩만 들어가게 채우는 스도쿠예요. 6×6 입문부터 9×9 어려움까지, 매일 바뀌는 오늘의 스도쿠, 메모와 힌트까지. 힌트는 답만 알려 주지 않고 왜 그 숫자인지 풀이 방법을 알려 줘요.">
+<meta property="og:title" content="똑똑 스도쿠">
+<meta property="og:description" content="매일 한 판, 큰 글씨 스도쿠. 힌트가 푸는 법까지 알려 줘요">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3b73;--ink:#1c2233;--bg:#eef2f8;--acc:#ff7a45;--sel:#ffe27a;--same:#cfe0ff;--line:#c9d3e6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--navy)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#game{position:relative;background:#fff;border-radius:20px;padding:12px;box-shadow:0 4px 0 #d5ddec;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:780px){#game{grid-template-columns:minmax(0,1fr) 260px;align-items:start}}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font:400 17px Jua,sans-serif;color:#556}
+.hud b{font-weight:400;color:var(--navy)}
+.hud .x b{color:#e5484d}
+#grid{display:grid;margin:8px auto 0;max-width:520px;width:100%;aspect-ratio:1;border:3px solid var(--navy);border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none}
+.c{display:grid;place-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font:700 clamp(20px,6.4vw,34px)/1 "Noto Sans KR",sans-serif;color:var(--navy);cursor:pointer;position:relative;background:#fff}
+.c.given{color:#1c2233;font-weight:900}
+.c.bR{border-right:2.5px solid var(--navy)}.c.bB{border-bottom:2.5px solid var(--navy)}
+.c.peer{background:#f1f5fc}.c.same{background:var(--same)}.c.sel{background:var(--sel)}
+.c.err{color:#e5484d;background:#ffe3e3}
+.c.hintc{animation:hc .6s 3 alternate}
+@keyframes hc{to{background:#b7f0c8}}
+.c .n{position:absolute;inset:6%;display:grid;font:500 clamp(8px,2.2vw,13px)/1 "Noto Sans KR",sans-serif;color:#7a86a3;place-items:center}
+.c.done6{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.12)}}
+.side{display:flex;flex-direction:column;gap:10px}
+.lv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.lv button,.tools button{font:400 16px Jua,sans-serif;white-space:nowrap;border:2px solid #d5ddec;background:#f6f8fc;color:var(--navy);border-radius:12px;padding:6px;min-height:44px;cursor:pointer}
+.lv button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lv button.today{grid-column:1/-1;background:#fff4ec;border-color:#ffc6a8;color:#c2410c}
+.lv button.today.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tools button{font-size:14px;padding:4px 2px}
+.tools button.on{background:#ffe9a8;border-color:#f2c14e}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pad.six{grid-template-columns:repeat(6,1fr)}
+.pad button{font:700 clamp(22px,5vw,28px) "Noto Sans KR",sans-serif;border:0;border-radius:12px;background:var(--navy);color:#fff;min-height:54px;cursor:pointer;position:relative;box-shadow:0 4px 0 #0f2349}
+.pad button small{position:absolute;right:6px;bottom:3px;font:400 11px "Noto Sans KR",sans-serif;opacity:.75}
+.pad button.gone{opacity:.25}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#info{background:#f3f6fb;border-radius:14px;padding:10px 12px;min-height:74px;font:15px/1.5 "Noto Sans KR",sans-serif}
+#info strong{color:var(--navy);font:400 18px Jua,sans-serif}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#1f3b73cc;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--navy)}
+.tipbox{text-align:left;font-size:14px;background:#f3f6fb;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 20px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #b34a1d}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hint{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--navy)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){.c.hintc,.c.done6{animation:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>스도쿠</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="game">
+ <div>
+  <div class="hud"><span id="lvname">오늘의 스도쿠</span><span><b id="time">0:00</b></span><span class="x">실수 <b id="miss">0</b>/3</span><span>힌트 <b id="hl">3</b></span></div>
+  <div id="grid" role="grid" aria-label="스도쿠 판"></div>
+ </div>
+ <div class="side">
+  <div class="tools"><button id="undo">↩ 되돌리기</button><button id="erase">⌫ 지우기</button><button id="note">✎ 메모</button><button id="hint">💡 힌트</button></div>
+  <div class="pad" id="pad"></div>
+  <div id="info"><strong>빈칸을 누르고 숫자를 골라요</strong><br>가로줄, 세로줄, 굵은 네모 안에 같은 숫자가 두 번 들어가면 안 돼요.</div>
+  <div class="lv" id="lv">
+   <button data-l="today" class="today">📅 오늘의 스도쿠</button>
+   <button data-l="0">입문 6×6</button><button data-l="1">쉬움 9×9</button><button data-l="2">보통 9×9</button><button data-l="3">어려움 9×9</button>
+  </div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">다 풀었어요! 🎉</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hint">컴퓨터는 숫자 키로 넣고, 화살표로 옮기고, 백스페이스로 지워요. N 키는 메모 켜고 끄기.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 스도쿠, 이렇게 풀고 이렇게 늘어요</h2>
+<p>신문 귀퉁이에서 풀던 숫자 퍼즐, 스도쿠예요. 가로줄, 세로줄, 굵은 선으로 나뉜 네모 칸 안에 1부터 9까지(입문은 1부터 6까지) 숫자가 한 번씩만 들어가게 빈칸을 채우면 돼요. 셈은 필요 없고, 차근차근 따져 보는 논리만 있으면 누구나 풀 수 있어요. 모든 판은 답이 딱 하나만 나오도록 만들어져 있어요.</p>
+<h3>다섯 가지 판</h3>
+<ul>
+<li><strong>오늘의 스도쿠:</strong> 날마다 바뀌는 한 판이에요. 오늘 누구나 같은 판을 풀어서 가족·친구와 시간을 겨룰 수 있어요.</li>
+<li><strong>입문 6×6:</strong> 숫자 1~6만 쓰는 작은 판이에요. 스도쿠가 처음인 아이와 어르신께 딱 좋아요.</li>
+<li><strong>쉬움·보통·어려움 9×9:</strong> 빈칸이 많아질수록 더 깊이 생각해야 해요.</li>
+</ul>
+<h3>편한 기능</h3>
+<ul>
+<li><strong>메모:</strong> 헷갈리는 칸에는 들어갈 수 있는 숫자를 작게 적어 둘 수 있어요. 숫자를 넣으면 같은 줄의 메모는 저절로 지워져요.</li>
+<li><strong>푸는 법을 알려 주는 힌트:</strong> 답만 알려 주지 않고 "이 칸에 들어갈 수 있는 숫자는 7 하나뿐"처럼 이유를 설명해 줘요. 힌트를 따라 하다 보면 스도쿠 푸는 요령이 저절로 몸에 익어요.</li>
+<li><strong>같은 숫자 표시:</strong> 칸을 고르면 같은 숫자가 파랗게 보여서 빈자리를 찾기 쉬워요.</li>
+<li><strong>실수 3번:</strong> 틀린 숫자를 넣으면 빨갛게 표시되고, 세 번 틀리면 그 판은 끝나요.</li>
+</ul>
+<h3>스도쿠가 길러 주는 힘</h3>
+<p>스도쿠는 '이 숫자가 아니면 안 되는 이유'를 하나씩 찾아가는 놀이라서, 차례대로 생각하는 힘과 집중력이 자라요. 하루 한 판, 오늘의 스도쿠로 머리 체조를 해 보세요.</p>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const tune=(fs,st=.08,d=.14,ty='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,ty,v,0,i*st));
+const store={get(k,d){try{const v=localStorage.getItem('sudoku-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sudoku-'+k,JSON.stringify(v))}catch(e){}}};
+/* 씨앗 있는 난수 */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const LV=[{n:6,br:2,bc:3,name:'입문 6×6',holes:20},{n:9,br:3,bc:3,name:'쉬움 9×9',holes:40},{n:9,br:3,bc:3,name:'보통 9×9',holes:49},{n:9,br:3,bc:3,name:'어려움 9×9',holes:56}];
+let N,BR,BC,sol,puz,cur,notes,given,sel=-1,noteMode=false,miss=0,hints=3,hist=[],t0=0,tm=0,done=false,level='today',meta;
+const rowOf=i=>i/N|0,colOf=i=>i%N,boxOf=i=>(rowOf(i)/BR|0)*(N/BC)+(colOf(i)/BC|0);
+let PEERS=[];
+function buildPeers(){PEERS=[];for(let i=0;i<N*N;i++){const s=new Set();for(let j=0;j<N*N;j++)if(j!==i&&(rowOf(j)===rowOf(i)||colOf(j)===colOf(i)||boxOf(j)===boxOf(i)))s.add(j);PEERS.push([...s])}}
+function cands(g,i){if(g[i])return[];const used=new Set(PEERS[i].map(j=>g[j]));const out=[];for(let v=1;v<=N;v++)if(!used.has(v))out.push(v);return out}
+function solve(g,R,limit){/* 해 개수 세기 (limit까지) */let count=0;const a=g.slice();
+ const rec=()=>{let bi=-1,bc=null;for(let i=0;i<N*N;i++)if(!a[i]){const c=cands(a,i);if(!c.length)return;if(!bc||c.length<bc.length){bi=i;bc=c;if(c.length===1)break}}
+  if(bi<0){count++;if(R&&count===1)R.out=a.slice();return}
+  const order=R&&R.rand?bc.sort(()=>R.rand()-.5):bc;for(const v of order){a[bi]=v;rec();if(count>=limit)return;a[bi]=0}};rec();return count}
+function generate(L,seed){N=L.n;BR=L.br;BC=L.bc;buildPeers();const R={rand:rng(seed)};const empty=Array(N*N).fill(0);solve(empty,R,1);const full=R.out;
+ const p=full.slice();const order=[...Array(N*N).keys()].sort(()=>R.rand()-.5);let removed=0;
+ for(const i of order){if(removed>=L.holes)break;const v=p[i];p[i]=0;if(solve(p,null,2)!==1)p[i]=v;else removed++}
+ return{sol:full,puz:p}}
+function todayKey(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function start(l){level=l;store.set('level',l);let L,seed;
+ if(l==='today'){const k=todayKey();seed=+k.replace(/-/g,'');L=LV[[1,2,2,3,1,2,2][new Date().getDay()]];meta={name:`오늘의 스도쿠 (${L.name.split(' ')[0]})`,key:'today-'+k}}
+ else{L=LV[+l];seed=(Math.random()*1e9)|0;meta={name:L.name,key:'lv'+l}}
+ const g=generate(L,seed);sol=g.sol;puz=g.puz;cur=puz.slice();given=puz.map(v=>!!v);notes=Array.from({length:N*N},()=>new Set());
+ sel=cur.findIndex(v=>!v);miss=0;hints=3;hist=[];t0=0;clearInterval(tm);done=false;noteMode=false;$('time').textContent='0:00';$('over').classList.remove('on');
+ $('lvname').textContent=meta.name;document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('on',b.dataset.l===String(l)));
+ $('pad').className='pad'+(N===6?' six':'');
+ say('<strong>빈칸을 누르고 숫자를 골라요</strong><br>가로줄, 세로줄, 굵은 네모 안에 같은 숫자가 두 번 들어가면 안 돼요.');render()}
+const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;const el=()=>t0?Math.floor((Date.now()-t0)/1000):0;
+function startT(){if(!t0){t0=Date.now();tm=setInterval(()=>$('time').textContent=fmt(el()),1000)}}
+function say(h){$('info').innerHTML=h}
+function render(){const G=$('grid');G.style.gridTemplateColumns=`repeat(${N},1fr)`;
+ const sv=sel>=0?cur[sel]:0;let h='';
+ for(let i=0;i<N*N;i++){const r=rowOf(i),c=colOf(i);let cl='c';if(given[i])cl+=' given';if((c+1)%BC===0&&c<N-1)cl+=' bR';if((r+1)%BR===0&&r<N-1)cl+=' bB';
+  if(i===sel)cl+=' sel';else if(sv&&cur[i]===sv)cl+=' same';else if(sel>=0&&PEERS[sel].includes(i))cl+=' peer';
+  if(cur[i]&&!given[i]&&cur[i]!==sol[i])cl+=' err';
+  let inner=cur[i]?cur[i]:'';if(!cur[i]&&notes[i].size){const cols=N===6?3:3;inner=`<div class="n" style="grid-template-columns:repeat(${cols},1fr)">${[...Array(N)].map((_,k)=>`<span>${notes[i].has(k+1)?k+1:''}</span>`).join('')}</div>`}
+  h+=`<div class="${cl}" data-i="${i}" role="gridcell" aria-label="${r+1}행 ${c+1}열 ${cur[i]||'빈칸'}">${inner}</div>`}
+ G.innerHTML=h;
+ const cnt=Array(N+1).fill(0);cur.forEach((v,i)=>{if(v&&v===sol[i])cnt[v]++});
+ $('pad').innerHTML=[...Array(N)].map((_,k)=>`<button data-v="${k+1}" class="${cnt[k+1]>=N?'gone':''}">${k+1}<small>${N-cnt[k+1]}</small></button>`).join('');
+ $('miss').textContent=miss;$('hl').textContent=hints;$('note').classList.toggle('on',noteMode);$('hint').disabled=!hints||done;$('undo').disabled=!hist.length}
+function put(v){if(done||sel<0||given[sel])return;startT();
+ if(noteMode){if(cur[sel])return;hist.push([sel,cur[sel],new Set(notes[sel])]);notes[sel].has(v)?notes[sel].delete(v):notes[sel].add(v);snd(900,.05,'sine',.03);render();return}
+ if(cur[sel]===v)return;hist.push([sel,cur[sel],new Set(notes[sel])]);cur[sel]=v;notes[sel].clear();
+ if(v!==sol[sel]){miss++;snd(180,.18,'square',.03);say(`<strong>앗, ${v}은(는) 여기 아니에요</strong><br>같은 가로줄·세로줄·네모 안을 다시 살펴보세요. 실수 ${miss}/3`);render();if(miss>=3)lose();return}
+ for(const j of PEERS[sel])notes[j].delete(v);snd(520+v*40,.09,'triangle',.045);
+ /* 줄·네모 완성 효과 */
+ const groups=[[...Array(N).keys()].map(k=>rowOf(sel)*N+k),[...Array(N).keys()].map(k=>k*N+colOf(sel)),[...Array(N*N).keys()].filter(k=>boxOf(k)===boxOf(sel))];
+ const fin=groups.filter(g=>g.every(k=>cur[k]===sol[k]));render();
+ if(fin.length){tune([660,880],.06,.12);fin.flat().forEach(k=>$('grid').children[k].classList.add('done6'))}
+ if(cur.every((x,k)=>x===sol[k]))win()}
+function erase(){if(done||sel<0||given[sel])return;if(!cur[sel]&&!notes[sel].size)return;hist.push([sel,cur[sel],new Set(notes[sel])]);cur[sel]=0;notes[sel].clear();render()}
+function undo(){if(!hist.length||done)return;const[i,v,ns]=hist.pop();cur[i]=v;notes[i]=ns;sel=i;render()}
+/* 힌트: 풀이 이유까지 */
+function hint(){if(done||!hints)return;startT();
+ const g=cur.map((v,i)=>v===sol[i]?v:0);let pick=null;
+ for(let i=0;i<N*N&&!pick;i++){if(g[i])continue;const c=cands(g,i);if(c.length===1)pick={i,v:c[0],why:`이 칸에는 <b>${c[0]}</b>밖에 들어갈 수 없어요. 같은 가로줄·세로줄·네모에 다른 숫자들이 이미 다 있거든요. ('외톨이 숫자' 찾기)`}}
+ if(!pick){const units=[];for(let r=0;r<N;r++)units.push(['가로줄',[...Array(N).keys()].map(k=>r*N+k)]);for(let c=0;c<N;c++)units.push(['세로줄',[...Array(N).keys()].map(k=>k*N+c)]);for(let b=0;b<N;b++)units.push(['네모',[...Array(N*N).keys()].filter(k=>boxOf(k)===b)]);
+  for(const[nm,u]of units){if(pick)break;for(let v=1;v<=N&&!pick;v++){if(u.some(k=>g[k]===v))continue;const spots=u.filter(k=>!g[k]&&cands(g,k).includes(v));if(spots.length===1)pick={i:spots[0],v,why:`이 ${nm}에서 <b>${v}</b>이(가) 들어갈 수 있는 칸은 여기 하나뿐이에요. 다른 빈칸은 옆 줄이나 네모에 ${v}이(가) 있어서 막혀요. ('자리 하나뿐' 찾기)`}}}}
+ if(!pick){const empties=[...Array(N*N).keys()].filter(i=>!g[i]);const i=empties[0];pick={i,v:sol[i],why:'이 칸은 여러 단계를 따져야 해서 답을 바로 알려 드릴게요.'}}
+ hints--;hist.push([pick.i,cur[pick.i],new Set(notes[pick.i])]);sel=pick.i;cur[pick.i]=pick.v;notes[pick.i].clear();for(const j of PEERS[pick.i])notes[j].delete(pick.v);
+ render();$('grid').children[pick.i].classList.add('hintc');tune([1200,1500],.05,.1,'sine',.04);
+ say(`<strong>💡 ${rowOf(pick.i)+1}번째 줄 ${colOf(pick.i)+1}번째 칸 = ${pick.v}</strong><br>${pick.why}`);
+ if(cur.every((x,k)=>x===sol[k]))win()}
+const TIPS=["스도쿠(数独)는 일본말로 '숫자는 하나만'이라는 뜻이에요. 비슷한 퍼즐은 1979년 미국 잡지에 처음 실렸어요.",
+ "9×9 스도쿠는 빈칸이 많아도 답이 딱 하나가 되도록 만들어요. 그래서 찍지 않고 논리만으로 풀 수 있어요.",
+ "푸는 요령 1: 칸 하나에 들어갈 수 있는 숫자가 하나뿐인 '외톨이 숫자'를 찾아요.",
+ "푸는 요령 2: 한 줄이나 네모 안에서 어떤 숫자가 갈 자리가 하나뿐인 곳을 찾아요.",
+ "막히면 메모를 써 보세요. 들어갈 수 있는 숫자를 적어 두면 길이 보여요."];
+function win(){done=true;clearInterval(tm);const sec=el();tune([523,659,784,1046,1318],.1,.22);
+ const b=store.get('best-'+meta.key,null),nb=!b||sec<b;if(nb)store.set('best-'+meta.key,sec);
+ let streak='';if(level==='today'){const s=store.get('streak',{d:'',n:0});const y=new Date(Date.now()-864e5);const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;const k=todayKey();
+  if(s.d!==k){s.n=s.d===yk?s.n+1:1;s.d=k;store.set('streak',s)}streak=`<br>📅 오늘의 스도쿠 <b>${s.n}일 연속</b> 성공!`}
+ $('oT').textContent='다 풀었어요! 🎉';
+ $('oS').innerHTML=`${meta.name} · <b>${fmt(sec)}</b> · 실수 ${miss}번 · 힌트 ${3-hints}번${nb?'<br><b style="color:#ff7a45">최고 기록!</b>':`<br>최고 기록 ${fmt(b)}`}${streak}`;
+ $('oTip').innerHTML='<b>스도쿠 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ render();setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},600)}
+function lose(){done=true;clearInterval(tm);tune([440,370,311],.14,.25);$('oT').textContent='실수 3번, 아쉬워요!';$('oS').innerHTML='다시 도전하면 더 잘할 수 있어요. 막히면 💡 힌트가 푸는 법을 알려 줘요.';$('oTip').innerHTML='<b>스도쿠 요령</b><br>'+TIPS[2+(Math.random()*3|0)];
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},700)}
+/* 입력 */
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;sel=+c.dataset.i;snd(1400,.03,'sine',.02);render()});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)put(+b.dataset.v)});
+$('erase').onclick=erase;$('undo').onclick=undo;$('hint').onclick=hint;$('note').onclick=()=>{noteMode=!noteMode;render();say(noteMode?'<strong>✎ 메모 켜짐</strong><br>숫자를 누르면 칸에 작게 적혀요. 한 번 더 누르면 지워져요.':'<strong>메모 꺼짐</strong><br>이제 숫자를 누르면 칸에 들어가요.')};
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)start(b.dataset.l)});
+$('again').onclick=()=>start(level==='today'?'1':level);
+document.addEventListener('keydown',e=>{if(done||e.target.closest('input,textarea'))return;const k=e.key;
+ if(/^[1-9]$/.test(k)&&+k<=N){put(+k);e.preventDefault()}else if(k==='Backspace'||k==='Delete'||k==='0'){erase();e.preventDefault()}
+ else if(k==='n'||k==='N'){$('note').click()}else if(k.startsWith('Arrow')){if(sel<0)sel=0;const r=rowOf(sel),c=colOf(sel);if(k==='ArrowUp'&&r>0)sel-=N;if(k==='ArrowDown'&&r<N-1)sel+=N;if(k==='ArrowLeft'&&c>0)sel--;if(k==='ArrowRight'&&c<N-1)sel++;render();e.preventDefault()}});
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/sudoku.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 스도쿠',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`${meta.name}를 ${$('time').textContent} 만에 풀었어! 🔢 너도 오늘의 스도쿠 풀어 봐!`);
+window.__sd={get sol(){return sol},get cur(){return cur},get given(){return given},set sel(v){sel=v},put,hint,get done(){return done},get N(){return N}};
+start(store.get('level','today'));
+}
+</script>
+<script src="online.js" data-page="sudoku"></script>
+</body>
+</html>

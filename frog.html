@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>개굴이 점프 모험</title>
+<meta name="description" content="개구리 개굴이와 떠나는 점프 모험! 풀밭, 미끄러운 얼음 동굴, 중력이 약한 화성 3개 스테이지를 달리고 뛰며 깃발까지 가요. 마찰과 관성, 중력, 용수철의 탄성 에너지를 몸으로 배우는 플랫폼 게임.">
+<meta property="og:title" content="개굴이 점프 모험">
+<meta property="og:description" content="풀밭·얼음·화성! 마찰과 중력이 달라지는 점프 모험">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 모험 해설 "얼음이에요! 마찰이 작아서 잘 안 멈춰요!"
+   IDEA: 동화책 같은 옆모습 세상, 블록 위를 뛰는 초록 개구리
+   COLOUR and TYPE: 하늘 #8fd8ff · 풀 #6cbf48 · 얼음 #bfe8ff · 화성 #d2603a · 개굴이 #4cc25a · 강조 #ff8a2a / Jua + Noto Sans KR */
+:root{--bg:#eef9f0;--panel:#fff;--line:#d2ead6;--ink:#1a2e1c;--mut:#566b58;--acc:#2fa84a;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1a2e1c;border-radius:18px;overflow:hidden;background:#8fd8ff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:24%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(26,46,28,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.96);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(26px,7.5vw,40px)/1.1 Jua,sans-serif;color:#ffcf3a;text-shadow:0 3px 0 #6a3a10,0 0 12px rgba(0,0,0,.25);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(8,20,10,.45);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,10,4,.45)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f9f1;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#5ad46a,#2fa84a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a6a2a}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1a6a2a}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f0f9f1;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f0f9f1;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#1f8a3a}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6f6e8;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#1a2e1c;border-top:2px solid #0a160c;min-height:64px}
+.cb{flex:1;font:400 24px/1.1 Jua,sans-serif;border:0;border-radius:14px;padding:6px 2px;cursor:pointer;color:#fff;background:#3f6a44;box-shadow:0 3px 0 #22402a;touch-action:none}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb.on{transform:translateY(2px);box-shadow:0 1px 0 #22402a;filter:brightness(1.2)}
+.gap{flex:.3}
+#bJ{flex:1.6;color:#3a1a00;background:#ffcf3a;box-shadow:0 3px 0 #b08a10;font-size:20px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#3a4c3c}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>개굴이 <b>점프 모험</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bL">◀</button><button class="cb" id="bR">▶</button><span class="gap"></span><button class="cb" id="bJ">⬆ 점프<small>길게 누르면 더 높이</small></button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">왼손으로 ◀ ▶ 를 눌러 걷고, 오른손으로 ⬆ 점프를 눌러요. 점프 버튼을 길게 누를수록 높이 뛰어요. 무당벌레는 위에서 밟으면 물리칠 수 있어요. 키보드: ←→ 걷기, ↑ 또는 스페이스 점프.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>개굴이 점프 모험, 이렇게 놀고 이렇게 배워요</h2>
+<p>개구리 개굴이가 세 개의 세상을 지나 깃발까지 가요. 1스테이지 풀밭, 2스테이지 미끄러운 얼음 동굴, 3스테이지 중력이 약한 화성이에요. 스테이지마다 마찰과 중력이 달라서, 똑같이 눌러도 개굴이가 다르게 움직여요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 힘과 운동에 관한 문제가 하나 나와요. 맞히면 ❤️ 목숨을 하나 더 받아요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>걷기와 점프:</strong> ◀ ▶ 로 걷고 ⬆ 로 뛰어요. 점프 버튼을 길게 누르면 더 높이 뛰어요.</li>
+<li><strong>무당벌레:</strong> 위에서 밟으면 물리쳐요. 옆에서 부딪히면 목숨이 하나 줄어요.</li>
+<li><strong>별 상자:</strong> 아래에서 머리로 치면 별이 나와요. 별 ⭐ 을 모으면 점수가 올라요.</li>
+<li><strong>용수철:</strong> 밟으면 아주 높이 튀어 올라요.</li>
+<li><strong>깃발:</strong> 중간 깃발을 지나면 거기서 다시 시작할 수 있어요. 끝 깃발에 닿으면 스테이지를 깨요.</li>
+</ul>
+
+<h3>게임 속 물리</h3>
+<ul>
+<li><strong>마찰:</strong> 풀밭에서는 손을 떼면 금방 멈춰요. 얼음은 마찰이 아주 작아서 손을 떼도 한참 미끄러지고, 출발할 때도 잘 안 나가요.</li>
+<li><strong>관성:</strong> 움직이던 물체는 계속 움직이려고 해요. 얼음 위에서 개굴이가 안 멈추는 까닭이에요.</li>
+<li><strong>중력:</strong> 화성의 중력은 3.71m/s²로 지구(9.8m/s²)의 약 0.38배예요. 같은 힘으로 뛰어도 약 2.6배 높이 올라가고, 더 오래 떠 있어요.</li>
+<li><strong>탄성 에너지:</strong> 눌린 용수철은 에너지를 품고 있다가, 펴지면서 그 에너지로 개굴이를 높이 튀어 올려요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 운동, 마찰, 무게와 중력</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 관성, 탄성력, 마찰력</li>
+<li><strong>고등 물리:</strong> 뉴턴 운동 법칙, 역학적 에너지</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-fg-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-fg-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 세계: 한 칸 32px, 15줄 ---------- */
+const T=32,ROWS=15,OY=H-ROWS*T;
+/* 물리: 지구 중력 G0, 화성은 0.38배(3.71 ÷ 9.8). 마찰은 바닥마다 달라요 */
+const G0=2200,VJ=680,VMAX=190,ACC=1300;
+const STAGES=[
+ {n:'🌿 1. 풀밭',k:'grass',g:G0,mu:1,sky:['#8fd8ff','#dff6ff'],intro:'◀▶ 걷기 · ⬆ 점프! 무당벌레는 위에서 밟아요.'},
+ {n:'🧊 2. 얼음 동굴',k:'ice',g:G0,mu:0.12,sky:['#3a5a8a','#8ab4e0'],intro:'얼음은 마찰이 작아요! 잘 안 멈추고(관성), 출발도 느려요.'},
+ {n:'🔴 3. 화성',k:'mars',g:G0*3.71/9.8,mu:0.9,sky:['#5a2a1a','#d88a5a'],intro:'화성 중력은 지구의 0.38배! 같은 점프로 약 2.6배 높이 날아요.'}
+];
+
+/* 맵 만들기 도우미 */
+let map=[],COLS=0,ents=[],coinsAt=[];
+function blank(w){COLS=w;map=[];for(let r=0;r<ROWS;r++)map.push(new Array(w).fill(0));ents=[]}
+const set=(c,r,v)=>{if(c>=0&&c<COLS&&r>=0&&r<ROWS)map[r][c]=v};
+function ground(a,b,top){for(let c=a;c<=b;c++)for(let r=top;r<ROWS;r++)set(c,r,r===top?1:2)}
+function col(c,top,bot){for(let r=top;r<=bot;r++)set(c,r,3)}
+function row(a,b,r,v){for(let c=a;c<=b;c++)set(c,r,v||3)}
+function coin(c,r){ents.push({t:'coin',x:c*T+T/2,y:r*T+T/2})}
+function coins(a,b,r){for(let c=a;c<=b;c++)coin(c,r)}
+function bug(c,r){ents.push({t:'bug',x:c*T+4,y:r*T,w:24,h:20,vx:-45,vy:0,alive:true})}
+function spring(c,r){ents.push({t:'spring',c,r,sq:0})}
+function spikes(a,b,r){for(let c=a;c<=b;c++)set(c,r,6)}
+function star(c,r){set(c,r,4)}
+function check(c,r){ents.push({t:'check',c,r,on:false})}
+function flag(c,r){ents.push({t:'flag',c,r})}
+function build(i){
+ if(i===0){blank(104);
+  ground(0,20,13);coins(7,11,10);star(14,9);row(15,16,9);star(17,9);bug(19,12);
+  ground(24,46,13);for(let k=0;k<4;k++)col(30+k,12-k,12);coins(30,33,8);bug(38,12);bug(43,12);
+  coins(47,49,10);ground(50,72,13);check(52,12);spring(57,12);coins(57,57,4);coins(56,58,3);row(61,66,9);coins(61,66,8);bug(63,8);bug(68,12);
+  ground(75,103,13);row(78,80,10);star(79,10);for(let k=0;k<5;k++)col(86+k,12-k,12);ground(91,103,8);coins(92,96,6);flag(100,7)}
+ if(i===1){blank(110);
+  ground(0,18,13);coins(6,12,11);bug(15,12);
+  ground(21,34,13);spikes(27,28,12);coins(26,29,9);bug(32,12);
+  ground(38,40,11);ground(44,46,9);coins(44,46,7);ground(50,70,13);check(51,12);star(55,9);star(56,9);spikes(60,61,12);spring(58,12);coins(59,63,5);bug(66,12);
+  row(73,75,11);row(78,80,9);row(83,85,11);coins(78,80,7);
+  ground(88,109,13);bug(92,12);bug(96,12);for(let k=0;k<3;k++)col(99+k,12-k,12);ground(102,109,10);flag(106,9)}
+ if(i===2){blank(112);
+  ground(0,16,13);coins(8,12,8);bug(14,12);
+  ground(23,33,13);for(let r=7;r<=12;r++)set(26,r,3);coins(26,26,5);bug(30,12);
+  ground(40,46,10);coins(37,39,5);ground(53,74,13);check(54,12);row(58,60,7);coins(58,60,6);star(64,7);for(let r=6;r<=12;r++)set(68,r,3);coins(71,73,6);bug(73,12);
+  ground(82,86,9);ground(93,111,13);bug(97,12);for(let k=0;k<6;k++)col(100+k,12-k,12);ground(106,111,7);coins(101,105,3);flag(109,6)}
+ /* 플레이어 시작 위치 */
+}
+/* 타일: 1 윗흙 2 흙 3 벽돌 4 별 상자 5 빈 상자 6 가시 */
+const solid=v=>v===1||v===2||v===3||v===4||v===5;
+const tileAt=(px,py)=>{const c=Math.floor(px/T),r=Math.floor(py/T);if(c<0||c>=COLS)return 2;if(r<0)return 0;if(r>=ROWS)return 0;return map[r][c]};
+
+/* ---------- 상태 ---------- */
+let state='intro',si=0,me=null,camX=0,score=0,stars=0,lives=3,clock=0,quizRes=null,best=store.get('best',0),parts=[],floats=[],spawn={x:2*T,y:13*T},timeT=0,cleared=[],keys={l:false,r:false,j:false},
+ stats={stomps:0,springs:0,deaths:0,blocks:0,maxH:0};
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={jump:()=>tn(350,700,.12,'square',.045),coin:()=>{tn(988,988,.06,'square',.05);tn(1319,1319,.12,'square',.05,.06)},stomp:()=>{tn(500,200,.12,'square',.06);nz(.1,.1,1500)},bump:()=>tn(180,140,.08,'square',.06),
+ spring:()=>tn(200,1200,.3,'triangle',.08),hurt:()=>{tn(500,150,.5,'sawtooth',.07)},check:()=>[659,880].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.08)),win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tn(f,f,.15,'square',.055,i*.09)),
+ over:()=>[392,330,262,196].forEach((f,i)=>tn(f,f*0.97,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+/* 배경 음악: 똑똑게임이 직접 만든 모험 곡 */
+const MF=m=>440*Math.pow(2,(m-69)/12);
+const MEL=[[67,72,76,72,74,77,74,71, 72,76,79,76,77,74,72,0],[64,67,71,67,69,72,69,66, 67,71,74,71,72,69,67,0],[60,64,67,72,70,67,65,62, 64,67,70,74,72,67,64,0]];
+const BAS=[[48,48,55,55,53,53,55,55],[45,45,52,52,50,50,52,52],[41,41,48,48,46,46,43,43]];
+const MU={next:0,step:0};
+function musicTick(){const c=AU.c;if(!c||!AU.on||state!=='play'){MU.next=0;return}const sp=si===2?0.24:0.18;if(!MU.next||MU.next<c.currentTime-0.2)MU.next=c.currentTime+0.05;
+ while(MU.next<c.currentTime+0.25){const t=MU.next-c.currentTime,i=MU.step%16,m=MEL[si][i];if(m)tn(MF(m),MF(m),sp*0.85,si===1?'sine':'triangle',.05,t);if(i%2===0){const b=BAS[si][(i>>1)%8];tn(MF(b),MF(b),sp*1.6,'square',.022,t)}MU.step++;MU.next+=sp}}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffcf3a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||700)}
+
+/* ---------- 게임 ---------- */
+const S=()=>STAGES[si];
+function loadStage(i){si=i;build(i);spawn={x:2*T,y:13*T};camX=0;timeT=0;placeMe();state='play';banner(S().n,S().intro,3000)}
+function placeMe(){me={x:spawn.x,y:spawn.y-28,w:22,h:28,vx:0,vy:0,ground:false,face:1,jumpHeld:0,coyote:0,inv:1,dead:false,squash:0}}
+function update(dt){
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+ for(const f of floats){f.y-=40*dt;f.t-=dt}floats=floats.filter(f=>f.t>0);
+ if(state==='dying'){me.vy+=S().g*dt;me.y+=me.vy*dt;me.dT-=dt;if(me.dT<=0){if(lives>0){placeMe();state='play'}else{state='end';over(false)}}return}
+ if(state==='goal'){me.gT-=dt;if(me.gT<=0)stageClear();return}
+ if(state!=='play')return;
+ timeT+=dt;const st=S(),gv=st.g;
+ /* 걷기: 바닥 마찰이 클수록 빨리 붙잡고 빨리 멈춰요 */
+ const dir=(keys.r?1:0)-(keys.l?1:0);const mu=me.ground?st.mu:0.5;
+ if(dir){me.vx+=dir*ACC*(me.ground?Math.max(0.3,Math.min(1,mu*2.5)):0.7)*dt;me.face=dir}
+ else if(me.ground){const dec=ACC*1.2*mu*dt;me.vx=Math.abs(me.vx)<=dec?0:me.vx-Math.sign(me.vx)*dec}
+ me.vx=cl(me.vx,-VMAX,VMAX);
+ /* 점프: 길게 누르면 높이, 짧게 떼면 낮게 */
+ if(me.ground)me.coyote=0.1;else me.coyote-=dt;
+ if(keys.jp&&me.coyote>0){me.vy=-VJ;me.coyote=0;me.ground=false;keys.jp=false;me.jumpHeld=1;SFX.jump();me.squash=0.15}
+ keys.jp=false;
+ if(!keys.j&&me.vy<0&&me.jumpHeld){me.vy*=0.45;me.jumpHeld=0}
+ me.vy=Math.min(me.vy+gv*dt,900);
+ /* 가로로 움직이고 부딪히기 */
+ me.x+=me.vx*dt;
+ if(me.vx>0&&(solid(tileAt(me.x+me.w,me.y+2))||solid(tileAt(me.x+me.w,me.y+me.h-2)))){me.x=Math.floor((me.x+me.w)/T)*T-me.w-0.01;me.vx=0}
+ if(me.vx<0&&(solid(tileAt(me.x,me.y+2))||solid(tileAt(me.x,me.y+me.h-2)))){me.x=Math.floor(me.x/T+1)*T+0.01;me.vx=0}
+ if(me.x<0){me.x=0;me.vx=0}
+ /* 세로 */
+ me.y+=me.vy*dt;me.ground=false;
+ if(me.vy>=0&&(solid(tileAt(me.x+3,me.y+me.h))||solid(tileAt(me.x+me.w-3,me.y+me.h)))){me.y=Math.floor((me.y+me.h)/T)*T-me.h;if(me.vy>300)me.squash=0.12;me.vy=0;me.ground=true}
+ if(me.vy<0){for(const px of[me.x+4,me.x+me.w-4]){const v=tileAt(px,me.y);if(solid(v)){const c=Math.floor(px/T),r=Math.floor(me.y/T);me.y=(r+1)*T;me.vy=40;hitBlock(c,r);break}}}
+ stats.maxH=Math.max(stats.maxH,(ROWS*T-me.y));
+ /* 가시 · 떨어짐 */
+ if(tileAt(me.x+me.w/2,me.y+me.h-4)===6||tileAt(me.x+4,me.y+me.h+1)===6&&me.ground)hurt('가시에 찔렸어요!');
+ if(me.y>ROWS*T+40){hurt('떨어졌어요!');return}
+ if(me.inv>0)me.inv-=dt;if(me.squash>0)me.squash-=dt;
+ /* 물체들 */
+ for(const e of ents){
+  if(e.t==='coin'&&!e.got&&Math.abs(e.x-(me.x+me.w/2))<18&&Math.abs(e.y-(me.y+me.h/2))<22){e.got=true;stars++;score+=10;SFX.coin()}
+  if(e.t==='spring'){const sx=e.c*T,sy=e.r*T+T;if(e.sq>0)e.sq-=dt;if(me.vy>=0&&me.x+me.w>sx+4&&me.x<sx+T-4&&me.y+me.h>=sy-14&&me.y+me.h<=sy+4){me.y=sy-14-me.h;me.vy=-VJ*1.75;me.jumpHeld=0;e.sq=0.2;stats.springs++;SFX.spring();if(stats.springs===1)banner('','🌀 용수철: 눌렸다 펴지는 힘(탄성 에너지)이 개굴이를 높이 튀어 올려요!',2400)}}
+  if(e.t==='check'&&!e.on&&me.x>e.c*T-8){e.on=true;spawn={x:e.c*T,y:(e.r+1)*T};SFX.check();pop('🚩 중간 깃발!','#7fe0a0',800)}
+  if(e.t==='flag'&&me.x+me.w>e.c*T+10){state='goal';me.gT=1.6;me.vx=0;SFX.win();const bonus=Math.max(0,300-Math.floor(timeT)*3);score+=200+bonus;floats.push({x:me.x,y:me.y-20,s:`+${200+bonus}`,t:1.2});pop('🏁 도착!','#ffcf3a',1200)}
+  if(e.t==='bug'&&e.alive){
+   e.vy=Math.min(e.vy+gv*dt,800);e.x+=e.vx*dt;
+   const ahead=e.vx<0?e.x-1:e.x+e.w+1;if(solid(tileAt(ahead,e.y+e.h-4))||!solid(tileAt(ahead,e.y+e.h+4)))e.vx*=-1;
+   e.y+=e.vy*dt;if(solid(tileAt(e.x+e.w/2,e.y+e.h))){e.y=Math.floor((e.y+e.h)/T)*T-e.h;e.vy=0}
+   if(e.y>ROWS*T+40)e.alive=false;
+   if(me.x+me.w>e.x&&me.x<e.x+e.w&&me.y+me.h>e.y&&me.y<e.y+e.h){
+    if(me.vy>60&&me.y+me.h-e.y<16){e.alive=false;e.flat=0.5;me.vy=-VJ*0.6;stats.stomps++;score+=50;SFX.stomp();floats.push({x:e.x,y:e.y,s:'+50',t:0.8});for(let i=0;i<8;i++)parts.push({x:e.x+12,y:e.y+10,vx:rnd(-120,120),vy:rnd(-200,-50),t:0.5,c:'#e8352a',r:3})}
+    else if(me.inv<=0)hurt('무당벌레와 부딪혔어요! 위에서 밟아야 해요.')}}
+  if(e.flat>0)e.flat-=dt}
+ /* 카메라 */
+ const tx=cl(me.x-W*0.4,0,COLS*T-W);camX+=(tx-camX)*Math.min(1,dt*8);
+ if(st.k==='ice'&&!me.iceTold&&me.ground&&Math.abs(me.vx)>60&&!dir){me.iceTold=1;banner('','🧊 손을 뗐는데도 미끄러져요! 마찰이 작으면 관성 때문에 잘 안 멈춰요.',2600)}
+}
+function hitBlock(c,r){const v=map[r][c];SFX.bump();if(v===4){map[r][c]=5;stars++;score+=10;stats.blocks++;SFX.coin();floats.push({x:c*T+8,y:r*T-10,s:'⭐',t:0.7})}
+ for(const e of ents)if(e.t==='bug'&&e.alive&&Math.abs(e.x+12-(c*T+16))<20&&Math.abs(e.y+e.h-r*T)<4){e.alive=false;score+=50;SFX.stomp()}}
+function hurt(msg){if(me.dead||me.inv>0&&msg.indexOf('떨어')<0)return;lives--;stats.deaths++;me.dead=true;state='dying';me.dT=1.1;me.vy=-420;SFX.hurt();banner('',msg+(lives>0?` (남은 목숨 ${lives})`:''),1800)}
+function stageClear(){cleared[si]={t:timeT};if(si<2){state='card';show(`<h2>🏁 ${S().n} 클리어!</h2><p>${timeT.toFixed(1)}초 · ⭐ ${stars} · 점수 ${score.toLocaleString()}</p>
+ <div class="fact">📘 ${['풀밭은 마찰이 커서 손을 떼면 금방 멈췄어요. 다음은 마찰이 아주 작은 얼음 동굴이에요!','얼음 위에서는 마찰이 작아 미끄러졌어요. 움직이던 물체는 계속 움직이려 해요(관성). 다음은 중력이 약한 화성이에요!'][si]}</div>
+ <button class="go" id="gNext">다음 스테이지 ▶</button>`);$('gNext').onclick=()=>{hide();loadStage(si+1)}}else{state='end';over(true)}}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+const TC={grass:{top:'#6cbf48',dirt:'#a8703c',dirt2:'#8a5a30',brick:'#c86a3a'},ice:{top:'#e8f8ff',dirt:'#8ac8f0',dirt2:'#6aa8d8',brick:'#5a8ac8'},mars:{top:'#e8884a',dirt:'#b8502a',dirt2:'#8a3a1e',brick:'#9a4a2a'}};
+function render(){g.setTransform(DPR,0,0,DPR,0,0);const st=S(),tc=TC[st.k];
+ const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,st.sky[0]);sk.addColorStop(1,st.sky[1]);g.fillStyle=sk;g.fillRect(0,0,W,H);
+ /* 먼 배경 */
+ if(st.k==='grass'){g.fillStyle='#fff';g.beginPath();g.arc(330-camX*0.02,70,22,0,7);g.fill();for(const[c,sp,hh]of[['#a8e08a',0.2,90],['#7cc95a',0.45,60]]){g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=10)g.lineTo(x,OY+11*T-Math.abs(Math.sin((x+camX*sp)/110))*hh);g.lineTo(W,H);g.fill()}}
+ if(st.k==='ice'){g.fillStyle='rgba(220,240,255,.35)';for(let i=0;i<8;i++){const x=((i*90-camX*0.3)%720+720)%720-40;g.beginPath();g.moveTo(x,0);g.lineTo(x+14,60+i%3*30);g.lineTo(x+28,0);g.fill()}}
+ if(st.k==='mars'){g.fillStyle='rgba(255,230,200,.8)';g.beginPath();g.arc(300-camX*0.02,80,14,0,7);g.fill();g.fillStyle='#a8502a';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=10)g.lineTo(x,OY+10*T-Math.abs(Math.sin((x+camX*0.25)/140))*80);g.lineTo(W,H);g.fill()}
+ /* 타일 */
+ const c0=Math.max(0,Math.floor(camX/T)),c1=Math.min(COLS-1,Math.ceil((camX+W)/T));
+ for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){const v=map[r][c];if(!v)continue;const x=Math.round(c*T-camX),y=OY+r*T;
+  if(v===1){g.fillStyle=tc.dirt;g.fillRect(x,y,T,T);g.fillStyle=tc.top;g.fillRect(x,y,T,9);g.fillStyle=tc.dirt2;g.fillRect(x+6,y+16,6,5);g.fillRect(x+20,y+24,5,4)}
+  else if(v===2){g.fillStyle=tc.dirt;g.fillRect(x,y,T,T);g.fillStyle=tc.dirt2;g.fillRect(x+(r*7+c*13)%22,y+(r*5+c*3)%22,6,5)}
+  else if(v===3){g.fillStyle=tc.brick;g.fillRect(x,y,T,T);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.strokeRect(x+1,y+1,T-2,T-2);g.beginPath();g.moveTo(x,y+T/2);g.lineTo(x+T,y+T/2);g.moveTo(x+T/2,y);g.lineTo(x+T/2,y+T/2);g.stroke()}
+  else if(v===4){g.fillStyle='#ffc22a';g.fillRect(x,y,T,T);g.strokeStyle='#b07a10';g.lineWidth=2;g.strokeRect(x+1,y+1,T-2,T-2);g.fillStyle='#fff';starPath(x+T/2,y+T/2+Math.sin(clock*5)*1.5,9);g.fill()}
+  else if(v===5){g.fillStyle='#a88a5a';g.fillRect(x,y,T,T);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=2;g.strokeRect(x+1,y+1,T-2,T-2)}
+  else if(v===6){g.fillStyle='#c8ccd4';for(let i=0;i<4;i++){g.beginPath();g.moveTo(x+i*8,y+T);g.lineTo(x+i*8+4,y+T-16);g.lineTo(x+i*8+8,y+T);g.fill()}}}
+ /* 물체 */
+ for(const e of ents){
+  if(e.t==='coin'&&!e.got){const x=e.x-camX,y=OY+e.y;if(x<-20||x>W+20)continue;g.fillStyle='#ffcf3a';starPath(x,y+Math.sin(clock*4+e.x)*2,9*(0.75+0.25*Math.abs(Math.cos(clock*3+e.x))));g.fill();g.strokeStyle='#c8901a';g.lineWidth=1.5;g.stroke()}
+  if(e.t==='spring'){const x=e.c*T-camX,y=OY+e.r*T+T,h=e.sq>0?6:14;g.fillStyle='#888';for(let i=0;i<3;i++)g.fillRect(x+8,y-h+i*h/3,16,2);g.fillStyle='#ff5a4a';g.fillRect(x+4,y-h-5,T-8,6);g.fillStyle='#555';g.fillRect(x+4,y-3,T-8,3)}
+  if(e.t==='check'||e.t==='flag'){const x=e.c*T-camX+T/2,yb=OY+(e.r+1)*T,hh=e.t==='flag'?T*5:T*2.2;g.fillStyle='#eee';g.fillRect(x-2,yb-hh,4,hh);g.fillStyle=e.t==='flag'?'#ff5a4a':(e.on?'#2fd07a':'#bbb');g.beginPath();g.moveTo(x+2,yb-hh);g.lineTo(x+30,yb-hh+10);g.lineTo(x+2,yb-hh+20);g.fill();if(e.t==='flag'){g.fillStyle='#ffcf3a';g.beginPath();g.arc(x,yb-hh,5,0,7);g.fill()}}
+  if(e.t==='bug'&&(e.alive||e.flat>0)){const x=e.x-camX,y=OY+e.y;if(x<-30||x>W+30)continue;
+   if(!e.alive){g.fillStyle='#e8352a';g.fillRect(x,y+e.h-6,e.w,6);continue}
+   g.fillStyle='#222';g.beginPath();g.arc(x+(e.vx<0?4:e.w-4),y+e.h-10,6,0,7);g.fill();
+   g.fillStyle='#e8352a';g.beginPath();g.ellipse(x+e.w/2,y+e.h-9,12,10,0,Math.PI,0);g.fill();g.fillRect(x,y+e.h-10,e.w,5);g.strokeStyle='#222';g.lineWidth=1.5;g.beginPath();g.moveTo(x+e.w/2,y+e.h-19);g.lineTo(x+e.w/2,y+e.h-5);g.stroke();
+   g.fillStyle='#222';for(const[a,b]of[[-6,-12],[5,-13],[-4,-7],[6,-7]]){g.beginPath();g.arc(x+e.w/2+a,y+e.h+b,2,0,7);g.fill()}
+   const lg=Math.sin(clock*14)*2;g.fillRect(x+4,y+e.h-5,2,5+lg);g.fillRect(x+e.w-6,y+e.h-5,2,5-lg);g.fillStyle='#fff';g.beginPath();g.arc(x+(e.vx<0?2:e.w-2),y+e.h-12,1.6,0,7);g.fill()}}
+ for(const p of parts){g.globalAlpha=Math.min(1,p.t*2.5);g.fillStyle=p.c;g.beginPath();g.arc(p.x-camX,OY+p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+ if(me)drawMe();
+ g.textAlign='center';for(const f of floats){g.font='16px Jua,sans-serif';g.lineWidth=3;g.strokeStyle='#3a2a10';g.strokeText(f.s,f.x-camX,OY+f.y);g.fillStyle='#ffcf3a';g.fillText(f.s,f.x-camX,OY+f.y)}g.textAlign='left';
+ hud()}
+function starPath(x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}
+function drawMe(){if(me.inv>0&&state==='play'&&Math.floor(clock*14)%2)return;const x=me.x-camX+me.w/2,y=OY+me.y+me.h;g.save();g.translate(x,y);g.scale(me.face,1);
+ const sq=me.squash>0?1+me.squash*2:1;g.scale(sq,1/sq);if(me.dead)g.scale(1,-1),g.translate(0,me.h);
+ const air=!me.ground;
+ /* 다리 */g.fillStyle='#2f9a40';if(air){g.beginPath();g.ellipse(-8,-4,5,9,0.6,0,7);g.ellipse(8,-4,5,9,-0.6,0,7);g.fill()}else{const k=Math.abs(me.vx)>20?Math.sin(clock*16)*3:0;g.beginPath();g.ellipse(-8+k,-3,7,4,0,0,7);g.ellipse(8-k,-3,7,4,0,0,7);g.fill()}
+ /* 몸 */g.fillStyle='#4cc25a';g.beginPath();g.ellipse(0,-14,14,12,0,0,7);g.fill();g.fillStyle='#c8f0a8';g.beginPath();g.ellipse(2,-11,8,7,0,0,7);g.fill();
+ /* 눈 */for(const ex of[-5,7]){g.fillStyle='#4cc25a';g.beginPath();g.arc(ex,-25,6,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex,-26,4.5,0,7);g.fill();g.fillStyle='#1a1a1a';g.beginPath();g.arc(ex+1.5,-26,2.2,0,7);g.fill()}
+ g.strokeStyle='#1a5a24';g.lineWidth=1.6;g.beginPath();g.arc(4,-15,4,0.2,Math.PI-0.4);g.stroke();g.fillStyle='rgba(255,120,140,.55)';g.beginPath();g.arc(-6,-14,2.4,0,7);g.arc(12,-15,2.2,0,7);g.fill();
+ g.restore()}
+function hud(){g.fillStyle='rgba(10,26,12,.62)';g.fillRect(0,0,W,40);g.fillStyle='#fff';g.font='22px Jua,sans-serif';g.fillText(score.toLocaleString(),12,28);
+ g.font='13px Jua,sans-serif';g.fillStyle='#ffe08a';g.fillText(`${S().n}`,96,18);g.fillStyle='#e8f8e8';g.font='12px "Noto Sans KR",sans-serif';g.fillText(`⭐ ${stars} · ${'❤️'.repeat(Math.max(0,lives))} · ${timeT.toFixed(0)}초`,96,34);
+ /* 물리 표시: 중력과 마찰 */
+ const ph=`중력 ${S().k==='mars'?'3.71':'9.8'}m/s² · 마찰 ${S().mu<0.5?'아주 작음':'보통'}`;g.font='11px "Noto Sans KR",sans-serif';const pw=g.measureText(ph).width+14;g.fillStyle='rgba(10,26,12,.45)';g.beginPath();g.roundRect(8,46,pw,18,9);g.fill();g.fillStyle='#e8f8e8';g.fillText(ph,15,59)}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['얼음 위에서 미끄러지면 잘 안 멈추는 까닭은?',['마찰이 작아서','중력이 커서','얼음이 차가워서','바람이 불어서'],'마찰이 작으면 움직임을 막는 힘이 약해서, 움직이던 물체가 계속 움직이려는 성질(관성)대로 미끄러져요.'],
+ ['움직이던 물체가 계속 움직이려는 성질은?',['관성','탄성','부력','자성'],'관성이에요. 버스가 갑자기 서면 몸이 앞으로 쏠리는 것도 관성 때문이에요.'],
+ ['화성의 중력은 지구의 약 몇 배일까요?',['약 0.38배','약 2배','똑같다','약 10배'],'화성 중력은 3.71m/s²로 지구(9.8)의 약 0.38배예요. 같은 힘으로 뛰면 더 높이 올라가요.'],
+ ['용수철을 눌렀다 놓으면 튀어 오르는 힘은?',['탄성력','마찰력','중력','자기력'],'모양이 바뀐 물체가 원래대로 돌아가려는 힘이 탄성력이에요. 눌린 용수철에는 탄성 에너지가 저장돼요.'],
+ ['신발 바닥에 울퉁불퉁한 무늬를 만드는 까닭은?',['마찰을 크게 해서 덜 미끄러지려고','가볍게 하려고','예뻐 보이려고','소리를 내려고'],'울퉁불퉁하면 바닥과 맞닿아 마찰력이 커져서 덜 미끄러져요.'],
+ ['높이 뛰어오른 개구리가 다시 떨어지는 까닭은?',['지구가 끌어당기는 중력 때문에','공기가 무거워서','다리가 지쳐서','바람 때문에'],'지구는 모든 물체를 아래로 끌어당겨요. 그래서 뛰어오른 것은 다시 떨어져요.']
+];
+let qBag=[];
+function intro(){state='intro';me=null;si=0;build(0);camX=0;
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>개굴이 점프 모험</h2><p>풀밭 → 얼음 동굴 → 화성! 깃발까지 가요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🐸 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();lives=right?4:3;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'❤️ <b>목숨 +1</b>! 4개로 출발해요.':'다음엔 맞혀서 목숨을 더 받아 봐요.'}</p><button class="go" id="goPlay">모험 출발!</button>`;
+  $('goPlay').onclick=()=>{hide();score=0;stars=0;cleared=[];stats={stomps:0,springs:0,deaths:0,blocks:0,maxH:0};loadStage(0)};
+ });
+}
+function diaSVG(){/* 같은 점프(초속 v0)로 지구와 화성에서 오르는 높이: h = v0²/(2g) */const h1=1,h2=9.8/3.71;
+ return`<svg class="dia" viewBox="0 0 340 170" role="img" aria-label="지구와 화성의 점프 높이 비교"><rect width="340" height="170" rx="10" fill="#f0f9f1"/><line x1="20" y1="150" x2="320" y2="150" stroke="#6a4a2a" stroke-width="3"/>
+ <path d="M50 150 Q90 ${150-2*h1*42} 130 150" fill="none" stroke="#2fa84a" stroke-width="3"/><path d="M190 150 Q250 ${150-2*h2*42} 310 150" fill="none" stroke="#d2603a" stroke-width="3"/>
+ <g font-family="Jua" font-size="12"><text x="56" y="${150-h1*42-8}" fill="#1f8a3a">지구: 1배</text><text x="214" y="${150-h2*42-8}" fill="#b8502a">화성: 약 2.6배</text><text x="14" y="18" fill="#3a4c3c">같은 힘으로 뛰면 (높이 = 빠르기² ÷ 2×중력)</text></g></svg>`}
+function over(win){if(win)SFX.win();else SFX.over();const S2=score+(win?lives*100:0);const nb=S2>best;if(nb){best=S2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('frog',S2);
+ show(`<h2>${win?'🏆 모험 완주!':'🐸 모험 끝!'} ${S2.toLocaleString()}점${nb?' ✨':''}</h2><p>⭐ ${stars}개 · 무당벌레 ${stats.stomps}마리 · 용수철 ${stats.springs}번${win?` · 남은 목숨 보너스 ${lives*100}`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${STAGES.map((x,i)=>`<div class="${cleared[i]?'w':''}">${x.n.slice(0,2)}${cleared[i]?`<br>${cleared[i].t.toFixed(0)}초`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 모험!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>마찰</b> 풀밭은 마찰이 커서 금방 멈추고, 얼음은 마찰이 작아 한참 미끄러져요.</li><li><b>관성</b> 움직이던 물체는 계속 움직이려 해요. 얼음 위에서 안 멈추는 까닭이에요.</li><li><b>중력</b> 화성 중력은 지구의 약 0.38배. 같은 힘으로 약 2.6배 높이 뛰어요.</li><li><b>탄성 에너지</b> 눌린 용수철이 펴지며 개굴이를 높이 튀어 올려요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`개굴이 점프 모험 ${S2.toLocaleString()}점! ${win?'완주 🏆':''} 🐸 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('frog',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'))}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/frog.html';
+ try{if(navigator.share){await navigator.share({title:'개굴이 점프 모험',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 입력 ---------- */
+function ui(){$('bL').classList.toggle('on',keys.l);$('bR').classList.toggle('on',keys.r);$('bJ').classList.toggle('on',keys.j)}
+function holdBtn(id,k){const b=$(id);const dn=e=>{e.preventDefault();au();$('ban').classList.remove('on');keys[k]=true;if(k==='j')keys.jp=true;try{b.setPointerCapture(e.pointerId)}catch(_){}ui()},up=()=>{keys[k]=false;ui()};
+ b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
+holdBtn('bL','l');holdBtn('bR','r');holdBtn('bJ','j');
+const cvP={};cv.addEventListener('pointerdown',e=>{e.preventDefault();au();const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;const k=fx<0.33?'l':fx<0.66?'r':'j';keys[k]=true;if(k==='j')keys.jp=true;cvP[e.pointerId]=k;ui()});
+const cvU=e=>{const k=cvP[e.pointerId];if(k){keys[k]=false;delete cvP[e.pointerId];ui()}};cv.addEventListener('pointerup',cvU);cv.addEventListener('pointercancel',cvU);
+addEventListener('keydown',e=>{if(!ov.hidden)return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'}[e.key];if(!k)return;e.preventDefault();if(e.repeat)return;keys[k]=true;if(k==='j')keys.jp=true;ui()});
+addEventListener('keyup',e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'}[e.key];if(k){keys[k]=false;ui()}});
+addEventListener('blur',()=>{keys.l=keys.r=keys.j=false;ui()});
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-68)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;const n=window.__TS||1;for(let i=0;i<n;i++)update(dt);musicTick();render();requestAnimationFrame(loop)}
+window.__fg={st:()=>({state,si,score,stars,lives,x:me&&Math.round(me.x),y:me&&Math.round(me.y),vx:me&&Math.round(me.vx),ground:me&&me.ground,t:+timeT.toFixed(1)}),keys,me:()=>me,map:()=>map,ents:()=>ents,load:loadStage};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;keys.l=keys.r=keys.j=false});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="frog"></script>
+</body>
+</html>

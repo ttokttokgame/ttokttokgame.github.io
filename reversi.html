@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 리버시 - 돌 뒤집기</title>
+<meta name="description" content="상대 돌을 내 돌 사이에 끼워 뒤집는 무료 리버시 게임이에요. 쉬움·보통·어려움 컴퓨터, 둘이 두기, 무르기와 힌트, 둘 수 있는 자리 표시까지. 판 위 내 돌을 분수와 백분율로 보여 줘서 비율 감각도 길러요.">
+<meta property="og:title" content="똑똑 리버시 - 돌 뒤집기">
+<meta property="og:description" content="끼우면 뒤집힌다! 컴퓨터와 두는 리버시 한 판">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#17412f;--ink:#1a1f2b;--bg:#eaf3ee;--acc:#1f9d63}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#17412f;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #0c2619}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#cfe8da;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#9be3bd;color:var(--dark);border-color:#9be3bd}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0c2619d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#eef7f1;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #0f6b40}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>리버시</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><canvas id="board" width="600" height="600" aria-label="리버시 판"></canvas></div>
+ <div class="side">
+  <div class="cnt"><div class="k" id="cK"><i></i><span id="nK">흑</span><b id="sK">2</b></div><div class="w" id="cW"><i></i><span id="nW">백</span><b id="sW">2</b></div></div>
+  <div class="bar"><span id="bar" style="width:50%"></span></div>
+  <div class="ratio" id="ratio">흑 2/64칸 · 백 2/64칸</div>
+  <div class="row ctl"><button id="undo">↩ 무르기</button><button id="hint" class="hint">💡 힌트 3</button><button id="newg">새 판</button></div>
+  <div id="msg"></div>
+  <div class="row seg" id="mode"><button data-m="cpu" class="on">컴퓨터와</button><button data-m="two">둘이서</button></div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="row seg" id="side"><button data-s="0" class="on">내가 흑(먼저)</button><button data-s="1">내가 백</button></div>
+  <div class="score">전적 — 이김 <b id="rW">0</b> · 짐 <b id="rL">0</b> · 비김 <b id="rD">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">점이 찍힌 칸에만 둘 수 있어요. 상대 돌을 내 돌 사이에 끼우면 모두 내 색으로 뒤집혀요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 리버시, 이렇게 두고 이렇게 배워요</h2>
+<p>8×8, 64칸 판에서 흑과 백이 번갈아 돌을 놓아요. 새로 놓은 돌과 원래 있던 내 돌 사이에 상대 돌이 끼면, 끼인 돌이 모두 내 색으로 뒤집혀요. 판이 다 차거나 둘 다 둘 곳이 없으면, 돌이 더 많은 쪽이 이겨요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>두는 곳:</strong> 상대 돌을 하나라도 뒤집을 수 있는 칸에만 둘 수 있어요. 그런 칸에 점이 찍혀요.</li>
+<li><strong>뒤집기:</strong> 가로·세로·대각선 여덟 방향 모두 한 번에 뒤집혀요.</li>
+<li><strong>넘기기:</strong> 둘 곳이 하나도 없으면 차례가 자동으로 상대에게 넘어가요.</li>
+<li><strong>무르기와 힌트:</strong> 실수하면 한 수 무르고, 힌트는 한 판에 3번 좋은 자리와 이유를 알려 줘요.</li>
+</ul>
+<h3>이기는 요령</h3>
+<ul>
+<li><strong>모서리를 잡아요:</strong> 네 귀퉁이 돌은 절대 뒤집히지 않아요.</li>
+<li><strong>모서리 옆 대각선 칸은 조심:</strong> 거기 두면 상대에게 모서리를 내주기 쉬워요.</li>
+<li><strong>많이 뒤집는 게 늘 좋은 건 아니에요:</strong> 초반엔 적게 뒤집고 상대가 둘 곳을 줄이는 게 더 강해요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>분수와 백분율:</strong> 판 위 내 돌이 64칸 중 몇 칸인지, 몇 퍼센트인지 실시간으로 보여 줘요.</li>
+<li><strong>방향과 좌표:</strong> 여덟 방향으로 줄을 따라가며 끼인 돌을 세는 공간 감각이 자라요.</li>
+<li><strong>수 읽기:</strong> 지금 많이 먹는 수와 나중을 위한 수를 비교하는 전략적 생각을 길러요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={place:()=>knock(.5,1500,.07),flip:i=>snd(700+i*60,.05,'sine',.03,0,.05+i*.045),corner:()=>tune([784,988,1318],.07,.14,'triangle',.05),pass:()=>snd(330,.25,'triangle',.05,-100),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+
+/* ---------- 규칙 ---------- 0 빈칸, 1 흑, 2 백 */
+const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const NM=['','흑','백'];
+function flipsOf(b,i,p){if(b[i])return[];const r=i>>3,c=i&7,o=3-p,out=[];
+ for(const[dr,dc]of DIRS){let rr=r+dr,cc=c+dc;const line=[];while(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===o){line.push(rr*8+cc);rr+=dr;cc+=dc}
+  if(line.length&&rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===p)out.push(...line)}return out}
+function moves(b,p){const m=[];for(let i=0;i<64;i++)if(!b[i]&&flipsOf(b,i,p).length)m.push(i);return m}
+function play(b,i,p){const f=flipsOf(b,i,p);const n=b.slice();n[i]=p;for(const j of f)n[j]=p;return n}
+const count=(b,p)=>b.reduce((a,v)=>a+(v===p),0);
+const CORNER=new Set([0,7,56,63]),XSQ={9:0,14:7,49:56,54:63},CSQ={1:0,8:0,6:7,15:7,48:56,57:56,55:63,62:63};
+const W=[100,-20,10,5,5,10,-20,100,-20,-50,-2,-2,-2,-2,-50,-20,10,-2,1,1,1,1,-2,10,5,-2,1,0,0,1,-2,5,5,-2,1,0,0,1,-2,5,10,-2,1,1,1,1,-2,10,-20,-50,-2,-2,-2,-2,-50,-20,100,-20,10,5,5,10,-20,100];
+function evalB(b,p){const o=3-p;let empties=0,pos=0;for(let i=0;i<64;i++){if(!b[i]){empties++;continue}let w=W[i];
+  if(XSQ[i]!==undefined&&b[XSQ[i]])w=5;if(CSQ[i]!==undefined&&b[CSQ[i]])w=5;pos+=b[i]===p?w:-w}
+ const mp=moves(b,p).length,mo=moves(b,o).length,mob=mp+mo?100*(mp-mo)/(mp+mo):0;
+ const cp=count(b,p),co=count(b,o),disc=100*(cp-co)/(cp+co);
+ return empties>14?pos+mob*1.2+disc*0.05:empties>6?pos+mob*0.8+disc*0.4:pos*0.3+disc*2}
+let nodes=0;
+function nega(b,p,d,a,be,passed){nodes++;const ms=moves(b,p);
+ if(!ms.length){if(passed){const c=count(b,p)-count(b,3-p);return c>0?10000+c:c<0?-10000+c:0}return -nega(b,3-p,d,-be,-a,true)}
+ if(d<=0)return evalB(b,p);
+ ms.sort((x,y)=>W[y]-W[x]);let best=-1e9;
+ for(const m of ms){const v=-nega(play(b,m,p),3-p,d-1,-be,-a,false);if(v>best)best=v;if(v>a)a=v;if(a>=be)break}return best}
+function search(b,p,depth,noise){nodes=0;const ms=moves(b,p);if(!ms.length)return null;const empties=b.filter(v=>!v).length;const d=empties<=depth+6&&depth>=4?empties:depth;
+ return ms.map(m=>[m,-nega(play(b,m,p),3-p,d-1,-1e9,1e9,false)+(noise?Math.random()*noise:0)]).sort((x,y)=>y[1]-x[1])}
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('reversi-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('reversi-'+k,JSON.stringify(v))}catch(e){}}};
+let B,turn,hist,over,hints,busy=false,last=-1,flipAnim=[],hintM=-1;
+let mode=store.get('mode','cpu'),lv=store.get('lv',1),me=store.get('me',0),score=store.get('score',{w:0,l:0,d:0});
+const meP=()=>me+1;const isCpu=p=>mode==='cpu'&&p!==meP();
+const TIPS=[
+ '네 귀퉁이(모서리)에 놓인 돌은 어떤 방향으로도 끼일 수가 없어서 절대 뒤집히지 않아요. 그래서 모서리가 가장 귀한 자리예요.',
+ '모서리 바로 옆 대각선 칸을 \'X 자리\'라고 불러요. 여기 두면 상대가 모서리를 차지하기 쉬워서 위험해요.',
+ '리버시는 1880년대 영국에서 처음 만들어진 놀이예요. 1970년대 일본에서 지금 규칙으로 다듬어져 전 세계로 퍼졌어요.',
+ '판은 8×8 = 64칸이에요. 처음엔 가운데 4칸에 돌이 놓이니까, 한 판에 최대 60번 돌을 놓을 수 있어요.',
+ '초반에 돌을 많이 뒤집는다고 이기는 게 아니에요. 상대가 둘 수 있는 곳을 줄이는 게 더 중요해요. 이걸 \'기동력\'이라고 해요.',
+ '64칸 중 32칸을 넘게 가지면 이겨요. 32/64는 1/2, 즉 50%예요. 내 돌이 몇 퍼센트인지 위쪽 막대에서 확인해 봐요.',
+ '한 번에 여덟 방향을 모두 뒤집을 수 있어요. 가로 2방향, 세로 2방향, 대각선 4방향이에요.',
+ '둘 다 둘 곳이 없으면 판이 다 안 차도 게임이 끝나요. 이럴 때 남은 빈칸은 이긴 쪽 돌로 세기도 해요.'];
+function setup(){B=Array(64).fill(0);B[27]=B[36]=2;B[28]=B[35]=1;turn=1;hist=[];over=false;hints=3;last=-1;flipAnim=[];hintM=-1;busy=false}
+
+/* ---------- 그리기 ---------- */
+const cv=$('board'),g=cv.getContext('2d');let S,PD;
+function draw(t){const Wd=cv.width;PD=Wd*0.03;S=(Wd-2*PD)/8;
+ g.fillStyle='#0f3a26';g.fillRect(0,0,Wd,Wd);
+ const gr=g.createLinearGradient(0,0,Wd,Wd);gr.addColorStop(0,'#2fa868');gr.addColorStop(1,'#1f8a52');g.fillStyle=gr;g.fillRect(PD,PD,8*S,8*S);
+ g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=Math.max(1,S*0.02);for(let k=0;k<=8;k++){g.beginPath();g.moveTo(PD+k*S,PD);g.lineTo(PD+k*S,PD+8*S);g.stroke();g.beginPath();g.moveTo(PD,PD+k*S);g.lineTo(PD+8*S,PD+k*S);g.stroke()}
+ g.fillStyle='rgba(0,0,0,.55)';for(const[r,c]of[[2,2],[2,6],[6,2],[6,6]]){g.beginPath();g.arc(PD+c*S,PD+r*S,S*0.07,0,7);g.fill()}
+ const now=performance.now();
+ for(let i=0;i<64;i++){if(!B[i])continue;const x=PD+(i&7)*S+S/2,y=PD+(i>>3)*S+S/2;let p=B[i],sx=1;
+  const fa=flipAnim.find(f=>f.i===i);if(fa){const k=Math.min(1,(now-fa.t0)/260);if(k<1){sx=Math.abs(Math.cos(k*Math.PI));if(k<.5)p=3-p}}
+  disc(x,y,S*0.42,p,sx)}
+ flipAnim=flipAnim.filter(f=>now-f.t0<300);
+ if(last>=0){const x=PD+(last&7)*S+S/2,y=PD+(last>>3)*S+S/2;g.fillStyle='#ff5a4f';g.beginPath();g.arc(x,y,S*0.08,0,7);g.fill()}
+ if(!over&&!busy&&!isCpu(turn)){for(const m of moves(B,turn)){const x=PD+(m&7)*S+S/2,y=PD+(m>>3)*S+S/2;g.fillStyle=turn===1?'rgba(0,0,0,.35)':'rgba(255,255,255,.55)';g.beginPath();g.arc(x,y,S*0.12,0,7);g.fill()}}
+ if(hintM>=0){const x=PD+(hintM&7)*S,y=PD+(hintM>>3)*S;g.strokeStyle='#ffd24a';g.lineWidth=S*0.08;g.strokeRect(x+S*0.06,y+S*0.06,S*0.88,S*0.88)}
+ requestAnimationFrame(draw)}
+function disc(x,y,r,p,sx){g.save();g.translate(x,y);g.scale(Math.max(.05,sx),1);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(r*0.06,r*0.12,r,0,7);g.fill();
+ const gr=g.createRadialGradient(-r*0.35,-r*0.4,r*0.1,0,0,r);if(p===1){gr.addColorStop(0,'#5a5a5a');gr.addColorStop(1,'#0d0d0d')}else{gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#d2d2d2')}
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
+function fit(){const w=$('boardBox').clientWidth;const W2=Math.round(w*Math.min(2,window.devicePixelRatio||1));if(W2&&Math.abs(cv.width-W2)>4){cv.width=cv.height=W2}}
+new ResizeObserver(fit).observe($('boardBox'));
+
+/* ---------- 진행 ---------- */
+function say(h){$('msg').innerHTML=h}
+const who=p=>mode==='cpu'?(p===meP()?'나':'컴퓨터'):NM[p];
+function ui(){const k=count(B,1),w=count(B,2);$('sK').textContent=k;$('sW').textContent=w;
+ $('nK').textContent='흑'+(mode==='cpu'?(meP()===1?'(나)':'(컴)'):'');$('nW').textContent='백'+(mode==='cpu'?(meP()===2?'(나)':'(컴)'):'');
+ $('cK').classList.toggle('on',turn===1&&!over);$('cW').classList.toggle('on',turn===2&&!over);
+ $('bar').style.width=(k+w?k/(k+w)*100:50)+'%';
+ const mine=mode==='cpu'?meP():1,mc=count(B,mine);$('ratio').textContent=`${mode==='cpu'?'내':'흑'} 돌 ${mc}/64칸 = ${Math.round(mc/64*1000)/10}% · 빈칸 ${64-k-w}칸`;
+ $('hint').textContent='💡 힌트 '+hints;$('hint').disabled=!hints||over||busy||isCpu(turn);$('undo').disabled=!hist.length||over||busy}
+function doMove(i){const p=turn,f=flipsOf(B,i,p);if(!f.length)return;hist.push({B:B.slice(),turn,last});
+ B=play(B,i,p);last=i;hintM=-1;const t0=performance.now();f.forEach((j,k)=>flipAnim.push({i:j,t0:t0+k*45}));
+ SFX.place();f.forEach((_,k)=>SFX.flip(k));if(CORNER.has(i))setTimeout(SFX.corner,120);
+ let note;
+ if(CORNER.has(i))note=`<strong>${who(p)}${mode==='cpu'?(p===meP()?'가':'가'):'이'} 모서리를 차지했어요! 🏰</strong><br>모서리 돌은 절대 뒤집히지 않아요. 가장 든든한 자리예요.`;
+ else if(f.length>=5)note=`<strong>한 번에 ${f.length}개 뒤집기!</strong><br>${who(p)}${p===meP()||mode==='two'?'':''} 돌이 ${f.length}개 늘고 상대 돌은 ${f.length}개 줄었어요. 차이는 ${f.length*2+1}개 벌어져요.`;
+ else note=`<strong>${NM[p]} ${f.length}개 뒤집음</strong><br>${TIPS[hist.length%TIPS.length]}`;
+ turn=3-p;
+ if(!moves(B,turn).length){if(!moves(B,p).length){say(note);ui();return setTimeout(end,500)}
+  SFX.pass();note+=`<br><b style="color:#c0392b">${NM[turn]}${mode==='cpu'?`(${who(turn)})`:''}은 둘 곳이 없어서 차례를 넘겨요.</b>`;turn=p}
+ say(note);ui();if(isCpu(turn))cpuTurn()}
+function cpuTurn(){busy=true;ui();setTimeout(()=>{if(over){busy=false;return}
+ const res=search(B,turn,[1,3,5][lv],[60,8,0][lv]);busy=false;if(!res){ui();return}
+ let m=res[0][0];if(lv===0&&Math.random()<0.35){const pool=res.slice(0,4);m=pool[Math.random()*pool.length|0][0]}
+ doMove(m)},450)}
+function end(){over=true;busy=false;ui();const k=count(B,1),w=count(B,2);let t,s;const mine=mode==='cpu'?meP():0;
+ if(k===w){t='비겼어요';score.d++}
+ else{const win=k>w?1:2;t=mode==='two'?`${NM[win]} 승리!`:win===mine?'이겼어요!':'아쉽게 졌어요';if(mode==='cpu'){win===mine?score.w++:score.l++}}
+ const mc=mode==='cpu'?count(B,mine):k;
+ s=`흑 ${k}개 : 백 ${w}개${mode==='cpu'?`<br>내 돌 ${mc}/64칸 = <b>${Math.round(mc/64*1000)/10}%</b>`:''}${mode==='cpu'&&t==='이겼어요!'?`<br>${['쉬움','보통','어려움'][lv]} 컴퓨터를 이겼어요!`:''}`;
+ store.set('score',score);showScore();$('oT').textContent=t;$('oS').innerHTML=s;
+ $('oTip').innerHTML='<b>리버시 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ setTimeout(()=>(mode==='two'||t==='이겼어요!'||k===w)?SFX.win():SFX.lose(),200);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+function showScore(){$('rW').textContent=score.w;$('rL').textContent=score.l;$('rD').textContent=score.d}
+function newGame(){setup();$('over').classList.remove('on');ui();
+ say(`<strong>상대 돌을 끼워서 뒤집어요!</strong><br>흑이 먼저 둬요. ${mode==='cpu'?(me===0?'점이 찍힌 칸 중 하나를 눌러 보세요.':'컴퓨터(흑)가 먼저 둬요. 나는 백이에요.'):'흑부터 번갈아 두세요.'}`);
+ if(isCpu(turn))cpuTurn()}
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x.dataset[key]===String(val)))}
+function syncUI(){seg('mode','m',mode);seg('lv','l',lv);seg('side','s',me);$('lv').style.display=$('side').style.display=mode==='cpu'?'':'none'}
+$('mode').onclick=e=>{const x=e.target.closest('button');if(!x)return;mode=x.dataset.m;store.set('mode',mode);syncUI();newGame()};
+$('lv').onclick=e=>{const x=e.target.closest('button');if(!x)return;lv=+x.dataset.l;store.set('lv',lv);syncUI();newGame()};
+$('side').onclick=e=>{const x=e.target.closest('button');if(!x)return;me=+x.dataset.s;store.set('me',me);syncUI();newGame()};
+cv.addEventListener('pointerdown',e=>{if(over||busy||isCpu(turn))return;const r=cv.getBoundingClientRect(),k=cv.width/r.width;
+ const c=Math.floor(((e.clientX-r.left)*k-PD)/S),rr=Math.floor(((e.clientY-r.top)*k-PD)/S);if(c<0||c>7||rr<0||rr>7)return;const i=rr*8+c;
+ if(flipsOf(B,i,turn).length)doMove(i);else if(!B[i])say('<strong>여기는 둘 수 없어요</strong><br>상대 돌을 하나도 끼울 수 없는 칸이에요. 점이 찍힌 칸에 둬 보세요.')});
+$('undo').onclick=()=>{if(!hist.length||over||busy)return;
+ if(mode==='cpu'){while(hist.length){const h=hist.pop();B=h.B;turn=h.turn;last=h.last;if(turn===meP())break}}
+ else{const h=hist.pop();B=h.B;turn=h.turn;last=h.last}
+ hintM=-1;ui();say('<strong>한 수 물렀어요.</strong><br>다시 잘 생각해서 둬 보세요.');if(isCpu(turn))cpuTurn()};
+$('hint').onclick=()=>{if(!hints||over||busy||isCpu(turn))return;tune([1200,1500,1800],.05,.1,'sine',.04);hints--;
+ const res=search(B,turn,4,0);if(!res)return;const m=res[0][0],f=flipsOf(B,m,turn).length;hintM=m;
+ const opp=moves(play(B,m,turn),3-turn).length,oppNow=moves(B,3-turn).length;
+ let why;if(CORNER.has(m))why='모서리예요! 여기 놓은 돌은 끝까지 안 뒤집혀요.';
+ else if(res[0][1]>9000)why='이 수로 끝까지 이기는 길이 보여요!';
+ else if(opp<oppNow)why=`여기 두면 상대가 둘 수 있는 곳이 ${oppNow}곳에서 ${opp}곳으로 줄어요. 상대를 꽁꽁 묶는 수예요.`;
+ else if(f>=4)why=`한 번에 ${f}개를 뒤집으면서도 위험한 자리가 아니에요.`;
+ else why=`${f}개만 뒤집지만, 상대에게 좋은 자리를 내주지 않는 안전한 수예요.`;
+ ui();say(`<strong>💡 힌트: 노란 칸</strong><br>${why}`)};
+$('newg').onclick=newGame;$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/reversi.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 리버시',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 리버시에서 ${$('oT').textContent} 흑 ${count(B,1)} : 백 ${count(B,2)}! 너도 한 판 둬 봐!`);
+window.__rv={get B(){return B},get turn(){return turn},get over(){return over},get busy(){return busy},moves:()=>moves(B,turn),search:d=>search(B,turn,d,0),doMove:i=>doMove(i),get nodes(){return nodes}};
+syncUI();showScore();setup();fit();newGame();requestAnimationFrame(draw);
+}
+</script>
+<script src="online.js" data-page="reversi"></script>
+</body>
+</html>

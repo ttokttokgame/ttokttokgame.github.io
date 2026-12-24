@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>똑똑 무한의 계단</title>
+<meta name="description" content="버튼 두 개로 끝없이 계단을 오르는 무료 게임이에요. 한 칸이 1미터! 올라갈수록 첨성대, 피사의 사탑, 에펠탑, 롯데월드타워, 부르즈 할리파, 한라산 높이를 차례로 넘으며 세계의 건물과 산 높이를 배워요.">
+<meta property="og:title" content="똑똑 무한의 계단">
+<meta property="og:description" content="어디까지 올라갈 수 있을까? 에펠탑, 롯데월드타워를 넘어 한라산까지!">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#24305e;--ink:#1a1f2b;--bg:#eef2fb;--acc:#ff7a2f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:760px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#24305e;border-radius:20px;padding:10px;user-select:none;-webkit-user-select:none}
+#game{display:block;width:100%;height:auto;aspect-ratio:3/4;max-height:72vh;margin:0 auto;border-radius:14px;touch-action:none}
+.pad{display:flex;gap:10px;margin-top:10px}
+.pad button{flex:1;min-height:76px;border:0;border-radius:16px;font:400 24px Jua,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 0 #0006}
+.pad button:active{transform:translateY(4px);box-shadow:0 2px 0 #0006}
+#bTurn{background:#4fc3f7;color:#0b2a4a}
+#bUp{background:#ffb020;color:#4a2600}
+.pad small{display:block;font:13px "Noto Sans KR",sans-serif;opacity:.75}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#141c3ad9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.big{font:400 46px/1 Jua,sans-serif;color:var(--acc)}
+.tipbox{text-align:left;font-size:14px;background:#f1f5ff;border-radius:12px;padding:10px 12px;margin:8px 0}
+.seg{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.seg button{font:400 16px Jua,sans-serif;border:2px solid #cfd8ee;background:#fff;color:var(--dark);border-radius:10px;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.b{font:400 21px Jua,sans-serif;border:0;border-radius:12px;padding:10px 22px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #b44a10}
+.keys{font-size:13px;color:#667;margin:4px 0 0}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>무한의 계단</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <canvas id="game" width="600" height="800" aria-label="무한의 계단 게임 화면"></canvas>
+ <div class="pad"><button id="bTurn">🔄 방향 바꾸기<small>왼쪽 키 · Z</small></button><button id="bUp">⬆ 오르기<small>오른쪽 키 · X</small></button></div>
+ <div class="ov on" id="start"><div class="card">
+  <h2>🪜 어디까지 오를까?</h2>
+  <p>계단 한 칸은 <b>1미터</b>예요.<br>첨성대, 에펠탑, 롯데월드타워를 넘어 한라산 꼭대기까지 올라가 봐요!</p>
+  <div class="tipbox">⬆ <b>오르기</b>: 보고 있는 쪽 계단으로 한 칸<br>🔄 <b>방향 바꾸기</b>: 몸을 돌려서 반대쪽 계단으로 한 칸<br>⏱ 위쪽 시간 막대가 다 줄면 떨어져요. 빨리빨리!</div>
+  <div class="seg" id="lvSeg"><button data-l="0">느긋하게</button><button data-l="1" class="on">보통</button><button data-l="2">빠르게</button></div>
+  <button class="b" id="go">시작!</button>
+  <p class="keys">최고 기록: <b id="bestS">0</b>m</p>
+ </div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">떨어졌어요!</h2>
+  <div class="big"><span id="oM">0</span>m</div>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 오르기</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">화면 왼쪽을 누르면 방향 바꾸기, 오른쪽을 누르면 오르기예요. 컴퓨터는 ←(Z)·→(X) 키로도 돼요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 무한의 계단, 이렇게 하고 이렇게 배워요</h2>
+<p>버튼 두 개로 끝없이 이어진 계단을 오르는 게임이에요. 계단은 왼쪽, 오른쪽으로 꺾이며 이어져서 다음 계단이 어느 쪽인지 보고 재빨리 눌러야 해요. 한 칸이 1미터라서, 올라간 높이만큼 세계의 유명한 건물과 산 높이를 하나씩 넘어서요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>오르기:</strong> 지금 보고 있는 쪽으로 다음 계단이 있으면 오르기를 눌러요.</li>
+<li><strong>방향 바꾸기:</strong> 다음 계단이 반대쪽이면 방향 바꾸기를 눌러요. 몸을 돌리면서 한 칸 올라가요.</li>
+<li><strong>시간 막대:</strong> 가만히 있으면 시간이 줄어들고, 한 칸 오를 때마다 다시 채워져요. 높이 오를수록 빨리 줄어요.</li>
+<li><strong>난이도:</strong> 느긋하게·보통·빠르게 중에서 골라요. 어린 동생은 느긋하게부터!</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>높이 감각:</strong> 아파트 한 층은 약 3m, 첨성대는 약 9m, 에펠탑은 약 330m, 롯데월드타워는 555m예요. 숫자로만 보던 높이를 직접 올라가며 느껴요.</li>
+<li><strong>세계 건축과 자연:</strong> 피사의 사탑, 피라미드, 부르즈 할리파, 한라산, 백두산까지 높이마다 이야기가 나와요.</li>
+<li><strong>순발력과 집중력:</strong> 다음 계단 방향을 미리 보고 판단하는 힘이 자라요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SCALE=[523,587,659,784,880,1046,1175,1318];
+const SFX={step:n=>snd(SCALE[n%8],.07,'square',.025),turn:n=>{snd(SCALE[n%8],.06,'square',.025);snd(SCALE[(n+2)%8]*1.0,.05,'sine',.02,0,.03)},mile:()=>tune([784,988,1175,1568],.08,.16,'triangle',.06),fall:()=>snd(700,.7,'sawtooth',.04,-600),best:()=>tune([523,659,784,1046,1318],.1,.2)};
+
+/* 높이 이정표 (계단 1칸 = 1m) */
+const MILES=[
+ [3,'🏠','아파트 한 층','아파트 한 층 높이는 약 3m예요. 계단 3칸이면 벌써 2층!'],
+ [6,'🦒','기린 키','기린은 키가 5~6m로 세상에서 가장 키가 큰 동물이에요. 목뼈 개수는 사람과 똑같이 7개예요.'],
+ [9,'🏛️','경주 첨성대','신라 선덕여왕 때 세운 첨성대는 높이가 약 9m예요. 동양에서 가장 오래된 천문대로 알려져 있어요.'],
+ [30,'🐋','대왕고래 길이','대왕고래는 몸길이가 30m 가까이 돼요. 지구에 살았던 동물 중 가장 커요. 세우면 아파트 10층 높이!'],
+ [56,'🗼','피사의 사탑','이탈리아 피사의 사탑은 높이 약 56m예요. 땅이 물러서 짓는 중에 기울기 시작했대요.'],
+ [93,'🗽','자유의 여신상','미국 자유의 여신상은 받침대까지 약 93m예요. 프랑스가 미국 독립 100주년을 축하하며 선물했어요.'],
+ [116,'🌲','세계에서 가장 큰 나무','미국 레드우드 숲의 나무 \'하이페리온\'은 키가 약 116m로, 살아 있는 나무 중 가장 커요.'],
+ [139,'🔺','쿠푸왕 대피라미드','이집트 기자의 대피라미드는 지금 높이가 약 139m예요. 4500년 전에 돌 230만 개쯤을 쌓아 만들었어요.'],
+ [237,'📡','남산서울타워','남산서울타워는 탑 높이가 약 237m예요. 남산 위에 서 있어서 바다 높이(해발)로 재면 약 480m나 돼요.'],
+ [330,'🗼','에펠탑','프랑스 파리의 에펠탑은 약 330m예요. 쇠는 더우면 늘어나서, 여름엔 겨울보다 15cm쯤 더 키가 커져요.'],
+ [555,'🏙️','롯데월드타워','서울 롯데월드타워는 123층, 555m로 우리나라에서 가장 높은 건물이에요.'],
+ [634,'📺','도쿄 스카이트리','일본 도쿄 스카이트리는 634m로 세계에서 가장 높은 전파탑이에요.'],
+ [828,'🌆','부르즈 할리파','두바이의 부르즈 할리파는 828m로 세계에서 가장 높은 건물이에요. 꼭대기는 아래보다 기온이 6℃쯤 낮대요.'],
+ [1000,'☁️','1킬로미터 돌파','1000m는 1km예요! 이 정도 높이에서는 낮은 구름 속을 걷게 돼요.'],
+ [1708,'⛰️','설악산 대청봉','설악산 대청봉은 1708m로 남한에서 세 번째로 높은 봉우리예요.'],
+ [1947,'🌋','한라산','한라산은 1947m로 남한에서 가장 높은 산이에요. 꼭대기에 백록담이라는 화구호가 있어요.'],
+ [2744,'🏔️','백두산','백두산은 2744m로 한반도에서 가장 높은 산이에요. 꼭대기 호수 천지는 화산이 만든 칼데라 호수예요.'],
+ [3776,'🗻','후지산','일본 후지산은 3776m예요. 지금도 활동할 수 있는 화산이에요.'],
+ [5000,'✈️','5킬로미터','5000m부터는 공기가 땅의 절반쯤으로 옅어져서 숨쉬기가 힘들어요. 등산가들이 산소통을 챙기는 이유예요.'],
+ [8849,'🏔️','에베레스트','에베레스트산은 8849m로 세계에서 가장 높은 산이에요. 비행기가 날아다니는 높이와 비슷해요!']];
+
+const cv=$('game'),g=cv.getContext('2d');let W=600,H=800;
+const store={get(k,d){try{const v=localStorage.getItem('stairs-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('stairs-'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',0),lv=store.get('lv',1);
+let X=[],D=[],cur,face,alive,running,time,cam={x:0,y:0},anim=0,fall=null,nextMile,banner=null,pops=[],lastT=0,startedAt=0;
+const SW=()=>W*0.17,SH=()=>W*0.1;
+function genTo(n){while(X.length<=n){const i=X.length;let d=D[i-1]||1;
+  const run=(()=>{let k=0;for(let j=i-1;j>=0&&D[j]===d;j--)k++;return k})();
+  if(i>2&&(Math.random()<0.38||run>=7))d=-d;D.push(d);X.push(X[i-1]+d)}}
+function reset(){X=[0];D=[1];genTo(40);cur=0;face=1;alive=true;running=false;time=1;cam.x=0;cam.y=0;fall=null;nextMile=0;banner=null;pops=[];anim=0}
+function rate(){const base=[0.12,0.2,0.3][lv];return base+Math.min(0.6,cur/300)*(lv+1)*0.25}
+function act(turn){if(!alive||!running)return;
+ if(turn)face=-face;const need=D[cur+1];
+ if(face!==need){die();return}
+ cur++;genTo(cur+40);time=Math.min(1,time+0.11+(lv===0?0.05:0));anim=1;
+ turn?SFX.turn(cur):SFX.step(cur);
+ if(nextMile<MILES.length&&cur>=MILES[nextMile][0]){const m=MILES[nextMile];banner={m,t:0};nextMile++;SFX.mile()}
+ if(cur%50===0)pops.push({t:0,txt:cur+'m!'})}
+function die(){alive=false;fall={t:0,vy:-W*0.012,x:0,y:0};SFX.fall();setTimeout(gameOver,1100)}
+function gameOver(){running=false;const isBest=cur>best;if(isBest){best=cur;store.set('best',best);setTimeout(SFX.best,200)}
+ $('oM').textContent=cur;$('bestS').textContent=best;
+ const passed=MILES.filter(m=>cur>=m[0]);const nx=MILES.find(m=>cur<m[0]);
+ $('oT').textContent=isBest&&cur>0?'🎉 최고 기록!':'떨어졌어요!';
+ $('oS').innerHTML=(passed.length?`<b>${passed[passed.length-1][1]} ${passed[passed.length-1][2]}</b> 높이를 넘었어요!`:'아직 아파트 한 층도 못 올랐어요. 다시 해 봐요!')+(nx?`<br>다음 목표: ${nx[1]} ${nx[2]} (${nx[0]}m), ${nx[0]-cur}m 남았어요.`:'')+`<br><small>최고 기록 ${best}m</small>`;
+ const tip=passed.length?passed[passed.length-1]:MILES[0];$('oTip').innerHTML=`<b>${tip[1]} ${tip[2]} (${tip[0]}m)</b><br>${tip[3]}`;
+ $('over').classList.add('on');adFrame($('endAd'))}
+function start(){reset();$('start').classList.remove('on');$('over').classList.remove('on');running=true;startedAt=performance.now()}
+
+/* ---------- 그리기 ---------- */
+function sky(){const h=cur;const t=Math.min(1,h/2000),t2=Math.max(0,Math.min(1,(h-3000)/5000));
+ const top=mix([120,200,255],[40,90,190],t),bot=mix([210,240,255],[150,190,240],t);
+ const top2=mix(top,[10,14,40],t2),bot2=mix(bot,[60,70,130],t2);
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgb(${top2})`);gr.addColorStop(1,`rgb(${bot2})`);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ if(t2>0.2){g.fillStyle=`rgba(255,255,255,${t2*0.8})`;for(let i=0;i<40;i++){const sx=(i*137.5+cur*0.3)%W,sy=(i*71.3)%(H*0.6);g.fillRect(sx,sy,2,2)}}
+ g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<5;i++){const cy=((i*230+cam.y*0.25)%(H+200))-100,cxp=((i*173)%W+W)%W;cloud(cxp,cy,W*0.08)}}
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function cloud(x,y,r){g.beginPath();g.arc(x,y,r,0,7);g.arc(x+r,y+r*.2,r*.8,0,7);g.arc(x-r,y+r*.25,r*.7,0,7);g.fill()}
+function stairColor(i){const hue=(200+i*0.6)%360;return[`hsl(${hue},55%,62%)`,`hsl(${hue},50%,42%)`]}
+function draw(dt){
+ const sw=SW(),sh=SH();
+ const tx=X[cur]*sw,ty=-cur*sh;cam.x+=(tx-cam.x)*Math.min(1,dt*12);cam.y+=(ty-cam.y)*Math.min(1,dt*12);
+ sky();
+ const ox=W/2-cam.x,oy=H*0.68-cam.y;
+ for(let i=Math.max(0,cur-10);i<cur+16&&i<X.length;i++){const x=ox+X[i]*sw-sw/2,y=oy-i*sh;if(y<-sh||y>H+sh)continue;const[c1,c2]=stairColor(i);
+  g.fillStyle=c2;g.fillRect(x,y+sh*0.32,sw,sh*0.45);g.fillStyle=c1;g.fillRect(x,y,sw,sh*0.36);
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y,sw,sh*0.08);
+  const mi=MILES.find(m=>m[0]===i);if(mi&&i>cur){g.font=`${sh*0.7}px sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(mi[1],x+sw/2,y-2);g.font=`700 ${sh*0.32}px "Noto Sans KR",sans-serif`;g.fillStyle='#fff';g.strokeStyle='#0006';g.lineWidth=3;g.strokeText(mi[0]+'m',x+sw/2,y-sh*0.7);g.fillText(mi[0]+'m',x+sw/2,y-sh*0.7)}}
+ /* 캐릭터 */
+ let px=ox+X[cur]*sw,py=oy-cur*sh;anim=Math.max(0,anim-dt*7);py-=Math.sin(anim*Math.PI)*sh*0.5;
+ if(fall){fall.t+=dt;fall.vy+=W*0.04*dt;fall.y+=fall.vy*60*dt;fall.x+=face*W*0.15*dt;px+=fall.x;py+=fall.y}
+ hero(px,py,face,fall?fall.t*8:0);
+ /* 시간 막대 */
+ const bw=W*0.7,bx=(W-bw)/2,by=H*0.05;g.fillStyle='rgba(0,0,0,.35)';rr(bx-4,by-4,bw+8,H*0.035+8,12);g.fill();
+ g.fillStyle=time>0.35?'#ffd23f':'#ff5a4f';rr(bx,by,bw*Math.max(0,time),H*0.035,8);g.fill();
+ g.font=`400 ${W*0.11}px Jua,sans-serif`;g.textAlign='center';g.textBaseline='top';g.fillStyle='#fff';g.strokeStyle='rgba(20,30,70,.6)';g.lineWidth=W*0.012;
+ g.strokeText(cur+'m',W/2,by+H*0.05);g.fillText(cur+'m',W/2,by+H*0.05);
+ g.font=`700 ${W*0.032}px "Noto Sans KR",sans-serif`;g.fillStyle='#fff';g.lineWidth=W*0.008;const sub=`최고 ${Math.max(best,cur)}m · 아파트 ${Math.floor(cur/3)}층 높이`;g.strokeText(sub,W/2,by+H*0.05+W*0.12);g.fillText(sub,W/2,by+H*0.05+W*0.12);
+ const nx=MILES.find(m=>cur<m[0]);if(nx){g.font=`700 ${W*0.03}px "Noto Sans KR",sans-serif`;g.fillStyle='rgba(255,255,255,.95)';const nt=`다음: ${nx[1]} ${nx[2]}까지 ${nx[0]-cur}m`;g.strokeText(nt,W/2,by+H*0.05+W*0.17);g.fillText(nt,W/2,by+H*0.05+W*0.17)}
+ /* 이정표 배너 */
+ if(banner){banner.t+=dt;const a=Math.min(1,banner.t*4,Math.max(0,(4.2-banner.t)*2));if(banner.t>4.2)banner=null;else{
+  g.globalAlpha=a;const bh=H*0.17,y=H-bh-H*0.03;g.fillStyle='rgba(255,255,255,.95)';rr(W*0.04,y,W*0.92,bh,18);g.fill();
+  g.font=`${bh*0.42}px sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(banner.m[1],W*0.07,y+bh*0.33);
+  g.font=`400 ${W*0.05}px Jua,sans-serif`;g.fillStyle='#ff6a1a';g.fillText(`${banner.m[2]} ${banner.m[0]}m 돌파!`,W*0.2,y+bh*0.3);
+  g.font=`${W*0.03}px "Noto Sans KR",sans-serif`;g.fillStyle='#223';wrap(banner.m[3],W*0.08,y+bh*0.62,W*0.84,W*0.04);g.globalAlpha=1}}
+ for(const p of pops){p.t+=dt;g.globalAlpha=Math.max(0,1-p.t);g.font=`400 ${W*0.09}px Jua,sans-serif`;g.textAlign='center';g.fillStyle='#fff';g.fillText(p.txt,W/2,H*0.4-p.t*60);g.globalAlpha=1}
+ pops=pops.filter(p=>p.t<1);
+}
+function wrap(t,x,y,mw,lh){let line='',yy=y;for(const ch of t){const test=line+ch;if(g.measureText(test).width>mw){g.fillText(line,x,yy);line=ch;yy+=lh}else line=test}g.fillText(line,x,yy)}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function hero(x,y,f,spin){const s=W*0.075;g.save();g.translate(x,y);if(spin)g.rotate(spin*f);g.scale(f,1);
+ const step=Math.sin(anim*Math.PI);
+ g.fillStyle='#2b3f8f';g.fillRect(-s*0.32,-s*0.55,s*0.22,s*0.55-step*s*0.15);g.fillRect(s*0.08,-s*0.55,s*0.22,s*0.55);
+ g.fillStyle='#ff7a2f';rr(-s*0.45,-s*1.35,s*0.9,s*0.85,s*0.2);g.fill();
+ g.fillStyle='#ffd9b3';g.beginPath();g.arc(0,-s*1.75,s*0.5,0,7);g.fill();
+ g.fillStyle='#3a2a1a';g.beginPath();g.arc(0,-s*1.88,s*0.5,Math.PI*1.02,Math.PI*1.98);g.fill();
+ g.fillStyle='#222';g.beginPath();g.arc(s*0.2,-s*1.75,s*0.07,0,7);g.fill();
+ g.fillStyle='#ff9aa5';g.beginPath();g.arc(s*0.3,-s*1.6,s*0.08,0,7);g.fill();
+ g.strokeStyle='#ffd9b3';g.lineWidth=s*0.16;g.lineCap='round';g.beginPath();g.moveTo(s*0.3,-s*1.1);g.lineTo(s*0.62,-s*(1.3+step*0.2));g.stroke();
+ g.restore()}
+function loop(t){const dt=Math.min(0.05,(t-lastT)/1000||0);lastT=t;
+ if(running&&alive){time-=rate()*dt;if(time<=0){time=0;die()}}
+ draw(dt);requestAnimationFrame(loop)}
+function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(w&&h&&(Math.abs(cv.width-w)>4||Math.abs(cv.height-h)>4)){cv.width=w;cv.height=h}W=cv.width;H=cv.height}
+new ResizeObserver(fit).observe(cv);
+
+/* ---------- 입력 ---------- */
+$('bTurn').addEventListener('pointerdown',e=>{e.preventDefault();act(true)});
+$('bUp').addEventListener('pointerdown',e=>{e.preventDefault();act(false)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();act(e.clientX-r.left<r.width/2)});
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='z'){e.preventDefault();act(true)}else if(k==='arrowright'||k==='x'||k==='arrowup'){e.preventDefault();act(false)}
+ else if((k===' '||k==='enter')&&($('start').classList.contains('on')||$('over').classList.contains('on'))){e.preventDefault();start()}});
+document.querySelectorAll('#lvSeg button').forEach(b=>{b.classList.toggle('on',+b.dataset.l===lv);b.onclick=()=>{lv=+b.dataset.l;store.set('lv',lv);document.querySelectorAll('#lvSeg button').forEach(x=>x.classList.toggle('on',x===b))}});
+$('go').onclick=start;$('again').onclick=start;$('bestS').textContent=best;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/stairs.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 무한의 계단',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>{const p=MILES.filter(m=>cur>=m[0]).pop();share(`똑똑 무한의 계단에서 ${cur}m 올라갔어!${p?` ${p[2]} 높이를 넘었어 ${p[1]}`:''} 너는 어디까지 갈 수 있어?`)};
+window.__st={act:t=>act(t),get cur(){return cur},get alive(){return alive},get need(){return D[cur+1]},get face(){return face},start,get running(){return running},set time(v){time=v}};
+reset();fit();requestAnimationFrame(loop);
+}
+</script>
+<script src="online.js" data-page="stairs"></script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 컬링</title>
+<meta name="description" content="얼음 위로 스톤을 밀어 하우스 한가운데에 붙이는 컬링 게임! 마찰과 회전으로 휘는 길, 빗자루로 닦으면 멀리 가는 이유, 스톤끼리 부딪힐 때 운동량이 옮겨 가는 원리를 배워요.">
+<meta property="og:title" content="물리 컬링">
+<meta property="og:description" content="영미~! 닦아서 붙여라. 마찰과 충돌을 배우는 컬링 토너먼트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 빙상장 해설자처럼 차분하다가 결정적인 순간엔 크게
+   IDEA: 위에서 내려다본 얼음판, 파랑·빨강 동심원 하우스, 화강암 스톤
+   COLOUR and TYPE: 얼음 #eef6fb · 하우스 파랑 #2f6fd0 · 빨강 #d8323a · 나무 테두리 #2a3550 / Jua + Noto Sans KR */
+:root{--bg:#eaf1f6;--panel:#fff;--line:#d3dfe9;--ink:#15223a;--mut:#56657e;--acc:#2f6fd0;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #15223a;border-radius:18px;overflow:hidden;background:#2a3550;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:58%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(21,34,58,.82);border-radius:14px;padding:4px 14px;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #0a1030,0 0 12px rgba(0,0,0,.6)}
+.ban i{display:block;width:fit-content;margin-left:auto;margin-right:auto;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.95);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(30px,9vw,46px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #4a2a00,0 0 16px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,8,24,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f5f9;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#4a86e0,#2f6fd0);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a4590}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1a4590}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f0f5f9;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f0f5f9;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#2f6fd0}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6eefb;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#15223a;border-top:2px solid #070d1c;min-height:58px}
+.cb{flex:1;font:400 15px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#3a4a70;box-shadow:0 3px 0 #1c2644;touch-action:none}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+#bGo{flex:1.6;background:#d8323a;box-shadow:0 3px 0 #7a1418;font-size:17px}
+#bGo.sweep{background:#1f8a4c;box-shadow:0 3px 0 #0e4a28}
+#bGo:disabled{opacity:.45}
+#bEye{flex:none;padding:6px 10px;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+#bEye.on{outline:3px solid #fff}
+#bEye:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#34405a}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>컬링</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bCurl">↻ 시계 방향<small>오른쪽으로 휘어요</small></button><button class="cb" id="bGo">🥌 꾹 눌러 던지기<small>떼는 순간의 힘으로</small></button><button class="cb" id="bEye">🔭 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">얼음판을 눌러 빗자루(조준점)를 옮겨요. 아래 빨간 버튼을 꾹 누르면 힘 막대가 오르내리고, 떼는 순간의 힘으로 스톤이 나가요. 스톤이 미끄러지는 동안 화면이나 초록 버튼을 꾹 누르고 있으면 친구들이 얼음을 닦아서 스톤이 더 멀리, 덜 휘어 가요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 컬링, 이렇게 놀고 이렇게 배워요</h2>
+<p>얼음판 위로 무거운 돌(스톤)을 밀어 보내서, 멀리 있는 둥근 과녁(하우스) 한가운데에 가깝게 멈추게 하는 게임이에요. 상대와 번갈아 스톤을 3개씩 던지고, 한가운데에 더 가까운 스톤을 가진 쪽이 점수를 얻어요. 두 엔드(판)를 해서 점수가 많은 쪽이 이겨요. 예선, 준결승, 결승에서 세 팀을 이기면 우승이에요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 마찰과 컬링에 관한 문제가 하나 나와요. 맞히면 '🔭 예측선'을 3번 받아요. 켜고 던지면 힘을 고르는 동안 스톤이 갈 길이 점선으로 보여요. 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>조준:</strong> 얼음판을 누르면 빗자루가 그 자리로 가요. 스톤은 빗자루를 향해 출발해요.</li>
+<li><strong>회전:</strong> ↻ 시계 방향으로 돌리면 오른쪽으로, ↺ 반시계 방향이면 왼쪽으로 휘어요. 그래서 빗자루를 목표보다 반대쪽에 두고 던져요.</li>
+<li><strong>힘:</strong> 빨간 버튼을 꾹 누르면 힘 막대가 오르내려요. 가드(앞을 막는 돌), 드로우(하우스에 멈추기), 테이크아웃(상대 돌 쳐내기) 칸 중 원하는 곳에서 떼요.</li>
+<li><strong>닦기(스위핑):</strong> 스톤이 미끄러질 때 꾹 누르고 있으면 친구들이 얼음을 닦아요. 스톤이 더 멀리, 덜 휘어 가요. 너무 많이 닦으면 하우스를 지나쳐 버려요.</li>
+<li><strong>점수:</strong> 엔드가 끝나면 하우스 안에서 한가운데에 가장 가까운 스톤을 가진 팀만 점수를 얻어요. 상대의 가장 가까운 스톤보다 더 가까운 내 스톤 수만큼 얻어요.</li>
+</ul>
+
+<h3>컬링 속 물리</h3>
+<ul>
+<li><strong>마찰:</strong> 얼음 위 스톤은 아주 작은 마찰만 받아서 오래 미끄러져요. 하우스까지 가는 스톤은 호그 라인에서 다음 호그 라인까지 21.95m를 보통 13~15초 동안 가요.</li>
+<li><strong>닦기:</strong> 빗자루로 세게 문지르면 얼음 표면이 살짝 따뜻해지고 매끄러워져서 마찰이 줄어요. 그래서 스톤이 더 멀리 가요.</li>
+<li><strong>휘는 길(컬):</strong> 스톤을 천천히 돌려서 던지면, 느려질수록 도는 쪽으로 점점 더 휘어요. 시계 방향으로 돌리면 오른쪽으로 휘어요.</li>
+<li><strong>충돌:</strong> 무게가 같은 두 스톤이 정면으로 부딪히면, 던진 스톤은 그 자리에 서고 맞은 스톤이 그 빠르기를 받아 나가요. 운동량이 옮겨 가는 거예요.</li>
+</ul>
+
+<h3>진짜 컬링 숫자</h3>
+<ul>
+<li>스톤은 화강암으로 만들고, 무게는 최대 19.96kg, 둘레는 최대 91.44cm예요.</li>
+<li>하우스는 지름 3.66m(12피트)이고, 한가운데 작은 원을 버튼이라고 불러요.</li>
+<li>2018년 평창 동계올림픽에서 우리나라 여자 대표팀이 은메달을 땄어요. "영미!" 하고 부르던 목소리, 기억나나요?</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 마찰력, 물체의 빠르기</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 마찰력이 운동을 방해하는 원리</li>
+<li><strong>고등 물리:</strong> 운동량 보존, 충돌, 회전 운동</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-curl-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-curl-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 실제 규격 (m) ---------- */
+const TEE=28.35,FHOG=21.95,BACK=TEE+1.83,HALF=4.75/2,SR=0.1455,R12=1.829,R8=1.219,R4=0.61,RB=0.152;
+/* 마찰: 호그~호그 약 14초가 되도록 (실제 드로우 13~15초) */
+const A=0.08,CURL=0.008,TS=3;
+const S=64; /* 1m = 64px */
+const CAMH=BACK+0.25-(H-44)/S; /* 하우스를 볼 때 카메라 */
+let camB=CAMH;
+const sx=x=>W/2+x*S,sy=y=>H-(y-camB)*S;
+
+/* ---------- 상태 ---------- */
+const OPP=[{name:'예선 · 눈사람 팀',col:'#2fbf71',ex:0.42,ey:1.3,tk:0.35},{name:'준결승 · 북극곰 팀',col:'#c03fd6',ex:0.3,ey:0.95,tk:0.55},{name:'결승 · 은메달 언니들',col:'#ffb020',ex:0.2,ey:0.65,tk:0.75}];
+const PER=3,ENDS=2;
+let state='intro',oi=0,stones=[],turn='me',left={me:PER,op:PER},hammer='me',endNo=1,score={me:0,op:0},broom={x:0.6,y:TEE},curlDir=1,gauge=0,gT=0,holding=false,sweeping=false,eye=0,eyeOn=false,clock=0,quizRes=null,best=store.get('best',0),history=[],thrown=null,hogT=null,sweepT=0,stats={draws:0,good:0,button:0,takeouts:0,pts:0,hits:0},lastHit=0;
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={slide:()=>nz(.5,.08,300),clack:v=>{nz(.05,.3+v*.2,1800);tn(900,500,.06,'triangle',.08)},sweep:()=>nz(.09,.06,2600),point:()=>[784,988].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.08)),lose:()=>tn(400,260,.25,'triangle',.06),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),tick:()=>tn(1200,1200,.03,'square',.03)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1100)}
+
+/* ---------- 물리 ---------- */
+function stepStone(s,dt,sw){
+ const v=Math.hypot(s.vx,s.vy);if(v<0.003){s.vx=s.vy=0;s.moving=false;return}
+ const ux=s.vx/v,uy=s.vy/v,nv=Math.max(0,v-A*(sw?0.9:1)*dt);
+ const aL=s.curl?CURL*s.curl*(sw?0.5:1)/(v*v+0.15):0;
+ const a=s.vx+uy*aL*dt,b=s.vy-ux*aL*dt,m=Math.hypot(a,b)||1;s.vx=a/m*nv;s.vy=b/m*nv;s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=(s.curl||0)*dt*0.6+(s.spin||0)*dt;
+}
+function collide(list,onHit){
+ for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(!a.alive||!b.alive)continue;
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*SR||d===0)continue;
+  const nx=dx/d,ny=dy/d,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;const ov=2*SR-d;a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;
+  if(rel<=0)continue;const e=0.88,jj=(1+e)/2*rel;a.vx-=jj*nx;a.vy-=jj*ny;b.vx+=jj*nx;b.vy+=jj*ny;a.moving=b.moving=true;
+  /* 맞은 스톤은 회전이 거의 없어서 곧게 나가요 */a.curl*=0.3;b.curl=0;b.spin=(Math.random()-.5)*2;if(onHit)onHit(a,b,rel)}}
+function outCheck(s,isThrown){
+ if(!s.alive)return null;
+ if(Math.abs(s.x)+SR>HALF){s.alive=false;return'side'}
+ if(s.y-SR>BACK){s.alive=false;return'back'}
+ return null}
+/* 한 번에 혼자 미끄러지는 길 (예측선, 상대 조준용) */
+function simulate(x0,vx,vy,curl,sw,max){const s={x:x0,y:0,vx,vy,curl,rot:0,moving:true};const pts=[];let t=0;const dt=1/60;while(s.moving&&t<(max||60)){stepStone(s,dt,sw);t+=dt;if(((t*60)|0)%6===0)pts.push([s.x,s.y])}pts.push([s.x,s.y]);return{x:s.x,y:s.y,pts}}
+
+/* ---------- 힘 막대 ---------- */
+/* 0~0.75: 20~32m (가드·드로우), 0.75~1: 32~60m (테이크아웃) */
+function distOf(gv){return gv<=0.75?20+gv*16:32+(gv-0.75)/0.25*28}
+function v0Of(gv){return Math.sqrt(2*A*distOf(gv))}
+function launchVec(bx,gv){const th=Math.atan2(bx,TEE),v=v0Of(gv);return[v*Math.sin(th),v*Math.cos(th)]}
+
+/* ---------- 던지기 ---------- */
+function throwStone(who,bx,gv,curl){
+ const[vx,vy]=launchVec(bx,gv);const s={x:0,y:0,vx,vy,curl,team:who,alive:true,moving:true,rot:Math.random()*6,spin:0,thrown:true,hit:false};
+ stones.push(s);thrown=s;hogT=null;sweepT=0;left[who]--;state='slide';SFX.slide();camB=-1.2;ui();
+ if(who==='me'){stats.draws++;s.gv=gv}
+}
+function moving(){return stones.some(s=>s.alive&&s.moving)}
+function settle(){
+ /* 호그 라인을 다 넘지 못한 던진 돌은 빠져요 (다른 돌을 맞혔으면 그대로) */
+ state='settled';const t=thrown;let msg='';
+ if(t&&t.alive&&!t.hit&&t.y-SR<FHOG){t.alive=false;msg='호그 라인을 다 넘지 못해서 빠져요. 조금 더 세게!'}
+ stones=stones.filter(s=>s.alive);
+ if(t&&t.team==='me'){const d=Math.hypot(t.x,t.y-TEE);if(t.alive&&d-SR<=R12){stats.good++;if(d<=RB+SR){stats.button++;pop('버튼!','#ff6b6b',1200);SFX.point()}else if(d<R4)pop('굿 샷!','#ffd23a',1000)}}
+ if(msg)banner('',msg,2200);
+ thrown=null;sweeping=false;holding=false;
+ const shotSt=shotStone();
+ setTimeout(()=>{if(left.me+left.op===0){endEnd();return}nextTurn()},msg?1600:900)}
+function shotStone(){let best=null,bd=1e9;for(const s of stones){if(!s.alive)continue;const d=Math.hypot(s.x,s.y-TEE);if(d-SR<=R12&&d<bd){bd=d;best=s}}return best}
+function nextTurn(){
+ /* 해머(마지막 돌)를 가진 팀이 두 번째로 던져요 */
+ const order=hammer==='me'?['op','me']:['me','op'];const thrownCount=2*PER-left.me-left.op;turn=order[thrownCount%2];
+ if(left[turn]===0)turn=turn==='me'?'op':'me';
+ camB=CAMH;
+ if(turn==='me'){state='aim';gauge=0;const ss=shotStone();banner('내 차례',ss?(ss.team==='me'?'지금 내 돌이 가장 가까워요. 앞을 막는 가드도 좋아요.':'상대 돌이 가장 가까워요. 붙이거나 쳐내요!'):'하우스 한가운데에 붙여 봐요.',1800)}
+ else{state='opAim';setTimeout(aiShot,1100)}
+ ui()}
+function endEnd(){
+ state='endScore';stones=stones.filter(s=>s.alive);
+ const ins=stones.map(s=>({s,d:Math.hypot(s.x,s.y-TEE)})).filter(o=>o.d-SR<=R12).sort((a,b)=>a.d-b.d);
+ let who=null,n=0;if(ins.length){who=ins[0].s.team;for(const o of ins){if(o.s.team!==who)break;n++;o.s.count=true}}
+ if(who){score[who]+=n;if(who==='me'){stats.pts+=n;SFX.point();pop(`${n}점 획득!`,'#ffd23a',1600)}else{SFX.lose();pop(`상대 ${n}점`,'#ffffff',1600)}}else pop('0:0 블랭크','#ffffff',1400);
+ banner(`${endNo}엔드 끝`,who?`${who==='me'?'내':'상대'} 돌이 한가운데에 가장 가까워요. ${who==='me'?'상대':'내'} 돌보다 안쪽에 있는 ${who==='me'?'내':'상대'} 돌 ${n}개 → ${n}점`:'하우스 안에 돌이 없어서 아무도 점수를 못 얻었어요.',2800);
+ /* 점수를 낸 팀은 다음 엔드에 해머를 넘겨요 */
+ if(who)hammer=who==='me'?'op':'me';
+ ui();
+ setTimeout(()=>{if(endNo>=ENDS&&score.me!==score.op){matchEnd(score.me>score.op);return}
+  if(endNo>=ENDS+1){matchEnd(score.me>=score.op);return}
+  endNo++;stones=[];left={me:PER,op:PER};if(endNo>ENDS)banner('연장 엔드!','동점이라 한 엔드 더 해요.',2200);nextTurn()},3000)}
+function matchEnd(win){
+ state='card';history.push({opp:OPP[oi].name,win,me:score.me,op:score.op});win?SFX.win():SFX.sad();const last=oi===OPP.length-1;
+ show(`<h2>${win?(last?'🏆 우승!!':'🎉 승리!'):'😭 아쉽게 졌어요'}</h2><p>${esc(OPP[oi].name)} · ${score.me} : ${score.op}</p>
+ <div class="brk">${OPP.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name.split(' · ')[0]}</div>`).join('')}</div>
+ <div class="fact">📘 ${['얼음 위 스톤은 마찰이 아주 작아서 오래 미끄러져요. 하우스까지 가는 스톤은 호그 라인 사이 21.95m를 13~15초 동안 가요.','빗자루로 얼음을 문지르면 표면이 살짝 따뜻해지고 매끄러워져서 마찰이 줄어요. 그래서 닦으면 더 멀리, 덜 휘어 가요.','무게가 같은 스톤이 정면으로 부딪히면 던진 스톤은 멈추고 맞은 스톤이 그 빠르기를 받아 나가요. 운동량이 옮겨 가는 거예요.'][oi]}</div>
+ <button class="go" id="gNext">${win&&!last?'다음 상대 ▶':'결과 보기'}</button>`);
+ $('gNext').onclick=()=>{hide();if(win&&!last){oi++;startMatch()}else over(win&&last)}}
+function startMatch(){score={me:0,op:0};endNo=1;stones=[];left={me:PER,op:PER};hammer='me';
+ banner(OPP[oi].name,oi===0?'얼음판을 눌러 빗자루를 옮기고, 빨간 버튼을 꾹 눌렀다 떼서 던져요. 미끄러질 때 꾹 누르면 닦아요!':oi===1?'상대 돌이 가운데 있으면 테이크아웃 힘으로 쳐내 봐요.':'결승! 회전 방향과 닦기로 정확히 붙여요.',4000);nextTurn()}
+
+/* ---------- 상대 ---------- */
+function aim(target,gvGuess,curl,passY){
+ /* 혼자 미끄러지는 길을 몇 번 돌려 보며 빗자루 자리와 힘을 맞춰요 */
+ let bx=target.x-curl*0.9,gv=gvGuess;
+ for(let k=0;k<10;k++){const[vx,vy]=launchVec(bx,gv);const r=passY?crossAt(vx,vy,curl,passY):simulate(0,vx,vy,curl,false);
+  bx+=(target.x-r.x)*0.9;if(!passY){const err=target.y-r.y;gv=cl(gv+err/16*0.9,0,0.75)}}
+ return{bx,gv}}
+function crossAt(vx,vy,curl,yy){const s={x:0,y:0,vx,vy,curl,rot:0,moving:true};let t=0;while(s.moving&&s.y<yy&&t<40){stepStone(s,1/60,false);t+=1/60}return{x:s.x,y:s.y}}
+function aiShot(){
+ const o=OPP[oi],ss=shotStone(),curl=Math.random()<.5?1:-1;let plan,kind='draw';
+ const mine=stones.filter(s=>s.alive&&s.team==='me'&&Math.hypot(s.x,s.y-TEE)-SR<=R12).sort((a,b)=>Math.hypot(a.x,a.y-TEE)-Math.hypot(b.x,b.y-TEE));
+ if(ss&&ss.team==='me'&&Math.random()<o.tk){kind='take';const t=mine[0];plan=aim({x:t.x,y:t.y},0.9,curl,t.y-0.3);plan.gv=0.9}
+ else if(ss&&ss.team==='op'&&Math.random()<0.4){kind='guard';plan=aim({x:ss.x*0.8,y:TEE-3.2},0.3,curl)}
+ else plan=aim({x:rnd(-0.3,0.3),y:TEE+rnd(-0.3,0.3)},0.52,curl);
+ broom.x=plan.bx;state='opShow';ui();
+ banner(OPP[oi].name.split(' · ')[1],kind==='take'?'내 돌을 쳐내려고 해요!':kind==='guard'?'앞을 막는 가드를 놓으려 해요.':'하우스 가운데를 노려요.',1500);
+ setTimeout(()=>{const bx=plan.bx+gauss()*o.ex*0.5,gv=cl(plan.gv+gauss()*o.ey/16*(kind==='take'?0.3:1),0,1);throwStone('op',bx,gv,curl)},1300)}
+
+/* ---------- 입력 ---------- */
+function ui(){
+ const go=$('bGo');go.classList.toggle('sweep',state==='slide'&&thrown&&thrown.team==='me');
+ go.innerHTML=state==='slide'&&thrown&&thrown.team==='me'?'🧹 꾹 눌러 닦기<small>영미~! 더 멀리, 덜 휘게</small>':'🥌 꾹 눌러 던지기<small>떼는 순간의 힘으로</small>';
+ go.disabled=!(state==='aim'||(state==='slide'&&thrown&&thrown.team==='me'));
+ $('bCurl').innerHTML=curlDir>0?'↻ 시계 방향<small>오른쪽으로 휘어요</small>':'↺ 반시계 방향<small>왼쪽으로 휘어요</small>';
+ $('bEye').textContent='🔭 '+eye;$('bEye').classList.toggle('on',eyeOn);$('bEye').disabled=!eye&&!eyeOn}
+$('bCurl').onclick=()=>{au();if(state!=='aim')return;curlDir*=-1;SFX.tick();ui()};
+$('bEye').onclick=()=>{au();if(state!=='aim')return;if(eyeOn){eyeOn=false;eye++}else if(eye>0){eyeOn=true;eye--}ui()};
+function goDown(e){au();e.preventDefault();if(!ov.hidden)return;$('ban').classList.remove('on');
+ if(state==='aim'){holding=true;gT=0;gauge=0;state='power';try{$('bGo').setPointerCapture(e.pointerId)}catch(_){}}
+ else if(state==='slide'&&thrown&&thrown.team==='me'){sweeping=true}}
+function goUp(){if(state==='power'&&holding){holding=false;const gv=gauge;eyeOn=false;throwStone('me',broom.x,gv,curlDir)}sweeping=false}
+$('bGo').addEventListener('pointerdown',goDown);$('bGo').addEventListener('pointerup',goUp);$('bGo').addEventListener('pointercancel',goUp);$('bGo').addEventListener('contextmenu',e=>e.preventDefault());
+function cpos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+let aimDrag=false;
+cv.addEventListener('pointerdown',e=>{au();if(!ov.hidden)return;$('ban').classList.remove('on');
+ if(state==='slide'&&thrown&&thrown.team==='me'){sweeping=true;return}
+ if(state==='aim'){aimDrag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}setBroom(e)}});
+function setBroom(e){const[px,py]=cpos(e);broom.x=cl((px-W/2)/S,-HALF+0.2,HALF-0.2)}
+cv.addEventListener('pointermove',e=>{if(aimDrag&&state==='aim')setBroom(e)});
+cv.addEventListener('pointerup',()=>{aimDrag=false;sweeping=false});cv.addEventListener('pointercancel',()=>{aimDrag=false;sweeping=false});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key===' '){e.preventDefault();goDown({preventDefault(){},pointerId:0})}if(state==='aim'){if(e.key==='ArrowLeft')broom.x-=0.1;if(e.key==='ArrowRight')broom.x+=0.1;if(e.key==='c')$('bCurl').click()}});
+addEventListener('keyup',e=>{if(e.key===' ')goUp()});
+
+/* ---------- 업데이트 ---------- */
+function update(dt){
+ if(state==='power'){gT+=dt;const p=2.6,ph=(gT%p)/p;gauge=ph<0.5?ph*2:2-ph*2}
+ if(state==='slide'){
+  const sdt=dt*TS*(window.__TSK||1),n=8;if(thrown)thrown.simT=(thrown.simT||0)+sdt;for(let k=0;k<n;k++){for(const s of stones)if(s.alive&&s.moving)stepStone(s,sdt/n,sweeping&&s===thrown);
+   collide(stones,(a,b,rel)=>{if(a===thrown||b===thrown){thrown.hit=true}SFX.clack(Math.min(1,rel/2));if(thrown&&thrown.team==='me'&&(a===thrown||b===thrown)){const other=a===thrown?b:a;if(other.team==='op'&&clock-lastHit>1){stats.hits++;lastHit=clock}}});
+   for(const s of stones){const r=outCheck(s);if(r&&s.team==='op'&&thrown&&thrown.team==='me'){stats.takeouts++;pop('쳐냈다!','#ffd23a',900)}}}
+  if(thrown&&hogT==null&&thrown.y>=FHOG)hogT=thrown.simT;
+  if(sweeping){sweepT+=dt;if(((clock*8)|0)!==(((clock-dt)*8)|0))SFX.sweep()}
+  /* 카메라는 던진 돌을 따라가요 */
+  if(thrown&&thrown.alive){const want=cl(thrown.y-2.2,-1.2,CAMH);camB+=(want-camB)*Math.min(1,dt*5)}else camB+=(CAMH-camB)*Math.min(1,dt*4);
+  if(!moving())settle();
+ }
+}
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+function ring(r,col){g.fillStyle=col;g.beginPath();g.arc(sx(0),sy(TEE),r*S,0,7);g.fill()}
+function hline(y,col,w){const Y=sy(y);if(Y<-10||Y>H+10)return;g.fillStyle=col;g.fillRect(sx(-HALF),Y-w/2,HALF*2*S,w)}
+function drawStone(s){const X=sx(s.x),Y=sy(s.y),r=SR*S;if(Y<-20||Y>H+20)return;
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.arc(X+1.5,Y+2,r,0,7);g.fill();
+ const gr=g.createRadialGradient(X-r*0.3,Y-r*0.3,1,X,Y,r);gr.addColorStop(0,'#c9ccd2');gr.addColorStop(1,'#6c717c');g.fillStyle=gr;g.beginPath();g.arc(X,Y,r,0,7);g.fill();
+ const col=s.team==='me'?'#d8323a':OPP[oi].col;g.fillStyle=col;g.beginPath();g.arc(X,Y,r*0.62,0,7);g.fill();
+ g.save();g.translate(X,Y);g.rotate(s.rot);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-r*0.15,-r*0.55,r*0.3,r*0.75);g.fillStyle=col;g.fillRect(-r*0.12,-r*0.5,r*0.24,r*0.4);g.restore();
+ if(s.count){g.strokeStyle='#ffd23a';g.lineWidth=3;g.beginPath();g.arc(X,Y,r+4,0,7);g.stroke()}}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ g.fillStyle='#2a3550';g.fillRect(0,0,W,H);
+ /* 얼음 */
+ const L=sx(-HALF),R=sx(HALF);const ice=g.createLinearGradient(L,0,R,0);ice.addColorStop(0,'#dfeaf3');ice.addColorStop(.5,'#f4f9fc');ice.addColorStop(1,'#dfeaf3');g.fillStyle=ice;g.fillRect(L,0,R-L,H);
+ g.fillStyle='rgba(120,150,180,.12)';for(let i=0;i<140;i++){const yy=((i*73.13)%(36))-2,xx=((i*37.7)%4.6)-2.3,Y=sy(yy);if(Y>0&&Y<H)g.fillRect(sx(xx),Y,1.5,1.5)}
+ g.fillStyle='#8a6a3a';g.fillRect(L-6,0,6,H);g.fillRect(R,0,6,H);
+ /* 하우스 */
+ ring(R12,'#2f6fd0');ring(R8,'#f4f9fc');ring(R4,'#d8323a');ring(RB,'#f4f9fc');
+ /* 선 */
+ hline(TEE,'rgba(30,40,70,.6)',1.5);hline(BACK,'rgba(30,40,70,.7)',2);hline(FHOG,'#d8323a',4);hline(0,'#d8323a',4);hline(-6.4,'rgba(30,40,70,.6)',1.5);
+ g.strokeStyle='rgba(30,40,70,.35)';g.lineWidth=1;g.beginPath();g.moveTo(sx(0),0);g.lineTo(sx(0),H);g.stroke();
+ g.fillStyle='rgba(20,30,60,.55)';g.font='11px Jua,sans-serif';
+ const lab=(y,t)=>{const Y=sy(y);if(Y>10&&Y<H)g.fillText(t,R+8,Y+4)};lab(FHOG,'호그');lab(TEE,'티');lab(BACK,'백');lab(0,'호그');
+ /* 조준선 */
+ if(state==='aim'||state==='power'||state==='opShow'){
+  const BX=sx(broom.x),BY=sy(TEE);g.setLineDash([5,6]);g.strokeStyle='rgba(20,30,60,.4)';g.lineWidth=1.5;g.beginPath();g.moveTo(sx(0),sy(FHOG-6));g.lineTo(BX,BY);g.stroke();g.setLineDash([]);
+  g.save();g.translate(BX,BY);g.fillStyle=state==='opShow'?OPP[oi].col:'#d8323a';g.fillRect(-3,-2,6,26);g.fillStyle='#222';g.beginPath();g.ellipse(0,-6,16,7,0,0,7);g.fill();g.fillStyle='#ffd23a';g.fillRect(-14,-8,28,4);g.restore();
+  if(state!=='opShow'){g.fillStyle='rgba(20,30,60,.75)';g.font='13px Jua,sans-serif';g.textAlign='center';g.fillText(curlDir>0?'↻ 오른쪽으로 휘어요':'↺ 왼쪽으로 휘어요',BX,BY+42);g.textAlign='left'}
+  /* 예측선 */
+  if(eyeOn&&state==='power'){const[vx,vy]=launchVec(broom.x,gauge);const r=simulate(0,vx,vy,curlDir,false,40);g.strokeStyle='rgba(216,50,58,.75)';g.setLineDash([3,4]);g.lineWidth=2;g.beginPath();r.pts.forEach((p,i)=>{const X=sx(p[0]),Y=sy(p[1]);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();g.setLineDash([]);g.fillStyle='rgba(216,50,58,.5)';g.beginPath();g.arc(sx(r.x),sy(r.y),SR*S,0,7);g.fill()}}
+ for(const s of stones)if(s.alive)drawStone(s);
+ /* 닦는 빗자루 */
+ if(state==='slide'&&thrown&&thrown.alive&&sweeping){const X=sx(thrown.x),Y=sy(thrown.y),r=SR*S;
+  for(const k of[-1,1]){const o=Math.sin(clock*28+k)*9,hx=X+o,hy=Y-r-7-(k>0?12:0);
+   g.strokeStyle='#5a3a1a';g.lineWidth=2.5;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+k*26,hy+22);g.stroke();
+   g.fillStyle='#1f2a4a';g.beginPath();g.roundRect(hx-11,hy-3,22,6,3);g.fill();
+   g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<3;i++)g.fillRect(hx+(Math.random()-.5)*20,hy-6-Math.random()*6,2,2)}
+  g.fillStyle='#15223a';g.font='15px Jua,sans-serif';g.fillText('영미~! 🧹',X+22,Y-r-30)}
+ /* 위쪽 점수판 */
+ g.fillStyle='rgba(8,12,30,.82)';g.fillRect(0,0,W,40);
+ g.font='13px Jua,sans-serif';g.fillStyle='#ffd23a';g.fillText(`${endNo>ENDS?'연장':endNo+'/'+ENDS} 엔드`,8,16);g.fillStyle='#aab';g.font='11px "Noto Sans KR",sans-serif';g.fillText(`해머: ${hammer==='me'?'나':'상대'}`,8,32);
+ g.font='22px Jua,sans-serif';g.fillStyle='#ff8080';g.textAlign='right';g.fillText(score.me,W/2-14,28);g.fillStyle='#fff';g.textAlign='center';g.fillText(':',W/2,27);g.fillStyle=OPP[oi].col;g.textAlign='left';g.fillText(score.op,W/2+14,28);
+ const dots=(n,col,x)=>{for(let i=0;i<PER;i++){g.fillStyle=i<n?col:'rgba(255,255,255,.18)';g.beginPath();g.arc(x+i*12,20,4.5,0,7);g.fill()}};dots(left.me,'#d8323a',W/2-90);dots(left.op,OPP[oi].col,W/2+56);
+ /* 힘 막대 */
+ if(state==='power'||state==='aim'){const gx=R+12,gy=150,gh=230;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(gx,gy,22,gh);
+  const zone=(a,b,col,t)=>{g.fillStyle=col;g.fillRect(gx,gy+gh*(1-b),22,gh*(b-a));g.save();g.translate(gx+11,gy+gh*(1-(a+b)/2));g.rotate(-Math.PI/2);g.fillStyle='#fff';g.font='10px Jua,sans-serif';g.textAlign='center';g.fillText(t,0,4);g.restore()};
+  zone(0,0.4,'#4a7ab0','가드');zone(0.41,0.64,'#2f9e5a','드로우');zone(0.64,0.75,'#7a8aa0','뒤');zone(0.75,1,'#d8323a','쳐내기');
+  if(state==='power'){const Y=gy+gh*(1-gauge);g.fillStyle='#fff';g.fillRect(gx-4,Y-2,30,4);g.beginPath();g.moveTo(gx-4,Y);g.lineTo(gx-11,Y-6);g.lineTo(gx-11,Y+6);g.fill()}}
+ /* 호그 시간 */
+ if(state==='slide'&&thrown&&thrown.simT!=null){const t=hogT!=null?hogT:thrown.simT;g.fillStyle='rgba(8,12,30,.7)';g.fillRect(6,H-30,214,24);g.fillStyle="#fff";g.font="13px Jua,sans-serif";g.fillText(`호그→호그 ${t.toFixed(1)}초${hogT!=null?' ✔':''} (빨리감기 ×${TS})`,12,H-13)}
+ if(state==='opAim'||state==='opShow'){g.fillStyle='rgba(8,12,30,.7)';g.fillRect(6,H-30,130,24);g.fillStyle='#fff';g.font='13px Jua,sans-serif';g.fillText('상대가 조준하는 중…',12,H-13)}
+}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['컬링에서 빗자루로 얼음을 닦으면 스톤은 어떻게 될까?',['마찰이 줄어 더 멀리 간다','더 빨리 멈춘다','하늘로 뜬다','뒤로 돌아온다'],'얼음을 문지르면 표면이 살짝 따뜻해지고 매끄러워져서 마찰이 줄어요. 그래서 스톤이 더 멀리 가요.'],
+ ['스톤을 시계 방향으로 돌려 던지면 어느 쪽으로 휠까?',['오른쪽','왼쪽','안 휜다','뒤로 간다'],'컬링 스톤은 도는 방향으로 휘어요. 시계 방향이면 오른쪽, 반시계 방향이면 왼쪽이에요.'],
+ ['무게가 같은 두 스톤이 정면으로 부딪히면 던진 스톤은?',['거의 그 자리에 멈춘다','두 배로 빨라진다','뒤로 튕겨 나간다','맞은 돌과 같이 붙어 간다'],'무게가 같으면 던진 스톤의 운동량이 맞은 스톤으로 거의 다 옮겨 가요. 그래서 던진 스톤은 그 자리에 멈춰요.'],
+ ['컬링 스톤은 무엇으로 만들까?',['화강암','얼음','나무','플라스틱'],'컬링 스톤은 단단한 화강암으로 만들고, 무게는 최대 19.96kg이에요.'],
+ ['컬링에서 점수를 얻는 방법은?',['하우스 한가운데에 더 가까운 돌이 많을수록','가장 멀리 보낸 돌','상대 돌을 가장 많이 맞힌 팀','돌을 가장 빨리 던진 팀'],'상대의 가장 가까운 돌보다 한가운데에 더 가까운 내 돌의 수만큼 점수를 얻어요.'],
+ ['2018년 평창 올림픽 컬링 여자 대표팀이 딴 메달은?',['은메달','금메달','동메달','메달 없음'],'우리나라 여자 컬링 대표팀은 평창에서 은메달을 땄어요. "영미!"로 유명해졌죠.']
+];
+let qBag=[];
+function intro(){
+ state='intro';oi=0;history=[];eye=0;eyeOn=false;stones=[];score={me:0,op:0};left={me:PER,op:PER};endNo=1;stats={draws:0,good:0,button:0,takeouts:0,pts:0,hits:0};ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 컬링</h2><p>빗자루로 조준하고, 힘을 골라 밀고, 영미~! 닦아서 붙여요. 세 팀을 이기면 우승. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🥌 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();eye=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};ui();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🔭 <b>예측선 3번</b>을 받았어요. 켜고 던지면 힘을 고르는 동안 스톤이 갈 길이 보여요.':'다음엔 맞혀서 예측선을 받아 봐요.'}</p><button class="go" id="goPlay">경기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();startMatch()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 130" role="img" aria-label="회전과 닦기에 따른 스톤의 길"><rect x="0" y="0" width="340" height="130" fill="#eef6fb"/><circle cx="300" cy="65" r="40" fill="#2f6fd0"/><circle cx="300" cy="65" r="27" fill="#eef6fb"/><circle cx="300" cy="65" r="13" fill="#d8323a"/>
+<path d="M10 65 Q200 65 290 100" fill="none" stroke="#d8323a" stroke-width="3"/><path d="M10 65 Q220 65 330 84" fill="none" stroke="#1f8a4c" stroke-width="3" stroke-dasharray="6 4"/>
+<g font-family="Jua" font-size="12"><text x="120" y="112" fill="#d8323a">↻ 그냥 두면: 느려질수록 휘어요</text><text x="40" y="40" fill="#1f8a4c">🧹 닦으면: 더 멀리, 덜 휘어요</text></g></svg>`}
+function over(champ){
+ state='end';const wins=history.filter(h=>h.win).length,score2=wins*500+(champ?500:0)+stats.pts*150+stats.good*30+stats.button*80+stats.takeouts*50;const nb=score2>best;if(nb){best=score2;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('curling',score2);
+ show(`<h2>${champ?'🏆 똑똑 컬링 대회 우승!':'🥌 대회 끝!'} ${score2.toLocaleString()}점${nb?' ✨':''}</h2><p>승리 ${wins}번 · 얻은 점수 ${stats.pts}점 · 하우스에 넣은 돌 ${stats.good}/${stats.draws}개 · 버튼 ${stats.button}번 · 쳐낸 돌 ${stats.takeouts}개 · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${OPP.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name.split(' · ')[0]}${history[i]?`<br>${history[i].me}:${history[i].op}`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>마찰</b> 얼음 위 스톤은 마찰이 아주 작아서 21.95m를 13~15초 동안 미끄러져요. 마찰이 조금씩 속도를 줄여 결국 멈춰요.</li><li><b>닦기</b> 얼음을 문지르면 표면이 매끄러워져 마찰이 줄어요. 그래서 더 멀리, 덜 휘어 가요.</li><li><b>휘는 길</b> 도는 스톤은 느려질수록 도는 쪽으로 더 휘어요. 그래서 빗자루를 목표의 반대쪽에 두고 던져요.</li><li><b>운동량</b> 무게가 같은 스톤끼리 정면으로 부딪히면 던진 돌은 서고 맞은 돌이 나가요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 컬링 ${score2.toLocaleString()}점! ${champ?'똑똑 컬링 대회 우승 🏆':wins+'승'} 🥌 영미~! 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('curling',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));ui();
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/curling.html';
+ try{if(navigator.share){await navigator.share({title:'물리 컬링',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt);render();requestAnimationFrame(loop)}
+window.__curl={st:()=>({state,oi,turn,endNo,score:{...score},left:{...left},stones:stones.filter(s=>s.alive).map(s=>[s.team,+s.x.toFixed(2),+s.y.toFixed(2)])}),
+ throwMe:(bx,gv,curl)=>{if(state!=='aim')return false;broom.x=bx;curlDir=curl||1;throwStone('me',bx,gv,curlDir);return true},
+ planDraw:(tx,ty,curl)=>aim({x:tx,y:ty},0.52,curl),fast:k=>{window.__TSK=k}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="curling"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 물길 잇기 - 파이프 돌려 마을에 물 보내기</title>
+<meta name="description" content="파이프 조각을 돌려서 정수장의 물이 마을의 모든 집에 닿게 잇는 무료 파이프 퍼즐이에요. 판마다 새로 만들어지고 점점 커져요. 물이 새는 곳 표시, 별점까지. 상수도와 물 상식을 놀면서 배워요.">
+<meta property="og:title" content="똑똑 물길 잇기 - 마을에 물 보내기">
+<meta property="og:description" content="파이프를 돌려서 집집마다 물을 보내요!">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0e3d5c;--ink:#1a1f2b;--bg:#f6efe3;--acc:#1e9be0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#0e3d5c;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #06233a}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1808d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d4513}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+#lvGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
+#lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
+#lvGrid small{display:block;font-size:10px;color:#c07a10}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>물길 잇기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox">
+  <div class="stat"><span id="lvName">1단계</span><span>🏠 <b id="hs">0/0</b></span><span>돌린 횟수 <b id="mv">0</b> / 목표 <b id="tg">0</b></span></div>
+  <canvas id="board" width="600" height="600" aria-label="마을 파이프"></canvas>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="row ctl"><button id="reset">🔄 처음 모양으로</button><button id="newb">🎲 새 판</button></div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="score">지금까지 물을 보낸 마을 <b id="done">0</b>곳 · 모은 별 <b id="stars">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">성공!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다음 마을 ▶</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">파이프 칸을 누르면 시계 방향으로 돌아가요. 가운데 정수장의 물이 모든 집에 닿고, 새는 곳이 없으면 성공!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 물길 잇기, 이렇게 하고 이렇게 배워요</h2>
+<p>마을 가운데 정수장에서 나온 물을 파이프로 모든 집에 보내는 퍼즐이에요. 흩어진 파이프 조각을 돌려서 빈틈없이 이어 주세요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>돌리기:</strong> 파이프 칸을 누를 때마다 시계 방향으로 90°씩 돌아가요.</li>
+<li><strong>물 흐름:</strong> 정수장과 이어진 파이프에는 파란 물이 흘러요. 물이 닿은 집은 불이 켜져요.</li>
+<li><strong>새는 곳:</strong> 물이 흐르는 파이프 끝이 막히지 않고 벽이나 다른 파이프 옆구리를 향하면 빨간 물방울이 보여요.</li>
+<li><strong>성공:</strong> 모든 파이프에 물이 차고 새는 곳이 하나도 없으면 마을 완성!</li>
+<li><strong>별점:</strong> 목표 횟수 안에 돌리면 ⭐⭐⭐, 판은 단계마다 점점 커져요.</li>
+</ul>
+<h3>잘하는 요령</h3>
+<ul>
+<li><strong>가장자리부터:</strong> 벽 쪽 파이프는 바깥을 향할 수 없어서 방향이 쉽게 정해져요.</li>
+<li><strong>집부터:</strong> 집(끝이 하나인 칸)은 갈 수 있는 방향이 적어서 먼저 맞추기 좋아요.</li>
+<li><strong>고리 만들지 않기:</strong> 파이프가 동그랗게 고리를 이루면 어딘가 반드시 끊긴 곳이 생겨요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>상수도:</strong> 강물이 정수장에서 깨끗해져 파이프를 타고 집까지 오는 과정을 알게 돼요.</li>
+<li><strong>연결과 길:</strong> 모든 점을 고리 없이 잇는 모양을 수학에서는 '나무(트리)'라고 해요. 전기선, 인터넷 선도 이렇게 이어요.</li>
+<li><strong>공간 감각:</strong> 조각을 머릿속에서 돌려 보는 힘이 자라요.</li>
+</ul>
+</article>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const SFX={rot:()=>knock(.3,900,.04),flow:()=>snd(500,.08,'sine',.03,200),house:()=>tune([880,1175],.05,.08,'triangle',.04),win:()=>tune([523,659,784,1046,1318],.11,.22)};
+const store={get(k,d){try{const v=localStorage.getItem('pipes-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pipes-'+k,JSON.stringify(v))}catch(e){}}};
+const U=1,R=2,Dn=4,L=8,DIRS=[[U,0,-1,Dn],[R,1,0,L],[Dn,0,1,U],[L,-1,0,R]];
+const rot=m=>((m<<1)|(m>>3))&15;
+const TIPS=['수돗물은 강이나 댐의 물을 정수장에서 깨끗하게 만든 거예요. 모래와 자갈로 걸러 내고(여과) 소독도 해요.','정수장에서는 작은 알갱이를 뭉쳐 가라앉히는 \'침전\', 모래로 거르는 \'여과\', 세균을 없애는 \'소독\'을 차례로 해요.','지구에 있는 물의 약 97.5%는 바닷물이에요. 우리가 쓸 수 있는 민물은 아주 적어요.','물은 높은 곳에서 낮은 곳으로 흘러요. 그래서 마을보다 높은 곳에 물탱크(배수지)를 두어 물을 보내요.','옛날 로마 사람들은 \'수도교\'라는 돌다리를 만들어 먼 산의 물을 도시로 끌어왔어요.','양치할 때 컵에 물을 받아 쓰면 물을 많이 아낄 수 있어요.','쓰고 버린 물은 하수관을 따라 하수 처리장으로 가서 깨끗해진 뒤 강으로 돌아가요.','물은 증발해 구름이 되고, 비가 되어 다시 땅으로 내려와요. 이걸 \'물의 순환\'이라고 해요.','모든 집을 고리 없이 한 줄기로 잇는 모양을 수학에서는 \'나무(트리)\'라고 해요.','겨울에 수도관이 얼면 물이 얼면서 부피가 커져 관이 터질 수 있어요. 그래서 계량기를 헌 옷으로 감싸요.'];
+let lv=store.get('lv',1),stage=store.get('stage',[0,0,0]),done=store.get('done',0),starsAll=store.get('stars',0);
+let N,cell,src,start,turns,target,won,filled=new Set(),leaks=new Set(),anim=[];
+function gen(n){N=n;const tree=new Array(n*n).fill(0),seen=new Uint8Array(n*n);src=Math.floor(n/2)*n+Math.floor(n/2);
+ const front=[];const add=c=>{seen[c]=1;const x=c%n,y=c/n|0;for(const[b,dx,dy,o]of DIRS){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<n&&ny<n&&!seen[ny*n+nx])front.push([c,ny*n+nx,b,o])}};
+ add(src);while(front.length){const k=Math.random()*front.length|0;const[a,b,bit,ob]=front.splice(k,1)[0];if(seen[b])continue;
+  // 갈래가 4개인 칸은 너무 많지 않게
+  if(popc(tree[a])>=3&&Math.random()<.7&&front.some(f=>!seen[f[1]]&&f[0]!==a)){front.push([a,b,bit,ob]);continue}
+  tree[a]|=bit;tree[b]|=ob;add(b)}
+ const sol=tree.slice();cell=tree.slice();target=0;
+ for(let i=0;i<n*n;i++){let r=Math.random()*4|0;for(let k=0;k<r;k++)cell[i]=rot(cell[i]);let m=cell[i],need=0;while(m!==sol[i]){m=rot(m);need++}target+=need}
+ if(target<n){return gen(n)}start=cell.slice();turns=0;won=false}
+function popc(m){return(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1)}
+function flow(){filled=new Set([src]);const q=[src];while(q.length){const c=q.pop(),x=c%N,y=c/N|0;for(const[b,dx,dy,o]of DIRS){if(!(cell[c]&b))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const nc=ny*N+nx;if((cell[nc]&o)&&!filled.has(nc)){filled.add(nc);q.push(nc)}}}
+ leaks=new Set();for(const c of filled){const x=c%N,y=c/N|0;for(const[b,dx,dy,o]of DIRS){if(!(cell[c]&b))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N||!(cell[ny*N+nx]&o))leaks.add(c*4+DIRS.findIndex(d=>d[0]===b))}}}
+const houses=()=>{let t=0,h=0;for(let i=0;i<N*N;i++)if(i!==src&&popc(cell[i])===1){t++;if(filled.has(i))h++}return[h,t]};
+function size(){const base=[4,5,7][lv],s=stage[lv];return Math.min(base+Math.floor(s/3),[7,9,11][lv])}
+function newBoard(){gen(size());flow();$('over').classList.remove('on');ui();
+ say(`<strong>${stage[lv]+1}단계 · ${N}×${N} 마을 💧</strong><br>${stage[lv]===0&&lv===1?'파이프 칸을 누르면 시계 방향으로 돌아가요. 가운데 정수장의 물을 모든 집에 보내 주세요!':TIPS[(stage[lv]+lv)%TIPS.length]}`)}
+function ui(){const[h,t]=houses();$('lvName').textContent=`${stage[lv]+1}단계`;$('hs').textContent=`${h}/${t}`;$('mv').textContent=turns;$('tg').textContent=target;$('done').textContent=done;$('stars').textContent=starsAll;
+ document.querySelectorAll('#lv button').forEach(x=>x.classList.toggle('on',+x.dataset.l===lv))}
+function say(h){$('msg').innerHTML=h}
+function tap(i){if(won||i===undefined)return;const before=houses()[0];cell[i]=rot(cell[i]);turns++;SFX.rot();anim.push({i,t:performance.now()});flow();const after=houses()[0];if(after>before)SFX.house();ui();
+ if(filled.size===N*N&&leaks.size===0)win();else if(after>before&&after<houses()[1])say(`<strong>🏠 집 ${after}곳에 물이 닿았어요!</strong><br>남은 집 ${houses()[1]-after}곳. 새는 곳(빨간 물방울)이 없게 이어 보세요.`)}
+function win(){won=true;const s=turns<=target?3:turns<=Math.ceil(target*1.5)?2:1;starsAll+=s;done++;stage[lv]++;store.set('stage',stage);store.set('done',done);store.set('stars',starsAll);ui();setTimeout(SFX.win,200);
+ $('oT').textContent=`마을 완성! ${'⭐'.repeat(s)}`;const[,t]=houses();
+ $('oS').innerHTML=`${N}×${N} 마을 집 ${t}곳에 모두 물이 나와요 🚰<br>돌린 횟수 ${turns}번 · 목표 ${target}번`;
+ $('oTip').innerHTML='<b>물과 상수도 상식</b><br>'+TIPS[(done*3)%TIPS.length];
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+/* 그리기 */
+const cv=$('board'),ctx=cv.getContext('2d');
+function draw(){const t=performance.now(),S=600/N;ctx.fillStyle='#bfe3b4';ctx.fillRect(0,0,600,600);
+ for(let i=0;i<N*N;i++){const x=(i%N)*S,y=(i/N|0)*S;ctx.fillStyle=(i%N+(i/N|0))%2?'#c9e9bd':'#b7dcab';ctx.fillRect(x,y,S,S)}
+ const W=S*.26;
+ for(let i=0;i<N*N;i++){const cx=(i%N)*S+S/2,cy=(i/N|0)*S+S/2,m=cell[i],wet=filled.has(i);
+  let ang=0;const a=anim.find(z=>z.i===i);if(a){const k=(t-a.t)/120;if(k<1)ang=-(1-k)*Math.PI/2}
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);
+  for(const pass of[0,1]){ctx.lineCap='round';ctx.strokeStyle=pass?(wet?'#2b9be8':'#8d99a6'):'#4b5563';ctx.lineWidth=pass?W:W+S*.08;
+   for(const[b,dx,dy]of DIRS)if(m&b){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(dx*S/2,dy*S/2);ctx.stroke()}}
+  if(wet){ctx.strokeStyle='#bfe6ff';ctx.lineWidth=W*.25;ctx.setLineDash([S*.08,S*.12]);ctx.lineDashOffset=-t/40;for(const[b,dx,dy]of DIRS)if(m&b){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(dx*S/2,dy*S/2);ctx.stroke()}ctx.setLineDash([])}
+  ctx.restore();
+  if(i===src){ctx.fillStyle='#1e6fb8';ctx.beginPath();ctx.roundRect(cx-S*.32,cy-S*.32,S*.64,S*.64,S*.12);ctx.fill();ctx.font=`${S*.42}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🚰',cx,cy+S*.02)}
+  else if(popc(m)===1){const d=DIRS.find(z=>m&z[0]);const hx=cx-d[1]*S*.14,hy=cy-d[2]*S*.14;ctx.fillStyle=wet?'#fff7cc':'#ffffffaa';ctx.beginPath();ctx.arc(hx,hy,S*.24,0,7);ctx.fill();ctx.font=`${S*.34}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=wet?1:.6;ctx.fillText(wet?'🏡':'🏠',hx,hy+S*.02);ctx.globalAlpha=1}}
+ for(const k of leaks){const c=k>>2,d=DIRS[k&3],cx=(c%N)*S+S/2+d[1]*S*.42,cy=(c/N|0)*S+S/2+d[2]*S*.42,b=Math.sin(t/200)*S*.03;
+  ctx.fillStyle='#e8453c';ctx.beginPath();ctx.arc(cx,cy+b,S*.08,0,7);ctx.fill()}
+ anim=anim.filter(a=>t-a.t<130);requestAnimationFrame(draw)}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*600/r.height,S=600/N,c=Math.floor(x/S),rr=Math.floor(y/S);if(c<0||rr<0||c>=N||rr>=N)return;tap(rr*N+c)});
+$('reset').onclick=()=>{if(won)return;cell=start.slice();turns=0;flow();ui();say('<strong>처음 모양으로 돌아왔어요 🔄</strong>')};
+$('newb').onclick=newBoard;$('again').onclick=newBoard;
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.l;store.set('lv',lv);newBoard()};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/pipes.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 물길 잇기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 물길 잇기에서 ${N}×${N} 마을에 물을 다 보냈어요! 너도 해 봐!`);
+window.__pp={get st(){return{N,cell:[...cell],won,src,filled:filled.size,leaks:leaks.size}},tap,newBoard};
+newBoard();requestAnimationFrame(draw);
+}
+</script>
+<script src="online.js" data-page="pipes"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>똑똑 네모로직 - 숫자 보고 그림 완성</title>
+<meta name="description" content="줄마다 적힌 숫자 힌트를 보고 칸을 칠해 숨은 그림을 완성하는 무료 네모로직(노노그램) 퍼즐이에요. 쉬움 5×5부터 어려움 15×15까지 20개 그림, 찍지 않아도 논리로만 풀리는 문제! 다 풀면 색깔 그림과 그림 상식이 나와요.">
+<meta property="og:title" content="똑똑 네모로직 - 숫자 보고 그림 완성">
+<meta property="og:description" content="숫자만 보고 칠했는데 그림이 나타나요! 논리로 푸는 그림 퍼즐">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#3a2d6b;--ink:#1a1f2b;--bg:#f2effa;--acc:#7a5cff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:820px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#3a2d6b;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;font:400 17px Jua,sans-serif;border:2px solid #fff6;background:transparent;color:#fff;border-radius:10px;padding:6px 8px;min-height:42px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--dark);border-color:#fff}
+#pick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+#pick button{flex:none;width:66px;height:74px;border-radius:12px;border:3px solid transparent;background:#ffffff1f;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 13px Jua,sans-serif;padding:4px}
+#pick button.on{border-color:#ffd24a;background:#ffffff33}
+#pick canvas{width:40px;height:40px;image-rendering:pixelated;border-radius:4px;background:#fff}
+#pick .q{width:40px;height:40px;border-radius:6px;background:#ffffff26;display:grid;place-items:center;font-size:22px}
+.boardBox{background:#fff;border-radius:16px;padding:8px;display:flex;justify-content:center;position:relative}
+#board{display:block;touch-action:none;max-width:100%}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+.bar button{flex:1;min-height:48px;padding:0 4px;border:0;border-radius:12px;font:400 17px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0005;background:#fff;color:var(--dark);white-space:nowrap}
+.bar button.mode.on{background:#ffd24a;color:#4a3700}
+.bar button:disabled{opacity:.45}
+#msg{background:#fff;border-radius:14px;padding:10px 12px;font-size:15px;min-height:60px}
+#msg strong{color:var(--acc);font:400 18px Jua,sans-serif}
+.info{display:flex;justify-content:space-between;color:#d9d0ff;font:400 16px Jua,sans-serif}
+.info b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#1e1640d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:18px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card canvas{width:160px;height:auto;image-rendering:pixelated;border-radius:8px;box-shadow:0 4px 14px #0002;margin:6px 0}
+.stars{font-size:32px;letter-spacing:4px}
+.tipbox{text-align:left;font-size:14px;background:#f2effa;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 20px Jua,sans-serif;border:0;border-radius:12px;padding:10px 20px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #4d33c4}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>네모로직</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div class="seg" id="lvSeg"><button data-l="0">쉬움 5×5</button><button data-l="1">보통 10×10</button><button data-l="2">어려움 15×15</button></div>
+ <div id="pick"></div>
+ <div class="info"><span id="title">-</span><span>⏱ <b id="time">0:00</b> · 푼 그림 <b id="solvedN">0</b>/20</span></div>
+ <div class="boardBox"><canvas id="board" width="300" height="300" aria-label="네모로직 판"></canvas></div>
+ <div class="bar"><button class="mode on" data-mode="1">■ 칠하기</button><button class="mode" data-mode="2">✕ 표시</button></div>
+ <div class="bar"><button id="undo">↩ 뒤로</button><button id="hint">💡 힌트 3</button><button id="check">🔍 확인</button><button id="reset">↺ 처음</button></div>
+ <div id="msg"></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">완성!</h2>
+  <canvas id="oPic" width="15" height="15"></canvas>
+  <div class="stars" id="oStar"></div>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="next">다음 그림</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">칸을 누른 채로 쭉 밀면 한 줄을 한 번에 칠할 수 있어요. 칠하면 안 되는 칸에는 ✕를 쳐 두세요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 네모로직, 이렇게 풀고 이렇게 배워요</h2>
+<p>가로줄 왼쪽과 세로줄 위에 적힌 숫자는 그 줄에서 칠해야 할 칸이 몇 개씩 이어져 있는지 알려 줘요. 숫자 힌트를 모두 만족하도록 칸을 칠하면 숨은 그림이 나타나요. '노노그램'이라고도 부르는 논리 퍼즐이에요. 이 게임의 문제 20개는 모두 찍지 않고 논리만으로 답이 하나로 정해지도록 검사했어요.</p>
+<h3>숫자 읽는 법</h3>
+<ul>
+<li><strong>'3'</strong>은 그 줄에 칠한 칸 3개가 붙어 있다는 뜻이에요.</li>
+<li><strong>'2 1'</strong>은 칠한 칸 2개가 붙어 있고, 한 칸 이상 띄운 뒤 1칸이 있다는 뜻이에요. 순서도 숫자 순서 그대로예요.</li>
+<li><strong>'0'</strong>은 그 줄에 칠할 칸이 하나도 없다는 뜻이에요.</li>
+</ul>
+<h3>풀이 요령</h3>
+<ul>
+<li><strong>겹치기:</strong> 10칸 줄에 '8'이면 왼쪽 끝에 붙이든 오른쪽 끝에 붙이든 가운데 6칸은 꼭 칠해져요.</li>
+<li><strong>✕ 치기:</strong> 칠할 수 없는 칸에 ✕를 쳐 두면 다른 줄을 풀 때 단서가 돼요.</li>
+<li><strong>가로와 세로 오가기:</strong> 가로줄에서 알아낸 칸이 세로줄의 새 단서가 되고, 또 그 반대가 돼요.</li>
+<li><strong>힌트:</strong> 막히면 힌트가 다음에 알 수 있는 칸과 그 이유를 알려 줘요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>논리적 추론:</strong> '어떻게 놓아도 반드시 그렇다'를 찾는 연역적 사고를 길러요.</li>
+<li><strong>수 감각:</strong> 줄 길이와 숫자 합을 비교하며 남는 칸을 계산해요.</li>
+<li><strong>그림 상식:</strong> 첨성대, 펭귄, 로켓, 안경 등 완성한 그림마다 재미있는 상식이 나와요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const PUZ=[{"k":"heart","n":"하트","lv":0,"r":[".R.R.","RRRRR","RRRRR",".RRR.","..R.."],"f":"심장은 주먹만 한 크기인데, 하루에 약 10만 번이나 뛰어요."},{"k":"star","n":"별","lv":0,"r":["..Y..","YYYYY",".YYY.",".Y.Y.","Y...Y"],"f":"밤하늘의 별은 대부분 태양처럼 스스로 빛을 내는 거대한 가스 덩어리예요."},{"k":"tree","n":"나무","lv":0,"r":["..G..",".GGG.","GGGGG","..B..","..B.."],"f":"나무 한 그루는 1년에 어른 한 명이 마실 산소의 절반쯤을 만들어요."},{"k":"umbrella","n":"우산","lv":0,"r":[".RRR.","RRRRR","..B..","..B..",".BB.."],"f":"우산은 원래 비가 아니라 햇볕을 가리려고 만들어졌어요. 그래서 이름에 '볕 양'을 쓴 양산이 먼저였대요."},{"k":"mushroom","n":"버섯","lv":0,"r":[".RRR.","RWRWR","RRRRR",".WWW.",".WWW."],"f":"빨간 바탕에 흰 점 버섯(광대버섯)은 예쁘지만 독이 있어요. 산에서 버섯은 함부로 먹으면 안 돼요!"},{"k":"house","n":"집","lv":0,"r":["..R..",".RRR.","RRRRR",".BBB.",".B.B."],"f":"우리 전통 집 한옥은 여름엔 대청마루로 시원하게, 겨울엔 온돌로 따뜻하게 지내도록 지었어요."},{"k":"cat","n":"고양이","lv":0,"r":["K...K","KKKKK","K.K.K","KKKKK",".KKK."],"f":"고양이 수염은 몸의 폭과 비슷해서, 좁은 틈을 지나갈 수 있는지 재는 자 역할을 해요."},{"k":"drop","n":"물방울","lv":0,"r":["..B..",".BBB.","BBBBB","BBBBB",".BBB."],"f":"지구 표면의 약 70%는 물이지만, 우리가 마실 수 있는 민물은 전체 물의 3%도 안 돼요.","p":{"B":"#3d8bff"}},{"k":"glasses","n":"안경","lv":1,"r":["K........K","K........K","KKKK..KKKK","KCCK..KCCK","KCCKKKKCCK","KCCK..KCCK","KCCK..KCCK","KKKK..KKKK"],"f":"안경은 약 700년 전 이탈리아에서 처음 만들어졌어요. 오목렌즈는 근시를, 볼록렌즈는 원시를 바로잡아요."},{"k":"apple","n":"사과","lv":1,"r":["....BGG...","....B.....",".RRRBRRR..","RRRRRRRRR.","RRRRRRRRR.","RRRRRRRRR.","RRRRRRRRR.",".RRRRRRR..",".RRRRRRR..","..RR.RR..."],"f":"사과는 물에 뜨는 과일이에요. 속에 공기가 약 25%나 들어 있어서 물보다 가볍거든요."},{"k":"rocket","n":"로켓","lv":1,"r":["....RR....","...RRRR...","...WWWW...","...WCCW...","...WCCW...","...WWWW...","..RWWWWR..",".RRWWWWRR.",".R.YYYY.R.","....YY...."],"f":"로켓은 뒤로 가스를 세게 내뿜는 힘으로 앞으로 나가요. 작용과 반작용이에요. 지구를 벗어나려면 초속 11.2km가 필요해요."},{"k":"catface","n":"고양이 얼굴","lv":1,"r":[".K......K.",".KK....KK.",".KKKKKKKK.","KK.KKKK.KK","KKKKKKKKKK","KKKKPPKKKK",".KKKKKKKK.","..KKKKKK..","...KKKK..."],"f":"고양이는 하루에 12~16시간이나 자요. 사람보다 두 배 가까이 잠꾸러기예요."},{"k":"penguin","n":"펭귄","lv":1,"r":["...KKKK...","..KKKKKK..","..KWKKWK..","..KKOOKK..",".KKWWWWKK.","KKKWWWWKKK","K.KWWWWK.K","..KWWWWK..","..KKKKKK..","..OO..OO.."],"f":"펭귄은 날지 못하지만 물속에서는 시속 20km 넘게 헤엄쳐요. 날개가 지느러미 역할을 해요."},{"k":"cheomseong","n":"첨성대","lv":1,"r":["..BBBBBB..","..B....B..","..BBBBBB..","...BBBB...","...BBBB...","..BBBBBB..","..BB..BB..",".BBBBBBBB.",".BBBBBBBB.","BBBBBBBBBB"],"f":"경주 첨성대는 신라 선덕여왕 때 세운 천문대예요. 높이는 약 9m, 쌓은 돌은 약 360개로 1년의 날수와 비슷해요.","p":{"B":"#b39b72"}},{"k":"flowerpot","n":"화분","lv":1,"r":["...YYY....","..YYOYY...","...YYY.GG.","....G.GG..","..GGG.G...","...GGG....","..RRRRRR..","..RRRRRR..","...RRRR...","...RRRR..."],"f":"식물은 햇빛, 물, 이산화탄소로 양분을 만들어요. 이걸 광합성이라고 해요."},{"k":"fish","n":"물고기","lv":1,"r":["...BBBB...","..BBBBBB.B",".BKBBBBBBB","BBBBBBBBB.",".BBBBBBBBB","..BBBBBB.B","...BBBB..."],"f":"물고기는 아가미로 물속에 녹아 있는 산소를 걸러서 숨을 쉬어요.","p":{"B":"#3d8bff"}},{"k":"robot","n":"로봇","lv":2,"r":[".......R.......",".......K.......","...KKKKKKKKK...","...K.......K...","...K.CC.CC.K...","...K.CC.CC.K...","...K.......K...","...K..RRR..K...","...KKKKKKKKK...",".....KKKKK.....",".KKKKKKKKKKKKK.",".K.KKKKKKKKK.K.",".K.KKKYYKKKK.K.","...KKKKKKKKK...","...KKK...KKK..."],"f":"'로봇'이라는 말은 1920년 체코의 작가 카렐 차페크가 쓴 연극에서 처음 나왔어요. '힘든 일'이라는 뜻이에요."},{"k":"flower","n":"꽃","lv":2,"r":["......YYY......",".....YYYYY.....","..YY.YYYYY.YY..",".YYYY.YYY.YYYY.",".YYYYYOOOYYYYY.","..YYYOOOOOYYY..","....YOOOOOY....","..YYYOOOOOYYY..",".YYYYYOOOYYYYY.",".YYYY.YYY.YYYY.","..YY..YYY..YY..",".......G.......","..GGG..G..GGG..","...GGG.G.GGG...",".....GGGGG....."],"f":"벌은 꽃가루를 옮겨 열매가 맺히게 도와줘요. 우리가 먹는 과일과 채소의 3분의 1쯤이 벌 덕분이에요."},{"k":"ship","n":"배","lv":2,"r":[".......R.......",".......RR......",".......RRR.....",".......RRRR....","......WRRRRR...",".....WWR.......","....WWWR.......","...WWWWR.......","..WWWWWR.......",".......B.......","BBBBBBBBBBBBBBB",".BBBBBBBBBBBBB.","..BBBBBBBBBBB..","CCCCCCCCCCCCCCC","C.CC.CC.CC.CC.C"],"f":"돛단배는 바람의 힘으로 움직여요. 돛을 비스듬히 세우면 바람을 거슬러 지그재그로도 나아갈 수 있어요.","p":{"B":"#9a6a3a"}},{"k":"snowman","n":"눈사람","lv":2,"r":[".....KKKKK.....",".....KKKKK.....","....KKKKKKK....",".....WWWWW.....","....WKWWWKW....","....WWWOWWW....","....WWWWWWW....",".....WWWWW.....","...RRRRRRRRR...","..WWWWKWWWWW...",".WWWWWWWWWWWW..",".WWWWWKWWWWWW..",".WWWWWWWWWWWW..","..WWWWWWWWWW...","....WWWWWW....."],"f":"눈 결정은 모두 육각형 모양이에요. 물 분자가 얼면서 육각형으로 자리를 잡기 때문이에요."}];
+const COL={R:'#e84a4a',Y:'#ffc83d',G:'#3fae5a',B:'#8b5a2b',K:'#333a4a',W:'#f7f7f7',C:'#7fd3ff',O:'#ff9a2e',P:'#ff8fb1'};
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={fill:()=>snd(620,.04,'square',.02),x:()=>snd(300,.04,'triangle',.03),line:()=>snd(1046,.1,'sine',.04),win:()=>tune([523,659,784,1046,1318,1568],.09,.2),hint:()=>tune([1200,1500,1800],.05,.1,'sine',.04),bad:()=>snd(200,.2,'sawtooth',.03,-60)};
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('nono-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nono-'+k,JSON.stringify(v))}catch(e){}}};
+let solved=store.get('solved',{}),lv=store.get('lv',0);
+let P,W,H,SOL,RC,CC,G,hist,hints,mode=1,t0,timer,done,errs;
+const runs=a=>{const o=[];let n=0;for(const v of a){if(v)n++;else if(n){o.push(n);n=0}}if(n)o.push(n);return o};
+function load(idx){P=PUZ[idx];W=P.r[0].length;H=P.r.length;SOL=P.r.map(r=>[...r].map(c=>c!=='.'?1:0));
+ RC=SOL.map(r=>runs(r));CC=[...Array(W)].map((_,c)=>runs(SOL.map(r=>r[c])));
+ const saved=store.get('prog-'+P.k,null);G=saved&&saved.length===H?saved:[...Array(H)].map(()=>Array(W).fill(0));
+ hist=[];hints=3;done=false;errs=0;t0=Date.now();clearInterval(timer);timer=setInterval(tick,1000);tick();
+ $('title').textContent=`${['쉬움','보통','어려움'][P.lv]} · ${W}×${H}${solved[P.k]?` · ${P.n}`:''}`;
+ say(`<strong>${solved[P.k]?P.n+' (다시 풀기)':'무슨 그림일까요?'}</strong><br>왼쪽과 위의 숫자는 그 줄에 이어서 칠할 칸 수예요. 숫자가 큰 줄부터 풀면 쉬워요!`);
+ layout();draw();pickUI();$('over').classList.remove('on');ui()}
+function tick(){if(done)return;const s=Math.floor((Date.now()-t0)/1000);$('time').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function say(h){$('msg').innerHTML=h}
+function ui(){$('hint').textContent='💡 힌트'+hints;$('hint').disabled=!hints||done;$('undo').disabled=!hist.length||done;$('solvedN').textContent=Object.keys(solved).length}
+
+/* ---------- 그리기 ---------- */
+const cv=$('board'),g=cv.getContext('2d');let cs,ox,oy,dpr;
+function layout(){const box=cv.parentElement.clientWidth-16;const mr=Math.max(...RC.map(r=>Math.max(1,r.length))),mc=Math.max(...CC.map(c=>Math.max(1,c.length)));
+ const units=W+mr*0.62+0.3;let c=Math.floor(Math.min(box/units,44));const hUnits=H+mc*0.62+0.3;c=Math.min(c,Math.floor((window.innerHeight*0.62)/hUnits));c=Math.max(c,16);
+ cs=c;ox=Math.ceil(mr*0.62*cs+cs*0.3);oy=Math.ceil(mc*0.62*cs+cs*0.3);dpr=Math.min(2,window.devicePixelRatio||1);
+ const w=ox+W*cs+2,h=oy+H*cs+2;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr}
+function lineOk(a,cl){const r=runs(a);return r.length===cl.length&&r.every((v,i)=>v===cl[i])}
+function draw(hl){g.setTransform(dpr,0,0,dpr,0,0);const w=cv.width/dpr,h=cv.height/dpr;g.clearRect(0,0,w,h);
+ const fill=done?null:'#3a2d6b';
+ // clue backgrounds
+ for(let r=0;r<H;r++){if(r%2){g.fillStyle='#f4f1ff';g.fillRect(0,oy+r*cs,ox,cs)}}
+ for(let c=0;c<W;c++){if(c%2){g.fillStyle='#f4f1ff';g.fillRect(ox+c*cs,0,cs,oy)}}
+ if(hl){g.fillStyle='#fff4c2';if(hl.r!=null){g.fillRect(0,oy+hl.r*cs,ox+W*cs,cs)}if(hl.c!=null){g.fillRect(ox+hl.c*cs,0,cs,oy+H*cs)}}
+ g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.round(cs*0.48)}px "Noto Sans KR",sans-serif`;
+ for(let r=0;r<H;r++){const cl=RC[r].length?RC[r]:[0];const ok=lineOk(G[r].map(v=>v===1?1:0),RC[r]);g.fillStyle=ok?'#b9b2d6':'#2d2450';
+  cl.forEach((n,i)=>g.fillText(n,ox-cs*0.62*(cl.length-i)+cs*0.1,oy+r*cs+cs/2))}
+ for(let c=0;c<W;c++){const cl=CC[c].length?CC[c]:[0];const ok=lineOk(G.map(rw=>rw[c]===1?1:0),CC[c]);g.fillStyle=ok?'#b9b2d6':'#2d2450';
+  cl.forEach((n,i)=>g.fillText(n,ox+c*cs+cs/2,oy-cs*0.62*(cl.length-i)+cs*0.12))}
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){const x=ox+c*cs,y=oy+r*cs,v=G[r][c];
+  if(done){const ch=P.r[r][c];if(ch!=='.'){g.fillStyle=(P.p&&P.p[ch])||COL[ch];g.fillRect(x,y,cs,cs)}continue}
+  if(v===1){g.fillStyle=fill;g.fillRect(x+1,y+1,cs-2,cs-2)}else if(v===2){g.strokeStyle='#a99bd8';g.lineWidth=Math.max(1.5,cs*0.08);g.beginPath();g.moveTo(x+cs*.28,y+cs*.28);g.lineTo(x+cs*.72,y+cs*.72);g.moveTo(x+cs*.72,y+cs*.28);g.lineTo(x+cs*.28,y+cs*.72);g.stroke()}
+  if(errs&&errs.has&&errs.has(r*W+c)){g.strokeStyle='#ff3b3b';g.lineWidth=3;g.strokeRect(x+2,y+2,cs-4,cs-4)}}
+ if(!done){for(let r=0;r<=H;r++){g.strokeStyle=r%5===0||r===H?'#3a2d6b':'#cfc8e8';g.lineWidth=r%5===0||r===H?2:1;g.beginPath();g.moveTo(ox,oy+r*cs+.5);g.lineTo(ox+W*cs,oy+r*cs+.5);g.stroke()}
+ for(let c=0;c<=W;c++){g.strokeStyle=c%5===0||c===W?'#3a2d6b':'#cfc8e8';g.lineWidth=c%5===0||c===W?2:1;g.beginPath();g.moveTo(ox+c*cs+.5,oy);g.lineTo(ox+c*cs+.5,oy+H*cs);g.stroke()}}
+}
+function pic(canvas,p,mask){const w=p.r[0].length,h=p.r.length;canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');c.clearRect(0,0,w,h);
+ for(let r=0;r<h;r++)for(let x=0;x<w;x++){const ch=p.r[r][x];if(ch==='.')continue;c.fillStyle=mask?'#3a2d6b':((p.p&&p.p[ch])||COL[ch]);c.fillRect(x,r,1,1)}}
+let cur=store.get('cur',{});
+function pickUI(){const el=$('pick');el.innerHTML='';PUZ.forEach((p,i)=>{if(p.lv!==lv)return;const b=document.createElement('button');b.className=p===P?'on':'';
+  if(solved[p.k]){const c=document.createElement('canvas');pic(c,p);b.appendChild(c);b.append(p.n)}else{const q=document.createElement('div');q.className='q';q.textContent='?';b.appendChild(q);b.append(`${p.r[0].length}×${p.r.length}`)}
+  b.onclick=()=>{cur[lv]=i;store.set('cur',cur);load(i)};el.appendChild(b)});
+ document.querySelectorAll('#lvSeg button').forEach(x=>x.classList.toggle('on',+x.dataset.l===lv))}
+
+/* ---------- 입력 ---------- */
+let drag=null;
+function cellAt(e){const r=cv.getBoundingClientRect();const x=e.clientX-r.left-ox,y=e.clientY-r.top-oy;const c=Math.floor(x/cs),rr=Math.floor(y/cs);return c>=0&&c<W&&rr>=0&&rr<H?[rr,c]:null}
+function setCell(r,c,v){if(G[r][c]===v)return false;drag.changes.push([r,c,G[r][c]]);G[r][c]=v;return true}
+cv.addEventListener('pointerdown',e=>{if(done)return;const p=cellAt(e);if(!p)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+ const[r,c]=p,curv=G[r][c],target=curv===mode?0:mode;drag={r0:r,c0:c,axis:null,target,changes:[]};
+ if(setCell(r,c,target))target===1?SFX.fill():SFX.x();draw({r,c})});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=cellAt(e);if(!p)return;let[r,c]=p;
+ if(!drag.axis&&(r!==drag.r0||c!==drag.c0))drag.axis=Math.abs(r-drag.r0)>=Math.abs(c-drag.c0)?'v':'h';
+ if(drag.axis==='v')c=drag.c0;else if(drag.axis==='h')r=drag.r0;
+ const r1=Math.min(r,drag.r0),r2=Math.max(r,drag.r0),c1=Math.min(c,drag.c0),c2=Math.max(c,drag.c0);let ch=false;
+ for(let rr=r1;rr<=r2;rr++)for(let cc=c1;cc<=c2;cc++){if(drag.target!==0&&G[rr][cc]!==0&&G[rr][cc]!==drag.target)continue;if(setCell(rr,cc,drag.target))ch=true}
+ if(ch)drag.target===1?SFX.fill():SFX.x();draw({r,c})});
+function endDrag(){if(!drag)return;if(drag.changes.length){hist.push(drag.changes);errs=0;afterChange(drag.changes)}drag=null;draw();ui()}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function afterChange(ch){store.set('prog-'+P.k,G);
+ const rows=new Set(ch.map(x=>x[0])),cols=new Set(ch.map(x=>x[1]));let lineDone=false;
+ for(const r of rows)if(lineOk(G[r].map(v=>v===1?1:0),RC[r]))lineDone=true;for(const c of cols)if(lineOk(G.map(rw=>rw[c]===1?1:0),CC[c]))lineDone=true;
+ if(lineDone)SFX.line();
+ if(SOL.every((row,r)=>row.every((v,c)=>(G[r][c]===1)===(v===1))))win()}
+function win(){done=true;clearInterval(timer);SFX.win();const first=!solved[P.k];const sec=Math.floor((Date.now()-t0)/1000);
+ solved[P.k]={t:sec,h:3-hints};store.set('solved',solved);store.set('prog-'+P.k,null);draw();pickUI();ui();
+ const st=hints===3?3:hints>=1?2:1;$('oT').textContent=`🎉 ${P.n} 완성!`;pic($('oPic'),P);$('oStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
+ $('oS').innerHTML=`${W}×${H} = ${W*H}칸 중 <b>${SOL.flat().filter(v=>v).length}칸</b>을 칠했어요 · ${Math.floor(sec/60)}분 ${sec%60}초${hints<3?` · 힌트 ${3-hints}번`:''}`;
+ $('oTip').innerHTML=`<b>${P.n} 이야기</b><br>${P.f}`;
+ say(`<strong>${P.n} 완성!</strong><br>${P.f}`);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},1200)}
+document.querySelectorAll('.bar .mode').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;document.querySelectorAll('.bar .mode').forEach(x=>x.classList.toggle('on',x===b))});
+$('undo').onclick=()=>{if(!hist.length||done)return;const ch=hist.pop();for(let i=ch.length-1;i>=0;i--){const[r,c,v]=ch[i];G[r][c]=v}errs=0;store.set('prog-'+P.k,G);draw();ui()};
+$('reset').onclick=()=>{if(done)return;G=[...Array(H)].map(()=>Array(W).fill(0));hist=[];errs=0;store.set('prog-'+P.k,null);draw();ui();say('<strong>처음부터 다시!</strong><br>숫자가 큰 줄부터 살펴보세요.')};
+$('check').onclick=()=>{if(done)return;const bad=new Set();for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(G[r][c]===1&&!SOL[r][c])bad.add(r*W+c);if(G[r][c]===2&&SOL[r][c])bad.add(r*W+c)}
+ errs=bad;draw();if(bad.size){SFX.bad();say(`<strong>틀린 칸이 ${bad.size}개 있어요</strong><br>빨간 테두리 칸을 다시 살펴보세요. 되돌리기로 고쳐도 돼요.`)}else say('<strong>지금까지 틀린 칸이 없어요! 👍</strong><br>이대로 계속 풀어 보세요.')};
+
+/* ---------- 힌트: 한 줄 논리로 확정되는 칸 찾기 ---------- */
+function places(cl,L,known){const res=[];const rec=(i,pos,curr)=>{if(i===cl.length){const cand=curr.concat(Array(L-curr.length).fill(0));if(cand.every((v,k)=>known[k]<0||known[k]===v))res.push(cand);return}
+  const rest=cl.slice(i).reduce((a,b)=>a+b,0)+cl.length-i-1;for(let s=pos;s<=L-rest;s++){let cand=curr.concat(Array(s-curr.length).fill(0),Array(cl[i]).fill(1));if(i<cl.length-1)cand.push(0);
+   if(cand.every((v,k)=>known[k]<0||known[k]===v))rec(i+1,cand.length,cand);if(res.length>4000)return}};rec(0,0,[]);return res}
+$('hint').onclick=()=>{if(!hints||done)return;
+ const bad=[];for(let r=0;r<H;r++)for(let c=0;c<W;c++){if((G[r][c]===1&&!SOL[r][c])||(G[r][c]===2&&SOL[r][c]))bad.push([r,c])}
+ if(bad.length){const[r,c]=bad[0];errs=new Set([r*W+c]);SFX.bad();draw();say(`<strong>💡 먼저 이 칸을 고쳐요</strong><br>${r+1}번째 줄 ${c+1}번째 칸은 ${G[r][c]===1?'칠하면 안 되는':'칠해야 하는'} 칸이에요. 빨간 테두리를 확인하세요. (힌트는 안 줄었어요)`);return}
+ const know=G.map(row=>row.map(v=>v===1?1:v===2?0:-1));
+ const tryLine=(cl,arr,isRow,idx)=>{const ps=places(cl,arr.length,arr);if(!ps.length)return null;const fills=[],empt=[];
+  arr.forEach((v,k)=>{if(v>=0)return;const s=new Set(ps.map(p=>p[k]));if(s.size===1)(s.has(1)?fills:empt).push(k)});return fills.length||empt.length?{fills,empt,cl,isRow,idx}:null};
+ let found=null;const order=[];for(let r=0;r<H;r++)order.push([true,r]);for(let c=0;c<W;c++)order.push([false,c]);
+ order.sort((a,b)=>{const ca=a[0]?RC[a[1]]:CC[a[1]],cb=b[0]?RC[b[1]]:CC[b[1]];const la=a[0]?W:H,lb=b[0]?W:H;return (la-ca.reduce((x,y)=>x+y,0)-ca.length)-(lb-cb.reduce((x,y)=>x+y,0)-cb.length)});
+ for(const[isRow,i]of order){const arr=isRow?know[i]:know.map(r=>r[i]);const f=tryLine(isRow?RC[i]:CC[i],arr,isRow,i);if(f){found=f;break}}
+ if(!found)return say('<strong>힌트를 찾지 못했어요</strong>');
+ hints--;SFX.hint();const ch=[];
+ for(const k of found.fills){const r=found.isRow?found.idx:k,c=found.isRow?k:found.idx;ch.push([r,c,G[r][c]]);G[r][c]=1}
+ for(const k of found.empt){const r=found.isRow?found.idx:k,c=found.isRow?k:found.idx;ch.push([r,c,G[r][c]]);G[r][c]=2}
+ hist.push(ch);store.set('prog-'+P.k,G);
+ const name=found.isRow?`위에서 ${found.idx+1}번째 가로줄`:`왼쪽에서 ${found.idx+1}번째 세로줄`,L=found.isRow?W:H,cl=found.cl.length?found.cl.join(' '):'0';
+ let why;const sum=found.cl.reduce((a,b)=>a+b,0)+Math.max(0,found.cl.length-1);
+ if(!found.cl.length)why=`숫자가 0이라 이 줄은 모두 비어요.`;
+ else if(sum===L)why=`숫자 ${cl}을 한 칸씩만 띄워 놓으면 딱 ${L}칸이 꽉 차요. 그래서 자리가 하나로 정해져요.`;
+ else if(found.fills.length&&!found.empt.length)why=`'${cl}'을 왼쪽 끝에 붙여도, 오른쪽 끝에 붙여도 겹치는 칸이 있어요. 그 칸은 어떻게 놓아도 반드시 칠해져요(겹치기).`;
+ else if(!found.fills.length)why=`지금까지 칠한 칸과 숫자 '${cl}'을 맞춰 보면, ✕ 친 칸은 어떤 방법으로도 칠해질 수 없어요.`;
+ else why=`숫자 '${cl}'과 지금까지 알아낸 칸을 함께 따지면, 가능한 방법이 모두 같은 칸을 칠하고 같은 칸을 비워요.`;
+ draw(found.isRow?{r:found.idx}:{c:found.idx});ui();say(`<strong>💡 ${name} (숫자 ${cl})</strong><br>${why}`);afterChange(ch)};
+
+$('lvSeg').onclick=e=>{const x=e.target.closest('button');if(!x)return;lv=+x.dataset.l;store.set('lv',lv);const list=PUZ.map((p,i)=>[p,i]).filter(([p])=>p.lv===lv);
+ const i=cur[lv]!=null&&PUZ[cur[lv]]&&PUZ[cur[lv]].lv===lv?cur[lv]:(list.find(([p])=>!solved[p.k])||list[0])[1];load(i)};
+$('next').onclick=()=>{const idx=PUZ.indexOf(P);let n=PUZ.findIndex((p,i)=>i>idx&&!solved[p.k]);if(n<0)n=PUZ.findIndex(p=>!solved[p.k]);if(n<0)n=(idx+1)%PUZ.length;lv=PUZ[n].lv;cur[lv]=n;store.set('cur',cur);store.set('lv',lv);load(n)};
+addEventListener('resize',()=>{if(P){layout();draw()}});
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/nonogram.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 네모로직',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 네모로직에서 숫자만 보고 '${P.n}' 그림을 완성했어! 지금까지 ${Object.keys(solved).length}개 풀었어. 너도 해 봐!`);
+window.__nn={get P(){return P},get G(){return G},get done(){return done},solveAll:()=>{for(let r=0;r<H;r++)for(let c=0;c<W;c++)G[r][c]=SOL[r][c];afterChange([[0,0,0]]);draw()},load,hint:()=>$('hint').click()};
+const list0=PUZ.map((p,i)=>[p,i]).filter(([p])=>p.lv===lv);
+load(cur[lv]!=null&&PUZ[cur[lv]]&&PUZ[cur[lv]].lv===lv?cur[lv]:(list0.find(([p])=>!solved[p.k])||list0[0])[1]);
+}
+</script>
+<script src="online.js" data-page="nonogram"></script>
+</body>
+</html>

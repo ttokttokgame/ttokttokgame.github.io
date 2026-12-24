@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑게임</title>
+<meta property="og:title" content="똑똑게임 — 한 판 하면 머리가 똑똑">
+<meta property="og:description" content="설치 없이 바로 하는 두뇌·상식 미니게임 모음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 다정한 동네 오락실, 누구나 한 판
+   IDEA: 문을 "똑똑" 두드리면 열리는 놀이방 — 게임 카드들이 문 너머 선반에 놓여 있음
+   PICTURE: 노란 바탕 위 큰 말풍선 "똑똑!"과 게임기 그림, 그 아래 오늘의 문제
+   COLOUR and TYPE: 해바라기 노랑 바탕, 남색 글씨, 코랄 포인트 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 위 로고줄 → 노란 첫 화면(제목+그림) → 오늘의 문제 → 게임 카드 → 광고 자리 → 바닥글 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14161f);--ink:light-dark(#1d2340,#f1f2f7);--sub:light-dark(#5b6280,#a8adc4);--card:light-dark(#ffffff,#1e2130);--line:light-dark(#efe4cc,#2d3145);--sun:#ffd43b;--sun2:#ffc107;--acc:#ff6b57;--ok:#2fb67c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1080px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);background:var(--sun);color:#1d2340}
+.logo{display:flex;align-items:center;gap:8px;font:400 26px/1 "Jua",sans-serif;text-decoration:none}
+.logo svg{width:34px;height:34px}
+nav .links{display:flex;gap:6px;flex-wrap:wrap}
+nav .links a{font-weight:700;font-size:15px;text-decoration:none;padding:8px 12px;border-radius:99px}
+nav .links a:hover{background:rgba(29,35,64,.08)}
+.hero{background:var(--sun);color:#1d2340;padding-top:8px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+h1{font:400 clamp(38px,6vw,56px)/1.05 "Jua",sans-serif;margin:0 0 14px;text-wrap:balance}
+.hero p{font-size:17px;margin:0 0 20px;max-width:30em}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:16px;background:#1d2340;color:#fff;font:400 21px "Jua",sans-serif;text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chips span{font-size:14px;font-weight:700;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.55)}
+.art{position:relative;aspect-ratio:1/0.86}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+h2{font:400 clamp(28px,4vw,38px)/1.1 "Jua",sans-serif;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 20px}
+/* 오늘의 문제 */
+.daily{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+.daily .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.daily .meta span{font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;background:light-dark(#fff3c4,#2c2a1c)}
+.q{font:400 clamp(22px,3vw,28px)/1.3 "Jua",sans-serif;margin:0 0 14px;min-height:2.6em}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox button{min-height:64px;border:0;border-radius:18px;font:400 34px "Jua",sans-serif;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ox button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ox .o{background:#3b82f6}.ox .x{background:var(--acc)}
+.ox button:disabled{opacity:.45;cursor:default;transform:none}
+.fb{min-height:48px;margin-top:12px;font-weight:700}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--acc)}
+.dots{display:flex;gap:6px;margin-bottom:10px}
+.dots i{width:28px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--sun2)}.dots i.g{background:var(--ok)}.dots i.b{background:var(--acc)}
+.done{text-align:center}
+.done .big{font:400 46px/1 "Jua",sans-serif;margin:6px 0}
+.btn2{min-height:48px;padding:0 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.kakao{background:#fee500;border-color:#fee500;color:#191919}
+/* 게임 카드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.thumb{aspect-ratio:16/10;display:block}
+.shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0c0e1a}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .3s}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%,transparent 65%,rgba(0,0,0,.35));pointer-events:none}
+.game{box-shadow:0 1px 0 rgba(0,0,0,.02),0 10px 24px -14px rgba(29,35,64,.35)}
+.game:hover{box-shadow:0 18px 40px -16px rgba(29,35,64,.5)}
+.game:hover .shot img{transform:scale(1.045);filter:saturate(1.15)}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}}
+
+.game .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.game h3{font:400 23px/1.15 "Jua",sans-serif;margin:0}
+.game p{margin:0;color:var(--sub);font-size:15px}
+.game .tag{margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;color:var(--acc)}
+.game.soon{opacity:.6;pointer-events:none}
+.game.soon .tag{color:var(--sub)}
+/* 게임 찾기·장르 */
+.finder{display:grid;gap:10px;margin:0 0 16px}
+.finder input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:13px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.finder input:focus{outline:none;border-color:var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font:400 17px/1 "Jua",sans-serif;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button small{font-family:sans-serif;font-size:12px;font-weight:700;color:var(--sub);margin-left:4px}
+.chips button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button[aria-selected="true"] small{color:#fff;opacity:.85}
+.fcount{margin:0;font-size:14px;font-weight:700;color:var(--sub)}
+.fempty{text-align:center;color:var(--sub);font-weight:700;padding:24px 0}
+.game[hidden]{display:none!important}
+/* 광고 자리 */
+.ad{border:2px dashed var(--line);border-radius:18px;min-height:120px;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:14px;padding:16px}
+.ad b{display:block;color:var(--ink);font-size:15px}
+.disc{font-size:13px;color:var(--sub);margin:8px 0 0}
+footer{border-top:2px solid var(--line);font-size:14px;color:var(--sub)}
+footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2340;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:720px){.hero .in,.daily{grid-template-columns:1fr}.art{max-width:420px;width:100%;margin:0 auto}nav .links{display:none}}
+@media(prefers-reduced-motion:reduce){.game{transition:none}#bub{animation:none!important}}
+@keyframes knock{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
+.game .sub{font-size:12px;color:var(--sub);margin:-2px 0 6px;letter-spacing:.2px}
+.fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fam a{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit}
+.fam a:hover{transform:translateY(-2px)}
+.fam b{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:22px}
+.fam strong{display:block;font:400 19px/1.2 "Jua",sans-serif}
+.fam em{display:block;font-style:normal;font-size:13px;color:var(--sub)}
+@media(max-width:600px){.fam{grid-template-columns:1fr}}
+/* 도감·오늘의 도전 */
+.study{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.study a{display:flex;gap:12px;align-items:center;border-radius:18px;padding:14px 16px;text-decoration:none;color:inherit;border:2px solid var(--line);background:var(--card)}
+.study a.sd2{background:linear-gradient(135deg,#1d2340,#3b2d6e);color:#fff;border-color:#1d2340}
+.study a:hover{transform:translateY(-2px)}
+.study .ic{font-size:34px;flex:none}
+.study strong{display:block;font:400 20px/1.2 "Jua",sans-serif}
+.study strong b{font-weight:400;color:#ffd24a}
+.study em{display:block;font-style:normal;font-size:13px;opacity:.8;margin:2px 0 6px}
+.study .sbar{display:block;height:8px;border-radius:999px;background:#0001;overflow:hidden}
+.study .sd2 .sbar{background:#ffffff26}
+.study .sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc83d,#ff6b4a);border-radius:999px}
+.study .sd2 .sbar i{background:linear-gradient(90deg,#7fe0a0,#ffd24a)}
+.study>a>span:last-child{flex:1;min-width:0}
+@media(max-width:600px){.study{grid-template-columns:1fr}}
+/* 새로 나왔거나 바뀐 게임 */
+.fresh{display:grid;gap:8px}
+.fresh a{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 12px 6px 6px;text-decoration:none;color:inherit}
+.fresh a:hover{transform:translateY(-2px)}
+.fresh .th{border-radius:10px;overflow:hidden;aspect-ratio:16/10}
+.fresh .th>*{width:100%;height:100%}
+.fresh .th img{width:100%;height:100%;object-fit:cover;display:block}
+.fresh .nm{font:400 18px/1.2 "Jua",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fresh .nt{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fresh .bd{display:inline-block;font:400 12px "Jua",sans-serif;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px;background:#ff5a5f;color:#fff}
+.fresh .bd.up{background:#2f80ed}
+.fresh .dt{font-size:13px;color:var(--sub);white-space:nowrap}
+.fresh .no{font:400 20px "Jua",sans-serif;color:var(--sub);width:1.2em;text-align:center}
+@media(max-width:520px){.fresh a{grid-template-columns:78px minmax(0,1fr)}.fresh .dt{display:none}.fresh .nm{font-size:16px}}
+/* 최근에 한 게임 */
+.recent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.recent a{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none}
+.recent a:hover{transform:translateY(-2px)}
+.recent .nm{font:400 16px/1.2 "Jua",sans-serif;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:720px){.recent{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 인기 순위 */
+.game{position:relative}
+.hot{position:absolute;top:10px;left:10px;z-index:2;padding:5px 11px;border-radius:99px;font:400 15px/1 "Jua",sans-serif;color:#1d2340;background:#ffd43b;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.hot.r1{background:linear-gradient(135deg,#ffe066,#ffb703)}.hot.r2{background:linear-gradient(135deg,#f1f3f5,#adb5bd)}.hot.r3{background:linear-gradient(135deg,#ffc9a0,#e08a4f)}
+.rankbox{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,24px)}
+.rankbox ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rankbox li a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;text-decoration:none;background:light-dark(#fffaf0,#191b27)}
+.rankbox li a:hover{background:light-dark(#fff3c4,#2c2a1c)}
+.rankbox .md{font:400 24px/1 "Jua",sans-serif;text-align:center}
+.rankbox .nm{font:400 19px/1.2 "Jua",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rankbox .bar{grid-column:2/4;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.rankbox .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6b57,#ffd43b)}
+.rankbox .ct{font-size:13px;font-weight:700;color:var(--sub)}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.rtabs button{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:6px 14px;font:400 16px "Jua",sans-serif;cursor:pointer}
+.rtabs button.on{background:#ff6b57;border-color:#ff6b57;color:#fff}
+.rtabs button[hidden]{display:none}
+.quick{margin:16px 0 0;max-width:520px}.quick[hidden]{display:none!important}
+.quick b{display:block;font:400 17px "Jua",sans-serif;margin:0 0 8px}
+#quicklist{display:grid;gap:8px}
+#quicklist a{display:flex;align-items:center;gap:10px;background:#1d2340;color:#fff;text-decoration:none;border-radius:16px;padding:12px 14px;font:400 19px "Jua",sans-serif;box-shadow:0 4px 0 rgba(29,35,64,.25)}
+#quicklist a span.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quicklist a i{font-style:normal;font-size:14px;color:#ffd43b}
+#quicklist a:active{transform:translateY(2px)}
+</style>
+<script>
+/* 카톡 안에서 열면 크롬·사파리 같은 외부 브라우저로 자동으로 넘김 (카톡 브라우저는 음성 읽기를 막음) */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(!/KAKAOTALK/i.test(ua))return;
+  var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  document.addEventListener('DOMContentLoaded',function(){
+    var bar=document.createElement('div');
+    bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#1C1D2B;color:#fff;padding:10px 12px;font:15px/1.4 sans-serif;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
+    bar.innerHTML='카톡에서는 소리가 안 나와요. <a href="'+ext+'" style="background:#FFC531;color:#1C1D2B;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700">크롬으로 열기</a>';
+    document.body.appendChild(bar);document.body.style.paddingTop='56px';
+    var first=true;try{first=!sessionStorage.getItem('kakaoOut');sessionStorage.setItem('kakaoOut','1');}catch(e){}
+    if(first)setTimeout(function(){location.href=ext;},300);
+  });
+})();
+</script>
+<style>.pchips{display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow:auto}.pc{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:3px 10px;font-size:13px;color:#1d2340;box-shadow:0 1px 0 rgba(29,35,64,.12)}.pc i{font-style:normal;color:#6a7088;font-size:12px}.pc.me{background:#1d2340;color:#fff}.pc.me i{color:#c8cee0}#recent[hidden],[data-visit][hidden],[data-online][hidden],.rank[hidden],#rank[hidden]{display:none!important}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#top" aria-label="똑똑게임 처음으로">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1d2340"/><path d="M13 14h14v6a7 7 0 0 1-14 0z" fill="#ffd43b"/><rect x="16" y="27" width="8" height="4" rx="1.5" fill="#ffd43b"/><circle cx="17" cy="17" r="1.6" fill="#1d2340"/><circle cx="23" cy="17" r="1.6" fill="#1d2340"/></svg>
+    똑똑게임
+  </a>
+  <div class="links"><a href="#daily">오늘의 문제</a><a href="#rank">인기 순위</a><a href="#games">게임 모음</a></div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="in">
+    <div>
+      <h1>한 판 하면<br>머리가 똑똑</h1>
+      <p>설치도, 가입도 없이 바로 하는 두뇌·상식 미니게임 모음이에요. 쉬는 시간 5분이면 충분해요.</p>
+      <a class="cta" href="#games">게임 고르기 →</a>
+      <div class="chips"><span>무료</span><span>가입 없음</span><span>폰에서 바로</span></div>
+      <div class="quick" id="quick" hidden><b>🔥 지금 인기 TOP 3 · 바로 하기</b><div id="quicklist"></div></div>
+      <p data-online hidden style="display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:15px"><span style="width:9px;height:9px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25)"></span> 지금 <b data-online-count>-</b>명이 접속해 있어요</p>
+      <p data-visit hidden style="display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:15px">👀 오늘 <b data-visit-count>-</b>명이 다녀갔어요</p>
+      <div id="heroPeople" style="margin-top:12px;background:rgba(255,255,255,.72);border-radius:16px;padding:10px 12px;max-width:34em">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px">🟢 지금 접속한 사람</div>
+        <div class="pchips" data-people-now><span class="pc">불러오는 중…</span></div>
+        <div style="font-weight:700;font-size:14px;margin:10px 0 6px">👀 오늘 다녀간 사람</div>
+        <div class="pchips" data-people-today><span class="pc">불러오는 중…</span></div>
+      </div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 380" role="img" aria-label="똑똑 말풍선과 게임기 그림">
+        <ellipse cx="220" cy="350" rx="170" ry="18" fill="rgba(29,35,64,.15)"/>
+        <rect x="90" y="110" width="260" height="230" rx="34" fill="#1d2340"/>
+        <rect x="90" y="110" width="260" height="22" rx="11" fill="#2d3560"/>
+        <rect x="118" y="140" width="204" height="120" rx="14" fill="#fffaf0"/>
+        <g id="blocks">
+          <rect x="138" y="158" width="38" height="16" rx="5" fill="#ff6b57"/><rect x="182" y="158" width="38" height="16" rx="5" fill="#ffa94d"/><rect x="226" y="158" width="38" height="16" rx="5" fill="#3b82f6"/><rect x="270" y="158" width="38" height="16" rx="5" fill="#2fb67c"/>
+          <rect x="160" y="180" width="38" height="16" rx="5" fill="#b197fc"/><rect x="204" y="180" width="38" height="16" rx="5" fill="#ffd43b"/><rect x="248" y="180" width="38" height="16" rx="5" fill="#ff6b57"/>
+        </g>
+        <circle cx="236" cy="222" r="8" fill="#ffc107"/>
+        <rect x="196" y="244" width="56" height="8" rx="4" fill="#1d2340"/>
+        <rect x="140" y="282" width="16" height="44" rx="5" fill="#ffd43b"/><rect x="126" y="296" width="44" height="16" rx="5" fill="#ffd43b"/>
+        <circle cx="282" cy="296" r="14" fill="#ff6b57"/><circle cx="312" cy="312" r="14" fill="#3b82f6"/>
+        <g id="bub" style="transform-origin:330px 100px;animation:knock 2.4s ease-in-out infinite">
+          <path d="M250 22h160a24 24 0 0 1 24 24v52a24 24 0 0 1-24 24h-92l-30 26 6-26h-44a24 24 0 0 1-24-24V46a24 24 0 0 1 24-24z" fill="#fff" stroke="#1d2340" stroke-width="4"/>
+          <text x="330" y="86" text-anchor="middle" font-family="Jua, sans-serif" font-size="44" fill="#1d2340">똑똑!</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="study" style="padding-bottom:0">
+  <div class="in">
+    <div class="study">
+      <a href="dogam.html" class="sd1"><span class="ic">📘</span><span><strong>내 똑똑 도감</strong><em id="sdCnt">게임을 1분 할 때마다 상식이 하나씩 모여요</em><i class="sbar"><i id="sdBar"></i></i></span></a>
+      <a href="dogam.html#stamps" class="sd2" id="chLink"><span class="ic">🎯</span><span><strong>오늘의 도전 · <b id="chGame">-</b></strong><em id="chTxt">이 게임을 3분 하면 오늘의 도장 쾅!</em><i class="sbar"><i id="chBar"></i></i></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fresh" style="padding-bottom:0">
+  <div class="in">
+    <h2>✨ 새로 나왔거나 바뀐 게임</h2>
+    <p class="lead">가장 최근에 만들었거나 고친 게임이 맨 위에 있어요.</p>
+    <div class="fresh" id="freshlist"></div>
+  </div>
+</section>
+
+<section class="band" id="recent" hidden style="padding-bottom:0">
+  <div class="in">
+    <h2>🕘 최근에 한 게임</h2>
+    <p class="lead">하던 게임을 바로 이어서 해요.</p>
+    <div class="recent" id="recentlist"></div>
+  </div>
+</section>
+
+<section class="band" id="daily">
+  <div class="in">
+    <div class="daily">
+      <div>
+        <h2>오늘의 문제</h2>
+        <p class="lead" style="margin:0">매일 새로 바뀌는 O·X 3문제. 하루 한 번, 다 맞히면 연속 기록이 쌓여요.</p>
+        <div class="meta"><span id="today"></span><span id="streak">연속 0일</span></div>
+      </div>
+      <div id="quiz"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rank" hidden style="padding-top:0">
+  <div class="in">
+    <h2>🏆 인기 게임 순위</h2>
+    <p class="lead" id="ranklead">방문자들이 가장 오래 붙잡고 한 게임이에요. 매일 밤 12시에 마감해요.</p>
+    <div class="rtabs" id="rtabs"><button data-m="day">어제 마감</button><button data-m="month">최근 30일</button><button data-m="all">누적 방문</button></div>
+    <div class="rankbox"><ol id="ranklist"></ol></div>
+  </div>
+</section>
+
+<section class="band" id="games" style="padding-top:0">
+  <div class="in">
+    <h2>게임 모음</h2>
+    <p class="lead">눌러서 바로 시작해요. 새 게임은 계속 늘어나요.</p>
+    <div class="finder">
+      <input id="q" type="search" placeholder="🔍 게임 찾기 (예: 당구, 구구단, 영어, 3D)" autocomplete="off" aria-label="게임 찾기">
+      <div class="chips" id="chips" role="tablist" aria-label="장르"></div>
+      <p class="fcount" id="fcount"></p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="fempty" id="fempty" hidden>찾는 게임이 없어요. 다른 말로 찾아보세요!</p>
+  </div>
+</section>
+
+
+<section class="band" id="family">
+  <div class="in">
+    <h2>📺 똑똑게임, 여기서도 만나요</h2>
+    <p class="lead">새 게임 소식과 플레이 영상을 가장 먼저 볼 수 있어요.</p>
+    <div class="fam">
+      <a href="https://www.youtube.com/channel/UCBzDguETnaeCxJxX_Mo8qFQ?sub_confirmation=1" target="_blank" rel="noopener"><b style="background:#ff0033">▶</b><span><strong>똑똑게임 유튜브</strong><em>직접 해 본 플레이 쇼츠 · 구독하면 새 영상 알림</em></span></a>
+      <a href="https://ttokttokgameblog.blogspot.com/" target="_blank" rel="noopener"><b style="background:#f57c00">✎</b><span><strong>똑똑게임 블로그</strong><em>게임마다 하는 법과 배우는 것 · 새 게임 소식</em></span></a>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in"><span>© 2026 똑똑게임 · 개발 김성훈</span><span>모든 게임은 무료로 즐길 수 있어요 · <a href="https://www.youtube.com/channel/UCBzDguETnaeCxJxX_Mo8qFQ?sub_confirmation=1" target="_blank" rel="noopener" style="color:inherit">유튜브</a> · <a href="https://ttokttokgameblog.blogspot.com/" target="_blank" rel="noopener" style="color:inherit">블로그</a> · <a href="about.html" style="color:inherit">소개</a> · <a href="privacy.html" style="color:inherit">개인정보처리방침</a></span></div>
+</footer>
+<div id="toast"></div>
+<script src="dogam-data.js"></script>
+
+<script>
+{
+const GAMES = [
+  { t:'구슬 블록', d:'떨어지는 구슬을 가로로 꽉 채워 지워요.', tag:'퍼즐 · 1~3분', url:'marble.html', art:'marble' },
+  { t:'물리 드라이빙 3D', d:'운전하며 속력·마찰·가속도·관성을 직접 재요. 초등·중등·고등 학년별 퀴즈.', tag:'물리 · 3D 레이싱', url:'physics-drive.html', art:'drive' },
+  { t:'다국어 단어 벽돌깨기', sub:'English · 日本語 · 中文 · Tiếng Việt · Русский · Français', d:'7개 언어, 단어 3,000개. 깰 때마다 발음과 뜻을 읽어줘요.', tag:'7개 언어 · 10단계', url:'word.html', art:'abc' },
+  { t:'스타 스웜 한국사', d:'한국사 문제를 맞히면 출격! 정답은 무기 강화, 오답은 약화.', tag:'한국사 · 236문제 · 3단계', url:'starswarm-history.html', art:'star' },
+  { t:'인간 vs 로봇 전쟁', d:'3D 격투 게임. 생물 퀴즈를 맞히면 무기와 필살기가 강해져요.', tag:'생물 · 3D 격투', url:'human-vs-robot.html', art:'robot' },
+  { t:'행성 새총 대작전', d:'새총으로 운석을 날려 로봇 기지를 무너뜨려요. 지구·화성·달·목성마다 중력이 달라요!', tag:'물리 · 우주 · 12단계', url:'sling.html', art:'sling' },
+  { t:'별빛 원소 합치기', d:'같은 원소끼리 부딪쳐 합쳐요. 수소에서 철까지, 별 속 핵융합 사다리를 올라가요!', tag:'화학 · 우주 · 머지 퍼즐', url:'element.html', art:'element' },
+  { t:'화살표 탈출 좌표 퍼즐', d:'화살표 블록을 톡 눌러 판 밖으로 빼내요. 길이 열린 블록부터! 좌표와 방향이 저절로 익어요.', tag:'수학 · 좌표 · 20단계', url:'arrow.html', art:'arrow' },
+  { t:'햇살 과학 농장', d:'씨앗을 심으면 저절로 자라요. 물·비료·수확만! 광합성과 꽃가루받이를 배우는 방치형 농장.', tag:'과학 · 식물 · 방치형', url:'farm.html', art:'farm' },
+  { t:'넓이 대작전 땅따먹기', d:'선을 그어 둘러싸면 내 땅! 접속한 친구들과 같은 운동장에서 실시간으로 겨뤄요. 넓이와 %가 저절로 익어요.', tag:'수학 · 넓이 · 여럿이 함께', url:'territory.html', art:'terr' },
+  { t:'세포 진화 대작전', d:'영양분을 먹고 커져서 진화해요! 핵·미토콘드리아·엽록체가 하나씩 생겨요. 친구들과 같은 배양 접시에서 실시간 대결.', tag:'생물 · 세포 · 여럿이 함께', url:'cell.html', art:'cell' },
+  { t:'맞춤법 달리기', d:'저절로 달리는 친구를 톡톡 점프! 됐다·됬다, 웬일·왠일… 바른 낱말만 골라 지나가요.', tag:'국어 · 맞춤법 · 러너', url:'runner.html', art:'runner' },
+  { t:'구구단 리듬 톡톡', d:'신나는 음악에 맞춰 떨어지는 정답 블록을 박자 맞춰 톡! 콤보가 쌓이면 음악도 점점 신나져요.', tag:'수학 · 구구단 · 리듬', url:'rhythm.html', art:'rhythm' },
+  { t:'구구단 리듬 톡톡 3D', d:'네온 도로 저 멀리서 날아오는 입체 정답 블록을 박자 맞춰 톡! 속도감 넘치는 3D 리듬 게임.', tag:'수학 · 구구단 · 3D 리듬', url:'rhythm3d.html', art:'rhythm3d' },
+  { t:'셈셈 타워 디펜스', d:'더하기·곱하기·나누기·분수 탑으로 숫자 몬스터를 막아요. 체력이 반으로 줄어드는 나누기 탑이 핵심!', tag:'수학 · 사칙연산 · 타워 디펜스', url:'tower.html', art:'tower' },
+  { t:'백혈구 서바이벌', d:'백혈구가 되어 몰려오는 세균 떼를 쓸어버려요! 움직이기만 하면 항체·킬러 T세포가 자동으로 싸워요. 5분 버티기.', tag:'생물 · 면역 · 서바이벌', url:'immune.html', art:'immune' },
+  { t:'하늘까지 탑 쌓기', d:'좌우로 움직이는 층을 톡! 딱 맞춰 쌓아 첨성대·에펠탑·롯데월드타워·부르즈 할리파를 차례로 넘어요. 한 층은 12m.', tag:'수학 · 길이 단위 · 세계 건축물', url:'stack.html', art:'stack' },
+  { t:'10 만들기 버블팡', d:'숫자 구슬을 겨눠 쏴요! 이웃한 구슬과 합이 10이 되면 팡! 3+7, 2+3+5처럼 많이 묶을수록 점수 폭발.', tag:'수학 · 10 가르기 · 버블 슈팅', url:'bubble.html', art:'bubble' },
+  { t:'영어 단어 꼬리잡기', d:'꼬마 뱀의 방향만 틀어서 영어 단어 글자를 순서대로 먹어요! 완성하면 원어민 발음으로 읽어 줘요.', tag:'영어 · 철자 · 아케이드', url:'wordsnake.html', art:'wordsnake' },
+  { t:'세계 국기 비행', d:'비행기 길만 바꿔서 알맞은 국기 구름 문으로 쏙! 31개 나라의 국기와 수도를 익히고 여권 도장을 모아요.', tag:'사회 · 세계 지리 · 비행', url:'flag.html', art:'flag' },
+  { t:'거품 수달 대모험', d:'거품을 쏘아 쓰레기 몬스터를 가두고 톡! 터뜨리면 재활용품으로 바뀌어요. 오락실풍 한 화면 액션으로 분리배출을 익혀요.', tag:'환경·과학 · 오락실 액션', url:'otter.html', art:'otter' },
+  { t:'번개 비행대', d:'손가락으로 끌기만 하면 총알은 저절로! 적 비행대와 거대한 비행 요새를 무찌르며 양력·추력 같은 비행의 과학을 익혀요.', tag:'과학 · 오락실 슈팅', url:'sky.html', art:'sky' },
+  { t:'충치균 뿅망치', d:'이빨에서 튀어나오는 충치균을 칫솔 뿅망치로 톡톡! 콤보와 피버 타임을 즐기며 튼튼한 이 습관을 익혀요.', tag:'보건 · 두더지 잡기', url:'mole.html', art:'mole' },
+  { t:'꿀벌 미로 대작전', d:'꽃밭 미로를 날며 꽃가루를 모으고 말벌을 피해요! 큰 꽃을 먹으면 말벌을 쫓아낼 수 있어요. 꽃가루받이와 꿀벌의 생활을 익혀요.', tag:'과학 · 오락실 미로', url:'bee.html', art:'bee' },
+  { t:'물리 포켓볼', d:'손가락으로 당겼다 놓으면 딱! 안내선을 보며 색깔 공을 구멍에 넣고, 반사의 법칙과 충돌 같은 물리를 익혀요.', tag:'과학 · 스포츠', url:'pool.html', art:'pool' },
+  { t:'물리 사구 당구', d:'흰 공으로 빨간 공 두 개를 모두 맞히면 득점! 노란 공은 피하고 쿠션을 이용해요. 한국식 4구로 90도 법칙과 반사를 익혀요.', tag:'과학 · 스포츠', url:'carom.html', art:'carom' },
+  { t:'물리 미니골프 3D', d:'당겼다 놓으면 데굴데굴! 오르막·풍차·얼음·점프대·바람 부는 섬까지 9홀을 돌며 마찰력·반사·포물선을 익혀요.', tag:'과학 · 스포츠 · 3D', url:'golf.html', art:'golf' },
+  { t:'물리 볼링 3D', d:'무거운 공이 핀을 와르르! 위치·휘기·힘을 정해 굴리는 진짜 같은 볼링. 운동량·마찰·연쇄 충돌과 볼링 점수 계산을 익혀요.', tag:'과학 · 스포츠 · 3D', url:'bowling.html', art:'bowling' },
+  { t:'바다 낚시 도감', d:'던지고, 기다리고, 톡! 바닷가·산호초·먼바다·심해에서 34종을 낚아 도감을 채우며 빛·수압·수온과 바다 생물을 익혀요.', tag:'과학 · 바다 생물 · 수집', url:'fishing.html', art:'fishing' },
+  { t:'우주 착륙선', d:'엔진 하나로 중력과 싸워요! 달·화성·타이탄·금성·지구까지 8곳에 살며시 내려앉으며 중력·대기·작용 반작용을 익혀요.', tag:'과학 · 우주 · 물리', url:'lander.html', art:'lander' },
+  { t:'화산 탐험 레이싱', d:'저절로 달리는 탐사차! 바위와 용암·화산탄을 피하며 현무암·흑요석·다이아몬드까지 암석 15종을 모아요. 화성암·퇴적암·변성암을 익혀요.', tag:'과학 · 지구 · 달리기', url:'volcano.html', art:'volcano' },
+  { t:'공룡 발굴 도감', d:'붓과 망치로 흙을 걷어 뼈를 찾고, 퍼즐처럼 맞춰 공룡을 복원해요! 트라이아스기부터 우리나라 공룡까지 18종과 화석 이야기를 모아요.', tag:'과학 · 공룡 · 수집', url:'dino.html', art:'dino' },
+  { t:'물리 양궁', d:'꾹 당기고, 조준하고, 놓아요! 18m부터 70m까지 바람을 읽으며 라이벌과 세트 대결. 화살의 포물선과 탄성 에너지를 익혀요.', tag:'과학 · 스포츠 · 대결', url:'archery.html', art:'archery' },
+  { t:'물리 승부차기', d:'쓱 밀어 감아 차고, 몸 날려 막아요! 8강·4강·결승 승부차기 토너먼트로 공이 휘는 원리와 반응 시간을 익혀요.', tag:'과학 · 스포츠 · 대결', url:'penalty.html', art:'penalty' },
+  { t:'논리 지뢰찾기', d:'운이 아니라 논리로! 찍지 않아도 풀리는 판만 나오는 지뢰찾기. 숫자 단서로 추리하며 초급부터 고급까지 도전해요.', tag:'수학 · 논리 · 퍼즐', url:'mines.html', art:'mines' },
+  { t:'물리 탁구', d:'손가락으로 라켓을 움직여 받아쳐요! 드라이브는 뚝 떨어지고 커트는 둥 떠가는 회전의 물리를 익히며 세 명의 상대와 토너먼트를 치러요.', tag:'물리 · 회전 · 스포츠', url:'pingpong.html', art:'pingpong' },
+  { t:'다트 501', d:'손가락으로 조준하고 위로 휙 던져요! 던지는 빠르기에 따라 다트가 떨어지는 포물선을 익히고, 301·501 경기에서 빼기와 마무리 계산으로 세 명의 상대를 이겨요.', tag:'물리 · 수학 · 스포츠', url:'darts.html', art:'darts' },
+  { t:'물리 컬링', d:'빗자루로 조준하고 힘을 골라 스톤을 밀어요! 영미~ 닦으면 마찰이 줄어 더 멀리 가요. 회전으로 휘는 길과 충돌의 운동량을 배우며 세 팀과 토너먼트를 치러요.', tag:'물리 · 마찰 · 스포츠', url:'curling.html', art:'curling' },
+  { t:'물리 농구 슛', d:'각도를 정하고 힘을 골라 슛! 자유투, 미드레인지, 3점 슛 콘테스트를 치르며 포물선과 공기 저항, 높게 던질수록 링이 넓어 보이는 이유를 배워요.', tag:'물리 · 포물선 · 스포츠', url:'basketball.html', art:'basketball' },
+  { t:'물리 스키 점프', d:'발판 끝에서 박차고, 몸을 숙여 바람을 타고, 텔레마크로 착지해요! 양력과 공기 저항, 맞바람이 오히려 도움이 되는 이유를 노멀 힐부터 스키 플라잉까지 배워요.', tag:'물리 · 양력 · 스포츠', url:'skijump.html', art:'skijump' },
+  { t:'수학 군대 방어전', d:'오른쪽 보급 상자를 쏴서 병사와 총을 키우고, 왼쪽에서 몰려오는 적 부대를 막아요! +와 × 중 무엇이 이득인지, 부딪히면 몇 명이 남는지 계산하며 싸우는 슈팅 게임.', tag:'수학 · 혼합 계산 · 슈팅', url:'army.html', art:'army' },
+  { t:'물리 야구 홈런 더비', d:'직구, 커브, 슬라이더를 타이밍 맞춰 받아쳐요! 공이 휘는 마그누스 효과와 홈런이 잘 나오는 발사각을 배우며 잠실 규격 구장까지 넘겨 봐요.', tag:'물리 · 포물선 · 스포츠', url:'baseball.html', art:'baseball' },
+  { t:'도미노 연쇄 반응', d:'도미노·판자·공을 놓고 톡 밀어서 금빛 종을 울리는 물리 퍼즐! 도미노 간격, 1.5배 큰 도미노도 넘어뜨리는 비밀, 지레와 경사면으로 에너지가 전해지는 걸 배워요.', tag:'물리 · 에너지 · 퍼즐', url:'domino.html', art:'domino' },
+  { t:'물리 테니스', d:'탑스핀·플랫·슬라이스로 받아쳐요! 클레이·하드·잔디 코트마다 다르게 튀는 공으로 마찰과 마그누스 효과를 배우고, 15·30·40 점수로 세 대회를 치러요.', tag:'물리 · 마찰 · 스포츠', url:'tennis.html', art:'tennis' },
+  { t:'물리 쇼트트랙', d:'꾹 눌러 밀고 안쪽·바깥을 골라 추월해요! 코너에서 몸을 기울이는 이유(구심력)와 뒤에 붙으면 덜 힘든 이유(공기 저항)를 111.12m 진짜 트랙에서 배워요.', tag:'물리 · 원운동 · 스포츠', url:'shorttrack.html', art:'shorttrack' },
+  { t:'물리 배구', d:'리시브 → 토스 → 스파이크를 타이밍 맞춰 톡! 꼭대기에서 멈춘 듯한 포물선, 흔들리는 플로터 서브, 뚝 떨어지는 윗회전 스파이크를 배우며 세 팀과 겨뤄요.', tag:'물리 · 포물선 · 스포츠', url:'volleyball.html', art:'volleyball' },
+  { t:'물리 수영', d:'박자 맞춰 팔을 젓고, 숨 쉬고, 벽을 차고 턴! 물을 밀면 몸이 나가는 작용·반작용, 빨라질수록 4배로 커지는 물의 저항, 물속 글라이드와 15m 규칙을 배우며 금메달에 도전해요.', tag:'물리 · 저항 · 스포츠', url:'swim.html', art:'swim' },
+  { t:'행성 팡', d:'같은 행성 3개를 한 줄로 맞춰 팡! 60초 동안 콤보를 이어 가며 🚀 로켓, 💥 초신성, 🌀 블랙홀을 만들고, 터뜨릴 때마다 수성부터 천왕성까지 진짜 행성 이야기를 배워요.', tag:'과학 · 태양계 · 퍼즐', url:'planetpang.html', art:'planetpang' },
+  { t:'물리 카트 레이싱', d:'카트 뒤에서 달리는 레이싱! 커브에선 드리프트로 미끄러지듯 돌고, 모은 부스터로 쭉 추월해요. 바깥으로 밀리는 관성, 타이어가 붙잡는 마찰, 빠를수록 4배로 커지는 힘을 세 서킷에서 배워요.', tag:'물리 · 관성 · 레이싱', url:'kart.html', art:'kart' },
+  { t:'톡톡 우주 날기', d:'톡톡 눌러 제트팩을 뿜으며 기둥 틈을 지나요! 지구 → 화성 → 달 → 목성, 진짜 중력값에 따라 둥실둥실하다가 휙휙 떨어져요. 중력과 포물선을 몸으로 배워요.', tag:'물리 · 중력 · 아케이드', url:'jetpack.html', art:'jetpack' },
+  { t:'고슴이 길 건너기', d:'아기 고슴도치와 한 칸씩 앞으로! 표지판에 적힌 진짜 빠르기(시속 30~80km)로 달리는 차, 떠내려가는 통나무, 시속 108km 기차를 피하며 속력과 정지거리, 상대 속도를 배워요.', tag:'과학 · 속력 · 교통안전', url:'crossing.html', art:'crossing' },
+  { t:'다람이 점프 대시', d:'저절로 달리는 다람쥐! 톡 점프, 공중에서 한 번 더 2단 점프, 꾹 슬라이드로 장애물을 넘고 도토리 젤리를 모아요. 젤리는 진짜 점프 포물선 위에 놓여 있어 중력과 포물선, 에너지 바뀜을 배워요.', tag:'물리 · 포물선 · 러너', url:'dash.html', art:'dash' },
+  { t:'개굴이 점프 모험', d:'개구리 개굴이와 풀밭, 미끄러운 얼음 동굴, 중력이 약한 화성을 달리고 뛰어 깃발까지! 무당벌레를 밟고 별 상자를 치며, 마찰과 관성, 중력, 용수철의 탄성 에너지를 몸으로 배워요.', tag:'물리 · 마찰 · 플랫폼', url:'frog.html', art:'frog' },
+  { t:'물리 미니 축구', d:'3대3 미니 축구 경기! 화면을 끌어 달리고 패스와 슛으로 골을 넣어요. 벽에 맞고 튕기는 공(반사), 굴러가며 느려지는 공(마찰), 세게 찰수록 빨라지는 슛(충격량)을 진짜 물리로 배워요.', tag:'물리 · 반사 · 스포츠', url:'soccer.html', art:'soccer' },
+  { t:'구름 마법사 날씨 게임', d:'바다에서 피어오른 수증기를 바람으로 모아 구름을 키우고, 목마른 마을과 논에 비를 내려요. 봄·여름·겨울 하루씩! 물의 순환, 높을수록 추워지는 기온, 산을 넘으며 오는 비와 녹는 눈을 배워요.', tag:'지구과학 · 날씨 · 물의 순환', url:'weather.html', art:'weather' },
+  { t:'지진 버티기 건축가', d:'빈 땅에 방을 하나씩 쌓아 내 건물을 짓고, 버팀대와 고무 받침으로 튼튼하게! 점점 세지는 지진을 20초 버텨요. 삼각형 구조, 내진과 면진, 공진, 지진의 규모를 배워요.', tag:'지구과학 · 지진 · 구조', url:'quake.html', art:'quake' },
+  { t:'물리 에어하키', d:'손가락으로 채를 끌어 퍽을 탁! 오락실 인기 에어하키를 3단계 상대와 겨루고, 지금 접속한 사람에게 “같이 하자”를 신청해 온라인 대전도 해요. 공기 쿠션이라 잘 안 멈추는 퍽(마찰), 벽에서 튕기는 반사, 빠르게 휘두를수록 빨라지는 퍽(운동량)을 배워요.', tag:'물리 · 운동량 · 아케이드', url:'airhockey.html', art:'airhockey' },
+  { t:'물리 피구', d:'던지고, 피하고, 잡아라! 위에서 내려다본 체육관에서 3단계 상대 팀과 피구 대결. 움직이는 친구를 맞히려면 갈 곳을 내다봐야 해요(시간 = 거리 ÷ 빠르기). 포물선, 바운드, 충격량을 배워요.', tag:'물리 · 포물선 · 스포츠', url:'dodgeball.html', art:'dodgeball' },
+  { t:'물리 기지 전쟁', d:'일꾼이 캐 온 광물로 병사·탱크·비행기를 뽑아 상대 기지를 부수는 전략 게임! 병사는 비행기에, 비행기는 탱크에, 탱크는 병사에 강해요. 포물선을 그리는 포탄과 앞으로 날아가며 떨어지는 폭탄으로 포물선 운동과 관성을 배워요.', tag:'물리 · 포물선 · 전략', url:'basewar.html', art:'basewar' },
+  { t:'물리 과일 썰기', d:'휙휙 튀어 오르는 과일을 손가락으로 쓱 그어 썰어요! 폭탄은 피하고 한 번에 여러 개 썰면 콤보. 과일이 꼭대기에서 멈칫하는 순간을 노리면 꼭대기 컷 보너스. 진짜 중력으로 날아가는 포물선과 중력 가속도를 배워요.', tag:'물리 · 포물선 · 아케이드', url:'slice.html', art:'slice' },
+  { t:'두 배 합치기 2048', d:'화면을 쓱 밀어 같은 숫자끼리 합치면 두 배! 2→4→8→…→2048까지 키워요. 타일마다 2ⁿ이 적혀 있어 거듭제곱이 저절로 익숙해져요. 처음이면 칸이 넓은 쉬운 5×5 판으로! 하던 판은 저장돼요.', tag:'수학 · 거듭제곱 · 퍼즐', url:'double.html', art:'double' },
+  { t:'물리 핀볼', d:'오락실 그 핀볼! 플리퍼로 은색 공을 툭툭 쳐 올려 범퍼·블랙홀·F=ma 레인을 노려요. 타깃 세 개를 쓰러뜨리면 멀티볼! 반사, 용수철 에너지, 중력, 회전 속도를 진짜 물리로 느껴요.', tag:'물리 · 반사와 에너지 · 핀볼', url:'pinball.html', art:'pinball' },
+  { t:'물리 벽돌 부수기 3D', d:'입체로 쌓인 유리·나무·돌·쇠 벽돌을 은색 공으로 와장창! 유리는 한 방, 쇠는 네 방. 멀티볼·불공·넓은 막대 아이템으로 8단계를 넘어요. 재료의 성질, 반사, 자유낙하, 마찰을 배워요.', tag:'과학 · 재료와 힘 · 벽돌깨기', url:'brick3d.html', art:'brick3d' },
+  { t:'물리 젠가 3D', d:'나무 탑에서 블록을 살살 밀어 빼고 맨 위에 쌓아요! 얇아서 헐거운 블록은 쏙, 무게를 받치는 블록은 천천히. 빨리 밀면 와르르! 마찰력과 무게중심, 받침면을 손끝으로 배워요.', tag:'과학 · 마찰과 무게중심 · 탑 쌓기', url:'jenga.html', art:'jenga' },
+  { t:'활과 칼 보물 원정대', d:'손가락 하나로 기사를 움직이면 칼은 가까운 적을, 활은 먼 적을 알아서 공격해요! 몰려오는 괴물과 보스를 막고 레벨업으로 강해져요. 보물 상자를 열면 측우기·거북선·직지 같은 우리 문화유산 20가지가 도감에 모여요.', tag:'역사 · 우리 문화유산 · 서바이벌', url:'bowsword.html', art:'bowsword' },
+  { t:'달빛 닌자 두루마리 대모험', d:'보름달 밤, 닌자가 알아서 기와지붕 위를 달려요! 톡 눌러 점프·2단 점프, 표창으로 까마귀와 적 닌자를 물리쳐요. 두루마리를 주우면 나침반·종이·망원경·전구 같은 세계를 바꾼 발명 20가지가 도감에 모여요.', tag:'과학사 · 발명 이야기 · 달리기', url:'ninja.html', art:'ninja' },
+  { t:'해적선 대포 대모험', d:'손가락으로 해적선을 몰면 대포가 알아서 쾅쾅! 빨간 포탄을 피하며 적 해적선과 거대 군함을 가라앉혀요. 떠오른 보물 지도를 주우면 세계 20개 나라와 수도가 도감에 모여요.', tag:'세계 지리 · 나라와 수도 · 해전', url:'pirate.html', art:'pirate' },
+  { t:'꼬마 셰프 버거 러시', d:'손님이 주문한 버거를 재료를 톡톡 눌러 쌓고, 고기와 달걀은 그릴에 알맞게 구워 빨리 내줘요! 날마다 새 재료가 열리며 원산지와 영양 이야기가 나오고, 하루가 끝나면 판 음식의 5대 영양소를 그래프로 봐요.', tag:'5대 영양소 · 음식 원산지 · 요리', url:'cook.html', art:'cook' },
+  { t:'눈 건강 카드 짝맞추기', d:'안경 카드를 두 장씩 뒤집어 용어와 답의 짝을 찾아요! 근시·원시·난시·노안, 수정체·망막, 자외선과 청색광까지 짝을 맞힐 때마다 눈과 안경 상식이 하나씩 나와요. 판마다 문제가 바뀌어요.', tag:'눈의 구조 · 시력과 렌즈 · 기억력', url:'eyematch.html', art:'eyematch' },
+  { t:'눈 건강 틀린 그림 찾기', d:'비슷한 그림 두 장에서 다른 곳 5군데를 찾아요! 안경원·공원 소풍·밤의 공부방·여름 바닷가 네 장면, 찾을 때마다 자외선·시력 습관·동물의 눈 이야기가 하나씩 나와요. 힌트 3번, 별 3개 도전!', tag:'눈 건강 · 관찰력 · 동물의 눈', url:'eyediff.html', art:'eyediff' },
+  { t:'똑똑 오목', d:'컴퓨터와 한 판, 가족과 한 판! 쉬움·보통·어려움 세 단계 컴퓨터와 둘이 하기, 무르기와 힌트까지. 열린 삼·사가 생기면 바로 알려 줘서 두다 보면 오목 전략과 바둑판 좌표 읽는 법이 저절로 익어요.', tag:'수 읽기 · 좌표 · 전략', url:'omok.html', art:'omok' },
+  { t:'똑똑 산성비 타자', d:'하늘에서 떨어지는 낱말을 땅에 닿기 전에 쳐서 없애요! 옛날 타자 연습 그 게임을 헷갈리는 맞춤법·사자성어·영어 단어 세 모드로. 없앤 낱말의 뜻과 바른 표기가 바로 나와요. ⭐ 낱말로 비를 싹!', tag:'타자 연습 · 맞춤법 · 사자성어 · 영어', url:'acidrain.html', art:'acidrain' },
+  { t:'똑똑 윷놀이', d:'던져라 윷! 컴퓨터나 가족과 함께 하는 전통 윷놀이. 도·개·걸·윷·모와 빽도, 업기·잡기·지름길까지 규칙 그대로. 던질 때마다 돼지·개·양·소·말 이야기와 모·방·참먹이 같은 윷판 상식이 나와요.', tag:'전통놀이 · 확률 · 우리 문화', url:'yut.html', art:'yut' },
+  { t:'똑똑 사천성', d:'같은 패 두 개를 이어 없애는 추억의 사천성! 두 번 이하로 꺾이는 길이면 사라져요. 한자 패로 하면 날 일·메 산 같은 기초 한자가 무엇을 본떴는지, 동물 패로 하면 영어 이름까지 배워요.', tag:'기초 한자 · 영어 · 집중력', url:'shisen.html', art:'shisen' },
+  { t:'과일 합치기', d:'과일을 떨어뜨려 같은 과일끼리 닿으면 쿵! 더 큰 과일로 합쳐져요. 체리에서 시작해 수박까지! 진짜처럼 구르고 밀리는 물리 퍼즐, 새 과일을 만들 때마다 과일 도감 이야기가 쌓여요.', tag:'물리 · 과일 상식 · 작전', url:'fruitmerge.html', art:'fruitmerge' },
+  { t:'똑똑 솔리테어', d:'옛날 윈도우의 그 카드놀이! 빨강·검정 번갈아 내림차순으로 쌓고, 무늬별로 A부터 K까지 모아요. 톡 누르면 알아서 착착, 되돌리기·힌트·자동 정리까지. 다 모으면 카드가 통통 튀어요.', tag:'카드놀이 · 순서 · 집중력', url:'solitaire.html', art:'solitaire' },
+  { t:'똑똑 스도쿠', d:'가로·세로·네모 안에 숫자가 한 번씩만! 날마다 바뀌는 오늘의 스도쿠와 6×6 입문부터 9×9 어려움까지. 큰 글씨, 메모, 그리고 왜 그 숫자인지 푸는 법을 알려 주는 힌트.', tag:'논리 · 집중력 · 매일 한 판', url:'sudoku.html', art:'sudoku' },
+  { t:'하노이의 탑', d:'원판을 한 번에 하나씩, 작은 원판 위에 큰 원판은 안 돼요! 탑을 통째로 깃발 기둥으로 옮기는 세계적인 두뇌 퍼즐. 원판 3~8개, 최소 횟수 별 3개 도전, 풀이 보기로 2배의 규칙까지.', tag:'수학 퍼즐 · 거듭제곱 · 차례 생각', url:'hanoi.html', art:'hanoi' },
+  { t:'숫자 밀기 퍼즐', d:'옛날 문방구 그 숫자 퍼즐! 빈칸 하나로 조각을 밀어서 1부터 순서대로 맞춰요. 3×3·4×4·5×5 판, 숫자와 그림 모드, 최소 이동 기록 도전.', tag:'공간 감각 · 차례 생각 · 추억', url:'slide15.html', art:'slide15' },
+  { t:'똑똑 장기', d:'우리 전통 놀이 장기를 컴퓨터와, 가족과! 말을 누르면 갈 수 있는 자리가 점으로 보여서 처음 배우는 아이도 바로 둘 수 있어요. 장군·멍군, 외통수, 쉬움·보통·어려움 컴퓨터와 힌트, 초한전쟁과 사면초가 이야기까지.', tag:'전통 놀이 · 수 읽기 · 한자', url:'janggi.html', art:'janggi' },
+  { t:'똑똑 체스', d:'세계 공통 두뇌 게임 체스를 컴퓨터와, 가족과! 말을 누르면 갈 수 있는 칸과 King·Knight 같은 영어 이름이 나와요. 캐슬링·앙파상·승진까지 진짜 규칙 그대로, Nf3 같은 기보 읽기와 체스판 밀알 이야기도 배워요.', tag:'영어 · 수 읽기 · 좌표', url:'chess.html', art:'chess' },
+  { t:'똑똑 무한의 계단', d:'버튼 두 개로 끝없이 오르는 중독성 만점 계단 게임! 한 칸이 1미터라서 첨성대, 에펠탑, 롯데월드타워, 한라산 높이를 차례로 넘으며 세계의 건물과 산 높이를 배워요.', tag:'순발력 · 높이 감각 · 세계 건축', url:'stairs.html', art:'stairs' },
+  { t:'똑똑 리버시', d:'상대 돌을 내 돌 사이에 끼우면 모두 뒤집혀요! 쉬움·보통·어려움 컴퓨터와 둘이 하기, 둘 수 있는 자리 표시, 무르기와 힌트까지. 판 위 내 돌을 분수와 백분율로 보여 줘요.', tag:'전략 · 분수와 백분율', url:'reversi.html', art:'reversi' },
+  { t:'똑똑 숫자 야구', d:'숨은 세 자리 숫자를 스트라이크·볼 힌트로 추리해 맞혀요! 혼자 풀기와 컴퓨터와 먼저 맞히기 대결, 숫자 메모판까지. 물어볼 때마다 남은 가능성이 몇 가지로 줄었는지 보여 줘서 경우의 수를 배워요.', tag:'논리 추론 · 경우의 수', url:'numbaseball.html', art:'numbaseball' },
+  { t:'똑똑 네모로직', d:'줄마다 적힌 숫자 힌트를 보고 칸을 칠하면 숨은 그림이 나타나요! 쉬움 5×5부터 어려움 15×15까지 20개 그림, 찍지 않고 논리로만 풀리는 문제와 이유를 알려 주는 힌트. 완성하면 색깔 그림과 상식이 나와요.', tag:'논리 추론 · 그림 퍼즐', url:'nonogram.html', art:'nonogram' },
+  { t:'똑똑 탱크 대전', d:'미로 같은 전장에서 내 탱크를 몰아 적 탱크 20대를 물리치고 우리 기지를 지켜요! 벽돌은 부서지고 강철은 막고, 숲에 숨고 물은 못 건너요. 별·방패·시계·폭탄 아이템과 함께 압력·강철·부력 상식까지.', tag:'전투 · 과학 상식', url:'tankwar.html', art:'tankwar' },
+  { t:'똑똑 몬스터 배틀', d:'물·불·풀·전기·땅 다섯 속성 몬스터로 번갈아 기술을 쓰는 턴제 대결! 첫 친구를 골라 10번의 대결을 이기면 챔피언. 물이 불을 끄는 이유, 전기가 땅으로 흐르는 이유처럼 상성마다 과학 원리가 나오고 몬스터 10마리를 모아요.', tag:'전투 · 과학 원리', url:'monbattle.html', art:'monbattle' },
+  { t:'똑똑 포격전', d:'각도와 힘을 정하고 바람까지 읽어 상대 탱크를 맞히는 턴제 포격 대결! 맞은 땅은 움푹 파이고, 큰 폭탄과 조선의 로켓 화살 신기전도 있어요. 포물선과 중력, 45°가 가장 멀리 가는 이유를 배워요.', tag:'전투 · 포물선 과학', url:'artillery.html', art:'artillery' },
+  { t:'똑똑 던전 탐험', d:'지하 미로를 한 칸씩 움직이며 몬스터와 싸우고 보물을 찾아 10층의 드래곤까지! 잠긴 문과 보물 상자는 계산 문제와 상식 문제를 풀어야 열려요. 박쥐·거미·뱀 몬스터를 물리치면 진짜 동물 상식도 나와요.', tag:'모험 · 계산 · 상식', url:'dungeon.html', art:'dungeon' },
+  { t:'똑똑 칼 던지기', d:'빙글빙글 도는 통나무에 칼을 톡톡 던져 꽂아요! 이미 꽂힌 칼에 맞으면 끝. 사과 보너스와 5판마다 보스 통나무, 한 판만 더 하게 되는 중독성. 원과 각도, 360°의 유래와 나이테 상식도 배워요.', tag:'타이밍 · 원과 각도', url:'knifehit.html', art:'knifehit' },
+  { t:'똑똑 세계 일주', d:'주사위를 굴려 세계 16개 도시를 돌며 땅을 사고 집·빌딩·호텔을 지어요! 남의 도시에 서면 통행료, 황금 카드와 무인도, 비행기까지. 컴퓨터 1~2명과 대결하며 국기·수도·도시 상식 퀴즈로 보너스도 받아요.', tag:'보드게임 · 세계 지리', url:'worldtour.html', art:'worldtour' },
+  { t:'똑똑 바둑', d:'9줄·7줄 작은 바둑판에서 컴퓨터와 바둑을 둬요! 위험한 돌을 알려 주는 단수 알림, 힌트와 무르기, 지금 누가 몇 집 앞서는지 보여 주는 형세 판단, 끝나면 자동 집 세기까지. 활로·단수·패·두 집 내기를 놀면서 배워요.', tag:'바둑 · 집 세기', url:'baduk.html', art:'baduk' },
+  { t:'똑똑 체커', d:'대각선으로 움직이며 상대 말을 뛰어넘어 잡는 체커! 잡을 수 있으면 꼭 잡기, 연속 점프, 끝줄에 닿으면 왕 👑. 쉬움·보통·어려움 컴퓨터나 둘이서 두고, 힌트와 무르기로 몇 수 앞을 읽는 힘을 길러요.', tag:'보드게임 · 수 읽기', url:'checkers.html', art:'checkers' },
+  { t:'똑똑 해전 놀이', d:'바다 격자에 숨은 컴퓨터의 배 5척을 B-5처럼 좌표를 불러 찾아 침몰시켜요! 명중하면 한 번 더, 💥 십자 폭격과 📡 레이더 특수 무기까지. 좌표 읽기와 확률 추리, 명중률 % 계산을 놀면서 배워요.', tag:'추리 · 좌표', url:'battleship.html', art:'battleship' },
+  { t:'똑똑 원카드', d:'같은 무늬나 숫자를 내고, 2·A·조커 공격 카드로 왕창 먹여요! 7은 무늬 바꾸기, J 건너뛰기, Q 방향 바꾸기, K 한 번 더. 한 장 남으면 원카드! 외치기. 컴퓨터 1~3명과 대결하며 카드 확률을 배워요.', tag:'카드게임 · 확률', url:'onecard.html', art:'onecard' },
+  { t:'똑똑 창고지기', d:'일꾼을 움직여 상자를 밀어서 표시된 자리에 모두 넣어요! 밀 수는 있어도 당길 수는 없어서 순서를 미리 계획해야 하는 세계적인 퍼즐 소코반. 컴퓨터로 다 풀어 본 30판, 최소 걸음 별점과 무르기까지.', tag:'퍼즐 · 계획하기', url:'sokoban.html', art:'sokoban' },
+  { t:'똑똑 따라 하기', d:'색깔 버튼이 소리와 함께 깜빡인 순서를 그대로 따라 눌러요! 한 단계마다 하나씩 길어지는 기억력 게임 사이먼. 4색 기본, 도레미파솔라 6음, 거꾸로 따라 하기 모드로 기억력과 음계를 길러요.', tag:'기억력 · 음계', url:'simon.html', art:'simon' },
+  { t:'똑똑 물길 잇기', d:'파이프 조각을 돌려서 가운데 정수장의 물이 마을의 모든 집에 닿게 이어요! 물이 새는 곳은 빨간 물방울로 알려 주고, 판은 매번 새로 만들어지며 점점 커져요. 상수도와 물의 순환 상식을 놀면서 배워요.', tag:'퍼즐 · 물과 환경', url:'pipes.html', art:'pipes' },
+  { t:'똑똑 안경원 키우기', d:'내 이름을 건 작은 안경원으로 시작해 10호점까지! 매달 물건을 얼마나 들여올지, 현금·위탁·외상 중 무엇으로 할지, 직원은 어떻게 대할지 직접 골라요. 잘 고르면 매장이 커지고, 잘못 고르면 재고와 결제에 쫓기다 폐업해요. 광고, 구인, 단골 상담, 법 문제까지 진짜 경영 그대로. 책임자가 되어 버티는 직장 생존 모드도 있어요.', tag:'경영 시뮬레이션 · 사회와 경제', url:'optshop.html', art:'optshop' },
+];
+const OX = [
+  ['문어의 심장은 3개다.', true, '문어는 심장이 3개예요.'],
+  ['박쥐는 새의 한 종류다.', false, '박쥐는 날 수 있는 포유류예요.'],
+  ['태양계에서 가장 큰 행성은 토성이다.', false, '가장 큰 행성은 목성이에요.'],
+  ['물은 0℃에서 얼기 시작한다.', true, '맞아요, 물의 어는점은 0℃예요.'],
+  ['낙타의 혹에는 물이 들어 있다.', false, '혹에는 물이 아니라 지방이 들어 있어요.'],
+  ['빛은 소리보다 빠르다.', true, '그래서 번개가 천둥보다 먼저 보여요.'],
+  ['기린의 목뼈는 사람보다 많다.', false, '기린도 사람처럼 목뼈가 7개예요.'],
+  ['어른의 이는 사랑니까지 32개다.', true, '사랑니 4개를 포함해 32개예요.'],
+  ['달은 스스로 빛을 낸다.', false, '달은 햇빛을 반사해서 빛나 보여요.'],
+  ['공기 중에 가장 많은 기체는 산소다.', false, '가장 많은 건 질소(약 78%)예요.'],
+  ['지구 표면의 약 70%는 바다다.', true, '맞아요, 약 70%가 바다예요.'],
+  ['펭귄은 하늘을 날 수 있다.', false, '펭귄은 날지 못하지만 헤엄을 아주 잘 쳐요.'],
+  ['피부는 우리 몸에서 가장 큰 기관이다.', true, '피부가 가장 큰 기관이에요.'],
+  ['수성은 태양에 가장 가까운 행성이다.', true, '맞아요, 수성이 가장 가까워요.'],
+  ['자석은 같은 극끼리 서로 당긴다.', false, '같은 극끼리는 밀어내요.'],
+  ['대왕고래는 지구에서 가장 큰 동물이다.', true, '대왕고래가 가장 커요.'],
+  ['7 × 8 = 54 이다.', false, '7 × 8 = 56이에요.'],
+  ['9 × 9 = 81 이다.', true, '맞아요, 81이에요.'],
+  ['거미는 곤충이다.', false, '거미는 다리가 8개인 거미류예요. 곤충은 다리가 6개예요.'],
+  ['높은 산에서는 물이 100℃보다 낮은 온도에서 끓는다.', true, '기압이 낮아서 더 낮은 온도에서 끓어요.'],
+  ['한글은 세종대왕 때 만들어졌다.', true, '세종대왕이 훈민정음을 만들었어요.'],
+  ['우리나라의 국화는 무궁화다.', true, '맞아요, 무궁화예요.'],
+  ['치타는 땅에서 가장 빠른 동물이다.', true, '시속 100km 넘게 달려요.'],
+  ['얼음은 물에 가라앉는다.', false, '물이 얼면 부피가 커져서 물에 떠요.'],
+];
+
+const $ = id => document.getElementById(id);
+/* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
+const UPDATES = [
+  { k:'optshop', d:'2026-12-24', tag:'업그레이드', note:'내 안경원 키우기! 10호점까지 직접 경영' },
+  { k:'pipes', d:'2026-12-23', tag:'새 게임', note:'파이프 돌려 마을에 물 보내기' },
+  { k:'simon', d:'2026-12-23', tag:'새 게임', note:'깜빡인 순서 따라 누르기' },
+  { k:'sokoban', d:'2026-12-23', tag:'새 게임', note:'상자 밀어 넣는 소코반 30판' },
+  { k:'onecard', d:'2026-12-23', tag:'새 게임', note:'원카드! 외치고 먼저 털기' },
+  { k:'battleship', d:'2026-12-23', tag:'새 게임', note:'좌표 불러 숨은 배 찾기' },
+  { k:'checkers', d:'2026-12-23', tag:'새 게임', note:'뛰어넘어 잡는 대각선 보드게임' },
+  { k:'baduk', d:'2026-12-23', tag:'새 게임', note:'작은 판으로 쉽게 배우는 바둑' },
+  { k:'worldtour', d:'2026-12-22', tag:'새 게임', note:'주사위 굴려 세계 도시 땅 사기' },
+  { k:'knifehit', d:'2026-12-22', tag:'새 게임', note:'도는 통나무에 칼을 꽂아라' },
+  { k:'dungeon', d:'2026-12-22', tag:'새 게임', note:'문제를 풀어 문을 여는 던전 모험' },
+  { k:'artillery', d:'2026-12-22', tag:'새 게임', note:'각도·힘·바람을 읽어 쏘는 탱크 대결' },
+  { k:'monbattle', d:'2026-12-22', tag:'새 게임', note:'물은 불을! 과학으로 이기는 몬스터 대결' },
+  { k:'tankwar', d:'2026-12-22', tag:'새 게임', note:'적 탱크 20대를 막고 기지를 지켜라' },
+  { k:'nonogram', d:'2026-12-22', tag:'새 게임', note:'숫자 보고 칠하면 그림이 나와요' },
+  { k:'numbaseball', d:'2026-12-22', tag:'새 게임', note:'스트라이크·볼로 숨은 숫자 추리' },
+  { k:'reversi', d:'2026-12-22', tag:'새 게임', note:'끼우면 뒤집히는 돌 뒤집기 한 판' },
+  { k:'stairs', d:'2026-12-22', tag:'새 게임', note:'에펠탑·롯데월드타워 높이를 넘어라' },
+  { k:'chess', d:'2026-12-22', tag:'새 게임', note:'영어 말 이름·기보까지 배우는 체스' },
+  { k:'janggi', d:'2026-12-22', tag:'새 게임', note:'컴퓨터와 두는 우리 장기, 초한지 이야기까지' },
+  { k:'slide15', d:'2026-12-22', tag:'새 게임', note:'추억의 15 퍼즐, 숫자·그림 모드' },
+  { k:'hanoi', d:'2026-12-22', tag:'새 게임', note:'원판 옮기기 두뇌 퍼즐, 풀이 보기·다음 한 수' },
+  { k:'sudoku', d:'2026-12-22', tag:'새 게임', note:'오늘의 스도쿠·푸는 법 알려 주는 힌트' },
+  { k:'solitaire', d:'2026-12-22', tag:'새 게임', note:'추억의 윈도우 카드놀이, 톡 누르면 알아서 이동' },
+  { k:'fruitmerge', d:'2026-12-22', tag:'새 게임', note:'같은 과일끼리 합쳐 수박 만들기, 과일 도감' },
+  { k:'shisen',   d:'2026-12-22', tag:'새 게임', note:'한자·동물 패로 즐기는 추억의 사천성' },
+  { k:'yut',      d:'2026-12-21', tag:'업데이트', note:'윷가락 소리·말 잡는 소리 등 효과음 추가' },
+  { k:'acidrain', d:'2026-12-21', tag:'업데이트', note:'낱말 맞히는 소리·땅 녹는 소리 추가' },
+  { k:'omok',     d:'2026-12-21', tag:'업데이트', note:'돌 놓는 소리·승리 효과음 추가' },
+  { k:'eyediff',  d:'2026-12-21', tag:'업데이트', note:'찾았을 때·틀렸을 때 효과음 추가' },
+  { k:'eyematch', d:'2026-12-21', tag:'새 게임', note:'카드 뒤집어 눈 상식 짝맞추기' },
+  { k:'cook',     d:'2026-12-21', tag:'새 게임', note:'버거 쌓기·그릴, 재료 원산지와 영양소' },
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ttok-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('ttok-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
+
+/* 게임 카드 그림: 실제 게임 화면 */
+const SHOTS=new Set(['optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTFILE={abc:'word'};
+function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
+function art(k) {
+  const bg = { marble:'#14263a', brick:'#1b1e45', fog:'#0f4c5c', num:'#fff3c4', drive:'#8fd0ff', abc:'url(#abg)', star:'#07060f', robot:'url(#rbg)', sling:'#0b1024', element:'url(#ebg)', arrow:'#fff6e4', farm:'url(#fbg)', terr:'#f7f8ff', cell:'#f4fffc', runner:'url(#rnbg)', rhythm:'url(#rhbg)' }[k];
+  let g = '';
+  if (k === 'marble') {
+    const cs = ['#a9dcff','#ffc9d5','#c2e2ad','#fff3b0','#dccbff','#f3c99c'];
+    for (let i = 0; i < 6; i++) g += `<circle cx="${70 + i * 34}" cy="128" r="14" fill="${cs[i]}"/><circle cx="${65 + i * 34}" cy="123" r="4" fill="#fff" opacity=".8"/>`;
+    g += `<circle cx="150" cy="70" r="14" fill="#a9dcff"/><circle cx="184" cy="70" r="14" fill="#a9dcff"/><circle cx="184" cy="40" r="14" fill="#a9dcff"/>`;
+  } else if (k === 'brick') {
+    const cs = ['#FF6B6B','#FFA94D','#FFD43B','#69DB7C'];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g += `<rect x="${44 + c * 60}" y="${30 + r * 26}" width="52" height="18" rx="5" fill="${cs[(r + c) % 4]}"/>`;
+    g += `<circle cx="160" cy="110" r="8" fill="#FFC531"/><rect x="128" y="140" width="64" height="9" rx="4" fill="#F2EFE8"/>`;
+  } else if (k === 'fog') {
+    g += `<g filter="url(#bl)">` + [0,1,2,3,4].map(c => `<rect x="${50 + c * 46}" y="34" width="40" height="16" rx="4" fill="${['#ff6f59','#ffb547','#7ee0c8','#5aa9e6','#a78bfa'][c]}"/>`).join('') + `</g>`;
+    g += `<circle cx="210" cy="104" r="16" fill="#ffd23f"/>` + [0,1,2,3,4,5,6,7].map(i => { const a = i * Math.PI / 4; return `<line x1="${210 + Math.cos(a) * 22}" y1="${104 + Math.sin(a) * 22}" x2="${210 + Math.cos(a) * 30}" y2="${104 + Math.sin(a) * 30}" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>`; }).join('');
+    g += `<rect x="112" y="142" width="64" height="9" rx="4" fill="#f4fafb"/>`;
+  } else if (k === 'drive') {
+    g += `<rect y="96" width="320" height="104" fill="#4c9a52"/><polygon points="140,96 180,96 290,200 30,200" fill="#33363e"/>`;
+    g += `<polygon points="138,96 142,96 40,200 30,200" fill="#fff"/><polygon points="178,96 182,96 290,200 280,200" fill="#fff"/>`;
+    g += [0,1,2,3].map(i => { const y1 = 100 + i * 26, y2 = y1 + 13, w1 = 1 + i * 1.4, w2 = w1 + 1.2; return `<polygon points="${160 - w1},${y1} ${160 + w1},${y1} ${160 + w2},${y2} ${160 - w2},${y2}" fill="#ffd23f"/>`; }).join('');
+    g += [[60,84],[262,82],[30,92],[292,90]].map(([x,y]) => `<rect x="${x - 2}" y="${y}" width="4" height="12" fill="#6b4a2b"/><polygon points="${x},${y - 22} ${x + 11},${y + 2} ${x - 11},${y + 2}" fill="#2e7a3d"/>`).join('');
+    g += `<rect x="116" y="138" width="88" height="44" rx="10" fill="#ff4d5e"/><rect x="128" y="126" width="64" height="22" rx="7" fill="#1b2430"/><rect x="122" y="164" width="18" height="6" rx="2" fill="#ff2030"/><rect x="180" y="164" width="18" height="6" rx="2" fill="#ff2030"/><rect x="112" y="178" width="20" height="14" rx="4" fill="#111"/><rect x="188" y="178" width="20" height="14" rx="4" fill="#111"/>`;
+    g += `<g transform="translate(212 22)"><rect width="96" height="32" rx="16" fill="#fff"/><path d="M20 30 l-8 12 l18 -11z" fill="#fff"/><text x="48" y="21" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#1d2340">v = d ÷ t</text></g>`;
+  } else if (k === 'num') {
+    g += `<text x="160" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#1d2340">7×8</text>`;
+  } else if (k === 'robot') {
+    g += `<circle cx="160" cy="118" r="46" fill="#ffc46b"/>` + [0,1,2,3].map(i => `<rect x="110" y="${126 + i * 9}" width="100" height="${2 + i}" fill="#c8566a"/>`).join('');
+    g += [[0,60],[40,80],[250,70],[290,90]].map(([x,h]) => `<rect x="${x}" y="${160 - h}" width="34" height="${h}" fill="#1a1530"/>`).join('');
+    g += `<rect y="160" width="320" height="40" fill="#262a35"/>`;
+    g += `<g stroke-linecap="round" fill="none"><path d="M78 160 L86 132 L98 160" stroke="#f4f1e8" stroke-width="7"/><path d="M88 132 L90 104" stroke="#f4f1e8" stroke-width="11"/><path d="M90 110 L112 112 L130 112" stroke="#f4f1e8" stroke-width="6"/></g><circle cx="91" cy="94" r="9" fill="#efbf98"/><path d="M82 92 h18" stroke="#e23b3b" stroke-width="3"/>`;
+    g += `<circle cx="156" cy="112" r="15" fill="#4a9cff" opacity=".35"/><circle cx="156" cy="112" r="10" fill="#bfe6ff"/>`;
+    g += `<g stroke-linecap="round" fill="none"><path d="M226 160 L232 130 L244 160" stroke="#3d4f78" stroke-width="10"/><path d="M234 130 L234 98" stroke="#3d4f78" stroke-width="16"/><path d="M230 104 L212 108 L196 108" stroke="#3d4f78" stroke-width="8"/></g><rect x="224" y="78" width="22" height="18" rx="4" fill="#3d4f78"/><rect x="224" y="84" width="10" height="5" fill="#ff4040"/><rect x="186" y="104" width="14" height="6" fill="#111"/>`;
+    g += `<g transform="translate(18 18)"><rect width="92" height="30" rx="15" fill="#fff"/><text x="46" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">정답 = 강화!</text></g>`;
+  } else if (k === 'sling') {
+    for (let i = 0; i < 30; i++) g += `<rect x="${(i * 71) % 320}" y="${(i * 29) % 120}" width="2" height="2" fill="#fff" opacity=".7"/>`;
+    g += `<circle cx="268" cy="40" r="20" fill="#3d8be0"/><ellipse cx="262" cy="44" rx="6" ry="9" fill="#4fa35a"/>`;
+    g += `<rect y="160" width="320" height="40" fill="#9a9ea8"/><ellipse cx="80" cy="180" rx="16" ry="4" fill="#5d616b"/><ellipse cx="220" cy="186" rx="12" ry="3" fill="#5d616b"/>`;
+    g += `<path d="M40 70 Q120 10 205 92" stroke="#fff" stroke-width="3" stroke-dasharray="4 7" fill="none" opacity=".85"/>`;
+    g += `<rect x="38" y="122" width="8" height="38" rx="3" fill="#6b4423"/><path d="M42 126 L32 108 M42 126 L52 108" stroke="#7a4e28" stroke-width="6" stroke-linecap="round"/>`;
+    g += `<rect x="198" y="118" width="10" height="42" fill="#9aa0aa"/><rect x="250" y="118" width="10" height="42" fill="#9aa0aa"/><rect x="192" y="108" width="74" height="10" rx="2" fill="#9aa0aa"/>`;
+    g += `<rect x="218" y="138" width="22" height="22" rx="5" fill="#8fb0b8"/><rect x="222" y="144" width="14" height="6" rx="3" fill="#1d2a33"/><circle cx="226" cy="147" r="2" fill="#ff3b4e"/><circle cx="232" cy="147" r="2" fill="#ff3b4e"/>`;
+    g += `<rect x="218" y="86" width="22" height="22" rx="5" fill="#8fb0b8"/><rect x="222" y="92" width="14" height="6" rx="3" fill="#1d2a33"/><circle cx="226" cy="95" r="2" fill="#ff3b4e"/><circle cx="232" cy="95" r="2" fill="#ff3b4e"/>`;
+    g += `<circle cx="205" cy="92" r="10" fill="#ff9a4a"/><circle cx="208" cy="89" r="3" fill="#fff"/>`;
+    g += `<g transform="translate(16 18)"><rect width="104" height="30" rx="15" fill="#fff"/><text x="52" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">달 중력 1/6</text></g>`;
+  } else if (k === 'element') {
+    for (let i = 0; i < 30; i++) g += `<rect x="${(i * 71) % 320}" y="${(i * 31) % 90}" width="2" height="2" fill="#fff" opacity=".6"/>`;
+    g += `<path d="M70 70 V188 H250 V70" stroke="#b9aef0" stroke-width="3" fill="none" opacity=".6"/>`;
+    const ball = (x, y, r, c, t, dark) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${y - r * .4}" r="${r * .22}" fill="#fff" opacity=".5"/><text x="${x}" y="${y + r * .3}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${r * .85}" fill="${dark ? '#1d1838' : '#fff'}">${t}</text>`;
+    g += ball(112, 160, 26, '#ff6b6b', 'O') + ball(170, 152, 34, '#b8ec6a', 'Mg', 1) + ball(226, 168, 18, '#4a5163', 'C') + ball(92, 120, 14, '#ffe680', 'He', 1) + ball(214, 132, 14, '#dff1ff', 'H', 1) + ball(160, 50, 20, '#ff8a3d', 'Ne');
+    g += `<path d="M160 76 V100" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/>`;
+    g += `<g transform="translate(214 24)"><rect width="92" height="30" rx="15" fill="#fff"/><text x="46" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">H → Fe</text></g>`;
+  } else if (k === 'arrow') {
+    const C = ['#ff7a45','#22a06b','#3d8bfd','#e2559c'], P = ['M8 0 L-1 -8 L-1 -3 L-8 -3 L-8 3 L-1 3 L-1 8Z'];
+    const L = [[0,0,0],[1,0,1],[2,0,3],[3,0,1],[0,1,1],[2,1,2],[3,1,0],[1,2,3],[2,2,0],[3,2,2],[0,3,1],[1,3,0],[3,3,3]];
+    g += `<rect x="92" y="24" width="152" height="152" rx="10" fill="#fdecc8"/>`;
+    L.forEach(([x,y,d]) => { const px = 98 + x * 36, py = 30 + (3 - y) * 36; g += `<rect x="${px}" y="${py + 2}" width="32" height="32" rx="7" fill="#0002"/><rect x="${px}" y="${py}" width="32" height="32" rx="7" fill="${C[d]}"/><path d="${P[0]}" fill="#fff" transform="translate(${px + 16} ${py + 16}) rotate(${-d * 90})"/>`; });
+    g += `<g opacity=".5"><rect x="250" y="102" width="32" height="32" rx="7" fill="#ff7a45"/><path d="${P[0]}" fill="#fff" transform="translate(266 118)"/></g><path d="M236 118 h10" stroke="#ff7a45" stroke-width="3" stroke-dasharray="3 3"/>`;
+    g += `<g transform="translate(14 150)"><rect width="74" height="30" rx="15" fill="#fff"/><text x="37" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">(4, 2) →</text></g>`;
+  } else if (k === 'farm') {
+    g += `<circle cx="262" cy="42" r="26" fill="#ffd23f" opacity=".35"/><circle cx="262" cy="42" r="17" fill="#ffd23f"/>`;
+    g += `<path d="M0 92 Q80 70 160 88 T320 84 V200 H0Z" fill="#9ed46f"/>`;
+    [[28,104],[118,104],[208,104]].forEach(([x,y]) => g += `<rect x="${x}" y="${y}" width="84" height="80" rx="10" fill="#7a5232"/>`);
+    g += `<g fill="#6cc94f"><path d="M70 170 q-26 -20 -4 -40 q10 22 4 40z"/><path d="M70 170 q26 -20 4 -40 q-10 22 -4 40z"/><path d="M70 170 q-6 -34 0 -46 q6 12 0 46z" fill="#4caf3e"/></g>`;
+    g += `<path d="M160 172 V128" stroke="#4caf3e" stroke-width="3"/><circle cx="150" cy="148" r="8" fill="#ef4a3c"/><circle cx="170" cy="138" r="8" fill="#ef4a3c"/><circle cx="162" cy="158" r="7" fill="#f07a3c"/>`;
+    g += `<path d="M250 172 V118" stroke="#4caf3e" stroke-width="3"/>` + Array.from({length:12},(_,i)=>`<ellipse cx="${250 + Math.cos(i * .52) * 12}" cy="${116 + Math.sin(i * .52) * 12}" rx="7" ry="3" transform="rotate(${i * 30} ${250 + Math.cos(i * .52) * 12} ${116 + Math.sin(i * .52) * 12})" fill="#ffc21a"/>`).join('') + `<circle cx="250" cy="116" r="8" fill="#6b3d14"/>`;
+    g += `<g transform="translate(200 70)"><ellipse rx="6" ry="4" fill="#ffc21a"/><rect x="-1" y="-4" width="2" height="8" fill="#222"/></g>`;
+    g += `<g transform="translate(16 18)"><rect width="104" height="30" rx="15" fill="#fff"/><text x="52" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">☀️ 광합성 중</text></g>`;
+  } else if (k === 'terr') {
+    for (let i = 0; i <= 32; i++) g += `<path d="M${i * 10} 0V200M0 ${i * 10}H320" stroke="#eceef9"/>`;
+    g += `<path d="M40 40h80v30h-30v50h-50z" fill="#c9c9ff" stroke="#5b5bf0" stroke-width="3"/>`;
+    g += `<path d="M180 90h100v80h-60v-30h-40z" fill="#ffd0c4" stroke="#ff6b4a" stroke-width="3"/>`;
+    g += `<path d="M60 150h70v30h-70z" fill="#bfe8d3" stroke="#22a06b" stroke-width="3"/>`;
+    g += `<path d="M120 55 H160 V150 H120" stroke="#5b5bf0" stroke-width="6" fill="none" opacity=".6" stroke-dasharray="1 0"/>`;
+    g += `<rect x="111" y="141" width="18" height="18" rx="4" fill="#5b5bf0" stroke="#fff" stroke-width="2"/><circle cx="117" cy="148" r="2.5" fill="#fff"/><circle cx="123" cy="148" r="2.5" fill="#fff"/>`;
+    g += `<g transform="translate(196 22)"><rect width="110" height="30" rx="15" fill="#fff" stroke="#d9def5"/><text x="55" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">내 땅 12.5%</text></g>`;
+  } else if (k === 'cell') {
+    for (let i = 0; i <= 8; i++) g += `<path d="M${i * 40} 0V200M0 ${i * 40 - 20}H320" stroke="#d8f0ea"/>`;
+    [[40,40,'#ffcf3f'],[70,160,'#ff7aa8'],[260,50,'#6cc4ff'],[290,170,'#ffa94d'],[200,180,'#b39ddb'],[120,30,'#ffcf3f'],[30,110,'#6cc4ff']].forEach(([x,y,c]) => g += `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`);
+    g += `<g transform="translate(250 120)"><path d="M0 -26 L6 -10 L22 -18 L14 -2 L28 6 L12 10 L16 26 L2 16 L-10 28 L-10 12 L-26 12 L-14 0 L-24 -14 L-8 -12Z" fill="#4fcf5a" stroke="#2a8f33" stroke-width="2"/></g>`;
+    g += `<path d="M98 112 q-20 6 -30 -4 q-10 -8 -22 0" stroke="#d9572a" stroke-width="3" fill="none"/>`;
+    g += `<circle cx="140" cy="104" r="44" fill="#ffb98c" stroke="#d9732f" stroke-width="4"/><circle cx="146" cy="100" r="13" fill="#d9732f"/><circle cx="148" cy="98" r="5" fill="#a24f18"/>`;
+    g += `<ellipse cx="118" cy="82" rx="7" ry="4" fill="#ff8f6b" transform="rotate(30 118 82)"/><ellipse cx="164" cy="128" rx="7" ry="4" fill="#ff8f6b"/><ellipse cx="120" cy="124" rx="6" ry="4" fill="#48b24a" transform="rotate(-20 120 124)"/><ellipse cx="170" cy="86" rx="6" ry="4" fill="#48b24a"/>`;
+    g += `<circle cx="214" cy="66" r="16" fill="#9fc1ff" stroke="#5b8cf0" stroke-width="3"/>`;
+    g += `<g transform="translate(16 160)"><rect width="104" height="30" rx="15" fill="#fff" stroke="#cfe9e2"/><text x="52" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">진화! 엽록체</text></g>`;
+  } else if (k === 'runner') {
+    g += `<circle cx="270" cy="40" r="18" fill="#ffe680"/>`;
+    g += `<path d="M0 150 Q80 120 160 140 T320 130 V200 H0Z" fill="#a9e08a"/><rect y="160" width="320" height="40" fill="#e8d3a5"/><rect y="160" width="320" height="5" fill="#6cc24a"/>`;
+    const flag = (x, y, t, ok) => `<path d="M${x} ${y + 34} V160" stroke="#8a6a3a" stroke-width="3"/><rect x="${x - 34}" y="${y}" width="68" height="34" rx="9" fill="#fff" stroke="${ok ? '#22b07d' : '#ffb347'}" stroke-width="3"/><text x="${x}" y="${y + 23}" text-anchor="middle" font-family="Jua,sans-serif" font-size="17" fill="#1f2a44">${t}</text>`;
+    g += flag(200, 44, '됐다', 1) + flag(200, 112, '됬다', 0);
+    g += `<g transform="translate(110 104)"><path d="M-6 12 l-6 14 M6 12 l8 12" stroke="#33405e" stroke-width="5" stroke-linecap="round"/><circle r="18" fill="#ff7a45"/><circle cx="4" cy="-2" r="10" fill="#ffd9c4"/><circle cx="7" cy="-4" r="2" fill="#1f2a44"/><circle cx="12" cy="-4" r="2" fill="#1f2a44"/><ellipse cx="-2" cy="-15" rx="13" ry="5" fill="#3d6bf0"/></g>`;
+    g += `<g transform="translate(16 18)"><rect width="88" height="30" rx="15" fill="#fff"/><text x="44" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">⭕ 콤보 5</text></g>`;
+  } else if (k === 'rhythm') {
+    const C = ['#ff4fa3', '#ffd23f', '#4fd0ff'];
+    for (let k2 = 0; k2 < 3; k2++) g += `<path d="M${90 - k2 * 30} 170 A${70 + k2 * 30} ${70 + k2 * 30} 0 0 1 ${230 + k2 * 30} 170" stroke="${C[k2]}" stroke-width="2" fill="none" opacity=".3"/>`;
+    for (let l = 0; l < 3; l++) g += `<rect x="${70 + l * 62}" y="20" width="56" height="170" fill="#fff" opacity=".05"/>`;
+    g += `<rect x="94" y="52" width="132" height="20" rx="10" fill="#fff"/><text x="160" y="67" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#241f45">7 × 8 = ?</text>`;
+    ['48', '56', '63'].forEach((t, l) => g += `<rect x="${74 + l * 62}" y="78" width="48" height="30" rx="8" fill="${C[l]}"/><text x="${98 + l * 62}" y="100" text-anchor="middle" font-family="Jua,sans-serif" font-size="18" fill="${l === 1 ? '#3a2a00' : '#fff'}">${t}</text>`);
+    g += `<path d="M60 160 H260" stroke="#fff" stroke-width="3"/>`;
+    for (let l = 0; l < 3; l++) g += `<circle cx="${98 + l * 62}" cy="160" r="13" fill="none" stroke="${C[l]}" stroke-width="3"/>`;
+    g += `<text x="160" y="138" text-anchor="middle" font-family="Jua,sans-serif" font-size="16" fill="#ffd23f">PERFECT</text><text x="276" y="40" font-size="22">🎵</text><text x="30" y="60" font-size="18">🎶</text>`;
+  } else if (k === 'star') {
+    for (let i = 0; i < 40; i++) g += `<rect x="${(i * 73) % 320}" y="${(i * 37) % 200}" width="2" height="2" fill="${['#fff','#5bf0ff','#ffd23b','#ff3b5c'][i % 4]}" opacity=".8"/>`;
+    const bug = (x, y, c) => `<g fill="${c}"><rect x="${x - 12}" y="${y - 6}" width="24" height="12" rx="4"/><rect x="${x - 16}" y="${y + 4}" width="4" height="8"/><rect x="${x + 12}" y="${y + 4}" width="4" height="8"/><rect x="${x - 8}" y="${y - 14}" width="3" height="8"/><rect x="${x + 5}" y="${y - 14}" width="3" height="8"/></g><rect x="${x - 6}" y="${y - 2}" width="4" height="4" fill="#fff"/><rect x="${x + 2}" y="${y - 2}" width="4" height="4" fill="#fff"/>`;
+    [70, 130, 190, 250].forEach((x, i) => g += bug(x, 52 + (i % 2) * 14, ['#3bdc6e','#ff3b5c','#3b8bff','#ff9a3b'][i]));
+    g += `<rect x="146" y="96" width="4" height="12" fill="#5bf0ff"/><rect x="170" y="110" width="4" height="12" fill="#5bf0ff"/>`;
+    g += `<g fill="#f4f4f4"><rect x="156" y="140" width="8" height="10"/><rect x="148" y="150" width="24" height="12"/><rect x="140" y="156" width="40" height="8"/></g><rect x="158" y="150" width="4" height="4" fill="#ff3b5c"/>`;
+    g += `<g transform="translate(222 120)"><rect width="78" height="30" rx="15" fill="#fff"/><path d="M14 28 l-6 10 l14 -9z" fill="#fff"/><text x="39" y="20" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1d2340">정답 출격!</text></g>`;
+  } else {
+    const W = [['Hello','#FF6B6B'],['안녕','#FFA94D'],['こんにちは','#FFD43B'],['你好','#69DB7C'],['Bonjour','#4DABF7'],['Привет','#9775FA'],['Xin chào','#F783AC']];
+    const pos = [[20,22,88],[116,22,88],[212,22,88],[20,52,88],[116,52,88],[212,52,88]];
+    g += `<g font-family="'Noto Sans KR','Noto Sans JP',sans-serif" font-weight="700" text-anchor="middle">`;
+    pos.forEach(([x,y,w],i) => { const [t,c] = W[i]; g += `<rect x="${x}" y="${y}" width="${w}" height="24" rx="6" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="8" rx="4" fill="#fff" opacity=".22"/><text x="${x + w / 2}" y="${y + 17}" font-size="${t.length > 6 ? 12 : 14}" fill="#1d2340">${t}</text>`; });
+    g += `</g>`;
+    g += `<g transform="rotate(-8 168 98)"><rect x="128" y="84" width="80" height="22" rx="6" fill="#F783AC" opacity=".95"/><text x="168" y="100" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#1d2340">Xin chào</text></g>`;
+    g += `<circle cx="196" cy="124" r="8" fill="#FFC531"/><circle cx="193" cy="121" r="2.5" fill="#fff"/>`;
+    g += `<path d="M206 116 q10 -6 14 -2 M210 124 q10 0 13 4" stroke="#FFC531" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    g += `<g transform="translate(228 108)"><rect width="80" height="30" rx="15" fill="#fff"/><path d="M14 28 l-6 10 l14 -9z" fill="#fff"/><text x="40" y="20" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#1d2340">🔊 7개 언어</text></g>`;
+    g += `<rect x="132" y="168" width="72" height="10" rx="5" fill="#F2EFE8"/>`;
+  }
+  return `<svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset="1" stop-color="#141633"/></linearGradient><linearGradient id="ebg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a1f"/><stop offset="1" stop-color="#3a1d55"/></linearGradient><linearGradient id="fbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#d8f2ff"/></linearGradient><linearGradient id="rnbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient><linearGradient id="rhbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15123a"/><stop offset="1" stop-color="#2b1a5c"/></linearGradient><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150f33"/><stop offset=".6" stop-color="#5a2a62"/><stop offset="1" stop-color="#f08a52"/></linearGradient></defs><rect width="320" height="200" fill="${bg}"/>${g}</svg>`;
+}
+$('grid').innerHTML = GAMES.map(g => g.soon
+  ? `<div class="game soon">${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="tag">${esc(g.tag)}</span></div></div>`
+  : `<a class="game" data-key="${esc(g.url.replace('.html',''))}" href="${esc(g.url)}" >${thumb(g.art)}<div class="body"><h3>${esc(g.t)}</h3>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<p>${esc(g.d)}</p><span class="tag">${esc(g.tag)} · 바로 하기 →</span></div></a>`
+).join('');
+
+/* 게임 찾기·장르 */
+(() => {
+  const G = {
+    sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer','airhockey','dodgeball'],
+    puzzle:['optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
+    arcade:['knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
+    ride:['ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
+    grow:['cook','farm','fishing','dino','weather'],
+    multi:['territory','cell','airhockey'],
+  };
+  const LIST = [
+    ['all','✨ 전체'],['new','🆕 새로 나온'],['sport','⚽ 스포츠'],['puzzle','🧩 퍼즐'],
+    ['arcade','🕹️ 오락실·슈팅'],['ride','🚀 달리기·탐험'],['grow','🌱 수집·키우기'],['multi','👫 여럿이 함께'],
+  ];
+  const NAME = Object.fromEntries(LIST);
+  const cards = [...document.querySelectorAll('#grid a.game')];
+  const keys = cards.map(c => c.dataset.key);
+  const newSet = new Set(keys.slice(-8));
+  const inG = (k, g) => g === 'all' || (g === 'new' ? newSet.has(k) : (G[g] || []).includes(k));
+  cards.forEach(c => {
+    const k = c.dataset.key;
+    const gs = Object.keys(G).filter(g => G[g].includes(k)).map(g => NAME[g]).join(' ');
+    c.dataset.find = (c.textContent + ' ' + gs).toLowerCase().replace(/\s+/g, '');
+  });
+  let cur = 'all';
+  const chips = $('chips'), q = $('q');
+  chips.innerHTML = LIST.map(([k, n]) => `<button type="button" role="tab" data-g="${k}">${n}<small>${keys.filter(x => inG(x, k)).length}</small></button>`).join('');
+  function apply() {
+    const w = q.value.toLowerCase().replace(/\s+/g, '');
+    let n = 0;
+    cards.forEach(c => { const ok = inG(c.dataset.key, w ? 'all' : cur) && (!w || c.dataset.find.includes(w)); c.hidden = !ok; if (ok) n++; });
+    if (!w && cur === 'new') {
+      const grid = $('grid');
+      [...cards].reverse().forEach(c => { if (!c.hidden) grid.appendChild(c); });
+    } else { const grid = $('grid'); cards.forEach(c => grid.appendChild(c)); }
+    chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', !w && b.dataset.g === cur));
+    $('fcount').textContent = w ? `"${q.value.trim()}" 찾은 게임 ${n}개` : `${NAME[cur].replace(/^\S+\s/, '')} 게임 ${n}개`;
+    $('fempty').hidden = n > 0;
+  }
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cur = b.dataset.g; q.value = '';
+    apply();
+  });
+  q.addEventListener('input', apply);
+  apply();
+})();
+
+/* 도감·오늘의 도전 */
+(() => {
+  const D = window.DOGAM, S = window.TTKStudy; if (!D || !S) { $('study').hidden = true; return; }
+  const o = S.load(), keys = Object.keys(D), total = keys.reduce((a, k) => a + D[k].f.length, 0), have = keys.reduce((a, k) => a + Math.min(D[k].f.length, o.got[k] || 0), 0);
+  $('sdCnt').textContent = have ? `상식 ${have} / ${total}개 모았어요 · 공부 노트로 뽑을 수 있어요` : `게임을 1분 할 때마다 상식이 하나씩 모여요 (모두 ${total}개)`;
+  $('sdBar').style.width = (have / total * 100) + '%';
+  const td = S.today(), g = S.pick(keys, td), secs = (o.day[td] || {})[g] || 0, done = !!o.stamps[td];
+  const gg = GAMES.find(x => x.url === g + '.html');
+  $('chGame').textContent = gg ? gg.t : g; $('chLink').href = done ? 'dogam.html#stamps' : g + '.html';
+  $('chTxt').textContent = done ? '✅ 오늘의 도장 받았어요! 도장판 보러 가기' : `이 게임을 3분 하면 오늘의 도장 쾅! (지금 ${Math.floor(secs / 60)}분 ${secs % 60}초)`;
+  $('chBar').style.width = Math.min(100, secs / S.NEED * 100) + '%';
+})();
+
+/* 새로 나왔거나 바뀐 게임 (맨 위가 최근, 5개) */
+(() => {
+  const seen = new Set(), list = [];
+  for (const u of UPDATES) { if (seen.has(u.k)) continue; const g = GAMES.find(x => !x.soon && x.url === u.k + '.html'); if (!g) continue; seen.add(u.k); list.push([u, g]); if (list.length >= 5) break; }
+  if (!list.length) { $('fresh').hidden = true; return; }
+  const md = d => { const [, m, dd] = d.split('-'); return `${+m}월 ${+dd}일`; };
+  $('freshlist').innerHTML = list.map(([u, g]) => `<a href="${esc(g.url)}"><div class="th">${thumb(g.art)}</div><div><div class="nm">${esc(g.t)}</div><div class="nt"><span class="bd${u.tag === '새 게임' ? '' : ' up'}">${esc(u.tag)}</span>${esc(u.note)}</div></div><span class="dt">${md(u.d)}</span></a>`).join('');
+})();
+
+/* 최근에 한 게임 */
+(() => {
+  let r = []; try { r = JSON.parse(localStorage.getItem('ttkRecent') || '[]'); } catch (e) {}
+  const list = (Array.isArray(r) ? r : []).map(k => GAMES.find(g => !g.soon && g.url === k + '.html')).filter(Boolean);
+  if (!list.length) return;
+  $('recentlist').innerHTML = list.map(g => `<a href="${esc(g.url)}">${thumb(g.art)}<span class="nm">${esc(g.t)}</span></a>`).join('');
+  $('recent').hidden = false;
+})();
+/* 인기 게임 순위: 어제 마감(체류 시간) · 최근 30일 · 누적 방문 */
+const RK = { plays: {}, stay: {}, mode: null, picked: false };
+const kst = d => new Date(Date.now() + 9 * 36e5 - d * 864e5).toISOString().slice(0, 10);
+const fmtMin = sec => sec >= 3600 ? (sec / 3600).toFixed(1).replace('.0', '') + '시간' : Math.max(1, Math.round(sec / 60)) + '분';
+function stayRows(days) {
+  const sum = {};
+  days.forEach(d => { const o = RK.stay[d] || {}; for (const k in o) { const v = o[k] || {}; sum[k] = sum[k] || { s: 0, n: 0 }; sum[k].s += Number(v.s) || 0; sum[k].n += Number(v.n) || 0; } });
+  return GAMES.filter(g => !g.soon).map(g => { const k = g.url.replace('.html', ''), v = sum[k] || { s: 0, n: 0 }; return { g, k, v: v.s, n: v.n }; })
+    .filter(r => r.v >= 60).sort((a, b) => b.v - a.v);
+}
+function rankRows(m) {
+  if (m === 'day') return stayRows([kst(1)]);
+  if (m === 'month') return stayRows(Array.from({ length: 30 }, (_, i) => kst(i + 1)));
+  return GAMES.filter(g => !g.soon).map(g => { const k = g.url.replace('.html', ''); return { g, k, v: Number(RK.plays[k]) || 0 }; })
+    .filter(r => r.v > 0).sort((a, b) => b.v - a.v);
+}
+function drawRank() {
+  const ok = { day: rankRows('day').length >= 3, month: rankRows('month').length >= 3, all: rankRows('all').length >= 3 };
+  document.querySelectorAll('#rtabs button').forEach(b => b.hidden = !ok[b.dataset.m]);
+  if (!RK.picked || !ok[RK.mode]) RK.mode = ok.day ? 'day' : ok.month ? 'month' : ok.all ? 'all' : null;
+  document.querySelectorAll('.hot').forEach(e => e.remove());
+  if (!RK.mode) { $('rank').hidden = true; $('quick').hidden = true; return; }
+  const m = RK.mode, rows = rankRows(m), top = rows[0].v;
+  document.querySelectorAll('#rtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const y = new Date(Date.now() + 9 * 36e5 - 864e5);
+  $('ranklead').textContent = m === 'day' ? `${y.getUTCMonth() + 1}월 ${y.getUTCDate()}일 하루 동안 방문자들이 가장 오래 한 게임이에요. 매일 밤 12시에 마감해요.`
+    : m === 'month' ? '최근 30일 동안 방문자들이 가장 오래 한 게임이에요. 매일 밤 12시에 마감해요.'
+    : '처음부터 지금까지 가장 많은 사람이 해 본 게임이에요.';
+  const ct = r => m === 'all' ? (top >= 50 ? r.v.toLocaleString() + '명' : '바로 하기 →')
+    : `${fmtMin(r.v)}${r.n ? ` · 판당 ${fmtMin(r.v / r.n)}` : ''}`;
+  $('ranklist').innerHTML = rows.slice(0, 5).map((r, i) => `<li><a href="${esc(r.g.url)}"><span class="md">${['🥇','🥈','🥉'][i] || (i + 1)}</span><span class="nm">${esc(r.g.t)}</span><span class="ct">${ct(r)}</span><span class="bar"><i style="width:${Math.max(6, Math.round(r.v / top * 100))}%"></i></span></a></li>`).join('');
+  rows.slice(0, 3).forEach((r, i) => {
+    const card = document.querySelector(`.game[data-key="${r.k}"]`);
+    if (card) card.insertAdjacentHTML('afterbegin', `<span class="hot r${i + 1}">🔥 인기 ${i + 1}위</span>`);
+  });
+  $('rank').hidden = false;
+  /* 첫 화면 위쪽 1~3등 바로 하기: 탭과 상관없이 어제 마감 → 30일 → 누적 순으로 */
+  const qm = ok.day ? 'day' : ok.month ? 'month' : 'all';
+  $('quicklist').innerHTML = rankRows(qm).slice(0, 3).map((r, i) => `<a href="${esc(r.g.url)}">${['🥇','🥈','🥉'][i]}<span class="nm">${esc(r.g.t)}</span><i>바로 하기 ▶</i></a>`).join('');
+  $('quick').hidden = false;
+}
+document.querySelectorAll('#rtabs button').forEach(b => b.onclick = () => { RK.mode = b.dataset.m; RK.picked = true; drawRank(); });
+document.addEventListener('ttk-ready', () => {
+  if (!window.TTK) return;
+  if (TTK.watchPlays) TTK.watchPlays(p => { RK.plays = p; drawRank(); });
+  if (TTK.watchStay) TTK.watchStay(st => { RK.stay = st; drawRank(); });
+});
+
+
+/* 오늘의 문제 */
+const now = new Date();
+const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+$('today').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+const dayNum = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 864e5);
+const picks = [0, 1, 2].map(i => OX[(dayNum * 7 + i * 5) % OX.length]);
+let st = store.get('day', null);
+if (!st || st.key !== key) st = { key, i: 0, res: [] };
+let streak = store.get('streak', { n: 0, last: '' });
+$('streak').textContent = `연속 ${streak.n}일`;
+
+function dots() { return `<div class="dots">${[0,1,2].map(i => `<i class="${st.res[i] === true ? 'g' : st.res[i] === false ? 'b' : i === st.i ? 'on' : ''}"></i>`).join('')}</div>`; }
+function renderQ() {
+  if (st.i >= 3) return renderDone();
+  const [q] = picks[st.i];
+  $('quiz').innerHTML = `${dots()}<p class="q">${esc(q)}</p>
+    <div class="ox"><button class="o" data-a="1" aria-label="맞다">O</button><button class="x" data-a="0" aria-label="틀리다">X</button></div>
+    <div class="fb" id="fb"></div>`;
+  $('quiz').querySelectorAll('.ox button').forEach(b => b.onclick = () => answer(b.dataset.a === '1'));
+}
+function answer(a) {
+  const [, right, why] = picks[st.i], ok = a === right;
+  st.res[st.i] = ok;
+  $('quiz').querySelectorAll('.ox button').forEach(b => b.disabled = true);
+  const fb = $('fb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+  fb.textContent = (ok ? '정답! ' : '아쉬워요! ') + why;
+  st.i++; store.set('day', st);
+  setTimeout(renderQ, 1700);
+}
+function renderDone() {
+  const n = st.res.filter(Boolean).length;
+  if (n === 3 && streak.last !== key) {
+    const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const yk = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+    streak = { n: streak.last === yk ? streak.n + 1 : 1, last: key }; store.set('streak', streak);
+    $('streak').textContent = `연속 ${streak.n}일`;
+  }
+  $('quiz').innerHTML = `<div class="done">${dots()}<div class="big">${n} / 3</div>
+    <p class="lead" style="margin:0 0 14px">${n === 3 ? '오늘 문제 완벽! 내일 또 만나요.' : '내일 새 문제로 다시 도전해요.'}</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn2 kakao" id="sh">친구에게 문제 내기</button><a class="btn2" href="#games" style="display:inline-flex;align-items:center;text-decoration:none">게임 하러 가기</a></div></div>`;
+  $('sh').onclick = async () => {
+    const txt = `똑똑게임 오늘의 문제 ${n}/3 맞혔어요! 너는 몇 개? 🧠\n${location.href.split('#')[0]}`;
+    try { await navigator.clipboard.writeText(txt); toast('복사했어요! 카톡에 붙여넣기 하세요'); }
+    catch (e) { toast('주소창 링크를 복사해서 보내주세요'); }
+  };
+}
+renderQ();
+}
+</script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="online.js" data-page="home"></script>
+</body>
+</html>

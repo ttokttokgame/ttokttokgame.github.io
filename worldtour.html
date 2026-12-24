@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 세계 일주 - 주사위 보드게임</title>
+<meta name="description" content="주사위를 굴려 세계 16개 도시를 돌며 땅을 사고 건물을 지어 컴퓨터와 겨루는 무료 보드게임이에요. 통행료를 받고 내며 돈 계산을 익히고, 도시마다 수도·명소 상식, 황금 카드에서 국기와 수도 퀴즈를 풀어요.">
+<meta property="og:title" content="똑똑 세계 일주">
+<meta property="og:description" content="주사위 굴려 세계 도시 땅 사기! 상대를 파산시키면 승리">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#1f3b5a;--ink:#1a1f2b;--bg:#eef4f9;--acc:#ff8a2a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:820px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#1f3b5a;border-radius:20px;padding:8px;user-select:none;-webkit-user-select:none}
+.players{display:flex;gap:6px;margin-bottom:6px}
+.pl{flex:1;min-width:0;background:#0003;border-radius:10px;padding:4px 6px;color:#fff;font:400 clamp(11px,3.2vw,15px) Jua,sans-serif;display:flex;align-items:center;gap:6px;border:3px solid transparent;white-space:nowrap;overflow:hidden}
+.pl.on{border-color:#ffd24a}.pl.out{opacity:.4;text-decoration:line-through}
+.pl i{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #fff}
+.pl b{margin-left:auto;color:#ffd24a;font-weight:400}
+#board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px;aspect-ratio:1;width:100%;max-width:min(100%,64vh);margin:0 auto}
+.cell{position:relative;background:#fff;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:400 clamp(9px,2.3vw,14px)/1.1 Jua,sans-serif;color:#223;cursor:default;padding:2px}
+.cell .fl{font-size:clamp(14px,4vw,24px);line-height:1}
+.cell .pr{font:clamp(8px,1.9vw,11px) "Noto Sans KR",sans-serif;color:#667}
+.cell .own{position:absolute;left:0;right:0;bottom:0;height:5px}
+.cell .bd{position:absolute;top:3px;right:3px;font-size:clamp(9px,2.4vw,14px);line-height:1}
+.cell.sp{background:#ffe9b8}
+.cell.corner{background:#ffd27a}
+.cell.pick{outline:4px solid #ff5a4a;cursor:pointer;animation:blink .8s infinite}
+@keyframes blink{50%{outline-color:#ffd24a}}
+.cell.land{box-shadow:inset 0 0 0 3px #ffd24a}
+.tok{position:absolute;top:3px;width:36%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px #0005;transition:all .15s;z-index:2}
+.center{grid-column:2/7;grid-row:2/7;background:linear-gradient(#cfe9ff,#e9f6ff);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center}
+.dice{display:flex;gap:10px}
+.die{width:clamp(38px,10vw,60px);aspect-ratio:1;background:#fff;border-radius:12px;box-shadow:0 4px 0 #0003;display:grid;place-items:center;font:400 clamp(22px,6vw,36px) Jua,sans-serif;color:var(--dark)}
+.die.roll{animation:rl .5s}
+@keyframes rl{0%,100%{transform:none}25%{transform:rotate(25deg) scale(1.1)}75%{transform:rotate(-20deg)}}
+#info{font:15px/1.45 "Noto Sans KR",sans-serif;color:#223;max-width:100%}
+#info strong{font:400 17px Jua,sans-serif;color:#c85a10}
+#acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#acts button{border:0;border-radius:12px;padding:8px 14px;min-height:46px;font:400 18px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0004;background:#fff;color:var(--dark)}
+#acts button.main{background:var(--acc);color:#fff}
+#acts button.go{background:#3fae5a;color:#fff}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0f2135d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:18px 16px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 10px}
+.q{font:400 24px/1.35 Jua,sans-serif;color:var(--dark);margin:8px 0 12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices button{min-height:54px;border:3px solid #dfe7f0;border-radius:14px;background:#f7fbff;font:400 19px Jua,sans-serif;color:var(--dark);cursor:pointer}
+.choices button.ok{background:#d9f5e3;border-color:#3fbf6b}.choices button.no{background:#ffe1dc;border-color:#ff6a5a}
+.tipbox{text-align:left;font-size:14px;background:#eef5fb;border-radius:12px;padding:10px 12px;margin:8px 0}
+.seg{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.seg button{font:400 16px Jua,sans-serif;border:2px solid #d3deea;background:#fff;color:var(--dark);border-radius:10px;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.b{font:400 21px Jua,sans-serif;border:0;border-radius:12px;padding:10px 22px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #a8551a}
+.score{font-size:14px;color:#667;margin-top:6px}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#c85a10}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>세계 일주</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div class="players" id="players"></div>
+ <div id="board"></div>
+ <div class="ov on" id="start"><div class="card">
+  <h2>🌏 똑똑 세계 일주</h2>
+  <p>주사위를 굴려 세계 도시를 돌며<br><b>땅을 사고 건물을 지어</b> 상대를 파산시켜요!</p>
+  <div class="tipbox">🎲 주사위를 굴려 앞으로 가요 · 🏁 출발을 지나면 월급 +30만<br>🏙 빈 도시는 살 수 있고, 내 도시에 또 오면 건물을 지어요<br>💸 남의 도시에 서면 통행료를 내요 (건물이 많을수록 비싸요)<br>🃏 황금 카드는 국기·수도 퀴즈! 맞히면 상금<br>🏝 무인도는 한 번 쉬어요 · ✈ 비행기로 원하는 도시에 가요</div>
+  <div class="seg" id="cpuSeg"><button data-n="1" class="on">컴퓨터 1명</button><button data-n="2">컴퓨터 2명</button></div>
+  <button class="b" id="go">출발!</button>
+  <p class="score">전적 — 이김 <b id="rW">0</b> · 짐 <b id="rL">0</b></p>
+ </div></div>
+ <div class="ov" id="qOv"><div class="card">
+  <h2>🃏 황금 카드</h2>
+  <p style="font-size:14px;color:#666">맞히면 상금 30만!</p>
+  <div class="q" id="qQ"></div>
+  <div class="choices" id="qC"></div>
+  <div class="tipbox" id="qWhy" style="display:none"></div>
+  <button class="b" id="qOk" style="display:none">계속</button>
+ </div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">돈이 모자라면 가진 도시를 자동으로 반값에 팔아요. 건물을 너무 많이 지어 현금이 바닥나지 않게 조심하세요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 세계 일주, 이렇게 하고 이렇게 배워요</h2>
+<p>주사위를 굴려 판을 돌며 세계 16개 도시의 땅을 사고 건물을 짓는 보드게임이에요. 다른 사람이 내 도시에 서면 통행료를 받고, 내가 남의 도시에 서면 통행료를 내요. 컴퓨터 상대를 모두 파산시키거나, 30바퀴가 끝났을 때 재산이 가장 많으면 이겨요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>땅 사기:</strong> 주인 없는 도시에 서면 살 수 있어요. 아시아 → 아프리카·유럽 → 오세아니아·아메리카로 갈수록 비싸요.</li>
+<li><strong>건물 짓기:</strong> 내 도시에 다시 서면 집 → 빌딩 → 호텔을 지을 수 있어요. 통행료가 3배, 6배, 10배로 뛰어요.</li>
+<li><strong>특별한 칸:</strong> 출발(월급 30만), 황금 카드(퀴즈), 무인도(한 번 쉬기), 비행기(원하는 도시로), 세금(가진 돈의 10%)이 있어요.</li>
+<li><strong>파산:</strong> 돈이 모자라면 도시를 반값에 팔고, 그래도 모자라면 파산이에요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>돈 계산:</strong> 땅값, 건물값, 통행료를 더하고 빼며 큰 수 계산에 익숙해져요.</li>
+<li><strong>경제 감각:</strong> 비싼 땅은 통행료도 비싸요. 투자와 남겨 둘 현금 사이에서 판단하는 힘이 자라요.</li>
+<li><strong>세계 지리:</strong> 도시마다 나라, 국기, 수도, 명소 이야기가 나와요. 시드니는 호주 최대 도시지만 수도는 캔버라라는 것처럼 헷갈리는 상식도 짚어 줘요.</li>
+<li><strong>퀴즈:</strong> 황금 카드에서 국기와 수도 문제를 풀어요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={dice:()=>{for(let i=0;i<6;i++)snd(300+Math.random()*500,.04,'square',.02,0,i*.06)},step:()=>snd(700,.04,'sine',.03),buy:()=>tune([660,880,1100],.06,.12,'square',.035),build:()=>tune([523,659,784,1046],.06,.12,'square',.035),pay:()=>tune([440,330],.1,.16,'triangle',.05),get:()=>tune([1046,1318],.06,.12,'sine',.05),ok:()=>tune([660,880,1100],.07,.14,'sine',.05),no:()=>snd(200,.3,'sawtooth',.04,-80),fly:()=>snd(300,.6,'sine',.04,900),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25),island:()=>tune([392,330,262],.12,.2,'sine',.04)};
+
+/* ---------- 판 ---------- */
+const C=(n,c,fl,p,f,cap)=>({t:'city',n,c,fl,p,f,cap});
+const SQ=[
+ {t:'start',n:'출발',e:'🏁'},
+ C('방콕','태국','🇹🇭',20,'태국의 수도예요. 정식 이름이 무척 길어서 세계에서 가장 긴 도시 이름 중 하나로 꼽혀요.','방콕'),
+ C('하노이','베트남','🇻🇳',22,'베트남의 수도예요. 쌀국수 \'퍼\'가 유명하고, 오토바이가 아주 많은 도시예요.','하노이'),
+ {t:'card',n:'황금 카드',e:'🃏'},
+ C('베이징','중국','🇨🇳',26,'중국의 수도예요. 근처의 만리장성은 갈래를 모두 합치면 2만 km가 넘어요.','베이징'),
+ C('뉴델리','인도','🇮🇳',28,'인도의 수도예요. 인도는 2023년부터 인구가 세계에서 가장 많은 나라가 되었어요.','뉴델리'),
+ {t:'island',n:'무인도',e:'🏝️'},
+ C('카이로','이집트','🇪🇬',30,'이집트의 수도예요. 근처 기자에 피라미드가 있고, 세계에서 가장 긴 강 중 하나인 나일강이 흘러요.','카이로'),
+ C('이스탄불','튀르키예','🇹🇷',32,'튀르키예에서 가장 큰 도시지만 수도는 앙카라예요. 아시아와 유럽 두 대륙에 걸쳐 있어요.','앙카라'),
+ {t:'card',n:'황금 카드',e:'🃏'},
+ C('아테네','그리스','🇬🇷',36,'그리스의 수도예요. 1896년 첫 근대 올림픽이 열린 도시예요.','아테네'),
+ C('로마','이탈리아','🇮🇹',38,'이탈리아의 수도예요. 도시 안에 세계에서 가장 작은 나라인 바티칸 시국이 있어요.','로마'),
+ {t:'plane',n:'비행기',e:'✈️'},
+ C('파리','프랑스','🇫🇷',40,'프랑스의 수도예요. 에펠탑은 1889년 만국 박람회 때 세워졌어요.','파리'),
+ C('런던','영국','🇬🇧',42,'영국의 수도예요. 그리니치 천문대를 지나는 선이 경도 0°, 세계 시간의 기준이에요.','런던'),
+ {t:'card',n:'황금 카드',e:'🃏'},
+ C('베를린','독일','🇩🇪',46,'독일의 수도예요. 도시를 동서로 가르던 베를린 장벽이 1989년에 무너졌어요.','베를린'),
+ C('모스크바','러시아','🇷🇺',48,'러시아의 수도예요. 러시아는 세계에서 가장 넓은 나라로, 시간대가 11개나 돼요.','모스크바'),
+ {t:'tax',n:'세금',e:'💰'},
+ C('시드니','호주','🇦🇺',52,'호주에서 가장 큰 도시지만 수도는 캔버라예요. 조개껍데기 모양의 오페라하우스가 유명해요.','캔버라'),
+ C('도쿄','일본','🇯🇵',56,'일본의 수도예요. 도쿄 둘레를 합친 도시권은 세계에서 사람이 가장 많이 사는 곳 중 하나예요.','도쿄'),
+ {t:'card',n:'황금 카드',e:'🃏'},
+ C('뉴욕','미국','🇺🇸',60,'미국에서 가장 큰 도시지만 수도는 워싱턴 D.C.예요. 자유의 여신상이 있어요.','워싱턴 D.C.'),
+ C('서울','대한민국','🇰🇷',70,'대한민국의 수도예요. 조선이 1394년 한양으로 도읍을 옮긴 뒤 600년 넘게 수도였어요.','서울')];
+const NS=SQ.length;// 24
+const BUILD=['땅','🏠','🏢','🏨'],TOLL=[.2,.6,1.2,2.0],BCOST=.6;
+const pos2rc=i=>i<=6?[6,6-i]:i<=12?[6-(i-6),0]:i<=18?[0,i-12]:[i-18,6];
+const COLORS=['#ff5a4a','#3f8ff0','#3fae5a'];
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('wt-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wt-'+k,JSON.stringify(v))}catch(e){}}};
+let nCpu=store.get('cpu',1),rec=store.get('rec',{w:0,l:0});
+let P,owner,lvl,turn,round,busy=false,over=false,waiting=null,seen={};
+const MAXROUND=30;
+function newGame(){P=[{n:'나',cpu:false,money:300,pos:0,skip:0,out:false,c:COLORS[0]}];
+ for(let i=0;i<nCpu;i++)P.push({n:'컴퓨터'+(nCpu>1?(i+1):''),cpu:true,money:300,pos:0,skip:0,out:false,c:COLORS[i+1]});
+ owner=Array(NS).fill(-1);lvl=Array(NS).fill(0);turn=0;round=1;over=false;busy=false;seen={};
+ $('start').classList.remove('on');$('over').classList.remove('on');buildBoard();render();beginTurn()}
+
+/* ---------- 그리기 ---------- */
+function buildBoard(){const b=$('board');b.innerHTML='';
+ SQ.forEach((s,i)=>{const[r,c]=pos2rc(i);const d=document.createElement('div');d.className='cell'+(s.t!=='city'?(i%6===0?' corner':' sp'):'');d.id='c'+i;d.style.gridRow=r+1;d.style.gridColumn=c+1;
+  d.innerHTML=s.t==='city'?`<span class="fl">${s.fl}</span><span>${s.n}</span><span class="pr">${s.p}만</span><div class="own"></div>`:`<span class="fl">${s.e}</span><span>${s.n}</span>`;
+  d.onclick=()=>{if(waiting&&waiting.type==='plane')waiting.res(i);else if(s.t==='city')say(`<strong>${s.fl} ${s.n} (${s.c})</strong> 땅값 ${s.p}만 · 통행료 ${toll(i)||Math.round(s.p*TOLL[0])}만${owner[i]>=0?` · 주인: ${P[owner[i]].n}`:''}<br>${s.f}`)};b.appendChild(d)});
+ const c=document.createElement('div');c.className='center';c.innerHTML=`<div class="dice"><div class="die" id="d1">🎲</div><div class="die" id="d2">🎲</div></div><div id="info"></div><div id="acts"></div><div style="font:13px 'Noto Sans KR';color:#567" id="rnd"></div>`;b.appendChild(c)}
+function render(){$('players').innerHTML=P.map((p,i)=>`<div class="pl${i===turn&&!over?' on':''}${p.out?' out':''}"><i style="background:${p.c}"></i>${p.n}<b>${p.money}만</b></div>`).join('');
+ document.querySelectorAll('.tok').forEach(t=>t.remove());
+ P.forEach((p,i)=>{if(p.out)return;const cell=$('c'+p.pos);const t=document.createElement('div');t.className='tok';t.style.background=p.c;t.style.left=(4+i*30)+'%';cell.appendChild(t)});
+ SQ.forEach((s,i)=>{if(s.t!=='city')return;const o=$('c'+i).querySelector('.own');if(owner[i]>=0){o.style.background=P[owner[i]].c}else{o.style.background='transparent'}let b=$('c'+i).querySelector('.bd');if(!b){b=document.createElement('span');b.className='bd';$('c'+i).appendChild(b)}b.textContent=owner[i]>=0&&lvl[i]?BUILD[lvl[i]]:''});
+ if($('rnd'))$('rnd').textContent=`${round} / ${MAXROUND} 바퀴`}
+function say(h){$('info').innerHTML=h}
+function acts(list){const el=$('acts');el.innerHTML='';return new Promise(res=>{list.forEach(([label,val,cls])=>{const b=document.createElement('button');b.innerHTML=label;if(cls)b.className=cls;b.onclick=()=>{el.innerHTML='';res(val)};el.appendChild(b)})})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toll(i){if(owner[i]<0)return 0;return Math.round(SQ[i].p*TOLL[lvl[i]])}
+function worth(pi){let w=P[pi].money;SQ.forEach((s,i)=>{if(owner[i]===pi)w+=Math.round(s.p*(1+BCOST*lvl[i]))});return w}
+
+/* ---------- 진행 ---------- */
+async function beginTurn(){if(over)return;const p=P[turn];render();
+ if(p.out)return nextTurn();
+ if(p.skip>0){p.skip--;say(`<strong>${p.n}</strong> 무인도에서 쉬는 중이에요… 🏝️`);SFX.island();await sleep(1100);return nextTurn()}
+ if(!p.cpu){say(`<strong>내 차례!</strong> 주사위를 굴려요.`);await acts([['🎲 주사위 굴리기',1,'main']])}else{say(`<strong>${p.n} 차례</strong>`);await sleep(600)}
+ const a=1+(Math.random()*6|0),b=1+(Math.random()*6|0);SFX.dice();
+ for(const d of['d1','d2']){$(d).classList.remove('roll');void $(d).offsetWidth;$(d).classList.add('roll')}
+ await sleep(420);$('d1').textContent=a;$('d2').textContent=b;
+ say(`<strong>${p.n}</strong> ${a} + ${b} = <b>${a+b}</b>칸 앞으로!`);await sleep(400);
+ await moveBy(p,a+b);await land(turn);if(!over)nextTurn()}
+async function moveBy(p,n){for(let k=0;k<n;k++){p.pos=(p.pos+1)%NS;if(p.pos===0){p.money+=30;SFX.get();say(`<strong>${p.n}</strong> 출발을 지나서 월급 +30만!`)}else SFX.step();render();await sleep(150)}}
+async function land(pi){const p=P[pi],i=p.pos,s=SQ[i];document.querySelectorAll('.cell.land').forEach(c=>c.classList.remove('land'));$('c'+i).classList.add('land');
+ if(s.t==='city'){
+  const fact=!seen[i]&&!p.cpu?`<br><small>💡 ${s.f}</small>`:'';if(!p.cpu)seen[i]=1;
+  if(owner[i]<0){
+   if(!p.cpu){if(p.money>=s.p){const v=await askAct(`<strong>${s.fl} ${s.n} (${s.c})</strong> 주인 없는 땅이에요. 땅값 ${s.p}만 · 통행료 ${Math.round(s.p*TOLL[0])}만${fact}`,[['🏙 살래요 (−'+s.p+'만)',1,'go'],['그냥 지나가요',0]]);if(v){buy(pi,i)}}else say(`<strong>${s.fl} ${s.n}</strong> 땅값 ${s.p}만인데 돈이 모자라요.${fact}`)}
+   else{if(p.money-s.p>=40||(p.money>=s.p&&Math.random()<.4)){buy(pi,i);say(`<strong>${p.n}</strong>(이)가 ${s.fl} ${s.n}을(를) ${s.p}만에 샀어요.`);await sleep(900)}else{say(`<strong>${p.n}</strong>(이)가 ${s.n}을(를) 사지 않았어요.`);await sleep(700)}}}
+  else if(owner[i]===pi){if(lvl[i]<3){const cost=Math.round(s.p*BCOST);
+    if(!p.cpu){if(p.money>=cost){const v=await askAct(`<strong>${s.fl} 내 도시 ${s.n}</strong> ${BUILD[lvl[i]+1]}을(를) 지을까요? 건축비 ${cost}만<br>통행료 ${toll(i)}만 → <b>${Math.round(s.p*TOLL[lvl[i]+1])}만</b>`,[['🔨 지을래요 (−'+cost+'만)',1,'go'],['다음에',0]]);if(v)build(pi,i)}else say(`<strong>내 도시 ${s.n}</strong> 건물을 지을 돈이 모자라요.`)}
+    else{if(p.money-cost>=60){build(pi,i);say(`<strong>${p.n}</strong>(이)가 ${s.n}에 ${BUILD[lvl[i]]}을(를) 지었어요!`);await sleep(900)}}}
+   else{say(`<strong>${s.n}</strong> 호텔까지 다 지었어요!`);await sleep(600)}}
+  else{const t=toll(i),o=P[owner[i]];say(`<strong>${s.fl} ${s.n}</strong>은(는) ${o.n}의 도시! 통행료 <b>${t}만</b>을 내요.${fact}`);SFX.pay();await pay(pi,t,owner[i]);await sleep(p.cpu?900:1300)}}
+ else if(s.t==='card'){if(!p.cpu){const ok=await quiz();if(ok){p.money+=30;SFX.get()}}else{const ok=Math.random()<.6;if(ok)p.money+=30;say(`<strong>${p.n}</strong>(이)가 황금 카드 퀴즈를 ${ok?'맞혀서 +30만!':'틀렸어요.'}`);await sleep(900)}}
+ else if(s.t==='island'){p.skip=1;SFX.island();say(`<strong>${p.n}</strong> 무인도에 갇혔어요! 🏝️ 다음 차례는 쉬어요.`);await sleep(900)}
+ else if(s.t==='tax'){const t=Math.max(10,Math.round(p.money*.1));SFX.pay();say(`<strong>${p.n}</strong> 세금으로 가진 돈의 10%, <b>${t}만</b>을 내요. (${p.money} × 10% = ${t})`);await pay(pi,t,-1);await sleep(1100)}
+ else if(s.t==='plane'){let dest;SFX.fly();
+  if(!p.cpu){say('<strong>✈️ 비행기!</strong> 가고 싶은 도시를 판에서 눌러요.');SQ.forEach((q,k)=>{if(q.t==='city')$('c'+k).classList.add('pick')});
+   dest=await new Promise(res=>{waiting={type:'plane',res:k=>{if(SQ[k].t==='city'){waiting=null;res(k)}}}});document.querySelectorAll('.pick').forEach(c=>c.classList.remove('pick'))}
+  else{const cands=SQ.map((q,k)=>k).filter(k=>SQ[k].t==='city'&&(owner[k]===pi&&lvl[k]<3||owner[k]<0&&SQ[k].p<=p.money-30));dest=cands.length?cands[Math.random()*cands.length|0]:24-1;say(`<strong>${p.n}</strong>(이)가 비행기로 ${SQ[dest].n}에 가요.`);await sleep(800)}
+  if(dest<p.pos){p.money+=30;SFX.get()}p.pos=dest;render();await sleep(400);await land(pi)}
+ render()}
+function askAct(msg,list){say(msg);return acts(list)}
+function buy(pi,i){P[pi].money-=SQ[i].p;owner[i]=pi;lvl[i]=0;SFX.buy();render()}
+function build(pi,i){P[pi].money-=Math.round(SQ[i].p*BCOST);lvl[i]++;SFX.build();render()}
+async function pay(pi,amt,to){const p=P[pi];
+ if(p.money<amt){// 자동 매각
+  const mine=SQ.map((s,i)=>i).filter(i=>owner[i]===pi).sort((a,b)=>SQ[a].p-SQ[b].p);const sold=[];
+  while(p.money<amt&&mine.length){const i=mine.shift();const v=Math.round(SQ[i].p*(1+BCOST*lvl[i])/2);p.money+=v;owner[i]=-1;lvl[i]=0;sold.push(`${SQ[i].n}(${v}만)`)}
+  if(sold.length){say($('info').innerHTML+`<br>돈이 모자라 ${sold.join(', ')}을(를) 반값에 팔았어요.`);render();await sleep(1200)}}
+ const paid=Math.min(amt,p.money);p.money-=paid;if(to>=0)P[to].money+=paid;
+ if(p.money<=0&&paid<amt){p.money=0;p.out=true;SQ.forEach((s,i)=>{if(owner[i]===pi){owner[i]=-1;lvl[i]=0}});say(`<strong>💥 ${p.n} 파산!</strong>`);render();await sleep(1200);checkEnd()}
+ render()}
+function checkEnd(){const alive=P.filter(p=>!p.out);if(P[0].out||alive.length===1)finish()}
+function nextTurn(){if(over)return;checkEnd();if(over)return;
+ do{turn=(turn+1)%P.length;if(turn===0)round++}while(P[turn].out);
+ if(round>MAXROUND)return finish();setTimeout(beginTurn,250)}
+function finish(){if(over)return;over=true;render();const ranks=P.map((p,i)=>({i,w:p.out?-1:worth(i)})).sort((a,b)=>b.w-a.w);const win=ranks[0].i===0;
+ win?(rec.w++,SFX.win()):(rec.l++,SFX.lose());store.set('rec',rec);
+ $('oT').textContent=win?'🎉 세계 일주 승리!':P[0].out?'💥 파산했어요':'아쉽게 졌어요';
+ $('oS').innerHTML=ranks.map((r,k)=>`${k+1}등 ${P[r.i].n} — ${P[r.i].out?'파산':'재산 '+r.w+'만'}`).join('<br>')+`<br><small>${Math.min(round,MAXROUND)}바퀴 동안 플레이</small>`;
+ const cs=SQ.filter(s=>s.t==='city');const c=cs[Math.random()*cs.length|0];$('oTip').innerHTML=`<b>${c.fl} ${c.n} 이야기</b><br>${c.f}`;
+ $('rW').textContent=rec.w;$('rL').textContent=rec.l;setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},700)}
+
+/* ---------- 퀴즈 ---------- */
+function quiz(){const cs=SQ.filter(s=>s.t==='city');const c=cs[Math.random()*cs.length|0];const type=Math.random();let q,ans,opts,why;
+ if(type<.4){q=`${c.fl} 이 국기는 어느 나라일까요?`;ans=c.c;opts=[ans,...shuffle(cs.filter(x=>x.c!==ans).map(x=>x.c)).slice(0,3)];why=`${c.fl}는 ${c.c}의 국기예요. ${c.f}`}
+ else if(type<.8){q=`${c.c}의 수도는 어디일까요?`;ans=c.cap;const pool=[...new Set(cs.map(x=>x.cap).concat(['시드니','이스탄불','뉴욕','상하이','오사카']))].filter(x=>x!==ans);opts=[ans,...shuffle(pool).slice(0,3)];why=`${c.c}의 수도는 ${c.cap}예요. ${c.f}`}
+ else{const tricky=[['호주의 수도는?','캔버라',['시드니','멜버른','브리즈번'],'시드니가 가장 크지만 수도는 캔버라예요.'],['미국의 수도는?','워싱턴 D.C.',['뉴욕','로스앤젤레스','시카고'],'뉴욕이 가장 크지만 수도는 워싱턴 D.C.예요.'],['튀르키예의 수도는?','앙카라',['이스탄불','이즈미르','안탈리아'],'이스탄불이 가장 크지만 수도는 앙카라예요.'],['경도 0°가 지나는 도시는?','런던',['파리','로마','베를린'],'영국 런던의 그리니치 천문대를 지나는 선이 경도 0°예요.'],['세계에서 가장 넓은 나라는?','러시아',['중국','미국','캐나다'],'러시아는 세계에서 가장 넓고, 시간대가 11개나 돼요.'],['첫 근대 올림픽이 열린 도시는?','아테네',['파리','런던','로마'],'1896년 그리스 아테네에서 첫 근대 올림픽이 열렸어요.']];
+  const t=tricky[Math.random()*tricky.length|0];q=t[0];ans=t[1];opts=[ans,...t[2]];why=t[3]}
+ opts=shuffle(opts);$('qQ').textContent=q;$('qWhy').style.display='none';$('qOk').style.display='none';const el=$('qC');el.innerHTML='';$('qOv').classList.add('on');
+ return new Promise(res=>{let ok=false;opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;ok=o===ans;
+   el.querySelectorAll('button').forEach(x=>{if(x.textContent===ans)x.classList.add('ok')});if(!ok)b.classList.add('no');ok?SFX.ok():SFX.no();
+   $('qWhy').innerHTML=(ok?'<b>정답! 상금 +30만</b><br>':'<b>아쉬워요!</b><br>')+why;$('qWhy').style.display='';$('qOk').style.display=''};el.appendChild(b)});
+  delete el.dataset.done;$('qOk').onclick=()=>{$('qOv').classList.remove('on');say(ok?'<strong>🃏 퀴즈 정답!</strong> 상금 30만을 받았어요.':'<strong>🃏 다음엔 맞혀 봐요!</strong>');res(ok)}})}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+document.querySelectorAll('#cpuSeg button').forEach(b=>{b.classList.toggle('on',+b.dataset.n===nCpu);b.onclick=()=>{nCpu=+b.dataset.n;store.set('cpu',nCpu);document.querySelectorAll('#cpuSeg button').forEach(x=>x.classList.toggle('on',x===b))}});
+$('go').onclick=newGame;$('again').onclick=()=>{$('over').classList.remove('on');$('start').classList.add('on')};$('rW').textContent=rec.w;$('rL').textContent=rec.l;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/worldtour.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 세계 일주',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 세계 일주에서 ${$('oT').textContent} 재산 ${worth(0)}만! 너도 세계 도시 땅 사러 가 볼래?`);
+window.__wt={get P(){return P},get over(){return over},get owner(){return owner},get round(){return round},get waiting(){return waiting}};
+P=[{n:'나',money:300,pos:0,c:COLORS[0]},{n:'컴퓨터',money:300,pos:0,c:COLORS[1]}];owner=Array(NS).fill(-1);lvl=Array(NS).fill(0);turn=0;round=1;buildBoard();render();say('<strong>출발 버튼을 눌러 세계 일주를 떠나요!</strong>');
+}
+</script>
+<script src="online.js" data-page="worldtour"></script>
+</body>
+</html>

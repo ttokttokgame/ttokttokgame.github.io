@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 해전 놀이 - 좌표로 찾는 배틀십</title>
+<meta name="description" content="바다 격자에 숨은 컴퓨터의 배를 B-5처럼 좌표를 불러 찾아 침몰시키는 무료 배틀십 게임이에요. 명중하면 한 번 더, 십자 폭격과 레이더 특수 무기, 쉬움·보통·어려움 컴퓨터. 좌표 읽기와 추리력을 길러요.">
+<meta property="og:title" content="똑똑 해전 놀이 - 좌표로 찾는 배틀십">
+<meta property="og:description" content="B-5 발사! 숨은 배를 찾아라">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0f2f52;--ink:#1a1f2b;--bg:#f6efe3;--acc:#1f7ae0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#0f2f52;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #071a30}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1808d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d4513}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+#mine{width:100%;max-width:min(62%,34vh);display:block;margin:8px auto 0;border-radius:10px;touch-action:none}
+.lab{color:#cfe3ff;font:15px Jua,sans-serif;text-align:center;margin-top:6px}
+.wpn button.on{background:#ffd24a!important;color:#222}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>해전 놀이</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><div id="status" style="background:#ffd24a;color:#222;border-radius:10px;padding:6px 10px;text-align:center;font:16px Jua,sans-serif;margin-bottom:6px;min-height:22px">배치를 확인하고 출항!</div><div class="lab" id="labE">🎯 컴퓨터의 바다 — 눌러서 포탄 발사!</div><canvas id="board" width="600" height="600" aria-label="컴퓨터의 바다"></canvas>
+  <div class="lab">🚢 나의 바다</div><canvas id="mine" width="600" height="600" aria-label="나의 바다"></canvas></div>
+ <div class="side">
+  <div class="cnt"><div class="k" id="cK"><i></i><span id="nK">나</span><b id="sK">5</b></div><div class="w" id="cW"><i></i><span id="nW">컴퓨터</span><b id="sW">5</b></div></div>
+  <div class="ratio" id="ratio">숫자는 남은 배 수예요</div>
+  <div class="row ctl" id="setupRow"><button id="shuffle">🔀 배치 다시</button><button id="start" class="hint">⚓ 출항!</button></div>
+  <div class="row ctl wpn" id="wpnRow"><button id="wCross">💥 십자 폭격 1</button><button id="wRadar">📡 레이더 1</button></div>
+  <div id="msg"></div>
+  <div class="score" id="est">명중률: -</div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="row ctl"><button id="newg">새 판</button></div>
+  <div class="score">전적 — 이김 <b id="rW">0</b> · 짐 <b id="rL">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">컴퓨터의 바다 칸을 눌러 포탄을 쏘세요. 명중하면 한 번 더! 배 5척을 먼저 모두 가라앉히면 이겨요.</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 해전 놀이, 이렇게 하고 이렇게 배워요</h2>
+<p>가로 A~J, 세로 1~10인 바다 격자에 숨은 컴퓨터의 배 5척을 좌표로 찾아 가라앉히는 놀이예요. 종이와 연필로 하던 '배틀십'을 컴퓨터와 바로 할 수 있어요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>배치:</strong> 내 배는 자동으로 놓여요. 마음에 안 들면 '배치 다시', 준비되면 '출항!'</li>
+<li><strong>발사:</strong> 컴퓨터의 바다 칸을 누르면 그 좌표(예: B-5)로 포탄이 날아가요. 💥 명중이면 한 번 더 쏠 수 있어요.</li>
+<li><strong>침몰:</strong> 배의 칸을 모두 맞히면 침몰! 배끼리는 붙어 있지 않아서, 침몰한 배 주변은 자동으로 '빈 바다'로 표시돼요.</li>
+<li><strong>특수 무기:</strong> 💥 십자 폭격은 한 번에 5칸을, 📡 레이더는 3×3 안에 배가 몇 칸 있는지 알려 줘요. 한 판에 한 번씩!</li>
+<li><strong>배 5척:</strong> 항공모함(5칸), 전함(4칸), 순양함(3칸), 잠수함(3칸), 구축함(2칸)</li>
+</ul>
+<h3>이기는 요령</h3>
+<ul>
+<li><strong>체크무늬로 쏘기:</strong> 가장 작은 배도 2칸이라, 한 칸씩 건너 체크무늬로 쏘면 절반만 쏴도 모든 배를 찾을 수 있어요.</li>
+<li><strong>명중하면 주변 공략:</strong> 맞힌 칸의 위·아래·왼쪽·오른쪽을 차례로 쏘고, 두 칸을 맞히면 그 방향으로 쭉!</li>
+<li><strong>레이더는 넓은 빈 곳에:</strong> 아직 안 쏜 칸이 많은 곳에 쓰면 효과가 커요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>좌표 읽기:</strong> 가로와 세로 두 값으로 위치를 나타내는 좌표는 지도, 엑셀 칸, 수학 그래프에 모두 쓰여요.</li>
+<li><strong>확률과 추리:</strong> 남은 배가 들어갈 수 있는 자리를 생각하면 어디를 쏠지 보여요. 어려움 컴퓨터는 이 확률을 계산해서 쏴요.</li>
+<li><strong>명중률:</strong> 쏜 횟수 중 맞힌 비율을 %로 계산해 보여 줘요.</li>
+</ul>
+</article>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const SFX={fire:()=>snd(500,.12,'triangle',.05,-300),miss:()=>{snd(300,.25,'sine',.04,-150)},hit:()=>{knock(.8,160,.18);snd(120,.3,'sawtooth',.05,-60)},sink:()=>tune([392,330,262,196],.12,.25,'sawtooth',.05),radar:()=>tune([880,1320,880,1320],.06,.08,'sine',.04),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+const store={get(k,d){try{const v=localStorage.getItem('battleship-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('battleship-'+k,JSON.stringify(v))}catch(e){}}};
+const N=10,COLS='ABCDEFGHIJ',SHIPS=[['항공모함',5],['전함',4],['순양함',3],['잠수함',3],['구축함',2]];
+const coord=i=>`${COLS[i%N]}-${Math.floor(i/N)+1}`;
+const TIPS=['좌표는 가로와 세로 두 값으로 위치를 나타내요. 17세기 프랑스 수학자 데카르트가 수학 그래프에 쓰는 좌표를 널리 알렸어요.','지구에서는 위도와 경도라는 좌표로 위치를 나타내요. 내비게이션과 GPS도 이 좌표를 써요.','레이더(RADAR)는 \'전파로 찾아내고 거리를 잰다\'는 영어의 앞 글자를 딴 말이에요. 전파를 쏘아 되돌아오는 시간으로 거리를 알아내요.','잠수함은 물속에서 소리를 쏘아 되돌아오는 메아리로 주변을 살펴요. 이것을 소나(SONAR)라고 해요.','1592년 한산도 대첩에서 이순신 장군은 학의 날개처럼 배를 펼친 \'학익진\'으로 크게 이겼어요.','엑셀의 칸 이름 B5도 좌표예요! 알파벳이 세로줄(열), 숫자가 가로줄(행)이에요.','가장 작은 배가 2칸이라 체크무늬로만 쏴도 모든 배에 한 번은 맞아요. 칸 수를 절반으로 줄이는 수학 꿀팁이에요.','100칸 중 배가 차지하는 칸은 5+4+3+3+2 = 17칸, 전체의 17%예요.','항공모함은 비행기가 뜨고 내리는 바다 위의 활주로예요. 길이가 300m가 넘는 것도 있어요.','배의 속도는 \'노트\'로 재요. 1노트는 한 시간에 1해리(약 1.852km)를 가는 빠르기예요.'];
+let lv=store.get('lv',1),score=store.get('score',{w:0,l:0});
+let me,en,turn,phase,busy,shots,hits,wpn,usedCross,usedRadar,radarMarks,fx=[],aiState;
+/* 배 배치: 서로 닿지 않게 */
+function place(){for(let tries=0;tries<500;tries++){const occ=new Int8Array(100),ships=[];let ok=true;
+ for(const[name,len]of SHIPS){let placed=false;for(let t=0;t<300&&!placed;t++){const h=Math.random()<.5,r=Math.random()*(h?N:N-len+1)|0,c=Math.random()*(h?N-len+1:N)|0,cells=[];
+   for(let k=0;k<len;k++)cells.push(h?r*N+c+k:(r+k)*N+c);
+   if(cells.every(x=>!occ[x])){cells.forEach(x=>{occ[x]=1});for(const x of cells){const xr=Math.floor(x/N),xc=x%N;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=xr+dr,cc=xc+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N&&!occ[rr*N+cc])occ[rr*N+cc]=2}}
+    ships.push({name,len,cells,hit:0,sunk:false});placed=true}}
+  if(!placed){ok=false;break}}
+ if(ok){const map=new Int8Array(100).fill(-1);ships.forEach((s,k)=>s.cells.forEach(x=>map[x]=k));return{ships,map,shot:new Int8Array(100)}}}}
+/* shot: 0 안 쏨, 1 빗나감, 2 명중, 3 침몰한 배, 4 빈 바다(자동) */
+function fire(side,i){if(side.shot[i])return null;const k=side.map[i];
+ if(k<0){side.shot[i]=1;return{hit:false}}
+ const s=side.ships[k];side.shot[i]=2;s.hit++;
+ if(s.hit===s.len){s.sunk=true;for(const x of s.cells){side.shot[x]=3;const xr=Math.floor(x/N),xc=x%N;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=xr+dr,cc=xc+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N&&!side.shot[rr*N+cc])side.shot[rr*N+cc]=4}}return{hit:true,sunk:s}}
+ return{hit:true}}
+const alive=side=>side.ships.filter(s=>!s.sunk).length;
+/* 컴퓨터 AI */
+function aiPick(){const S=me.shot,free=[];for(let i=0;i<100;i++)if(!S[i])free.push(i);
+ const open=[];for(let i=0;i<100;i++)if(S[i]===2)open.push(i);
+ if(lv===0&&Math.random()<.35)return free[Math.random()*free.length|0];
+ if(lv<2&&open.length){ // 표적 공략
+  let cand=[];if(open.length>=2){const rs=new Set(open.map(i=>Math.floor(i/N))),cs=new Set(open.map(i=>i%N));
+   if(rs.size===1){const r=[...rs][0],c=open.map(i=>i%N);[Math.min(...c)-1,Math.max(...c)+1].forEach(cc=>{if(cc>=0&&cc<N&&!S[r*N+cc])cand.push(r*N+cc)})}
+   else if(cs.size===1){const c=[...cs][0],r=open.map(i=>Math.floor(i/N));[Math.min(...r)-1,Math.max(...r)+1].forEach(rr=>{if(rr>=0&&rr<N&&!S[rr*N+c])cand.push(rr*N+c)})}}
+  if(!cand.length)for(const i of open){const r=Math.floor(i/N),c=i%N;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([rr,cc])=>{if(rr>=0&&rr<N&&cc>=0&&cc<N&&!S[rr*N+cc])cand.push(rr*N+cc)})}
+  if(cand.length)return cand[Math.random()*cand.length|0]}
+ if(lv===0)return free[Math.random()*free.length|0];
+ if(lv===1){const par=free.filter(i=>(Math.floor(i/N)+i%N)%2===0);const p=par.length?par:free;return p[Math.random()*p.length|0]}
+ // 어려움: 확률 밀도
+ const dens=new Float64Array(100),lens=me.ships.filter(s=>!s.sunk).map(s=>s.len);
+ for(const L of lens)for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const h of[1,0]){if(h&&c+L>N||!h&&r+L>N)continue;let ok=true,hc=0;const cells=[];
+  for(let k=0;k<L;k++){const x=h?r*N+c+k:(r+k)*N+c;const v=S[x];if(v===1||v===3||v===4){ok=false;break}if(v===2)hc++;cells.push(x)}
+  if(!ok)continue;const w=hc?Math.pow(30,hc):1;for(const x of cells)if(!S[x])dens[x]+=w}
+ let best=-1,bv=-1;for(const i of free){const v=dens[i]+Math.random()*.01;if(v>bv){bv=v;best=i}}return best}
+/* 그리기 */
+const cvE=$('board'),cxE=cvE.getContext('2d'),cvM=$('mine'),cxM=cvM.getContext('2d'),M=40,CS=(600-M)/N;
+const xy=i=>[M+(i%N)*CS+CS/2,M+Math.floor(i/N)*CS+CS/2];
+let hoverI=-1,t0=performance.now();
+function drawSea(ctx,side,showShips,t,isEnemy){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#1c5d99');g.addColorStop(1,'#0e3a6b');ctx.fillStyle=g;ctx.fillRect(0,0,600,600);
+ ctx.fillStyle='#0b2a4d';ctx.fillRect(0,0,600,M);ctx.fillRect(0,0,M,600);
+ ctx.fillStyle='#cfe3ff';ctx.font='bold 22px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let k=0;k<N;k++){ctx.fillText(COLS[k],M+k*CS+CS/2,M/2);ctx.fillText(k+1,M/2,M+k*CS+CS/2)}
+ ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=2;for(let k=0;k<6;k++){ctx.beginPath();for(let x=M;x<=600;x+=10)ctx.lineTo(x,M+60+k*90+Math.sin(x/40+t*1.5+k)*5);ctx.stroke()}
+ ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;for(let k=0;k<=N;k++){ctx.beginPath();ctx.moveTo(M+k*CS,M);ctx.lineTo(M+k*CS,600);ctx.stroke();ctx.beginPath();ctx.moveTo(M,M+k*CS);ctx.lineTo(600,M+k*CS);ctx.stroke()}
+ for(const s of side.ships){if(!showShips&&!s.sunk)continue;const a=xy(s.cells[0]),b=xy(s.cells[s.cells.length-1]);ctx.fillStyle=s.sunk?'#55606e':'#9aa7b6';ctx.strokeStyle=s.sunk?'#3a434f':'#e7eef7';ctx.lineWidth=3;
+  const x0=Math.min(a[0],b[0])-CS*.4,y0=Math.min(a[1],b[1])-CS*.4,w=Math.abs(b[0]-a[0])+CS*.8,h=Math.abs(b[1]-a[1])+CS*.8;ctx.beginPath();ctx.roundRect(x0,y0,w,h,CS*.4);ctx.fill();ctx.stroke()}
+ for(let i=0;i<100;i++){const v=side.shot[i];if(!v)continue;const[x,y]=xy(i);
+  if(v===1||v===4){ctx.fillStyle=v===1?'#e8f2ff':'rgba(232,242,255,.35)';ctx.beginPath();ctx.arc(x,y,v===1?7:4,0,7);ctx.fill()}
+  else{ctx.fillStyle=v===3?'#7a1d12':'#ff5a3c';ctx.beginPath();ctx.arc(x,y,CS*.3,0,7);ctx.fill();ctx.strokeStyle='#ffd24a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-CS*.2,y-CS*.2);ctx.lineTo(x+CS*.2,y+CS*.2);ctx.moveTo(x+CS*.2,y-CS*.2);ctx.lineTo(x-CS*.2,y+CS*.2);ctx.stroke()}}
+ if(isEnemy)for(const r of radarMarks){const[x,y]=xy(r.i);ctx.strokeStyle='#4ade80';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.strokeRect(x-CS*1.5,y-CS*1.5,CS*3,CS*3);ctx.setLineDash([]);ctx.fillStyle='#4ade80';ctx.font='bold 34px Jua,sans-serif';ctx.fillText(r.n,x,y)}}
+function draw(){const t=(performance.now()-t0)/1000;
+ drawSea(cxE,en,phase==='over',t,true);drawSea(cxM,me,true,t,false);
+ if(phase==='play'&&!busy&&turn==='me'&&hoverI>=0){const cells=wpn==='cross'?crossCells(hoverI):wpn==='radar'?boxCells(hoverI):[hoverI];
+  for(const i of cells){const[x,y]=xy(i);cxE.fillStyle=wpn==='radar'?'rgba(74,222,128,.25)':'rgba(255,210,74,.3)';cxE.fillRect(x-CS/2,y-CS/2,CS,CS)}
+  const[x,y]=xy(hoverI);cxE.fillStyle='#fff';cxE.font='bold 20px Jua,sans-serif';cxE.fillText(coord(hoverI),x,y-CS*.6)}
+ fx=fx.filter(f=>{const k=(performance.now()-f.t)/600;if(k>1)return false;const ctx=f.mine?cxM:cxE,[x,y]=xy(f.i);
+  ctx.globalAlpha=1-k;ctx.strokeStyle=f.hit?'#ffb020':'#e8f2ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,CS*(.2+k*.9),0,7);ctx.stroke();
+  if(f.hit){for(let n=0;n<8;n++){const a=n/8*6.28;ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.arc(x+Math.cos(a)*k*CS*.8,y+Math.sin(a)*k*CS*.8,6*(1-k),0,7);ctx.fill()}}
+  ctx.globalAlpha=1;return true});
+ requestAnimationFrame(draw)}
+const inb=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
+function crossCells(i){const r=Math.floor(i/N),c=i%N;return[[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inb(a,b)).map(([a,b])=>a*N+b)}
+function boxCells(i){const r=Math.floor(i/N),c=i%N,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(inb(r+dr,c+dc))o.push((r+dr)*N+c+dc);return o}
+function cellAt(e,cv){const b=cv.getBoundingClientRect(),k=600/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k;if(x<M||y<M)return -1;const c=Math.floor((x-M)/CS),r=Math.floor((y-M)/CS);return inb(r,c)?r*N+c:-1}
+/* 진행 */
+function say(h){$('msg').innerHTML=h;const m=h.match(/<strong>(.*?)<\/strong>/);if(m)$('status').innerHTML=m[1]}
+function ui(){$('sK').textContent=alive(me);$('sW').textContent=alive(en);$('cK').classList.toggle('on',phase==='play'&&turn==='me');$('cW').classList.toggle('on',phase==='play'&&turn==='cpu');
+ $('setupRow').style.display=phase==='setup'?'':'none';$('wpnRow').style.display=phase==='play'?'':'none';
+ $('wCross').textContent=`💥 십자 폭격 ${usedCross?0:1}`;$('wRadar').textContent=`📡 레이더 ${usedRadar?0:1}`;
+ $('wCross').disabled=usedCross||busy||turn!=='me';$('wRadar').disabled=usedRadar||busy||turn!=='me';
+ $('wCross').classList.toggle('on',wpn==='cross');$('wRadar').classList.toggle('on',wpn==='radar');
+ $('est').innerHTML=shots?`명중률: ${hits} ÷ ${shots} = <b>${Math.round(hits/shots*100)}%</b>`:'명중률: -';
+ $('labE').textContent=phase==='setup'?'🎯 컴퓨터의 바다 (출항하면 쏠 수 있어요)':turn==='me'?'🎯 컴퓨터의 바다 — 눌러서 포탄 발사!':'🎯 컴퓨터의 바다 — 컴퓨터 차례…'}
+function newGame(){me=place();en=place();turn='me';phase='setup';busy=false;shots=0;hits=0;wpn=null;usedCross=false;usedRadar=false;radarMarks=[];fx=[];$('over').classList.remove('on');ui();
+ say('<strong>배 5척이 바다에 놓였어요 ⚓</strong><br>아래 \'나의 바다\'를 보고, 마음에 안 들면 \'배치 다시\'. 준비되면 \'출항!\'')}
+function myShot(i){if(phase!=='play'||busy||turn!=='me'||!(i>=0&&i<100))return;
+ if(wpn==='radar'){const cells=boxCells(i);let n=0;cells.forEach(x=>{if(en.map[x]>=0&&en.shot[x]!==3)n++});usedRadar=true;wpn=null;radarMarks.push({i,n});SFX.radar();
+  say(`<strong>📡 레이더 탐지: ${coord(i)} 주변 3×3</strong><br>이 안에 배가 있는 칸이 <b>${n}칸</b> 있어요. ${n?'이 근처를 노려 보세요!':'여기는 비어 있으니 다른 곳을 노려요.'}`);endMyTurn(false);return}
+ const cells=wpn==='cross'?crossCells(i):[i];if(wpn!=='cross'&&en.shot[i])return say('<strong>이미 쏜 곳이에요</strong><br>다른 좌표를 골라 보세요.');
+ if(wpn==='cross'){usedCross=true;wpn=null}
+ let anyHit=false,sunk=[],cnt=0;SFX.fire();
+ for(const x of cells){const r=fire(en,x);if(!r)continue;cnt++;shots++;if(r.hit){hits++;anyHit=true}if(r.sunk)sunk.push(r.sunk);fx.push({i:x,hit:r.hit,t:performance.now(),mine:false})}
+ if(!cnt)return;setTimeout(()=>anyHit?SFX.hit():SFX.miss(),120);if(sunk.length)setTimeout(SFX.sink,400);
+ const where=cells.length>1?`${coord(i)} 십자 폭격!`:`${coord(i)} 발사!`;
+ if(sunk.length)say(`<strong>${where} 💥 ${sunk.map(s=>s.name+'('+s.len+'칸)').join(', ')} 침몰!</strong><br>${alive(en)?`남은 적 배 ${alive(en)}척. 명중했으니 한 번 더!`:''}`);
+ else if(anyHit)say(`<strong>${where} 💥 명중!</strong><br>한 번 더 쏘세요. 맞힌 칸의 위·아래·왼쪽·오른쪽을 노려 보세요.`);
+ else say(`<strong>${where} 🌊 빗나갔어요</strong><br>${TIPS[shots%TIPS.length]}`);
+ ui();if(!alive(en)){busy=true;return setTimeout(()=>finish(true),700)}endMyTurn(anyHit)}
+function endMyTurn(again){if(again){ui();return}turn='cpu';busy=true;ui();setTimeout(cpuShot,800)}
+function cpuShot(){if(phase!=='play')return;const i=aiPick(),r=fire(me,i);fx.push({i,hit:r.hit,t:performance.now(),mine:true});SFX.fire();setTimeout(()=>r.hit?SFX.hit():SFX.miss(),120);
+ if(r.sunk){setTimeout(SFX.sink,400);say(`<strong>컴퓨터: ${coord(i)} 발사! 내 ${r.sunk.name}이(가) 침몰했어요 😱</strong><br>남은 내 배 ${alive(me)}척.`)}
+ else if(r.hit)say(`<strong>컴퓨터: ${coord(i)} 발사! 💥 내 배가 맞았어요</strong><br>컴퓨터가 한 번 더 쏴요…`);
+ else say(`<strong>컴퓨터: ${coord(i)} 발사! 🌊 빗나갔어요</strong><br>내 차례예요. 컴퓨터의 바다를 눌러 쏘세요.`);
+ ui();if(!alive(me))return setTimeout(()=>finish(false),700);
+ if(r.hit){setTimeout(cpuShot,900);return}turn='me';busy=false;ui()}
+function finish(win){phase='over';busy=false;win?score.w++:score.l++;store.set('score',score);ui();showScore();
+ const pc=shots?Math.round(hits/shots*100):0;$('oT').textContent=win?'이겼어요! ⚓':'아쉽게 졌어요';
+ $('oS').innerHTML=`쏜 포탄 ${shots}발 · 명중 ${hits}발<br><b>명중률 ${hits} ÷ ${shots} = ${pc}%</b><br>${['쉬움','보통','어려움'][lv]} 컴퓨터 · 남은 내 배 ${alive(me)}척`;
+ $('oTip').innerHTML='<b>바다와 좌표 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];setTimeout(()=>win?SFX.win():SFX.lose(),200);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+function showScore(){$('rW').textContent=score.w;$('rL').textContent=score.l}
+cvE.addEventListener('pointermove',e=>{hoverI=e.pointerType==='mouse'?cellAt(e,cvE):-1});cvE.addEventListener('pointerleave',()=>hoverI=-1);
+cvE.addEventListener('pointerdown',e=>{if(phase==='setup')return say('<strong>먼저 \'출항!\'을 눌러 주세요 ⚓</strong>');const i=cellAt(e,cvE);if(i>=0)myShot(i)});
+$('shuffle').onclick=()=>{if(phase!=='setup')return;me=place();SFX.fire();say('<strong>배를 다시 놓았어요 🔀</strong><br>배끼리는 서로 닿지 않게 놓여요.')};
+$('start').onclick=()=>{if(phase!=='setup')return;phase='play';turn='me';ui();tune([523,659,784],.08,.12);say('<strong>출항! ⚓ 내가 먼저 쏴요</strong><br>위쪽 컴퓨터의 바다에서 한 칸을 눌러 보세요. 가로는 A~J, 세로는 1~10이에요.')};
+$('wCross').onclick=()=>{if(usedCross||busy||turn!=='me')return;wpn=wpn==='cross'?null:'cross';ui();if(wpn)say('<strong>💥 십자 폭격 준비!</strong><br>가운데를 누르면 위·아래·왼쪽·오른쪽까지 5칸을 한 번에 쏴요.')};
+$('wRadar').onclick=()=>{if(usedRadar||busy||turn!=='me')return;wpn=wpn==='radar'?null:'radar';ui();if(wpn)say('<strong>📡 레이더 준비!</strong><br>누른 칸 주변 3×3 안에 배가 몇 칸 있는지 알려 줘요. 레이더를 쓰면 차례가 넘어가요.')};
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{if(busy)return;lv=+b.dataset.l;store.set('lv',lv);document.querySelectorAll('#lv button').forEach(x=>x.classList.toggle('on',x===b));newGame()});
+document.querySelectorAll('#lv button').forEach(x=>x.classList.toggle('on',+x.dataset.l===lv));
+$('newg').onclick=()=>{if(!busy||phase!=='play')newGame()};$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/battleship.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 해전 놀이',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 해전 놀이에서 ${$('oT').textContent} 명중률 ${shots?Math.round(hits/shots*100):0}%! 너도 도전해 봐!`);
+window.__bs={get me(){return me},get en(){return en},get phase(){return phase},get turn(){return turn},get busy(){return busy},myShot:i=>myShot(i),start:()=>$('start').click(),setW:w=>{wpn=w},aiPick};
+showScore();newGame();requestAnimationFrame(draw);
+}
+</script>
+<script src="online.js" data-page="battleship"></script>
+</body>
+</html>

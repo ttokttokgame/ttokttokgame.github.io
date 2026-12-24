@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 따라 하기 - 색깔 소리 순서 기억 게임 (사이먼)</title>
+<meta name="description" content="색깔 버튼이 소리와 함께 깜빡인 순서를 그대로 따라 누르는 무료 기억력 게임(사이먼)이에요. 4색 기본, 도레미파솔라 6음, 거꾸로 따라 하기 3가지 모드. 기억력과 음계를 놀면서 길러요.">
+<meta property="og:title" content="똑똑 따라 하기 - 순서 기억 게임">
+<meta property="og:description" content="몇 개까지 기억할 수 있을까? 색깔 소리 따라 하기">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#26215c;--ink:#1a1f2b;--bg:#f6efe3;--acc:#7b5cff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#26215c;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #14113a}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1808d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d4513}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+#game{max-width:560px;width:100%;margin:0 auto;padding:6px;box-sizing:border-box}
+#pads{display:grid;gap:12px;margin:0 auto;aspect-ratio:1/1;width:100%;max-width:min(100%,58vh);position:relative}
+#pads.g4{grid-template-columns:1fr 1fr}#pads.g6{grid-template-columns:1fr 1fr 1fr;aspect-ratio:3/2;max-width:100%}
+.pad{border:0;border-radius:22px;cursor:pointer;filter:brightness(.72) saturate(.9);transition:filter .08s,transform .08s;box-shadow:inset 0 -8px 0 #0003,0 6px 0 #0005;color:#fff;font:26px Jua,sans-serif;text-shadow:0 2px 0 #0004;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pad small{font-size:15px;opacity:.85}
+.pad.lit{filter:brightness(1.25) saturate(1.1);transform:scale(1.04);box-shadow:0 0 30px #fff8,inset 0 -8px 0 #0002}
+#pads.lock .pad{cursor:default}
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28%;aspect-ratio:1/1;border-radius:50%;background:#1a1640;border:6px solid #fff3;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:15px Jua,sans-serif;pointer-events:none;box-shadow:0 0 0 8px #26215c}
+#center b{font-size:38px;line-height:1}
+#pads.g6 #center{display:none}
+.bar6{display:none;text-align:center;color:#fff;font:20px Jua,sans-serif;margin:8px}
+#pads.g6~.bar6{display:block}
+#startBtn{display:block;margin:14px auto 0;font:22px Jua,sans-serif;border:0;border-radius:14px;padding:12px 34px;background:#ffd24a;color:#222;box-shadow:0 5px 0 #b08a10;cursor:pointer}
+#startBtn:disabled{opacity:.5}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>따라 하기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="game">
+  <div id="pads" class="g4"></div>
+  <div class="bar6" id="bar6">단계 <b id="lv6">0</b></div>
+  <button id="startBtn">▶ 시작</button>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="row seg" id="mode"><button data-m="c4" class="on">4색 기본</button><button data-m="s6">도레미 6음</button><button data-m="rev">거꾸로</button></div>
+  <div class="row seg" id="spd"><button data-s="0">천천히</button><button data-s="1" class="on">보통</button><button data-s="2">빠르게</button></div>
+  <div class="score" id="bestBox">최고 기록 — 4색 <b id="b_c4">0</b> · 6음 <b id="b_s6">0</b> · 거꾸로 <b id="b_rev">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">12개 기억!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">버튼이 깜빡인 순서를 잘 보고, 똑같은 순서로 눌러요. 한 단계마다 하나씩 길어져요! 키보드 숫자키로도 누를 수 있어요.</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 따라 하기, 이렇게 하고 이렇게 배워요</h2>
+<p>컴퓨터가 색깔 버튼을 소리와 함께 차례로 깜빡이면, 그 순서를 그대로 따라 누르는 기억력 게임이에요. 1978년에 나온 전자 게임 '사이먼(Simon)'과 같은 방식이에요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작:</strong> ▶ 시작을 누르면 버튼 하나가 깜빡여요. 같은 버튼을 누르세요.</li>
+<li><strong>길어지기:</strong> 맞히면 앞의 순서는 그대로, 끝에 하나가 더 붙어요. 틀리면 끝!</li>
+<li><strong>4색 기본:</strong> 초록·빨강·노랑·파랑 버튼이 도·미·솔·높은 도 소리를 내요.</li>
+<li><strong>도레미 6음:</strong> 도레미파솔라 여섯 버튼으로 진짜 멜로디를 외워요.</li>
+<li><strong>거꾸로:</strong> 깜빡인 순서를 거꾸로, 마지막 것부터 눌러야 해요. 머리를 두 배로 써요!</li>
+<li><strong>빠르기:</strong> 천천히, 보통, 빠르게 중에 고를 수 있고, 단계가 오를수록 조금씩 빨라져요.</li>
+</ul>
+<h3>잘하는 요령</h3>
+<ul>
+<li><strong>묶어서 외우기:</strong> 길게 외우지 말고 3~4개씩 묶어서 기억해요. 전화번호를 끊어 외우는 것과 같아요.</li>
+<li><strong>소리로 외우기:</strong> 색깔보다 멜로디로 기억하면 더 오래 남아요.</li>
+<li><strong>말로 따라 하기:</strong> "빨, 파, 초, 노"처럼 속으로 말하면 더 잘 외워져요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>작업 기억:</strong> 잠깐 기억해 두고 쓰는 힘이에요. 공부할 때, 계산할 때 꼭 필요해요.</li>
+<li><strong>음계:</strong> 도레미파솔라시의 소리 높이를 귀로 구분하는 힘이 자라요.</li>
+<li><strong>집중력:</strong> 끝까지 눈과 귀를 모아야 해서 집중하는 연습이 돼요.</li>
+</ul>
+</article>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const store={get(k,d){try{const v=localStorage.getItem('simon-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('simon-'+k,JSON.stringify(v))}catch(e){}}};
+const SET4=[{n:'도',f:261.63,c:'#22b863'},{n:'미',f:329.63,c:'#e8453c'},{n:'솔',f:392.0,c:'#f2c418'},{n:'높은 도',f:523.25,c:'#2f86e0'}];
+const SET6=[{n:'도',f:261.63,c:'#e8453c'},{n:'레',f:293.66,c:'#f08a24'},{n:'미',f:329.63,c:'#f2c418'},{n:'파',f:349.23,c:'#22b863'},{n:'솔',f:392.0,c:'#2f86e0'},{n:'라',f:440.0,c:'#8a5cf0'}];
+const TIPS=['\'사이먼\'은 1978년에 나온 전자 게임이에요. 비디오 게임의 아버지라 불리는 랄프 베어와 하워드 모리슨이 만들었어요.','사람이 잠깐 동안 한 번에 기억할 수 있는 개수는 보통 7개 안팎(7±2)이라고 알려져 있어요.','전화번호를 010-1234-5678처럼 끊어 외우면 쉬운 것처럼, 묶어서 기억하는 걸 \'청킹\'이라고 해요.','라 음은 1초에 440번 떨리는 소리예요. 오케스트라는 이 음에 맞춰 조율해요.','한 옥타브 높은 도는 낮은 도보다 1초에 두 배 더 많이 떨려요.','도레미라는 이름은 약 1,000년 전 이탈리아의 수도사 귀도 다레초가 성가 가사의 첫 글자를 따서 지었어요.','도·미·솔을 함께 누르면 듣기 좋은 화음이 돼요. 4색 버튼이 바로 도·미·솔·높은 도예요.','잠을 자는 동안 뇌는 낮에 배운 것을 정리해서 기억으로 저장해요.','거꾸로 따라 하기는 기억한 것을 머릿속에서 뒤집어야 해서 더 어려워요. 그만큼 뇌가 열심히 일해요.','소리와 색을 함께 기억하면 하나만 쓸 때보다 더 잘 외워져요.'];
+let mode=store.get('mode','c4'),spd=store.get('spd',1),best=store.get('best',{c4:0,s6:0,rev:0});
+let SET,seq,state='idle',exp,idx,timers=[];
+function setMode(){SET=mode==='s6'?SET6:SET4;$('pads').className=mode==='s6'?'g6':'g4';
+ $('pads').innerHTML=SET.map((p,i)=>`<button class="pad" data-i="${i}" style="background:${p.c}">${p.n}<small>${i+1}</small></button>`).join('')+'<div id="center"><span id="cs">준비</span><b id="lvN">0</b></div>';
+ document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===mode));document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on',+x.dataset.s===spd));showBest()}
+function showBest(){['c4','s6','rev'].forEach(k=>$('b_'+k).textContent=best[k])}
+function say(h){$('msg').innerHTML=h}
+function setCenter(s,n){const cs=$('cs');if(cs)cs.textContent=s;const l=$('lvN');if(l)l.textContent=n;$('lv6').textContent=n}
+function flash(i,d,quiet){const el=document.querySelector(`.pad[data-i="${i}"]`);if(!el)return;el.classList.add('lit');if(!quiet)snd(SET[i].f,d/1000,'triangle',.14);setTimeout(()=>el.classList.remove('lit'),d)}
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+const gap=()=>Math.max(260,[900,640,440][spd]*Math.pow(.97,seq.length-1));
+function show(){state='show';$('pads').classList.add('lock');setCenter('잘 보세요',seq.length);const g=gap();
+ seq.forEach((k,i)=>timers.push(setTimeout(()=>flash(k,g*.62),500+i*g)));
+ timers.push(setTimeout(()=>{state='input';$('pads').classList.remove('lock');idx=0;exp=mode==='rev'?[...seq].reverse():seq;setCenter(mode==='rev'?'거꾸로!':'따라 해요',seq.length);
+  say(mode==='rev'?`<strong>이제 거꾸로 눌러요 🔁</strong><br>마지막에 깜빡인 것부터 처음 것까지!`:`<strong>이제 따라 눌러요 👆</strong><br>${seq.length}개를 순서대로 눌러 보세요.`)},500+seq.length*g))}
+function addNext(){seq.push(Math.random()*SET.length|0)}
+function start(){clearT();$('over').classList.remove('on');seq=[];addNext();$('startBtn').disabled=true;$('startBtn').textContent='진행 중…';say('<strong>시작! 👀</strong><br>깜빡이는 버튼을 잘 보고 소리도 잘 들어 보세요.');show()}
+function press(i){if(state!=='input')return;flash(i,180);
+ if(i!==exp[idx]){state='over';snd(140,.5,'sawtooth',.1);document.querySelectorAll('.pad').forEach(p=>p.classList.add('lit'));setTimeout(()=>document.querySelectorAll('.pad').forEach(p=>p.classList.remove('lit')),300);return setTimeout(gameOver,600)}
+ idx++;if(idx<exp.length)return;
+ const n=seq.length;state='show';setCenter('정답!',n);
+ if(n>best[mode]){best[mode]=n;store.set('best',best);showBest()}
+ const cheer=n%5===0?`<strong>대단해요! ${n}개 성공 🎉</strong><br>${TIPS[(n/5)%TIPS.length]}`:`<strong>${n}개 성공! ✅</strong><br>하나 더 늘어나요. ${n>=7?'벌써 보통 사람이 한 번에 기억하는 양을 넘었어요!':'계속 가 볼까요?'}`;
+ say(cheer);if(n%5===0)tune([784,988,1175,1568],.07,.12,'triangle',.05);
+ timers.push(setTimeout(()=>{addNext();show()},900))}
+function gameOver(){clearT();state='idle';const n=seq.length-1,isBest=n>0&&n>=best[mode];$('startBtn').disabled=false;$('startBtn').textContent='▶ 다시 시작';setCenter('끝',n);
+ const modeName={c4:'4색 기본',s6:'도레미 6음',rev:'거꾸로'}[mode];
+ $('oT').textContent=n?`${n}개 기억했어요!`:'아쉬워요!';
+ const ans=exp.map(k=>SET[k].n).join(' → ');
+ $('oS').innerHTML=`${modeName} 모드 · 최고 기록 ${best[mode]}개${isBest&&n?' 🏆 새 기록!':''}<br><small>정답 순서: ${ans}</small>`;
+ $('oTip').innerHTML='<b>기억과 소리 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},300)}
+$('pads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;e.preventDefault();press(+b.dataset.i)});
+addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=SET.length){press(n-1)}else if((e.key===' '||e.key==='Enter')&&state==='idle'){e.preventDefault();start()}});
+$('startBtn').onclick=start;$('again').onclick=start;
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b||state==='show'||state==='input')return say('<strong>게임 중에는 모드를 바꿀 수 없어요</strong>');mode=b.dataset.m;store.set('mode',mode);setMode();
+ say({c4:'<strong>4색 기본 모드</strong><br>초록·빨강·노랑·파랑이 도·미·솔·높은 도 소리를 내요.',s6:'<strong>도레미 6음 모드</strong><br>도레미파솔라 여섯 음으로 멜로디를 외워요. 진짜 음악 같아요!',rev:'<strong>거꾸로 모드 🔁</strong><br>깜빡인 순서를 거꾸로, 마지막 것부터 눌러야 해요.'}[mode])};
+$('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.s;store.set('spd',spd);document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on',x===b))};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/simon.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 따라 하기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 따라 하기에서 ${seq?seq.length-1:0}개까지 기억했어요! 너는 몇 개까지 할 수 있어?`);
+window.__sm={get st(){return{state,seq:seq&&[...seq],exp:exp&&[...exp],idx}},press,start};
+setMode();say('<strong>몇 개까지 기억할 수 있을까요? 🧠</strong><br>▶ 시작을 누르면 버튼이 소리와 함께 깜빡여요. 같은 순서로 따라 누르세요!');
+}
+</script>
+<script src="online.js" data-page="simon"></script>
+</body>
+</html>

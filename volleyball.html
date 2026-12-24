@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 배구</title>
+<meta name="description" content="리시브, 토스, 스파이크를 타이밍 맞춰 톡! 공이 그리는 포물선, 회전 없는 플로터 서브가 흔들리는 이유, 윗회전 스파이크가 뚝 떨어지는 마그누스 효과를 진짜 규격 코트에서 배우는 배구 게임.">
+<meta property="og:title" content="물리 배구">
+<meta property="og:description" content="리시브 → 토스 → 스파이크! 포물선과 회전을 배우는 배구 대회">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 체육관 장내 아나운서처럼 "블로킹! 득점!"
+   IDEA: 옆에서 본 배구 코트, 높이 뜬 공이 그리는 포물선과 네트 위 점프
+   COLOUR and TYPE: 코트 주황 #e88a3a · 바깥 파랑 #2f6fd0 · 공 노랑파랑 · 네트 흰색 / Jua + Noto Sans KR */
+:root{--bg:#f2efe8;--panel:#fff;--line:#e0d9cc;--ink:#1d2236;--mut:#5e6278;--acc:#e8702a;--ok:#1f8a4c;--no:#d8323a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #1d2236;border-radius:18px;overflow:hidden;background:#24304e;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,10,30,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.ban{position:absolute;left:50%;top:16%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:inline-block;background:rgba(29,34,54,.86);border-radius:14px;padding:4px 14px;font:400 clamp(20px,5.5vw,28px)/1.15 Jua,sans-serif;color:#fff}
+.ban i{display:block;width:fit-content;margin:6px auto 0;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.95);border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);z-index:5;font:400 clamp(28px,8vw,42px)/1.1 Jua,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #4a2a00,0 0 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,8,24,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(2,4,20,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f6f3ec;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f4ea;border-color:var(--ok)}
+.opts button.no{background:#fbe6e6;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f08a4a,#e8702a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #8a3a10}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3a10}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.fact{background:#f6f3ec;border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.brk{display:flex;gap:6px;margin:8px 0}.brk div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:#f6f3ec;font:400 14px Jua,sans-serif;color:var(--mut)}.brk div.w{background:#e3f4ea;color:#17703c}.brk div.l{background:#fbe6e6;color:#a8262b}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#d0601a}
+.dia{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdeee0;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:6px;padding:8px;background:#1d2236;border-top:2px solid #0a0e1c;min-height:56px}
+.cb{flex:1;font:400 15px/1.15 Jua,sans-serif;border:0;border-radius:12px;padding:6px 2px;cursor:pointer;color:#fff;background:#3a4262;box-shadow:0 3px 0 #1c2038}
+.cb small{display:block;font:700 10px "Noto Sans KR",sans-serif;opacity:.85}
+.cb.on{background:#e8702a;box-shadow:0 3px 0 #8a3a10}
+#bSlow{flex:none;padding:6px 10px;color:#3a2a00;background:#ffd23a;box-shadow:0 3px 0 #b8901a}
+#bSlow.on{outline:3px solid #fff}
+#bSlow:disabled{opacity:.45}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#3a3e52}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>배구</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="pop" id="pop"></div>
+ </div>
+ <div class="cbar"><button class="cb on" id="tHard">💥 강타<small>스파이크·점프 서브</small></button><button class="cb" id="tSoft">🪶 연타<small>페인트·플로터 서브</small></button><button class="cb" id="bSlow">🐢 0</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">선수들은 저절로 공 아래로 달려가요. 공이 노란 동그라미에 들어올 때마다 화면을 톡! 리시브 → 토스 → 스파이크 세 번이에요. 스파이크는 공이 내려오기 조금 전에 미리 눌러 뛰어올라요. 아래 버튼으로 강타와 연타를 골라요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 배구, 이렇게 놀고 이렇게 배워요</h2>
+<p>옆에서 본 배구 코트에서 우리 팀은 왼쪽, 상대 팀은 오른쪽이에요. 공이 넘어오면 우리 팀은 세 번 안에 공을 넘겨야 해요. 받아 올리는 리시브, 높이 띄워 주는 토스, 뛰어올라 내리꽂는 스파이크를 내가 타이밍 맞춰 톡톡 눌러요. 선수들이 달려가는 건 저절로 해요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 배구와 물리에 관한 문제가 하나 나와요. 맞히면 '🐢 슬로 모션'을 3번 받아요. 켜면 그 랠리 동안 공이 느리게 날아요. 경기 중에는 문제가 나오지 않아요.</li>
+<li><strong>리시브와 토스:</strong> 공이 선수 머리 위 노란 동그라미에 들어와 초록색이 될 때 톡 눌러요.</li>
+<li><strong>스파이크:</strong> 뛰어오르는 데 시간이 걸려서, 공이 동그라미에 오기 조금 전에 눌러야 해요. 💥 강타는 빠르게 내리꽂지만 블로킹에 막히기 쉽고, 🪶 연타는 블로킹 위로 살짝 넘겨 빈 곳에 떨어뜨려요.</li>
+<li><strong>서브:</strong> 내 서브 차례엔 톡 눌러 공을 띄우고, 가장 높을 때 다시 톡! 💥 점프 서브는 빠르고 윗회전이 걸리고, 🪶 플로터 서브는 회전이 없어서 흔들리며 날아가요.</li>
+<li><strong>점수:</strong> 랠리를 이긴 팀이 점수를 얻고 다음 서브를 해요. 11점을 먼저 따면 이기고, 10:10이면 2점을 앞서야 해요.</li>
+</ul>
+
+<h3>배구 속 물리</h3>
+<ul>
+<li><strong>포물선:</strong> 토스한 공은 위로 올라가며 점점 느려지다가 가장 높은 곳에서 잠깐 멈춘 듯하고, 다시 빨라지며 내려와요. 그래서 공격수는 공이 내려오는 때를 계산해 미리 뛰어요.</li>
+<li><strong>마그누스 효과:</strong> 윗회전이 걸린 스파이크와 점프 서브는 공기에 눌려 뚝 떨어져요. 그래서 세게 쳐도 코트 안에 들어가요.</li>
+<li><strong>플로터 서브:</strong> 회전 없이 친 공은 공 둘레의 공기가 고르게 흐르지 않아 날아가는 길이 흔들려요. 받는 사람이 예측하기 어려워요.</li>
+<li><strong>블로킹:</strong> 네트 앞에서 손을 높이 뻗으면 빠른 공의 길을 막을 수 있어요. 그래서 공격수는 강타와 연타를 섞어요.</li>
+</ul>
+
+<h3>진짜 배구 숫자</h3>
+<ul>
+<li>코트는 가로 18m, 세로 9m예요. 네트를 사이에 두고 한쪽이 9m씩이에요.</li>
+<li>네트 높이는 남자 2.43m, 여자 2.24m예요. 이 게임은 남자 높이로 해요.</li>
+<li>네트에서 3m 떨어진 곳에 공격선이 있어요.</li>
+<li>진짜 경기는 25점(마지막 5세트는 15점)을 먼저 따면 세트를 이겨요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 운동, 중력</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 공기 저항</li>
+<li><strong>고등 물리:</strong> 포물선 운동, 마그누스 효과, 충돌</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-vb-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-vb-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500;
+
+/* ---------- 실제 규격 (m) : x=0이 네트, 왼쪽(−)이 우리 편 ---------- */
+const HALF=9,NETH=2.43,BR=0.105,G=9.8,PTS=11;
+const OPP=[{name:'예선 · 파도 고교',col:'#2fbf71',dig:0.6,block:0.25,err:0.13,pow:17},{name:'준결승 · 번개 대학',col:'#3a7fd0',dig:0.68,block:0.33,err:0.09,pow:20},{name:'결승 · 철벽 국가대표',col:'#c03fd6',dig:0.75,block:0.42,err:0.06,pow:23}];
+
+/* ---------- 상태 ---------- */
+let state='intro',si=0,ball=null,score=[0,0],server=0,hard=true,slows=0,slowOn=false,clock=0,quizRes=null,best=store.get('best',0),history=[],touch=null,players={},toss=null,trail=[],stats={pts:0,kills:0,blocks:0,aces:0,recv:0,recvOk:0,sets:0,setsOk:0,spikes:0,spikesOk:0,feints:0},rallyN=0;
+function resetPlayers(){players={R:{x:-6.5,y:0,j:0,col:'#e8702a',lbl:'리시브'},S:{x:-1.2,y:0,j:0,col:'#e8702a',lbl:'토스'},A:{x:-3.6,y:0,j:0,col:'#e8702a',lbl:'공격'},oR:{x:6.5,y:0,j:0,col:OPP[si].col},oS:{x:1.2,y:0,j:0,col:OPP[si].col},oB:{x:0.6,y:0,j:0,col:OPP[si].col}}}
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+const SFX={bump:()=>{nz(.05,.25,700);tn(300,200,.06,'triangle',.05)},set:()=>{nz(.04,.18,1300)},spike:q=>{nz(.07,.5,1100+q*600);tn(220,110,.1,'square',.06)},floor:()=>{nz(.08,.4,500);tn(140,80,.1,'sine',.08)},block:()=>{nz(.08,.4,900);tn(400,200,.1,'square',.05)},whistle:()=>tn(2200,2100,.3,'square',.04),point:()=>[784,988].forEach((f,i)=>tn(f,f,.12,'triangle',.07,i*.08)),lose:()=>tn(400,260,.25,'triangle',.06),crowd:()=>nz(1.0,.08,1200),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.18,'square',.06,i*.1)),sad:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.95,.25,'triangle',.08,i*.16)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),whoosh:()=>nz(.12,.08,700)};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banT').style.display=t?'':'none';$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+let popH=0;function pop(s,col,ms){const p=$('pop');p.textContent=s;p.style.color=col||'#ffd23a';p.classList.add('on');clearTimeout(popH);popH=setTimeout(()=>p.classList.remove('on'),ms||1100)}
+
+/* ---------- 공: 포물선 + 회전 ---------- */
+function step(b,dt){const v=Math.hypot(b.vx,b.vy),k=0.012;b.vx-=k*v*b.vx*dt;b.vy+=(-G-b.sp*5-k*v*b.vy)*dt;
+ if(b.float){b.vy+=Math.sin(b.t*9+b.ph)*b.float*dt;b.vx+=Math.cos(b.t*7+b.ph)*b.float*0.4*dt}
+ const px=b.x;b.x+=b.vx*dt;b.y+=b.vy*dt;b.t+=dt;b.rot+=b.vx*dt*3;
+ /* 네트 */if(!b.netHit&&px*b.x<=0&&b.y<NETH&&b.y>0){b.netHit=true;b.x=-Math.sign(b.vx)*0.15;b.vx*=-0.2;b.vy=Math.min(b.vy,0)}
+ if(b.y<=BR){b.y=BR;return'floor'}return null}
+/* (x0,y0)에서 출발해 (x1,y1)을 지나가도록, 꼭대기 높이 apex로 */
+function lob(x0,y0,x1,y1,apex,sp){const vy=Math.sqrt(2*(G+sp*5)*Math.max(0.3,apex-y0));const a=G+sp*5;const up=vy/a,down=Math.sqrt(2*Math.max(0.05,apex-y1)/a);const T=up+down;return{x:x0,y:y0,vx:(x1-x0)/T*1.06,vy,sp,t:0,rot:0,T}}
+function drive(x0,y0,x1,speed,sp){/* 빠르게 (x1, 바닥)으로 */let vy=-1;const dx=x1-x0;let vx=Math.sign(dx)*speed;for(let k=0;k<12;k++){const b={x:x0,y:y0,vx,vy,sp,t:0,rot:0};let land=null;for(let i=0;i<600;i++){step(b,1/200);if(b.y<=BR+0.001){land=b.x;break}}if(land==null)break;vy+=(x1-land)/dx*speed*0.25}return{x:x0,y:y0,vx,vy,sp,t:0,rot:0}}
+function timeTo(b,cond){const c={...b};for(let i=0;i<1600;i++){step(c,1/200);if(cond(c))return{t:c.t-b.t,x:c.x,y:c.y}}return null}
+
+/* ---------- 랠리 흐름 ----------
+ touch: 지금 우리 팀이 칠 차례 {who:'R'|'S'|'A', t:이상적인 때, x, y} */
+function setBall(b,by){ball={...b,by,netHit:false,ph:Math.random()*6};trail=[]}
+function newRally(){resetPlayers();ball=null;touch=null;toss=null;rallyN=0;slowOn=false;ui();
+ if(server===0){state='serveMe';players.R.x=-9.6;banner('',`내 서브 · ${hard?'💥 점프 서브':'🪶 플로터 서브'} · 톡! 공 띄우기`,1500)}
+ else{state='serveOp';players.oR.x=9.6;setTimeout(()=>{if(state==='serveOp')opServe()},1100)}}
+function myToss(){toss={t:0};state='toss';SFX.whoosh()}
+function myServe(){const T=toss;const q=cl(1-Math.abs(T.t-0.55)/0.4,0,1);toss=null;players.R.j=1;
+ const x0=-9.6,y0=2.4+Math.sin(Math.min(1,T.t/1.1)*Math.PI)*1.6*(hard?1:0.5)+(hard?0.6:0);
+ let tx=rnd(2.5,8.4);if(q<0.25){tx=Math.random()<.5?9.8+rnd(0.3,1.5):rnd(-0.3,0.3)}
+ const b=hard?drive(x0,y0,tx,15+q*6,0.9):lob(x0,y0,tx,0.2,y0+0.8,0);setBall(b,0);if(!hard)ball.float=2.4;ball.serve=true;ball.q=q;SFX.spike(q);state='flyOp';stats.serves=(stats.serves||0)+1;opPlan()}
+function opServe(){const o=OPP[si];players.oR.j=1;const tx=-rnd(2.5,8.4);const jump=Math.random()<0.5;
+ const fault=Math.random()<o.err*0.8;const b=jump?drive(9.6,3.2,fault?-10.5:tx,o.pow-2,0.8):lob(9.6,2.6,fault?-10.4:tx,0.2,3.6,0);setBall(b,1);if(!jump)ball.float=2.2;ball.serve=true;SFX.spike(0.6);state='flyMe';myPlan('R')}
+/* 우리 팀 다음 터치 계획 */
+function myPlan(who){const b=ball;let c;
+ if(who==='R'){c=timeTo(b,c=>c.vy<0&&c.y<=0.95);if(!c||c.x>-0.2||c.x<-10.2){touch={who,none:true,t:99};return}}
+ else if(who==='S'){c=timeTo(b,c=>c.vy<0&&c.y<=2.55)}
+ else{c=timeTo(b,c=>c.vy<0&&c.y<=3.25)}
+ touch=c?{who,t:ball.t+c.t,x:c.x,y:c.y,pressed:false}:{who,none:true,t:99}}
+function tap(){au();if(!ov.hidden)return;$('ban').classList.remove('on');
+ if(state==='serveMe'){myToss();return}if(state==='toss'){myServe();return}
+ if(!touch||touch.none||touch.pressed||state!=='flyMe')return;
+ const lead=touch.who==='A'?0.32:0;/* 공격수는 뛰어오르는 시간이 필요해요 */
+ const e=(ball.t+lead)-touch.t;touch.pressed=true;touch.e=e;
+ if(touch.who==='A'){players.A.jumpAt=ball.t;players.A.jumpE=e}
+ else if(Math.abs(e)<0.14)doTouch(touch.who,1-Math.abs(e)/0.14);else{touch.fail=true;SFX.whoosh();pop(e<0?'너무 빨라요':'너무 늦어요','#fff',700)}}
+function doTouch(who,q){const p=players[who];if(touch)touch.done=true;
+ if(who==='R'){stats.recv++;if(q>0.25)stats.recvOk++;SFX.bump();rallyN++;
+  const tx=-1.0+(1-q)*rnd(-2.2,1.2)*(Math.random()<.5?1:-1)*0.6;setBall(lob(ball.x,ball.y,tx,2.55,cl(4.2+rnd(-0.4,0.4),3.4,5),0),0);if(q<0.2&&Math.random()<0.4){ball.vx*=-0.6;pop('공이 튀었어요','#fff',800)}myPlan('S')}
+ else if(who==='S'){stats.sets++;if(q>0.25)stats.setsOk++;SFX.set();setBall(lob(ball.x,ball.y,-2.4+(1-q)*rnd(-0.8,0.8),3.25,cl(5.3+(1-q)*rnd(-0.6,0.6),4.4,6),0),0);myPlan('A')}
+}
+function spike(q){stats.spikes++;const o=OPP[si];players.A.hitT=0.2;
+ const blockP=hard?o.block*(1.15-q*0.6):o.block*0.25;const toBlock=Math.random()<blockP;
+ if(hard){SFX.spike(q);const tx=rnd(2.5,8.5);setBall(drive(ball.x,ball.y,tx,14+q*10,1),0);ball.kind='hard'}
+ else{stats.feints++;SFX.set();const tx=rnd(1.0,3.0);setBall(lob(ball.x,ball.y,tx,0.2,ball.y+0.8,0),0);ball.kind='soft'}
+ ball.q=q;ball.blocked=toBlock;state='flyOp';opPlan()}
+/* 상대 수비 */
+function opPlan(){const b=ball,o=OPP[si];const land=timeTo(b,c=>c.y<=BR+0.01);b.land=land;
+ const inCourt=land&&land.x>0&&land.x<=HALF+0.05;b.inCourt=inCourt;
+ let dig=o.dig;if(b.serve)dig=b.float?0.82:0.85-b.q*0.3;if(b.kind==='hard')dig=o.dig*(1.2-b.q*0.5);if(b.kind==='soft')dig=o.dig*0.9;
+ b.opDig=Math.random()<dig}
+function update(dt){
+ const sdt=dt*(slowOn?0.45:0.8);
+ for(const k in players){const p=players[k];if(p.j>0)p.j=Math.max(0,p.j-dt*2.2)}
+ if(state==='toss'&&toss){toss.t+=sdt;if(toss.t>1.3){toss=null;pointTo(1,'서브 실수')}}
+ if(!ball||!(state==='flyMe'||state==='flyOp'||state==='dead'))return;
+ /* 선수들 달려가기 */
+ if(touch&&!touch.none&&state==='flyMe'){const p=players[touch.who];const tx=cl(touch.x,-HALF-1,-0.4);p.x+=cl(tx-p.x,-7*sdt,7*sdt)}
+ if(state==='flyOp'&&ball.land){const tx=cl(ball.land.x,0.4,HALF+1);players.oR.x+=cl(tx-players.oR.x,-6*sdt,6*sdt)}
+ const n=6;for(let i=0;i<n;i++){const r=step(ball,sdt/n);const b=ball;
+  /* 블로킹 */
+  if(state==='flyOp'&&b.blocked&&b.x>-0.1&&b.x<0.4&&b.y>2.3){b.blocked=false;players.oB.j=1;SFX.block();stats.blocked=(stats.blocked||0)+1;setBall({x:0.3,y:b.y,vx:-rnd(3,6),vy:-rnd(2,5),sp:0,t:0,rot:0},1);state='dead';pop('블로킹 당했어요!','#ff9a8a',1000);setTimeout(()=>pointTo(1,''),900);return}
+  if(state==='flyOp'&&b.inCourt&&b.opDig&&b.y<1.0&&b.vy<0&&b.x>0.3){/* 상대가 받았어요 */players.oR.j=1;SFX.bump();opRally();return}
+  /* 우리 공격수 스파이크 */
+  if(state==='flyMe'&&touch&&touch.who==='A'&&!touch.done&&b.t>=touch.t-0.005){touch.done=true;const e=touch.e;
+   if(touch.pressed&&Math.abs(e)<0.15){spike(1-Math.abs(e)/0.15);return}else{pop(touch.pressed?(e<0?'점프가 빨랐어요':'점프가 늦었어요'):'스파이크를 안 했어요','#fff',900);setBall(lob(b.x,b.y,rnd(1.5,4),0.2,b.y+0.6,0),0);ball.kind='free';state='flyOp';opPlan();ball.opDig=ball.inCourt;return}}
+  if(state==='flyMe'&&touch&&(touch.who==='R'||touch.who==='S')&&!touch.done&&b.t>touch.t+0.16&&!touch.pressed){touch.done=true;touch.fail=true}
+  if(r==='floor'){SFX.floor();const x=b.x;
+   if(state==='flyOp'){if(b.serve&&b.inCourt)stats.aces++;const inC=x>0&&x<=HALF+0.05;pointTo(inC?0:1,inC?(b.serve?'서브 에이스!':b.kind==='soft'?'연타 성공!':'스파이크 득점!'):(x<=0?'네트에 걸렸어요':'아웃!'));if(inC&&!b.serve)stats.kills++;return}
+   else{const inC=x<0&&x>=-HALF-0.05;pointTo(inC?1:0,inC?'바닥에 떨어졌어요':'상대 공이 아웃!');return}}
+  if(state==='flyOp'&&b.by===1&&b.x<-0.3&&b.vx<0){/* 상대 공이 넘어옴 */state='flyMe';myPlan('R')}
+ }
+ if(clock%0.03<dt)trail.push([ball.x,ball.y]);if(trail.length>16)trail.shift();
+}
+function opRally(){/* 상대 팀 세 번 만에 공격 (빠르게 보여 줘요) */const o=OPP[si];state='opBusy';ball=null;
+ setTimeout(()=>{if(state!=='opBusy')return;players.oS.j=1;SFX.set();
+  setTimeout(()=>{if(state!=='opBusy')return;players.oB.j=1;const err=Math.random()<o.err;const tx=err?-(HALF+rnd(0.4,1.5)):-rnd(1.5,8.6);const soft=Math.random()<0.25;
+   const b=soft?lob(0.8,3.1,-rnd(1,3),0.2,3.6,0):drive(0.8,3.1,tx,o.pow+rnd(-2,2),1);setBall(b,1);SFX.spike(0.7);state='flyMe';myPlan('R')},500)},500)}
+function pointTo(w,why){if(state==='point'||state==='card')return;state='point';score[w]++;if(w===0){stats.pts++;SFX.point();SFX.crowd()}else SFX.lose();SFX.whistle();if(why)pop(why,w===0?'#ffd23a':'#fff',1200);server=w;
+ setTimeout(()=>{const[a,b]=score;if((a>=PTS||b>=PTS)&&Math.abs(a-b)>=2){matchEnd(a>b);return}newRally()},1500)}
+function matchEnd(win){state='card';history.push({win,me:score[0],op:score[1]});win?SFX.win():SFX.sad();const last=si===OPP.length-1;
+ show(`<h2>${win?(last?'🏆 우승!!':'🎉 승리!'):'😭 아쉽게 졌어요'}</h2><p>${esc(OPP[si].name)} · ${score[0]} : ${score[1]}</p>
+ <div class="brk">${OPP.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name.split(' · ')[0]}${history[i]?`<br>${history[i].me}:${history[i].op}`:''}</div>`).join('')}</div>
+ <div class="fact">📘 ${['토스한 공은 꼭대기에서 잠깐 멈춘 듯하다가 다시 빨라지며 내려와요. 그래서 공격수는 내려오는 때를 계산해 미리 뛰어요.','회전 없는 플로터 서브는 공 둘레 공기가 고르게 흐르지 않아 흔들리며 날아가요. 받는 사람이 예측하기 어려워요.','윗회전이 걸린 강스파이크는 마그누스 효과로 뚝 떨어져요. 그래서 세게 쳐도 코트 안에 꽂혀요.'][si]}</div>
+ <button class="go" id="gNext">${win&&!last?'다음 경기 ▶':'결과 보기'}</button>`);
+ $('gNext').onclick=()=>{hide();if(win&&!last){si++;startMatch()}else over(win&&last)}}
+function startMatch(){score=[0,0];server=0;banner(OPP[si].name,si===0?'공이 노란 동그라미에 올 때 톡! 리시브 → 토스 → 스파이크(조금 일찍)!':'상대 블로킹이 높아졌어요. 강타와 연타를 섞어요!',3600);state='wait';resetPlayers();setTimeout(newRally,1500);ui()}
+
+/* ---------- 입력 ---------- */
+function setHard(h){hard=h;$('tHard').classList.toggle('on',h);$('tSoft').classList.toggle('on',!h)}
+$('tHard').onclick=()=>{au();setHard(true)};$('tSoft').onclick=()=>{au();setHard(false)};
+$('bSlow').onclick=()=>{au();if(slowOn||!slows)return;slows--;slowOn=true;ui()};
+function ui(){$('bSlow').textContent='🐢 '+slows;$('bSlow').classList.toggle('on',slowOn);$('bSlow').disabled=!slows||slowOn}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat){e.preventDefault();tap()}if(e.key==='1')setHard(true);if(e.key==='2')setHard(false)});
+
+/* ---------- 그리기 ---------- */
+let DPR=1;const SC=21,FY=410;
+const X=x=>W/2+x*SC,Y=y=>FY-y*SC;
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);
+ const bg=g.createLinearGradient(0,0,0,FY);bg.addColorStop(0,'#1a2240');bg.addColorStop(1,'#34406a');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ for(const lx of[70,330]){const rg=g.createRadialGradient(lx,10,0,lx,10,140);rg.addColorStop(0,'rgba(255,240,210,.35)');rg.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=rg;g.fillRect(lx-140,0,280,180)}
+ g.fillStyle='#263050';g.fillRect(0,FY-120,W,70);for(let i=0;i<80;i++){g.fillStyle=['#e8452c','#ffd23a','#fff','#3a7fd0','#2fbf71'][i%5];g.globalAlpha=.35;g.fillRect((i*29.3)%W,FY-114+((i*11)%60),3,3)}g.globalAlpha=1;
+ /* 바닥 */
+ g.fillStyle='#2f6fd0';g.fillRect(0,FY,W,H-FY);g.fillStyle='#e88a3a';g.fillRect(X(-HALF),FY,HALF*2*SC,22);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(X(-HALF),FY+22,HALF*2*SC,4);
+ g.fillStyle='#fff';for(const x of[-HALF,-3,3,HALF])g.fillRect(X(x)-1,FY,2,22);
+ g.font='10px Jua,sans-serif';g.fillStyle='rgba(255,255,255,.75)';g.textAlign='center';g.fillText('공격선 3m',X(-3),FY+36);g.fillText('9m',X(-HALF),FY+36);g.textAlign='left';
+ /* 선수 */
+ for(const k in players)drawPlayer(k,players[k]);
+ /* 그물 */
+ g.fillStyle='#ddd';g.fillRect(X(0)-2,Y(NETH+0.3),4,(NETH+0.3)*SC);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(X(0)-3,Y(NETH),6,1*SC);g.strokeStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++){g.beginPath();g.moveTo(X(0)-3,Y(NETH)+i*SC/8);g.lineTo(X(0)+3,Y(NETH)+i*SC/8);g.stroke()}g.fillStyle='#fff';g.fillRect(X(0)-4,Y(NETH)-2,8,3);
+ g.fillStyle='#e8452c';g.fillRect(X(0)-1,Y(NETH+0.9),2,0.9*SC);
+ /* 공 */
+ if(trail.length>1){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();trail.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke()}
+ let bx=null,by=null;if(ball){bx=ball.x;by=ball.y}else if(toss){bx=-9.4;by=2.4+Math.sin(Math.min(1,toss.t/1.1)*Math.PI)*1.6*(hard?1:0.5)}
+ if(bx!=null){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(X(bx),FY+2,5,2,0,0,7);g.fill();const r=Math.max(5,BR*SC*1.5);g.save();g.translate(X(bx),Y(by));g.rotate(ball?ball.rot:0);g.fillStyle='#ffd23a';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle='#2f6fd0';g.beginPath();g.arc(0,0,r,-0.6,0.6);g.lineTo(0,0);g.fill();g.beginPath();g.arc(0,0,r,Math.PI-0.6,Math.PI+0.6);g.lineTo(0,0);g.fill();g.restore()}
+ /* 타이밍 동그라미 */
+ if(touch&&!touch.none&&!touch.done&&state==='flyMe'&&ball){const p=players[touch.who];const left=touch.t-ball.t-(touch.who==='A'?0.32:0);const cx=X(touch.x),cy=Y(touch.y),r=13;
+  g.strokeStyle=touch.pressed?'#9aa':Math.abs(left)<0.14?'#2fbf71':'#ffd23a';g.lineWidth=3;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();if(left>0&&!touch.pressed){g.strokeStyle='rgba(255,210,58,.6)';g.beginPath();g.arc(cx,cy,r+Math.min(50,left*70),0,7);g.stroke()}
+  g.fillStyle='#fff';g.font='12px Jua,sans-serif';g.textAlign='center';g.fillText({R:'리시브',S:'토스',A:'스파이크!'}[touch.who],cx,cy-r-8-(left>0?Math.min(50,left*70):0));g.textAlign='left'}
+ /* 점수판 */
+ const o=OPP[si];g.fillStyle='rgba(10,14,30,.82)';g.fillRect(0,0,W,42);g.fillStyle='#ffd23a';g.font='14px Jua,sans-serif';g.fillText(o.name,10,17);g.fillStyle='#cfd8ea';g.font='11px "Noto Sans KR",sans-serif';g.fillText(`${PTS}점 먼저 · ${server===0?'우리 서브':'상대 서브'}`,10,34);
+ g.font='24px Jua,sans-serif';g.fillStyle='#ffb070';g.textAlign='right';g.fillText(score[0],W/2+30,30);g.fillStyle='#fff';g.textAlign='center';g.fillText(':',W/2+44,29);g.fillStyle=o.col;g.textAlign='left';g.fillText(score[1],W/2+58,30);
+ if(state==='serveMe'||state==='toss'){const msg=state==='serveMe'?'👆 톡! 공 띄우기':(toss&&Math.abs(toss.t-0.55)<0.14?'지금 톡!':'공이 올라가요…');g.fillStyle='rgba(10,14,30,.7)';g.fillRect(W/2-80,H-44,160,28);g.fillStyle=toss&&Math.abs(toss.t-0.55)<0.14?'#2fbf71':'#fff';g.font='15px Jua,sans-serif';g.textAlign='center';g.fillText(msg,W/2,H-25);g.textAlign='left'}
+ if(slowOn){g.fillStyle='#bfe6ff';g.font='13px Jua,sans-serif';g.fillText('🐢 슬로 모션',10,H-10)}
+}
+function drawPlayer(k,p){const mine=!k.startsWith('o');let jy=0;if(k==='A'&&p.jumpAt!=null&&ball){const tt=ball.t-p.jumpAt;if(tt>=0&&tt<0.65)jy=Math.sin(tt/0.65*Math.PI)*0.9}if(p.j>0)jy=Math.max(jy,Math.sin(p.j*Math.PI)*(k==='oB'?0.8:0.4));
+ const x=X(p.x),y=Y(jy),s=SC;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,FY+2,s*0.4,s*0.1,0,0,7);g.fill();
+ g.fillStyle='#222';g.fillRect(x-s*0.18,y-s*0.9,s*0.13,s*0.9);g.fillRect(x+0.05*s,y-s*0.9,s*0.13,s*0.9);
+ g.fillStyle=p.col;g.fillRect(x-s*0.26,y-s*1.55,s*0.52,s*0.7);g.fillStyle='#fff';g.font=`${Math.round(s*0.4)}px Jua,sans-serif`;g.textAlign='center';g.fillText(mine?{R:'5',S:'2',A:'10'}[k]:{oR:'7',oS:'3',oB:'1'}[k],x,y-s*1.1);g.textAlign='left';
+ g.fillStyle='#f2c8a0';g.beginPath();g.arc(x,y-s*1.73,s*0.15,0,7);g.fill();g.fillStyle='#2a1a10';g.beginPath();g.arc(x,y-s*1.77,s*0.15,Math.PI,0);g.fill();
+ const up=(k==='oB'&&p.j>0)||(k==='A'&&jy>0.2)||(k==='S')||(k==='oS');g.strokeStyle='#f2c8a0';g.lineWidth=Math.max(3,s*0.12);g.lineCap='round';g.beginPath();g.moveTo(x,y-s*1.45);g.lineTo(x+(mine?1:-1)*s*0.18,y-s*(up?2.3:1.0));g.stroke()}
+
+/* ---------- 카드 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['배구 네트의 높이는 (남자 경기)?',['2.43m','1.5m','3.5m','2.0m'],'남자 경기 네트는 2.43m, 여자 경기는 2.24m예요.'],
+ ['높이 토스한 공이 가장 꼭대기에 있을 때 위아래 빠르기는?',['0이다 (잠깐 멈춘 듯)','가장 빠르다','점점 빨라진다','알 수 없다'],'꼭대기에서는 위로 가던 빠르기가 0이 돼요. 그 순간 잠깐 멈춘 듯 보이다가 다시 내려와요.'],
+ ['회전 없이 친 플로터 서브는 어떻게 날아갈까?',['흔들리며 날아간다','똑바로만 날아간다','위로 휜다','제자리에 멈춘다'],'회전이 없으면 공 둘레 공기가 고르게 흐르지 않아 흔들려요. 받는 사람이 예측하기 어려워요.'],
+ ['윗회전이 걸린 스파이크가 코트 안에 잘 떨어지는 까닭은?',['공기가 공을 아래로 눌러서','공이 가벼워서','네트가 낮아서','바닥이 끌어당겨서'],'윗회전 공은 마그누스 효과로 아래로 눌리는 힘을 받아 뚝 떨어져요.'],
+ ['한 팀이 공을 넘기기 전에 칠 수 있는 횟수는?',['3번','1번','5번','무제한'],'배구는 블로킹을 빼고 세 번 안에 공을 상대 코트로 넘겨야 해요. 보통 리시브 → 토스 → 스파이크예요.'],
+ ['배구 코트의 전체 길이는?',['18m','9m','28m','40m'],'배구 코트는 18m × 9m예요. 네트를 사이에 두고 한쪽이 9m씩이에요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';si=0;history=[];slows=0;slowOn=false;ball=null;score=[0,0];stats={pts:0,kills:0,blocks:0,aces:0,recv:0,recvOk:0,sets:0,setsOk:0,spikes:0,spikesOk:0,feints:0};resetPlayers();ui();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 배구</h2><p>리시브 → 토스 → 스파이크를 타이밍 맞춰 톡! 세 팀을 이기면 우승. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🏐 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();slows=right?3:0;quizRes={q:q[0],a:q[1][0],exp:q[2]};ui();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'🐢 <b>슬로 모션 3번</b>을 받았어요. 누르면 그 랠리 동안 공이 느려져요.':'다음엔 맞혀서 슬로 모션을 받아 봐요.'}</p><button class="go" id="goPlay">경기 시작!</button>`;
+  $('goPlay').onclick=()=>{hide();startMatch()};
+ });
+}
+function diaSVG(){return`<svg class="dia" viewBox="0 0 340 130" role="img" aria-label="토스와 스파이크의 길"><rect width="340" height="130" fill="#f6f3ec"/><rect y="118" width="340" height="12" fill="#e88a3a"/><rect x="168" y="70" width="4" height="48" fill="#888"/>
+<path d="M40 100 Q90 -10 130 60" fill="none" stroke="#3a7fd0" stroke-width="3"/><path d="M130 60 L250 118" fill="none" stroke="#e8452c" stroke-width="3"/><path d="M130 60 Q200 20 300 118" fill="none" stroke="#2f9e5a" stroke-width="3" stroke-dasharray="6 4"/>
+<g font-family="Jua" font-size="12"><text x="20" y="24" fill="#3a7fd0">토스: 꼭대기에서 멈춘 듯</text><text x="196" y="100" fill="#e8452c">강타: 윗회전으로 뚝</text><text x="210" y="40" fill="#2f9e5a">연타: 블로킹 위로</text></g></svg>`}
+function over(champ){
+ state='end';const wins=history.filter(h=>h.win).length,tp=history.reduce((a,h)=>a+h.me,0);const sc=wins*600+(champ?600:0)+tp*40+stats.kills*20+stats.aces*30;const nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('volleyball',sc);
+ show(`<h2>${champ?'🏆 배구 대회 우승!':'🏐 대회 끝!'} ${sc.toLocaleString()}점${nb?' ✨':''}</h2><p>딴 점수 ${stats.pts} · 공격 득점 ${stats.kills} · 서브 에이스 ${stats.aces} · 리시브 ${stats.recvOk}/${stats.recv} · 토스 ${stats.setsOk}/${stats.sets} · 스파이크 ${stats.spikes}번(연타 ${stats.feints}) · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="brk">${OPP.map((x,i)=>`<div class="${history[i]?(history[i].win?'w':'l'):''}">${x.name.split(' · ')[0]}${history[i]?`<br>${history[i].me}:${history[i].op}`:''}</div>`).join('')}</div>
+ <div class="btnrow"><button class="go" id="eRe">다시 도전!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 물리</p>${diaSVG()}
+ <ul class="learn"><li><b>포물선</b> 토스한 공은 꼭대기에서 위아래 빠르기가 0이 됐다가 다시 내려와요. 공격수는 그때를 계산해 미리 뛰어요.</li><li><b>마그누스 효과</b> 윗회전 스파이크와 점프 서브는 아래로 눌려 뚝 떨어져요.</li><li><b>플로터 서브</b> 회전이 없으면 공기가 고르게 흐르지 않아 공이 흔들려요.</li><li><b>블로킹</b> 강타는 막히기 쉽고, 연타는 블로킹 위로 넘어가요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 배구 ${sc.toLocaleString()}점! ${champ?'우승 🏆':wins+'승'} 🏐 너도 스파이크 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('volleyball',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));ui();
+}
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/volleyball.html';
+ try{if(navigator.share){await navigator.share({title:'물리 배구',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-64)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.033,(ts-last)/1000):0.016;last=ts;clock+=dt;update(dt);render();requestAnimationFrame(loop)}
+window.__vb={st:()=>({state,si,score:[...score],server,who:touch&&touch.who,left:touch&&ball&&!touch.none?+(touch.t-ball.t).toFixed(3):null,pressed:touch&&touch.pressed,done:touch&&touch.done,toss:toss&&+toss.t.toFixed(2)}),tap};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="volleyball"></script>
+</body>
+</html>

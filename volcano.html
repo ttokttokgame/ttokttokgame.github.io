@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>화산 탐험 레이싱</title>
+<meta name="description" content="탐사차를 타고 화산을 달려요! 굴러온 바위와 용암을 피하고 화산탄을 조심하며 현무암·화강암·흑요석·대리암·다이아몬드까지 암석 15종을 모아 도감을 채워요. 화성암·퇴적암·변성암과 암석의 순환을 익혀요.">
+<meta property="og:title" content="화산 탐험 레이싱">
+<meta property="og:description" content="용암을 뛰어넘고 바위를 피하며 암석 15종을 모으는 화산 레이싱">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 씩씩한 탐사 대장
+   IDEA: 노을빛 화산 위로 곧게 뻗은 길, 용암 빛이 바닥을 물들임
+   COLOUR and TYPE: 현무암 검정 #1d1716 + 용암 주황 #ff6a1f + 유황 노랑 #ffd23a / Jua + Noto Sans KR */
+:root{--bg:#f4efec;--panel:#fff;--line:#eadbd3;--ink:#2a1a14;--mut:#7a5c50;--acc:#ff6a1f;--ok:#22a06b;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(66vh,640px)*4/5));margin:0 auto;border:3px solid #3a1d12;border-radius:18px;overflow:hidden;background:#1d1716;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(20,8,4,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;max-width:64%}
+.hud span{font:400 15px Jua,sans-serif;color:#fff;background:rgba(20,8,4,.6);border-radius:9px;padding:2px 8px}
+.hud span.hl{background:rgba(255,106,31,.92)}
+.zone{position:absolute;left:8px;top:36px;z-index:5;font:400 13px Jua,sans-serif;color:#ffe2c8;background:rgba(20,8,4,.5);border-radius:8px;padding:1px 8px;pointer-events:none}
+.toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:4px;align-items:center;width:90%}
+.toast div{font:400 15px Jua,sans-serif;color:#2a1a14;background:rgba(255,248,240,.94);border-radius:12px;padding:4px 12px;box-shadow:0 4px 12px rgba(0,0,0,.25);animation:tIn .25s ease-out}
+.toast div b{color:#c2410c}.toast div em{font-style:normal;font-size:12px;color:#7a5c50}
+@keyframes tIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.ban{position:absolute;left:50%;top:32%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #3a1406,0 0 12px rgba(0,0,0,.5)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(20,8,4,.55);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(20,8,4,.5)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#faf3ef;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff8a3d,#f0561a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a8380c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a8380c}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}.learn b{color:#c2410c}
+.cyc{display:block;width:100%;max-width:360px;margin:6px auto;height:auto}
+.dex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.dex div{border:2px solid var(--line);border-radius:12px;padding:4px 6px;font-size:12px;line-height:1.35;color:var(--mut);background:#fffaf7}
+.dex div b{display:block;font:400 15px Jua,sans-serif;color:var(--ink)}
+.dex canvas{display:block;width:100%;height:auto;border-radius:8px;background:#f3e6de;margin-bottom:2px}
+.tag{display:inline-block;font:400 12px Jua,sans-serif;border-radius:7px;padding:0 6px;color:#fff;margin-right:3px}
+.k0{background:#c2410c}.k1{background:#a1782a}.k2{background:#6b4fa0}.k3{background:#2a8a6a}
+.bar{height:10px;border-radius:6px;background:#f1e2da;overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#ff6a1f)}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fff0e6;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:stretch;gap:8px;padding:8px 10px;background:#2a1712;border-top:2px solid #130a07}
+.cb{flex:1;font:400 18px Jua,sans-serif;border:0;border-radius:14px;padding:12px 6px;cursor:pointer;color:#fff;background:#5a3226;box-shadow:0 4px 0 #2e1810;touch-action:none}
+.cb:active{transform:translateY(3px);box-shadow:0 1px 0 #2e1810}
+#bJ{flex:1.3;background:linear-gradient(180deg,#ff8a3d,#f0561a);box-shadow:0 4px 0 #a8380c}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#c2410c}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#4a362e}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#4a362e}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>화산 탐험 <b>레이싱</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hl" id="hD">0m</span><span id="hH">❤️❤️❤️</span><span id="hS">0점</span></div>
+  <div class="zone" id="zone">산기슭</div>
+  <div class="toast" id="toast"></div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+ </div>
+ <div class="cbar"><button class="cb" id="bL" aria-label="왼쪽">◀</button><button class="cb" id="bJ" aria-label="점프">⤴ 점프</button><button class="cb" id="bR" aria-label="오른쪽">▶</button></div>
+ <div class="tb"><button id="bDex">📖</button><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">탐사차는 저절로 달려요. 화면을 왼쪽·오른쪽으로 밀거나 ◀ ▶로 줄을 바꾸고, 위로 밀거나 ⤴ 점프로 용암 줄기를 뛰어넘어요. 반짝이는 암석을 주우면 도감에 쌓여요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>화산 탐험 레이싱, 이렇게 놀고 이렇게 배워요</h2>
+<p>탐사차를 타고 화산을 오르는 달리기 게임이에요. 차는 저절로 달리고, 나는 줄을 바꾸고 점프만 하면 돼요. 길 위에는 굴러온 바위, 흐르는 용암, 하늘에서 떨어지는 화산탄, 뜨거운 김을 뿜는 분기공이 있어요. 피하면서 반짝이는 암석을 주우면 암석 도감이 채워져요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 암석과 화산에 관한 문제가 하나 나와요. 맞히면 하트를 하나 더 받아요. 달리는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>줄 바꾸기:</strong> 화면을 왼쪽이나 오른쪽으로 밀거나 ◀ ▶ 버튼을 눌러요.</li>
+<li><strong>점프:</strong> 화면을 위로 밀거나 ⤴ 점프 버튼을 눌러요. 길을 가로지르는 용암 줄기는 점프로만 넘을 수 있어요. 바위는 너무 커서 줄을 바꿔 피해야 해요.</li>
+<li><strong>화산탄:</strong> 땅에 검은 그림자가 커지면 그 자리에 돌이 떨어져요. 미리 옆 줄로 피해요.</li>
+<li><strong>분기공:</strong> 땅에서 김이 뿜어 나올 때 지나가면 부딪혀요. 김이 멈춘 틈에 지나가요.</li>
+<li><strong>하트:</strong> 처음에 3개예요. 부딪히면 하나 줄고, 다 없어지면 끝나요. 처음엔 천천히 달리다가 점점 빨라져요.</li>
+</ul>
+
+<h3>달리는 길과 지대</h3>
+<div class="tw"><table>
+<thead><tr><th>거리</th><th>지대</th><th>많이 나오는 암석</th></tr></thead>
+<tbody>
+<tr><td>0~600m</td><td>산기슭</td><td>사암, 셰일, 역암, 석회암 같은 퇴적암</td></tr>
+<tr><td>600~1500m</td><td>용암 들판</td><td>현무암, 안산암, 부석, 응회암</td></tr>
+<tr><td>1500~2600m</td><td>분화구 가장자리</td><td>흑요석, 유황, 감람석</td></tr>
+<tr><td>2600m~</td><td>땅속 용암 동굴</td><td>화강암, 대리암, 편마암, 그리고 아주 드문 다이아몬드</td></tr>
+</tbody></table></div>
+
+<h3>암석의 세 가족</h3>
+<ul>
+<li><strong>화성암:</strong> 뜨거운 마그마나 용암이 식어 굳은 암석이에요. 빨리 식으면 알갱이가 작고(현무암), 아주 빨리 식으면 유리처럼 되고(흑요석), 땅속 깊은 곳에서 천천히 식으면 알갱이가 커요(화강암).</li>
+<li><strong>퇴적암:</strong> 모래, 진흙, 자갈, 화산재, 조개껍데기 같은 것이 쌓이고 눌려 굳은 암석이에요. 층층이 줄무늬(층리)가 보이고 화석이 들어 있기도 해요.</li>
+<li><strong>변성암:</strong> 이미 있던 암석이 높은 열과 압력을 받아 성질이 바뀐 암석이에요. 석회암은 대리암으로, 사암은 규암으로 바뀌어요.</li>
+<li><strong>암석의 순환:</strong> 화성암이 부서져 쌓이면 퇴적암이 되고, 열과 압력을 받으면 변성암이 되고, 녹으면 다시 마그마가 돼요. 지구의 암석은 아주 오랜 시간에 걸쳐 모습을 바꾸며 돌고 돌아요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 4학년 과학:</strong> 화산과 지진, 화강암과 현무암, 지층과 화석</li>
+<li><strong>중학 과학:</strong> 암석의 종류(화성암·퇴적암·변성암), 광물, 암석의 순환</li>
+<li><strong>고등 지구과학:</strong> 마그마의 생성, 지각과 맨틀</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-volc-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-volc-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),g=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=400,H=500,HOR=140,F=480,CH=2.8,LANE=1.6,PZ=5;
+
+/* ---------- 암석 ---------- */
+const FAM=['화성암','퇴적암','변성암','광물'];
+const RAR=['보통','조금 드묾','드묾','전설'],RP=[20,50,120,400],RW=[10,4,1.4,0.25];
+/* id,이름,가족,희귀,지대들,색1,색2,무늬,설명 */
+const ROCKS=[
+ ['basalt','현무암',0,0,[1,2],'#3a3634','#5a5452','holes','용암이 땅 위에서 빨리 식어서 알갱이가 아주 작아요. 가스가 빠져나간 작은 구멍이 많기도 해요. 제주도 돌하르방이 현무암이에요.'],
+ ['andesite','안산암',0,0,[1],'#7a7470','#9a9490','speck','화산에서 나오는 회색 암석이에요. 남아메리카 안데스산맥에 많아서 이런 이름이 붙었어요.'],
+ ['pumice','부석',0,1,[1,2],'#e8e2d8','#c8c0b2','foam','마그마 속 가스가 빠져나가며 구멍이 아주 많아져서, 물에 뜨기도 할 만큼 가벼워요.'],
+ ['tuff','응회암',1,1,[1],'#c9b08a','#a8906a','grain','화산재가 쌓이고 눌려 굳은 퇴적암이에요. 화산이 터진 흔적을 알려 줘요.'],
+ ['obsidian','흑요석',0,1,[2],'#0d0b12','#3a3450','glass','용암이 아주 빨리 식어 알갱이가 생길 틈도 없이 유리처럼 굳었어요. 깨진 면이 날카로워 옛사람들이 칼과 화살촉을 만들었어요.'],
+ ['sulfur','유황',3,1,[2],'#ffd23a','#f0a800','crystal','화산 가스에서 나온 성분이 분기공 주변에 노란 결정으로 쌓여요. 태우면 매운 냄새가 나요.'],
+ ['olivine','감람석',3,2,[2,3],'#7aa83a','#b8d860','crystal','올리브처럼 초록색인 광물이에요. 지구 속 맨틀에 아주 많고, 현무암 속에서 알갱이로 발견되기도 해요.'],
+ ['sandstone','사암',1,0,[0],'#d9a86a','#c08a4a','layer','모래알이 쌓이고 굳어 만들어졌어요. 만지면 까슬까슬하고 층층이 줄무늬가 보여요.'],
+ ['shale','셰일',1,0,[0],'#6a6058','#857a70','layer','아주 고운 진흙이 쌓여 굳었어요. 얇은 판처럼 잘 쪼개지고 화석이 들어 있기도 해요.'],
+ ['conglom','역암',1,0,[0],'#a08a6a','#c8b08a','pebble','둥근 자갈이 모래와 함께 굳었어요. 자갈이 둥근 것은 물에 오래 굴렀기 때문이에요.'],
+ ['limestone','석회암',1,1,[0,3],'#ece6d6','#d6ccb4','fossil','조개껍데기와 산호 같은 생물의 흔적이 쌓여 만들어져요. 빗물에 조금씩 녹아 석회 동굴이 생겨요.'],
+ ['granite','화강암',0,1,[3],'#e8d8d0','#b8a8a0','big','마그마가 땅속 깊은 곳에서 천천히 식어 알갱이가 커요. 북한산과 불국사의 돌이 화강암이에요.'],
+ ['marble','대리암',2,2,[3],'#f6f4f0','#c8c4c0','vein','석회암이 높은 열과 압력을 받아 바뀐 변성암이에요. 매끈하고 아름다워 조각상과 건물에 써요.'],
+ ['gneiss','편마암',2,1,[3],'#8a7a70','#e8e0d8','band','높은 열과 압력 때문에 밝고 어두운 광물이 줄무늬처럼 나뉜 변성암이에요. 우리나라 땅에 아주 흔해요.'],
+ ['diamond','다이아몬드',3,3,[3],'#e8f8ff','#9ad8ff','gem','지하 약 150km 깊이의 맨틀에서 아주 높은 열과 압력으로 탄소가 단단히 뭉쳐 만들어져요. 가장 단단한 천연 물질이에요.']
+].map(a=>({id:a[0],name:a[1],fam:a[2],rar:a[3],zones:a[4],c1:a[5],c2:a[6],pat:a[7],fact:a[8]}));
+const RB={};ROCKS.forEach(r=>RB[r.id]=r);
+const ZONES=[{name:'산기슭',d:0,sky:['#ffb07a','#ffd6a8'],road:'#4a3a32',side:'#8a6a52',lava:0.0},{name:'용암 들판',d:600,sky:['#d8582a','#ffa060'],road:'#2a2220',side:'#3a2a24',lava:0.5},{name:'분화구 가장자리',d:1500,sky:['#7a2018','#e8602a'],road:'#221a18',side:'#2a1814',lava:0.8},{name:'땅속 용암 동굴',d:2600,sky:['#1a0c0a','#3a1610'],road:'#1d1716',side:'#140e0c',lava:1}];
+
+function drawRock(c,r,x,y,s,t,sil){
+ c.save();c.translate(x,y);if(r.pat==='gem'||r.pat==='crystal')c.rotate(Math.sin(t)*0.15);
+ const pts=[];const n=r.pat==='gem'?6:9;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=r.pat==='gem'?1:0.8+0.25*Math.sin(i*2.7+r.id.length);pts.push([Math.cos(a)*s*k,Math.sin(a)*s*k*0.85])}
+ const path=()=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
+ if(sil){path();c.fillStyle='#5a4a44';c.fill();c.restore();return}
+ if(r.pat==='crystal'){c.fillStyle=r.c2;for(let i=0;i<5;i++){c.save();c.rotate(-0.9+i*0.45);c.beginPath();c.moveTo(-s*0.18,s*0.5);c.lineTo(-s*0.18,-s*0.5);c.lineTo(0,-s*0.95);c.lineTo(s*0.18,-s*0.5);c.lineTo(s*0.18,s*0.5);c.closePath();const gr=c.createLinearGradient(-s*0.2,0,s*0.2,0);gr.addColorStop(0,r.c2);gr.addColorStop(.5,'#fff8');gr.addColorStop(1,r.c1);c.fillStyle=gr;c.fill();c.restore()}c.restore();return}
+ if(r.pat==='gem'){c.beginPath();c.moveTo(-s,-s*0.2);c.lineTo(-s*0.5,-s*0.75);c.lineTo(s*0.5,-s*0.75);c.lineTo(s,-s*0.2);c.lineTo(0,s);c.closePath();const gr=c.createLinearGradient(-s,-s,s,s);gr.addColorStop(0,'#fff');gr.addColorStop(.4,r.c2);gr.addColorStop(1,r.c1);c.fillStyle=gr;c.fill();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=Math.max(1,s*0.06);c.beginPath();c.moveTo(-s,-s*0.2);c.lineTo(s,-s*0.2);c.moveTo(-s*0.5,-s*0.75);c.lineTo(-s*0.2,-s*0.2);c.lineTo(0,s);c.lineTo(s*0.2,-s*0.2);c.lineTo(s*0.5,-s*0.75);c.stroke();c.restore();return}
+ const gr=c.createLinearGradient(-s,-s,s,s);gr.addColorStop(0,r.c2);gr.addColorStop(1,r.c1);path();c.fillStyle=gr;c.fill();
+ c.save();path();c.clip();
+ const P=r.pat;
+ if(P==='holes'||P==='foam'){c.fillStyle=P==='foam'?'rgba(120,110,90,.45)':'rgba(0,0,0,.45)';for(let i=0;i<(P==='foam'?26:12);i++){c.beginPath();c.arc(Math.sin(i*7.1)*s*0.8,Math.cos(i*3.7)*s*0.7,s*(P==='foam'?0.07:0.06),0,7);c.fill()}}
+ else if(P==='speck'||P==='grain'){for(let i=0;i<40;i++){c.fillStyle=i%3?'rgba(0,0,0,.25)':'rgba(255,255,255,.45)';c.fillRect(Math.sin(i*5.3)*s,Math.cos(i*2.9)*s,s*0.06,s*0.06)}}
+ else if(P==='big'){const cols=['#f2c0b0','#2a2422','#f8f4f0','#d8c8c0'];for(let i=0;i<30;i++){c.fillStyle=cols[i%4];c.fillRect(Math.sin(i*4.1)*s*0.9,Math.cos(i*6.3)*s*0.8,s*0.16,s*0.12)}}
+ else if(P==='glass'){c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(-s*0.3,-s*0.35,s*0.45,s*0.12,-0.5,0,7);c.fill();c.strokeStyle='rgba(160,150,200,.35)';c.lineWidth=s*0.04;for(let i=0;i<4;i++){c.beginPath();c.arc(s*0.4,s*0.6,s*(0.3+i*0.2),3.3,4.6);c.stroke()}}
+ else if(P==='layer'){for(let i=-5;i<6;i++){c.fillStyle=i%2?'rgba(0,0,0,.15)':'rgba(255,255,255,.18)';c.fillRect(-s,i*s*0.18,s*2,s*0.09)}}
+ else if(P==='pebble'){for(let i=0;i<9;i++){c.fillStyle=['#7a6a58','#d8c8a8','#5a4a3a'][i%3];c.beginPath();c.ellipse(Math.sin(i*3.3)*s*0.6,Math.cos(i*2.1)*s*0.5,s*0.18,s*0.13,i,0,7);c.fill()}}
+ else if(P==='fossil'){c.strokeStyle='rgba(120,100,70,.6)';c.lineWidth=s*0.05;c.beginPath();for(let a=0;a<12;a+=0.2){const rr=s*0.03*a;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.stroke()}
+ else if(P==='vein'){c.strokeStyle='rgba(120,120,130,.5)';c.lineWidth=s*0.04;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-s,-s*0.5+i*s*0.4);c.bezierCurveTo(-s*0.3,-s*0.8+i*s*0.5,s*0.2,s*0.2+i*s*0.2,s,-s*0.2+i*s*0.4);c.stroke()}}
+ else if(P==='band'){for(let i=-6;i<7;i++){c.fillStyle=i%2?r.c1:r.c2;c.beginPath();c.moveTo(-s,i*s*0.16);c.quadraticCurveTo(0,i*s*0.16+s*0.2*Math.sin(i),s,i*s*0.16);c.lineTo(s,i*s*0.16+s*0.09);c.quadraticCurveTo(0,i*s*0.16+s*0.09+s*0.2*Math.sin(i),-s,i*s*0.16+s*0.09);c.fill()}}
+ c.restore();c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.ellipse(-s*0.35,-s*0.4,s*0.3,s*0.12,-0.4,0,7);c.fill();
+ c.restore();
+}
+
+/* ---------- 상태 ---------- */
+let state='intro',clock=0,dist=0,speed=10,runT=0,hearts=3,maxH=3,score=0,objs=[],nextZ=40,lane=0,px=0,py=0,vy=0,inv=0,shake=0,curv=0,curvT=0,curvTgt=0,got=[],dex=store.get('dex',{}),best=store.get('best',0),quizRes=null,parts=[],zoneI=0,lastLava=-99;
+const zoneOf=d=>{let z=0;ZONES.forEach((Z,i)=>{if(d>=Z.d)z=i});return z};
+function hudUpd(){$('hD').textContent=Math.floor(dist)+'m';$('hH').textContent='❤️'.repeat(Math.max(0,hearts))+'🖤'.repeat(Math.max(0,maxH-hearts));$('hS').textContent=score+'점';$('zone').textContent=ZONES[zoneI].name}
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i;$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+function toast(h,ms){const d=document.createElement('div');d.innerHTML=h;$('toast').appendChild(d);setTimeout(()=>d.remove(),ms||1800);while($('toast').children.length>3)$('toast').firstChild.remove()}
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true),rum:null};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),gg=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);gg.gain.setValueAtTime(v||.08,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gg);gg.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),fl=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f||1200;gg.gain.value=v;s.connect(fl);fl.connect(gg);gg.connect(c.destination);s.start()}
+function rumble(lv){const c=AU.c;if(!c)return;if(!AU.rum){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),gg=c.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=120;gg.gain.value=0;s.connect(f);f.connect(gg);gg.connect(c.destination);s.start();AU.rum={gg}}AU.rum.gg.gain.setTargetAtTime(AU.on?lv:0,c.currentTime,0.1)}
+const SFX={move:()=>tn(500,700,.06,'triangle',.04),jump:()=>tn(300,700,.18,'sine',.08),land:()=>nz(.08,.06,500),hit:()=>{nz(.4,.25,700);tn(160,60,.4,'sawtooth',.08)},
+ get:r=>{const b=[523,659,784,1047][r];tn(b,b*1.5,.12,'triangle',.08);tn(b*1.5,b*2,.12,'triangle',.07,.08)},newr:()=>[659,784,988,1319].forEach((f,i)=>tn(f,f,.14,'square',.05,i*.08)),
+ boom:()=>{nz(.5,.18,400)},heart:()=>[784,1047].forEach((f,i)=>tn(f,f,.15,'triangle',.08,i*.1)),ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),
+ over:()=>[392,330,262].forEach((f,i)=>tn(f,f*0.9,.25,'triangle',.08,i*.18))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au();rumble(0)};
+
+/* ---------- 입력 ---------- */
+function move(d){if(state!=='run')return;const nl=cl(lane+d,-1,1);if(nl!==lane){lane=nl;SFX.move()}}
+function jump(){if(state!=='run'||py>0.05)return;vy=7.6;SFX.jump()}
+let sw=null;
+cv.addEventListener('pointerdown',e=>{au();sw={x:e.clientX,y:e.clientY,t:clock,done:false}});
+cv.addEventListener('pointermove',e=>{if(!sw||sw.done)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,r=cv.getBoundingClientRect(),th=r.width*0.07;
+ if(Math.abs(dx)>th&&Math.abs(dx)>Math.abs(dy)){move(dx>0?1:-1);sw.done=true}else if(dy<-th&&Math.abs(dy)>Math.abs(dx)){jump();sw.done=true}});
+cv.addEventListener('pointerup',e=>{if(sw&&!sw.done&&clock-sw.t<0.3){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<0.33)move(-1);else if(x>0.67)move(1);else jump()}sw=null});
+for(const[id,f]of[['bL',()=>move(-1)],['bR',()=>move(1)],['bJ',jump]]){$(id).addEventListener('pointerdown',e=>{e.preventDefault();au();f()})}
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){move(-1);e.preventDefault()}else if(e.key==='ArrowRight'){move(1);e.preventDefault()}else if(e.key==='ArrowUp'||e.key===' '){jump();e.preventDefault()}});
+
+/* ---------- 만들기 ---------- */
+function pickRock(){const z=zoneI,L=ROCKS.filter(r=>r.zones.includes(z));let s=0;L.forEach(r=>s+=RW[r.rar]);let x=Math.random()*s;for(const r of L){x-=RW[r.rar];if(x<=0)return r}return L[0]}
+function spawnRow(z){
+ const lanes=shuffle([-1,0,1]),dz=zoneI,P=Math.random(),lavaP=0.12+ZONES[dz].lava*0.12,bombP=dz>=1?0.08+dz*0.05:0,gP=dz>=1?0.1:0.03;
+ if(dist+z-lastLava<14){/* 용암 바로 뒤에는 쉬운 것 */objs.push({k:'gem',z,x:lanes[0],r:pickRock()});return}
+ if(P<lavaP&&runT>6){objs.push({k:'lava',z});lastLava=dist+z;if(Math.random()<0.6)objs.push({k:'gem',z,x:lanes[0],r:pickRock(),y:1.6});return}
+ if(P<lavaP+bombP){objs.push({k:'bomb',z,x:lanes[0],fall:rnd(1.2,1.8)});if(Math.random()<0.5)objs.push({k:'gem',z,x:lanes[1],r:pickRock()});return}
+ if(P<lavaP+bombP+gP){objs.push({k:'gey',z,x:lanes[0],ph:Math.random()*3});objs.push({k:'gem',z:z+0.01,x:lanes[1],r:pickRock()});return}
+ const two=runT>20&&Math.random()<0.35+Math.min(0.3,runT/400);
+ objs.push({k:'rock',z,x:lanes[0],s:rnd(0.85,1.15)});if(two)objs.push({k:'rock',z,x:lanes[1],s:rnd(0.85,1.15)});
+ if(Math.random()<0.65){const gl=lanes[2];for(let i=0;i<(Math.random()<0.3?3:1);i++)objs.push({k:'gem',z:z+i*2.2,x:gl,r:pickRock()})}
+ if(Math.random()<0.03&&hearts<maxH)objs.push({k:'heart',z:z+1,x:lanes[2]});
+}
+function resetRun(){
+ dist=0;speed=10;runT=0;hearts=maxH;score=0;objs=[];nextZ=46;lane=0;px=0;py=0;vy=0;inv=0;shake=0;curv=0;curvTgt=0;curvT=0;got=[];parts=[];zoneI=0;lastLava=-99;
+ for(let z=30;z<100;z+=12)spawnRow(z);nextZ=100;
+}
+
+/* ---------- 업데이트 ---------- */
+function hit(o,why){
+ if(inv>0)return;hearts--;inv=1.4;shake=0.4;SFX.hit();speed=Math.max(9,speed*0.82);
+ for(let i=0;i<18;i++)parts.push({x:px,y:0.6,z:PZ+0.3,vx:rnd(-3,3),vy:rnd(2,6),vz:rnd(-2,2),t:0.8,c:why==='lava'?'#ff8a2a':'#6a5a52'});
+ toast(why==='lava'?'🔥 용암에 닿았어요! <em>점프로 넘어요</em>':why==='gey'?'💨 뜨거운 김! <em>김이 멈췄을 때 지나가요</em>':why==='bomb'?'☄️ 화산탄! <em>그림자를 피해요</em>':'🪨 바위에 쾅! <em>줄을 바꿔 피해요</em>',1700);
+ hudUpd();if(hearts<=0){state='over';rumble(0);SFX.over();setTimeout(over,900)}
+}
+function collect(o){
+ const r=o.r,isNew=!dex[r.id];dex[r.id]=(dex[r.id]||0)+1;store.set('dex',dex);const pts=RP[r.rar]+(isNew?100:0);score+=pts;got.push({id:r.id,isNew});
+ isNew?SFX.newr():SFX.get(r.rar);
+ toast(`${isNew?'🆕 ':''}<b>${esc(r.name)}</b> +${pts} <em>${FAM[r.fam]}${isNew?' · 도감 등록!':''}</em>`,isNew?2400:1400);
+ for(let i=0;i<10;i++)parts.push({x:o.x*LANE,y:(o.y||0.7),z:o.z,vx:rnd(-2,2),vy:rnd(1,4),vz:rnd(-1,1),t:0.6,c:r.c2});hudUpd();
+}
+function update(dt){
+ clock+=dt;if(state!=='run')return;
+ runT+=dt;speed=Math.min(25,speed+dt*(speed<15?0.12:0.08));const dz=speed*dt;dist+=dz;score+=Math.floor(dist)-Math.floor(dist-dz);
+ const zi=zoneOf(dist);if(zi!==zoneI){zoneI=zi;banner(ZONES[zi].name,zi===1?'용암이 흐르기 시작해요. 용암 줄기는 점프!':zi===2?'하늘에서 화산탄이 떨어져요. 그림자를 피해요!':'땅속 깊은 곳! 열과 압력이 만든 변성암과 다이아몬드가 있대요.',3000)}
+ curvT-=dt;if(curvT<=0){curvT=rnd(3,6);curvTgt=rnd(-1,1)*0.0022}curv+=(curvTgt-curv)*dt*0.5;
+ px+=(lane*LANE-px)*Math.min(1,dt*12);
+ if(py>0||vy>0){vy-=22*dt;py+=vy*dt;if(py<=0){py=0;vy=0;SFX.land()}}
+ inv=Math.max(0,inv-dt);shake=Math.max(0,shake-dt);
+ for(const o of objs){const pz=o.z;o.z-=dz;
+  if(o.k==='bomb'&&!o.landed){o.fall-=dt;if(o.fall<=0){o.landed=true;SFX.boom();for(let i=0;i<10;i++)parts.push({x:o.x*LANE,y:0.3,z:o.z,vx:rnd(-3,3),vy:rnd(2,5),vz:rnd(-1,1),t:0.7,c:'#ff7a2a'})}}
+  if(pz>=PZ&&o.z<PZ&&!o.done){o.done=true;const same=Math.abs(o.x*LANE-px)<LANE*0.55;
+   if(o.k==='rock'&&same)hit(o,'rock');
+   else if(o.k==='lava'&&py<0.35)hit(o,'lava');
+   else if(o.k==='bomb'&&same&&o.landed)hit(o,'bomb');
+   else if(o.k==='gey'&&same&&geyOn(o)&&py<1.2)hit(o,'gey');
+   else if(o.k==='gem'&&same&&(o.y?py>0.6:py<1.3)){o.gone=true;collect(o)}
+   else if(o.k==='heart'&&same){o.gone=true;if(hearts<maxH){hearts++;SFX.heart();toast('❤️ 하트 +1');hudUpd()}}}
+ }
+ objs=objs.filter(o=>o.z>-2&&!o.gone);
+ while(nextZ-dist<100){const gap=cl(16-runT*0.04,9,16);spawnRow(nextZ-dist);nextZ+=gap*(0.85+Math.random()*0.3)}
+ for(const p of parts){p.t-=dt;p.vy-=12*dt;p.x+=p.vx*dt;p.y=Math.max(0,p.y+p.vy*dt);p.z+=p.vz*dt-dz}parts=parts.filter(p=>p.t>0);
+ rumble(0.05+speed*0.004);hudUpd();
+}
+const geyOn=o=>((clock+o.ph)%2.6)<1.0;
+
+/* ---------- 그리기 ---------- */
+let DPR=1;
+const cx=z=>curv*z*z;
+function P(x,y,z){const s=F/Math.max(0.3,z);return[W/2+(x-cx(z))*s,HOR+(CH-y)*s,s]}
+function render(){
+ g.setTransform(DPR,0,0,DPR,0,0);const Z=ZONES[zoneI],sh=shake>0?(Math.random()-.5)*shake*14:0;g.save();g.translate(sh,0);
+ const sk=g.createLinearGradient(0,0,0,HOR);sk.addColorStop(0,Z.sky[0]);sk.addColorStop(1,Z.sky[1]);g.fillStyle=sk;g.fillRect(-20,0,W+40,HOR+2);
+ /* 화산 */
+ const off=-curv*3000;
+ if(zoneI<3){g.fillStyle=zoneI===0?'#6a4a3a':'#2a1612';g.beginPath();g.moveTo(40+off,HOR+2);g.lineTo(170+off,38);g.lineTo(240+off,38);g.lineTo(370+off,HOR+2);g.fill();
+  const lg=g.createRadialGradient(205+off,38,2,205+off,38,60);lg.addColorStop(0,'rgba(255,200,80,.95)');lg.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=lg;g.beginPath();g.arc(205+off,38,60,0,7);g.fill();
+  g.strokeStyle='rgba(255,110,40,.8)';g.lineWidth=3;g.beginPath();g.moveTo(195+off,42);g.quadraticCurveTo(180+off,90,150+off,HOR);g.stroke();
+  g.fillStyle='rgba(60,50,50,.45)';for(let k=0;k<5;k++){const t=(clock*0.08+k*0.2)%1;g.beginPath();g.arc(205+off+Math.sin(k*3+clock*0.3)*20*t,36-t*60,12+t*40,0,7);g.fill()}}
+ else{g.fillStyle='#2a1410';for(let k=0;k<14;k++){const x=(k*37+off*0.5)%(W+60)-30;g.beginPath();g.moveTo(x-12,0);g.lineTo(x,30+(k*17)%50);g.lineTo(x+12,0);g.fill()}}
+ g.fillStyle=zoneI===0?'#8a6a52':'#3a2420';g.fillRect(-20,HOR,W+40,H);
+ /* 길 */
+ const N=70;let prev=null;
+ for(let i=N;i>=0;i--){const z=1.2+Math.pow(i/N,1.9)*110;const a=P(0,0,z),hw=LANE*1.65*a[2],sw=hw*1.5;
+  if(prev){const stripe=Math.floor((z+dist)/4)%2;
+   g.fillStyle=stripe?Z.side:shade(Z.side,-12);quad(prev[0]-prev[2]*2.6,prev[1],prev[0]+prev[2]*2.6,prev[1],a[0]+sw*1.75,a[1],a[0]-sw*1.75,a[1]);
+   g.fillStyle=Z.lava?(stripe?'#ff6a1f':'#ff9a3a'):(stripe?'#d8c8b8':'#a8988a');quad(prev[0]-prev[2]*1.12,prev[1],prev[0]+prev[2]*1.12,prev[1],a[0]+hw*1.12,a[1],a[0]-hw*1.12,a[1]);
+   g.fillStyle=stripe?Z.road:shade(Z.road,8);quad(prev[0]-prev[2],prev[1],prev[0]+prev[2],prev[1],a[0]+hw,a[1],a[0]-hw,a[1]);
+   if(stripe){g.fillStyle='rgba(255,220,180,.35)';for(const lx of[-0.5,0.5]){const l1=prev[0]+lx*LANE*prev[3],l2=a[0]+lx*LANE*a[2];quad(l1-prev[3]*0.04,prev[1],l1+prev[3]*0.04,prev[1],l2+a[2]*0.04,a[1],l2-a[2]*0.04,a[1])}}}
+  prev=[a[0],a[1],hw,a[2]];}
+ /* 물체(먼 것부터) */
+ const list=objs.slice().sort((a,b)=>b.z-a.z);
+ for(const o of list){if(o.z<PZ)continue;drawObj(o)}
+ for(const p of parts){if(p.z<0.8)continue;const q=P(p.x,p.y,p.z);g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.fillRect(q[0]-q[2]*0.05,q[1]-q[2]*0.05,q[2]*0.1,q[2]*0.1)}g.globalAlpha=1;
+ drawRover();
+ for(const o of list){if(o.z>=PZ||o.z<0.8)continue;drawObj(o)}
+ /* 재 */
+ if(zoneI>=1){g.fillStyle='rgba(255,180,120,.5)';for(let k=0;k<30;k++){const x=(k*71+clock*(20+k))%W,y=(k*53+clock*(40+k*2))%H;g.fillRect(x,y,2,2)}}
+ if(inv>0&&Math.floor(inv*10)%2){g.fillStyle='rgba(255,60,30,.12)';g.fillRect(0,0,W,H)}
+ g.restore();
+}
+function shade(hex,d){const n=parseInt(hex.slice(1),16);let r=(n>>16)+d,gg=((n>>8)&255)+d,b=(n&255)+d;r=cl(r,0,255);gg=cl(gg,0,255);b=cl(b,0,255);return`rgb(${r},${gg},${b})`}
+function quad(x1,y1,x2,y2,x3,y3,x4,y4){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.lineTo(x4,y4);g.closePath();g.fill()}
+function drawObj(o){
+ const fog=cl(1-(o.z-60)/50,0,1);g.globalAlpha=fog;
+ if(o.k==='lava'){const a=P(-LANE*1.7,0,o.z),b=P(LANE*1.7,0,o.z),c=P(LANE*1.7,0,o.z+1.4),d=P(-LANE*1.7,0,o.z+1.4);const gr=g.createLinearGradient(0,c[1],0,a[1]);gr.addColorStop(0,'#ff4a10');gr.addColorStop(.5,'#ffb030');gr.addColorStop(1,'#ff5a14');g.fillStyle=gr;quad(a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]);
+  g.fillStyle='rgba(255,240,160,.7)';for(let k=0;k<6;k++){const t=((clock*0.6+k/6)%1)*3.4-1.7;const q=P(t*LANE,0,o.z+0.7);g.beginPath();g.ellipse(q[0],q[1],q[2]*0.18,q[2]*0.05,0,0,7);g.fill()}
+  const glow=P(0,0.4,o.z+0.7);const rg=g.createRadialGradient(glow[0],glow[1],0,glow[0],glow[1],glow[2]*2.6);rg.addColorStop(0,'rgba(255,140,40,.35)');rg.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=rg;g.fillRect(glow[0]-glow[2]*3,glow[1]-glow[2]*2,glow[2]*6,glow[2]*3)}
+ else if(o.k==='rock'){const q=P(o.x*LANE,0,o.z),s=q[2]*0.55*o.s;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(q[0],q[1],s*1.1,s*0.25,0,0,7);g.fill();
+  const gr=g.createRadialGradient(q[0]-s*0.3,q[1]-s*1.1,s*0.1,q[0],q[1]-s*0.7,s*1.2);gr.addColorStop(0,'#8a7a70');gr.addColorStop(1,'#2a2220');g.fillStyle=gr;g.beginPath();g.moveTo(q[0]-s,q[1]);g.quadraticCurveTo(q[0]-s*1.1,q[1]-s*1.2,q[0]-s*0.2,q[1]-s*1.45);g.quadraticCurveTo(q[0]+s*0.9,q[1]-s*1.3,q[0]+s,q[1]);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,120,40,.5)';g.lineWidth=Math.max(1,s*0.05);g.beginPath();g.moveTo(q[0]-s*0.4,q[1]-s*0.3);g.lineTo(q[0]-s*0.1,q[1]-s*0.8);g.lineTo(q[0]+s*0.3,q[1]-s*0.6);g.stroke()}
+ else if(o.k==='bomb'){const q=P(o.x*LANE,0,o.z);if(!o.landed){const k=1-cl(o.fall/1.8,0,1);g.fillStyle=`rgba(0,0,0,${0.25+k*0.4})`;g.beginPath();g.ellipse(q[0],q[1],q[2]*0.9*(0.4+k*0.6),q[2]*0.22*(0.4+k*0.6),0,0,7);g.fill();
+   g.strokeStyle='rgba(255,60,30,.8)';g.lineWidth=2;g.beginPath();g.ellipse(q[0],q[1],q[2]*0.95,q[2]*0.24,0,0,7);g.stroke();
+   const fy=q[1]-o.fall*q[2]*4.5,rr=q[2]*0.5;const tr=g.createLinearGradient(q[0],fy-rr*5,q[0],fy);tr.addColorStop(0,'rgba(255,120,40,0)');tr.addColorStop(1,'rgba(255,160,60,.8)');g.fillStyle=tr;g.fillRect(q[0]-rr*0.6,fy-rr*5,rr*1.2,rr*5);g.fillStyle='#3a2a24';g.beginPath();g.arc(q[0],fy,rr,0,7);g.fill();g.fillStyle='#ff8a2a';g.beginPath();g.arc(q[0]-rr*0.3,fy-rr*0.3,rr*0.3,0,7);g.fill()}
+  else{const s=q[2]*0.7;g.fillStyle='#2a1c18';g.beginPath();g.arc(q[0],q[1]-s*0.7,s,0,7);g.fill();g.strokeStyle='#ff6a1f';g.lineWidth=Math.max(1,s*0.08);for(let k=0;k<4;k++){g.beginPath();g.moveTo(q[0],q[1]-s*0.7);g.lineTo(q[0]+Math.cos(k*1.7)*s*0.9,q[1]-s*0.7+Math.sin(k*1.7)*s*0.9);g.stroke()}}}
+ else if(o.k==='gey'){const q=P(o.x*LANE,0,o.z);g.fillStyle='#120c0a';g.beginPath();g.ellipse(q[0],q[1],q[2]*0.5,q[2]*0.13,0,0,7);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.ellipse(q[0],q[1],q[2]*0.62,q[2]*0.16,0,0,7);g.globalAlpha*=0.35;g.fill();g.globalAlpha=fog;
+  const on=geyOn(o),pre=((clock+o.ph)%2.6)>2.2;if(on||pre){const h=on?q[2]*3.2:q[2]*0.8;for(let k=0;k<7;k++){const t=k/7;g.fillStyle=`rgba(240,240,235,${on?0.55:0.3})`;g.beginPath();g.arc(q[0]+Math.sin(clock*6+k)*q[2]*0.15,q[1]-t*h,q[2]*(0.25+t*0.5),0,7);g.fill()}}}
+ else if(o.k==='gem'){const q=P(o.x*LANE,(o.y||0)+0.6+Math.sin(clock*3+o.z)*0.08,o.z),s=q[2]*0.3;const rg=g.createRadialGradient(q[0],q[1],0,q[0],q[1],s*2.6);rg.addColorStop(0,'rgba(255,240,180,.7)');rg.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=rg;g.beginPath();g.arc(q[0],q[1],s*2.6,0,7);g.fill();drawRock(g,o.r,q[0],q[1],s,clock*2+o.z,false);
+  if(!dex[o.r.id]&&q[2]>40){g.fillStyle='#fff';g.font=`bold ${Math.min(14,q[2]*0.12)}px Jua,sans-serif`;g.textAlign='center';g.fillText('NEW',q[0],q[1]-s*1.6);g.textAlign='left'}}
+ else if(o.k==='heart'){const q=P(o.x*LANE,0.7+Math.sin(clock*4)*0.1,o.z),s=q[2]*0.2;g.fillStyle='#ff3a5a';g.beginPath();g.moveTo(q[0],q[1]+s);g.bezierCurveTo(q[0]-s*2,q[1]-s*0.5,q[0]-s*0.8,q[1]-s*1.8,q[0],q[1]-s*0.6);g.bezierCurveTo(q[0]+s*0.8,q[1]-s*1.8,q[0]+s*2,q[1]-s*0.5,q[0],q[1]+s);g.fill()}
+ g.globalAlpha=1;
+}
+function drawRover(){
+ const q=P(px,0,PZ),s=q[2],j=py*s;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(q[0],q[1],s*0.8,s*0.16,0,0,7);g.fill();
+ g.save();g.translate(q[0],q[1]-j);const tilt=(lane*LANE-px)*0.08;g.rotate(tilt);const bump=Math.sin(clock*30)*s*0.01;
+ /* 바퀴 */
+ g.fillStyle='#151010';for(const sx of[-1,1]){g.fillRect(sx*s*0.62-s*0.13,-s*0.32+bump,s*0.26,s*0.32)}
+ /* 몸체 */
+ g.fillStyle='#e8e2da';g.beginPath();g.moveTo(-s*0.55,-s*0.2);g.lineTo(s*0.55,-s*0.2);g.lineTo(s*0.48,-s*0.62);g.lineTo(-s*0.48,-s*0.62);g.fill();
+ g.fillStyle='#ff6a1f';g.fillRect(-s*0.55,-s*0.32,s*1.1,s*0.1);
+ g.fillStyle='#2a2a34';g.fillRect(-s*0.3,-s*0.58,s*0.6,s*0.2);g.fillStyle='rgba(140,200,255,.6)';g.fillRect(-s*0.27,-s*0.56,s*0.54,s*0.07);
+ g.fillStyle='#ffd23a';g.fillRect(-s*0.5,-s*0.28,s*0.12,s*0.06);g.fillRect(s*0.38,-s*0.28,s*0.12,s*0.06);
+ g.strokeStyle='#bbb';g.lineWidth=Math.max(1,s*0.02);g.beginPath();g.moveTo(s*0.35,-s*0.62);g.lineTo(s*0.42,-s*0.95);g.stroke();g.fillStyle='#ff3a3a';g.beginPath();g.arc(s*0.42,-s*0.95,s*0.035,0,7);g.fill();
+ g.fillStyle='#3a6ab8';g.beginPath();g.arc(-s*0.05,-s*0.7,s*0.13,Math.PI,0);g.fill();
+ g.restore();
+ if(speed>14){g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;for(let k=0;k<8;k++){const x=(k*53+clock*400)%W,y=HOR+40+(k*37)%(H-HOR-40);g.beginPath();g.moveTo(x,y);g.lineTo(x+(x-W/2)*0.08,y+12);g.stroke()}}
+}
+
+/* ---------- 화면 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+const QZ=[
+ ['용암이 땅 위에서 빨리 식어 만들어진 검은 암석으로, 제주도 돌하르방의 재료는?',['현무암','화강암','대리암','석회암'],'현무암은 용암이 빨리 식어 알갱이가 작고 구멍이 많기도 해요.'],
+ ['마그마가 땅속 깊은 곳에서 천천히 식어 알갱이가 큰 암석은?',['화강암','현무암','흑요석','부석'],'천천히 식을수록 광물 알갱이가 크게 자라요. 그래서 화강암은 알갱이가 커요.'],
+ ['모래나 진흙이 쌓이고 굳어 만들어진 암석을 무엇이라고 할까?',['퇴적암','화성암','변성암','운석'],'쌓인 것이 굳은 암석은 퇴적암이에요. 층층이 줄무늬와 화석이 보이기도 해요.'],
+ ['석회암이 높은 열과 압력을 받으면 어떤 암석으로 바뀔까?',['대리암','현무암','사암','셰일'],'석회암이 열과 압력을 받으면 매끈한 대리암이 돼요. 이런 암석을 변성암이라고 해요.'],
+ ['물에 뜰 만큼 구멍이 많은 화산암은?',['부석','화강암','대리암','편마암'],'부석은 마그마 속 가스가 빠져나가며 구멍이 아주 많아져서 물에 뜨기도 해요.'],
+ ['용암이 아주 빨리 식어 유리처럼 된 암석은?',['흑요석','역암','편마암','석회암'],'너무 빨리 식어 알갱이가 생길 틈이 없어 유리처럼 굳은 것이 흑요석이에요.'],
+ ['땅속 깊은 곳에서 암석이 녹아 있는 뜨거운 물질을 무엇이라고 할까?',['마그마','화산재','지하수','화석'],'땅속에 있을 때는 마그마, 땅 위로 흘러나오면 용암이라고 불러요.'],
+ ['석회 동굴이 생기는 까닭은?',['석회암이 빗물에 조금씩 녹아서','화산이 터져서','지진이 나서','바람이 깎아서'],'이산화 탄소가 녹은 빗물이 석회암을 아주 오랜 시간 조금씩 녹여 동굴을 만들어요.'],
+ ['화석이 가장 잘 발견되는 암석은?',['퇴적암','화성암','흑요석','마그마'],'생물의 몸이나 흔적이 모래·진흙에 묻혀 함께 굳으면서 퇴적암 속에 화석이 남아요.']
+];
+let qBag=[];
+function intro(){
+ state='intro';maxH=3;resetRun();hudUpd();rumble(0);
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]),n=Object.keys(dex).length;
+ show(`<h2>화산 탐험 레이싱</h2><p>저절로 달리는 탐사차! 바위와 용암을 피하고 암석을 모아요. 도감 ${n}/${ROCKS.length}종 · 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🌋 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();maxH=right?4:3;hearts=maxH;quizRes={q:q[0],a:q[1][0],exp:q[2]};hudUpd();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'❤️ <b>하트 1개</b>를 더 받았어요 (모두 4개).':'하트는 3개예요.'}</p><button class="go" id="goPlay">출발!</button>`;
+  $('goPlay').onclick=()=>{hide();state='run';banner('산기슭','밀거나 ◀ ▶로 줄을 바꿔 바위를 피하고, 반짝이는 암석을 주워요!',3600)};
+ });
+}
+function cycleSVG(){return`<svg class="cyc" viewBox="0 0 360 200" role="img" aria-label="암석의 순환 그림"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c2410c"/></marker></defs>
+<g font-family="Jua,sans-serif" font-size="15" text-anchor="middle"><rect x="125" y="6" width="110" height="34" rx="12" fill="#ffe2cc"/><text x="180" y="29">마그마</text>
+<rect x="10" y="150" width="100" height="34" rx="12" fill="#f6d8c8"/><text x="60" y="173">화성암</text><rect x="250" y="150" width="100" height="34" rx="12" fill="#efe2c4"/><text x="300" y="173">퇴적암</text>
+<rect x="130" y="96" width="100" height="34" rx="12" fill="#e2d8f0"/><text x="180" y="119">변성암</text></g>
+<g stroke="#c2410c" stroke-width="2.5" fill="none" marker-end="url(#ar)"><path d="M140,40 Q70,80 60,146"/><path d="M112,170 H246"/><path d="M290,148 Q270,120 234,114"/><path d="M180,94 V44"/></g>
+<g font-family="Noto Sans KR,sans-serif" font-size="11" fill="#7a5c50" text-anchor="middle"><text x="70" y="96">식어서 굳음</text><text x="180" y="190">부서지고 쌓여 굳음</text><text x="300" y="118">열과 압력</text><text x="212" y="72">녹음</text></g></svg>`}
+function over(){
+ state='end';rumble(0);const nb=score>best;if(nb){best=score;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('volcano',score);
+ const ids=[...new Set(got.map(x=>x.id))],news=got.filter(x=>x.isNew),n=Object.keys(dex).length;
+ show(`<h2>${nb?'🏆 최고 기록!':'🌋 탐험 끝!'} ${score.toLocaleString()}점</h2><p>${Math.floor(dist)}m 달림 · 암석 ${got.length}개 주움${news.length?` · 새 암석 ${news.length}종`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <p style="margin:6px 0 0">암석 도감 ${n}/${ROCKS.length}종</p><div class="bar"><i style="width:${n/ROCKS.length*100}%"></i></div>
+ <div class="btnrow"><button class="go" id="eRe">다시 탐험!</button><button class="sec" id="eDex">📖 암석 도감</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 배운 암석</p>
+ ${cycleSVG()}
+ <ul class="learn"><li><b>화성암</b> 마그마나 용암이 식어 굳어요. 빨리 식으면 알갱이가 작고, 천천히 식으면 커요.</li><li><b>퇴적암</b> 모래·진흙·자갈·화산재·조개껍데기가 쌓여 굳어요.</li><li><b>변성암</b> 암석이 높은 열과 압력을 받아 바뀌어요.</li>
+ ${ids.slice(0,4).map(id=>`<li><b>${esc(RB[id].name)}</b> ${esc(RB[id].fact)}</li>`).join('')}
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eDex').onclick=()=>openDex('end');
+ $('eShare').onclick=()=>share(`화산 탐험 레이싱 ${score.toLocaleString()}점! ${Math.floor(dist)}m 달리고 암석 ${n}/${ROCKS.length}종 모았어 🌋 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('volcano',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));endHTML=card.innerHTML;
+}
+let endHTML='',prevState='';
+function openDex(from){
+ prevState=from;const n=Object.keys(dex).length;
+ show(`<h2>📖 암석 도감</h2><p>모두 ${n}/${ROCKS.length}종</p><div class="bar"><i style="width:${n/ROCKS.length*100}%"></i></div>
+ <div class="dex">${ROCKS.map(r=>{const c=dex[r.id];return`<div><canvas width="200" height="110" data-id="${r.id}" data-sil="${c?0:1}"></canvas><b>${c?esc(r.name):'???'}</b><span class="tag k${r.fam}">${FAM[r.fam]}</span>${c?`<span style="font-size:11px">${RAR[r.rar]} · ${c}개</span><br>${esc(r.fact)}`:`<span style="font-size:11px">${RAR[r.rar]}</span><br>${esc(ZONES[r.zones[0]].name)}에서 찾을 수 있어요`}</div>`}).join('')}</div>
+ <button class="go" id="dBack">돌아가기</button>`);
+ [...card.querySelectorAll('canvas[data-id]')].forEach(cn=>{const c=cn.getContext('2d');drawRock(c,RB[cn.dataset.id],100,58,40,0.3,cn.dataset.sil==='1')});
+ $('dBack').onclick=()=>{if(from==='end'){card.innerHTML=endHTML;rebindEnd()}else if(from==='intro')intro();else{hide();state=prevRun}};
+}
+let prevRun='run';
+function rebindEnd(){$('eRe').onclick=intro;$('eDex').onclick=()=>openDex('end');$('eShare').onclick=()=>share(`화산 탐험 레이싱 ${score.toLocaleString()}점! ${Math.floor(dist)}m 달리고 암석 ${Object.keys(dex).length}/${ROCKS.length}종 모았어 🌋 너도 해 봐!`);const el=$('rankList');if(el&&window.TTK&&TTK.watch)TTK.watch('volcano',el);adFrame($('endAd'))}
+$('bDex').onclick=()=>{au();if(state==='end'){endHTML=card.innerHTML;openDex('end')}else if(state==='intro'){openDex('intro')}else if(state==='run'){prevRun='run';state='pause';rumble(0);openDex('run')}};
+function adFrame(box){if(!box)return;const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/volcano.html';
+ try{if(navigator.share){await navigator.share({title:'화산 탐험 레이싱',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 루프 ---------- */
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-70)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();DPR=Math.min(2.5,(r.width/W)*(window.devicePixelRatio||1));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;update(dt);render();requestAnimationFrame(loop)}
+window.__volc={st:()=>({state,dist:Math.floor(dist),hearts,score,lane,speed:+speed.toFixed(1),got:got.length,dex:Object.keys(dex).length}),objs:()=>objs.map(o=>({k:o.k,z:+o.z.toFixed(1),x:o.x,landed:o.landed,on:o.k==='gey'?geyOn(o):undefined,y:o.y})),move,jump,go:()=>{hide();state='run'},
+ sim:(secs,smart)=>{/* 빠른 시뮬레이션: 자동 회피 */let t=0;const dt=1/60;while(t<secs&&state==='run'){if(smart){const ahead=objs.filter(o=>o.z>PZ&&o.z<PZ+speed*0.9&&!o.done);const danger=x=>ahead.some(o=>(o.k==='rock'||(o.k==='bomb')||(o.k==='gey'))&&o.x===x&&o.z<PZ+speed*0.7);if(danger(lane)){const c=[lane-1,lane+1,lane-2,lane+2].filter(x=>x>=-1&&x<=1&&!danger(x)&&Math.abs(x-lane)===1);if(c.length)move(c[0]-lane)}
+   if(ahead.some(o=>o.k==='lava'&&o.z<PZ+speed*0.28&&o.z>PZ+0.2))jump()}update(dt);t+=dt}return __volc.st()}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){rumble(0);if(state==='run'){prevRun='run';state='pause';show(`<h2>잠깐 멈춤</h2><p>준비되면 다시 달려요.</p><button class="go" id="resume">계속 달리기</button>`);$('resume').onclick=()=>{hide();state='run'}}}});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="volcano"></script>
+</body>
+</html>

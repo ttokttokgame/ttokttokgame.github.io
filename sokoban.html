@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 창고지기 - 상자 밀기 퍼즐 (소코반)</title>
+<meta name="description" content="상자를 밀어서 표시된 자리에 모두 넣는 무료 소코반(창고지기) 퍼즐이에요. 30판, 최소 걸음 별점, 무르기와 다시 하기. 당기기는 안 되니 순서를 미리 계획하는 힘을 길러요.">
+<meta property="og:title" content="똑똑 창고지기 - 상자 밀기 퍼즐">
+<meta property="og:description" content="밀 수는 있어도 당길 수는 없다! 상자 밀기 퍼즐">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#4a3215;--ink:#1a1f2b;--bg:#f6efe3;--acc:#e08a1e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#4a3215;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #2a1c0a}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1808d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d4513}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+#lvGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
+#lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
+#lvGrid small{display:block;font-size:10px;color:#c07a10}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>창고지기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox">
+  <div class="stat"><span id="lvName">1판</span><span>걸음 <b id="mv">0</b></span><span>최소 <b id="best">0</b></span></div>
+  <canvas id="board" width="600" height="600" aria-label="창고"></canvas>
+  <div class="pad"><button id="bUndo" title="무르기">↩</button><button data-d="0,-1">⬆️</button><button id="bReset" title="다시">🔄</button><button data-d="-1,0">⬅️</button><button data-d="0,1">⬇️</button><button data-d="1,0">➡️</button></div>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="row ctl"><button id="prev">◀ 이전 판</button><button id="next">다음 판 ▶</button></div>
+  <div class="score">판 고르기 · 모은 별 <b id="stars">0</b> / 90</div>
+  <div id="lvGrid"></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">성공!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다음 판 ▶</button>
+  <button class="b" id="retry" style="background:#fff;color:#333;box-shadow:0 5px 0 #aaa">이 판 다시 (별 더 받기)</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">화살표·밀기(스와이프)·키보드로 일꾼을 움직여 상자를 노란 표시에 모두 넣으세요. 상자는 밀 수만 있고 당길 수는 없어요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 창고지기, 이렇게 하고 이렇게 배워요</h2>
+<p>창고지기는 일본에서 1980년대 초에 나온 퍼즐 '소코반(倉庫番, 창고 지키는 사람)'을 우리말로 부른 이름이에요. 일꾼이 상자를 밀어서 창고의 정해진 자리에 모두 넣으면 성공이에요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>움직이기:</strong> 화살표 버튼, 화면 밀기(스와이프), 키보드 방향키나 WASD로 일꾼을 한 칸씩 움직여요.</li>
+<li><strong>밀기:</strong> 상자 쪽으로 걸어가면 상자를 한 칸 밀어요. 상자 두 개를 한꺼번에 밀 수는 없고, <b>당길 수도 없어요.</b></li>
+<li><strong>성공:</strong> 모든 상자를 노란 표시 위에 올리면 끝! 상자가 자리에 들어가면 초록색으로 바뀌어요.</li>
+<li><strong>무르기와 다시:</strong> ↩로 한 걸음씩 되돌리고, 🔄로 처음부터 다시 할 수 있어요.</li>
+<li><strong>별점:</strong> 컴퓨터가 계산한 최소 걸음 수에 가까울수록 별을 많이 받아요. 최소 걸음으로 풀면 ⭐⭐⭐!</li>
+</ul>
+<h3>잘하는 요령</h3>
+<ul>
+<li><strong>구석은 함정:</strong> 상자를 벽 구석에 밀어 넣으면 다시는 꺼낼 수 없어요.</li>
+<li><strong>거꾸로 생각하기:</strong> 상자가 표시 위에 가려면 일꾼이 어디에 서 있어야 하는지 거꾸로 따져 보세요.</li>
+<li><strong>순서 정하기:</strong> 안쪽 자리부터 채워야 나중 상자가 길을 막지 않아요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>계획하는 힘:</strong> 한 번 잘못 밀면 되돌릴 수 없으니, 몇 수 앞을 미리 생각하게 돼요.</li>
+<li><strong>컴퓨터 과학:</strong> 소코반은 컴퓨터가 풀기에도 아주 어려운 문제로 알려져 있어요. 이 게임의 모든 판은 컴퓨터로 직접 풀어 보고 넣었어요.</li>
+<li><strong>물류 상식:</strong> 실제 창고에서도 로봇이 상자를 옮기며 가장 짧은 길을 계산해요.</li>
+</ul>
+</article>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const SFX={step:()=>snd(420,.04,'sine',.02),push:()=>knock(.4,300,.07),goal:()=>tune([784,1046],.06,.1,'triangle',.05),bump:()=>snd(140,.06,'square',.02),win:()=>tune([523,659,784,1046,1318],.11,.22)};
+const store={get(k,d){try{const v=localStorage.getItem('sokoban-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sokoban-'+k,JSON.stringify(v))}catch(e){}}};
+const LV=[{"nb": 1, "moves": 6, "map": ["######", "#    #", "#   .#", "# $  #", "#@   #", "######"]}, {"nb": 1, "moves": 10, "map": ["######", "#    #", "#  @.#", "# $# #", "#  # #", "######"]}, {"nb": 1, "moves": 10, "map": ["######", "#    #", "#  $ #", "#.@# #", "#    #", "######"]}, {"nb": 1, "moves": 12, "map": ["######", "#  # #", "#   .#", "#  $@#", "#  # #", "######"]}, {"nb": 2, "moves": 7, "map": ["########", "# # #  #", "#      #", "#.   . #", "#$$   ##", "#@#   ##", "########"]}, {"nb": 2, "moves": 13, "map": ["#######", "###   #", "#  #. #", "## $ .#", "#  $  #", "#@ #  #", "#######"]}, {"nb": 2, "moves": 11, "map": ["########", "#    ###", "#. .  ##", "#    $@#", "# $  # #", "#    ###", "########"]}, {"nb": 2, "moves": 15, "map": ["########", "# . . ##", "#      #", "##   $@#", "#    $ #", "#     ##", "########"]}, {"nb": 2, "moves": 14, "map": ["#######", "## @  #", "# $$ ##", "#     #", "#    .#", "#  .  #", "#######"]}, {"nb": 2, "moves": 17, "map": ["########", "#   #  #", "#  #  .#", "# $. # #", "#  $   #", "###@#  #", "########"]}, {"nb": 2, "moves": 19, "map": ["########", "# @#   #", "##$ #$ #", "##  .  #", "#      #", "#    . #", "########"]}, {"nb": 2, "moves": 25, "map": ["########", "# #  @##", "# $ $# #", "# ## . #", "#   . ##", "#      #", "########"]}, {"nb": 2, "moves": 24, "map": ["#######", "#     #", "# $$ .#", "#@  # #", "#  # .#", "#   # #", "#######"]}, {"nb": 2, "moves": 28, "map": ["#######", "#@ . ##", "#    ##", "#  #$ #", "#   $ #", "# .   #", "#######"]}, {"nb": 3, "moves": 16, "map": ["#########", "# ###   #", "# #@$   #", "#  $$  .#", "#     . #", "## .    #", "#       #", "#########"]}, {"nb": 3, "moves": 24, "map": ["#########", "#   ..  #", "# $#    #", "#  #  $ #", "### .   #", "#     $ #", "#  #  @ #", "#########"]}, {"nb": 3, "moves": 20, "map": ["#########", "#@  #   #", "##$# #  #", "#  # $. #", "#     ..#", "## # $  #", "#       #", "#########"]}, {"nb": 3, "moves": 28, "map": ["#########", "## .   @#", "# $   $ #", "#     # #", "#     $ #", "# .    ##", "# .    ##", "#########"]}, {"nb": 3, "moves": 22, "map": ["#########", "#  #    #", "# $  .  #", "#@$     #", "# $     #", "# # .   #", "#  # .  #", "#########"]}, {"nb": 3, "moves": 27, "map": ["########", "#    ###", "# $#.  #", "#  $$  #", "#     .#", "#  #   #", "#    + #", "########"]}, {"nb": 3, "moves": 21, "map": ["########", "# @#   #", "#$$# $ #", "#      #", "#. #   #", "#     .#", "#    . #", "########"]}, {"nb": 3, "moves": 29, "map": ["########", "#  #   #", "#.   # #", "#   .$ #", "#   #  #", "# .$#$ #", "###@  ##", "########"]}, {"nb": 3, "moves": 38, "map": ["#########", "# #     #", "#  # $# #", "#       #", "#    .$ #", "# .# $# #", "# . # @ #", "#########"]}, {"nb": 3, "moves": 24, "map": ["#########", "# .     #", "#.    . #", "# $ #   #", "#    #  #", "# $$    #", "###@#   #", "#########"]}, {"nb": 3, "moves": 31, "map": ["#########", "#    .  #", "# $   . #", "#    . ##", "#  $    #", "# $     #", "#   # @ #", "#########"]}, {"nb": 3, "moves": 42, "map": ["########", "#   ## #", "# ..   #", "# # $  #", "#  ##. #", "# $@$  #", "#  #   #", "########"]}, {"nb": 3, "moves": 49, "map": ["#########", "#   #  @#", "# # $$###", "#       #", "# $#.   #", "## #  ..#", "#     # #", "#########"]}, {"nb": 3, "moves": 52, "map": ["#########", "#  #    #", "#. # $$@#", "#   ##  #", "#   . $ #", "#  #  # #", "# .   # #", "#########"]}, {"nb": 4, "moves": 23, "map": ["#########", "#       #", "#. $$#  #", "#    #  #", "#     . #", "#    #  #", "#.$  .$##", "#     @ #", "#########"]}, {"nb": 4, "moves": 40, "map": ["#########", "#  . .  #", "#   #   #", "##$$### #", "# $    ##", "# ..#   #", "#     $ #", "#   ##@##", "#########"]}];
+const TIPS=['소코반(倉庫番)은 일본어로 \'창고지기\'라는 뜻이에요. 1980년대 초 일본에서 처음 나왔어요.','상자를 구석에 넣으면 다시는 못 꺼내요. 이런 자리를 \'데드 스퀘어\'라고 불러요.','소코반은 컴퓨터가 풀기에도 아주 어려운 문제로, 수학자들이 연구하는 퍼즐이에요.','큰 창고에서는 로봇이 선반째 옮겨서 사람에게 물건을 가져다줘요.','물건을 밀 때는 미는 힘이 마찰력보다 커야 움직여요.','끝에서부터 거꾸로 생각하는 방법을 \'역추론\'이라고 해요. 미로와 퍼즐에 아주 쓸모 있어요.','택배 상자는 같은 크기끼리 쌓으면 빈틈이 적어서 더 많이 실을 수 있어요.','가장 짧은 길을 찾는 계산은 내비게이션과 택배 배송 경로에도 쓰여요.','지게차는 무거운 짐을 포크 같은 판으로 들어 올려 옮기는 차예요.','팔레트는 짐을 한꺼번에 올려 옮기는 나무나 플라스틱 받침이에요.'];
+let prog=store.get('prog',{}),cur=Math.min(store.get('cur',0),LV.length-1);
+let W,H,walls,goals,boxes,player,moves,hist,won,face=[0,1];
+function load(i){cur=i;store.set('cur',i);const m=LV[i].map;H=m.length;W=Math.max(...m.map(r=>r.length));walls=new Set();goals=new Set();boxes=new Set();
+ m.forEach((r,y)=>[...r].forEach((c,x)=>{const k=y*W+x;if(c==='#')walls.add(k);if('.+*'.includes(c))goals.add(k);if('$*'.includes(c))boxes.add(k);if('@+'.includes(c))player=k}));
+ moves=0;hist=[];won=false;face=[0,1];$('over').classList.remove('on');ui();
+ say(i===0?'<strong>창고지기 시작! 📦</strong><br>일꾼을 움직여 상자를 노란 ✕ 표시 위로 밀어 넣으세요. 당기기는 안 돼요!':`<strong>${i+1}판 · 상자 ${LV[i].nb}개</strong><br>${TIPS[i%TIPS.length]}`)}
+function ui(){$('lvName').textContent=`${cur+1}판`;$('mv').textContent=moves;$('best').textContent=LV[cur].moves;
+ const st=Object.values(prog).reduce((a,v)=>a+v,0);$('stars').textContent=st;
+ const open=n=>n===0||prog[n-1]!==undefined||prog[n]!==undefined;
+ $('lvGrid').innerHTML=LV.map((L,n)=>`<button data-n="${n}" class="${n===cur?'cur':''} ${open(n)?'':'lock'}">${n+1}<small>${prog[n]?'⭐'.repeat(prog[n]):open(n)?'·':'🔒'}</small></button>`).join('');
+ $('prev').disabled=cur===0;$('next').disabled=!(cur<LV.length-1&&open(cur+1))}
+function stars(m,b){return m<=b?3:m<=Math.ceil(b*1.3)?2:1}
+function move(dx,dy){if(won)return;face=[dx,dy];const x=player%W,y=Math.floor(player/W),n=(y+dy)*W+x+dx;if(walls.has(n)){SFX.bump();return}
+ if(boxes.has(n)){const b=(y+2*dy)*W+x+2*dx;if(walls.has(b)||boxes.has(b)){SFX.bump();return}
+  hist.push([player,[...boxes]]);boxes.delete(n);boxes.add(b);player=n;moves++;goals.has(b)?SFX.goal():SFX.push();
+  if(!goals.has(b)&&deadCorner(b))say('<strong>앗, 상자가 구석에 갇혔어요 😱</strong><br>구석 상자는 다시 꺼낼 수 없어요. ↩ 무르기를 눌러 보세요.')}
+ else{hist.push([player,[...boxes]]);player=n;moves++;SFX.step()}
+ ui();if([...goals].every(g=>boxes.has(g)))win()}
+function deadCorner(b){const w=k=>walls.has(k);return (w(b-W)||w(b+W))&&(w(b-1)||w(b+1))}
+function undo(){if(!hist.length||won)return;const[p,bs]=hist.pop();player=p;boxes=new Set(bs);moves--;ui()}
+function win(){won=true;const s=stars(moves,LV[cur].moves),prev=prog[cur]||0;if(s>prev){prog[cur]=s;store.set('prog',prog)}ui();setTimeout(SFX.win,150);
+ $('oT').textContent=cur===LV.length-1?'모든 판 성공! 🏆':`${cur+1}판 성공! ${'⭐'.repeat(s)}`;
+ $('oS').innerHTML=`${moves}걸음 · 최소 걸음 ${LV[cur].moves}<br>${s===3?'최소 걸음으로 풀었어요! 완벽해요!':s===2?'조금만 줄이면 별 3개!':'다시 하면 더 짧게 풀 수 있어요!'}`;
+ $('oTip').innerHTML='<b>창고와 퍼즐 상식</b><br>'+TIPS[(cur*3+1)%TIPS.length];$('again').style.display=cur<LV.length-1?'':'none';
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},700)}
+function say(h){$('msg').innerHTML=h}
+/* 그리기 */
+const cv=$('board'),ctx=cv.getContext('2d');
+function draw(){const S=Math.floor(Math.min(600/W,600/H)),ox=(600-S*W)/2,oy=(600-S*H)/2,t=performance.now()/1000;
+ ctx.fillStyle='#2a1c0a';ctx.fillRect(0,0,600,600);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*W+x,px=ox+x*S,py=oy+y*S;
+  if(walls.has(k)){ctx.fillStyle='#8a4b2a';ctx.fillRect(px,py,S,S);ctx.strokeStyle='#5e3019';ctx.lineWidth=Math.max(1,S/22);
+   for(let r=0;r<3;r++){ctx.beginPath();ctx.moveTo(px,py+r*S/3);ctx.lineTo(px+S,py+r*S/3);ctx.stroke();const off=r%2?S/2:0;ctx.beginPath();ctx.moveTo(px+off+S/4,py+r*S/3);ctx.lineTo(px+off+S/4,py+(r+1)*S/3);ctx.stroke()}}
+  else{ctx.fillStyle=(x+y)%2?'#e9d3a8':'#e2c995';ctx.fillRect(px,py,S,S)}
+  if(goals.has(k)){ctx.strokeStyle='#e0a10b';ctx.lineWidth=S/10;const m=S*.28;ctx.beginPath();ctx.moveTo(px+m,py+m);ctx.lineTo(px+S-m,py+S-m);ctx.moveTo(px+S-m,py+m);ctx.lineTo(px+m,py+S-m);ctx.stroke()}}
+ for(const k of boxes){const x=k%W,y=Math.floor(k/W),px=ox+x*S,py=oy+y*S,on=goals.has(k),m=S*.08;
+  ctx.fillStyle=on?'#3bb36b':'#c8872f';ctx.fillRect(px+m,py+m,S-2*m,S-2*m);ctx.strokeStyle=on?'#1d7a43':'#7a4a12';ctx.lineWidth=S/14;ctx.strokeRect(px+m,py+m,S-2*m,S-2*m);
+  ctx.beginPath();ctx.moveTo(px+m,py+m);ctx.lineTo(px+S-m,py+S-m);ctx.moveTo(px+S-m,py+m);ctx.lineTo(px+m,py+S-m);ctx.stroke();
+  if(on){ctx.fillStyle='#fff';ctx.font=`bold ${S*.45}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✓',px+S/2,py+S/2)}}
+ {const x=player%W,y=Math.floor(player/W),cx=ox+x*S+S/2,cy=oy+y*S+S/2+Math.sin(t*6)*S*.02;
+  ctx.fillStyle='#2b6cb0';ctx.beginPath();ctx.ellipse(cx,cy+S*.18,S*.26,S*.2,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffd9b0';ctx.beginPath();ctx.arc(cx,cy-S*.06,S*.2,0,7);ctx.fill();
+  ctx.fillStyle='#ffcc00';ctx.beginPath();ctx.arc(cx,cy-S*.12,S*.21,Math.PI,0);ctx.fill();ctx.fillRect(cx-S*.25,cy-S*.13,S*.5,S*.05);
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(cx-S*.07+face[0]*S*.05,cy-S*.03+face[1]*S*.03,S*.03,0,7);ctx.arc(cx+S*.07+face[0]*S*.05,cy-S*.03+face[1]*S*.03,S*.03,0,7);ctx.fill()}
+ requestAnimationFrame(draw)}
+/* 입력 */
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(),m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k];
+ if(m){e.preventDefault();move(...m)}else if(k==='z'||k==='backspace'){e.preventDefault();undo()}else if(k==='r')load(cur)});
+document.querySelectorAll('.pad button[data-d]').forEach(b=>b.addEventListener('click',()=>move(...b.dataset.d.split(',').map(Number))));
+let sx=0,sy=0;cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+cv.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?move(Math.sign(dx),0):move(0,Math.sign(dy))});
+cv.style.touchAction='none';
+$('bUndo').onclick=undo;$('bReset').onclick=()=>load(cur);
+$('prev').onclick=()=>{if(cur>0)load(cur-1)};$('next').onclick=()=>{if(!$('next').disabled)load(cur+1)};
+$('again').onclick=()=>{if(cur<LV.length-1)load(cur+1)};$('retry').onclick=()=>load(cur);
+$('lvGrid').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('lock'))return;load(+b.dataset.n)};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/sokoban.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 창고지기',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 창고지기 ${cur+1}판을 ${moves}걸음에 풀었어요! 너도 도전해 봐!`);
+window.__sk={get state(){return{W,H,player,boxes:[...boxes],goals:[...goals],won,moves,cur}},move,load,LV};
+load(cur);requestAnimationFrame(draw);
+}
+</script>
+<script src="online.js" data-page="sokoban"></script>
+</body>
+</html>

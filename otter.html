@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>거품 수달 대모험</title>
+<meta name="description" content="수달이 거품을 불어 강을 더럽히는 쓰레기 몬스터를 가두고 톡 터뜨리는 오락실풍 게임. 페트병·캔·비닐 몬스터를 잡으며 분리배출과 물·거품의 과학을 익혀요.">
+<meta property="og:title" content="거품 수달 대모험">
+<meta property="og:description" content="거품으로 쓰레기 몬스터를 가두고 톡! 강을 깨끗하게 지켜요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 씩씩한 강 지킴이 수달
+   IDEA: 거품으로 쓰레기 몬스터를 가두고, 터뜨리면 재활용품으로 바뀐다
+   COLOUR and TYPE: 맑은 강물 청록 + 수달 갈색 + 금빛 강조 #f5b942 / Jua + Noto Sans KR */
+:root{--bg:#eef7f6;--panel:#fff;--line:#d3e6e4;--ink:#17323a;--mut:#56727a;--acc:#1f9e93;--ok:#22a06b;--no:#e5484d;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(74vh,720px)*4/5));margin:0 auto;border:3px solid #1b6f74;border-radius:18px;overflow:hidden;background:#0d3d4a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,30,38,.6);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.pad{display:none;grid-template-columns:1fr 1fr 1.25fr 1.25fr;gap:8px;padding:8px;background:#0a2f39;touch-action:none}
+.pad.on{display:grid}
+.pad button{height:64px;border:0;border-radius:16px;font:400 22px Jua,sans-serif;color:#fff;background:#1d5663;box-shadow:0 4px 0 #0b2830;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad button.dn{transform:translateY(3px);box-shadow:0 1px 0 #0b2830;background:#27707f}
+.pad #pJ{background:#e8963a;box-shadow:0 4px 0 #9b5a1a}
+.pad #pB{background:#1f9e93;box-shadow:0 4px 0 #0f5d56}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,24,32,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(6,24,32,.35)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f7f6;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f5b942,#e8963a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b86d22}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b86d22}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:#14776e}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6f6f4;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .pad{width:100%;max-width:520px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#2f4950}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#2f4950}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>거품 수달 <b>대모험</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="pad" id="pad"><button id="pL">◀</button><button id="pR">▶</button><button id="pJ">점프</button><button id="pB">거품</button></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">◀ ▶로 걷고, 점프로 위 발판에 올라가요. 거품을 쏘아 쓰레기 몬스터를 가둔 뒤 몸으로 톡 건드리면 터져요. 컴퓨터는 ← → 이동, ↑ 또는 스페이스 점프, Z 거품.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>거품 수달 대모험, 이렇게 놀고 이렇게 배워요</h2>
+<p>맑던 강에 페트병, 캔, 비닐봉지가 몬스터가 되어 돌아다녀요. 강 지킴이 수달이 거품을 불어 몬스터를 가두고, 몸으로 톡 건드려 터뜨리면 몬스터는 다시 쓸 수 있는 재활용품으로 바뀌어요. 한 화면 안에서 발판을 오르내리며 몬스터를 모두 잡으면 다음 강으로 넘어가요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 판을 시작할 때 환경·과학 문제가 하나 나와요. 맞히면 하트 4개, 틀리면 3개로 출발해요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>걷기와 점프:</strong> ◀ ▶로 걷고 점프로 위 발판에 올라가요. 발판은 아래에서 위로 통과할 수 있어요.</li>
+<li><strong>거품 쏘기:</strong> 거품 버튼을 누르면 수달이 보는 쪽으로 거품이 나가요. 막 나간 거품이 몬스터에 닿으면 몬스터가 거품 안에 갇혀요.</li>
+<li><strong>톡 터뜨리기:</strong> 갇힌 거품을 몸으로 건드리면 터지고, 몬스터는 재활용품으로 바뀌어 튀어나와요. 주우면 점수가 올라요.</li>
+<li><strong>연쇄 터뜨리기:</strong> 붙어 있는 거품은 한꺼번에 터져요. 몬스터 여러 마리를 한 번에 터뜨리면 1,000점, 2,000점, 4,000점으로 점수가 두 배씩 커져요.</li>
+<li><strong>거품 타기:</strong> 점프 버튼을 누른 채 거품 위로 떨어지면 터지지 않고 통통 튀어 올라요. 높은 곳에 갈 때 써 보세요.</li>
+<li><strong>서두르기:</strong> 한 판이 너무 길어지거나 갇힌 몬스터를 오래 두면 몬스터가 빨개지고 빨라져요.</li>
+<li><strong>판 끝 해설:</strong> 이번에 잡은 몬스터마다 올바른 분리배출 방법을 정리해서 보여 줘요.</li>
+</ul>
+
+<h3>몬스터와 분리배출</h3>
+<div class="tw"><table>
+<thead><tr><th>몬스터</th><th>올바른 분리배출</th></tr></thead>
+<tbody>
+<tr><td>페트병 몬스터</td><td>내용물을 비우고 헹군 뒤 라벨을 떼요. 투명 페트병은 다른 플라스틱과 따로 모으면 옷감 같은 좋은 재료로 다시 태어나요.</td></tr>
+<tr><td>캔 몬스터</td><td>내용물을 비우고 헹궈서 캔류로 내놓아요. 알루미늄 캔은 녹여서 다시 캔으로 만들 수 있어요.</td></tr>
+<tr><td>비닐 유령</td><td>과자 봉지나 비닐봉지는 음식물과 이물질을 털어 내고 비닐류로 모아요. 흩날려 강과 바다로 가기 쉬운 쓰레기예요.</td></tr>
+</tbody></table></div>
+
+<h3>거품 속 과학</h3>
+<ul>
+<li><strong>거품은 왜 동그랄까?</strong> 비눗물 막은 표면장력 때문에 겉넓이를 가장 작게 만들려고 해요. 같은 부피에서 겉넓이가 가장 작은 모양이 공 모양이라서 거품은 동그래요.</li>
+<li><strong>거품이 무지갯빛인 까닭:</strong> 아주 얇은 비눗물 막의 앞면과 뒷면에서 반사된 빛이 겹치면서 색이 생겨요.</li>
+<li><strong>수달은 어떤 동물?</strong> 우리나라의 수달은 천연기념물이자 멸종위기 야생생물이에요. 물이 깨끗하고 먹이가 많은 강에서만 살 수 있어서, 수달이 사는 강은 건강한 강이라는 뜻이에요.</li>
+</ul>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>몬스터가 같은 발판으로 올 때까지 기다렸다가 정면에서 거품을 쏘면 잘 갇혀요.</li>
+<li>갇힌 거품은 위로 떠올라 천장 근처에 모여요. 여러 개를 모아 두었다가 한 번에 터뜨리면 연쇄 점수가 커요.</li>
+<li>몬스터를 오래 가둬 두면 빠져나와서 화가 나요. 가둔 뒤에는 너무 늦지 않게 터뜨리세요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 4학년 과학:</strong> 물의 상태 변화, 물의 여행</li>
+<li><strong>초등 5~6학년 과학·실과:</strong> 생태계와 환경, 생활 속 자원의 재활용</li>
+<li><strong>중학 과학:</strong> 물질의 성질, 표면장력과 빛의 간섭</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-otr-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-otr-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cv=$('cv'),cx=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const T=30,COLS=16,ROWS=20,W=COLS*T,H=ROWS*T;
+let scale=1;
+
+/* ---------- 강 지도: [줄, 시작 칸, 끝 칸] (안쪽 1~14칸) ---------- */
+const MAPS=[
+ [[15,1,4],[15,11,14],[11,4,11],[7,1,4],[7,11,14],[3,4,11]],
+ [[15,3,12],[11,1,5],[11,10,14],[7,3,12],[3,1,5],[3,10,14]],
+ [[15,1,3],[15,6,9],[15,12,14],[11,3,6],[11,9,12],[7,1,3],[7,6,9],[7,12,14],[3,4,11]],
+ [[15,1,5],[15,10,14],[11,4,11],[7,1,6],[7,9,14],[3,5,10]],
+ [[15,2,6],[15,9,13],[11,1,6],[11,9,14],[7,2,6],[7,9,13],[3,1,14]],
+ [[15,4,11],[11,1,3],[11,6,9],[11,12,14],[7,3,12],[3,1,4],[3,11,14]],
+];
+let grid=[];
+function buildMap(i){
+ grid=[];for(let r=0;r<ROWS;r++){grid.push([]);for(let c=0;c<COLS;c++)grid[r].push(c===0||c===COLS-1||r===0||r===ROWS-1?1:0)}
+ for(const [r,a,b] of MAPS[i%MAPS.length])for(let c=a;c<=b;c++)grid[r][c]=2;
+}
+const tileAt=(c,r)=>(r<0||r>=ROWS||c<0||c>=COLS)?1:grid[r][c];
+
+/* ---------- 몬스터 ---------- */
+const MON={
+ pet:{n:'페트병 몬스터',col:'#7fd3f0',how:'내용물을 비우고 헹군 뒤 라벨을 떼요. 투명 페트병끼리 따로 모으면 옷감 같은 좋은 재료로 다시 태어나요.',item:'투명 페트'},
+ can:{n:'캔 몬스터',col:'#e8505b',how:'내용물을 비우고 헹궈서 캔류로 내놓아요. 알루미늄 캔은 녹여서 다시 캔이 돼요.',item:'알루미늄'},
+ bag:{n:'비닐 유령',col:'#f3f3f3',how:'음식물과 이물질을 털어 내고 비닐류로 모아요. 바람에 날려 강과 바다로 가기 쉬운 쓰레기예요.',item:'비닐류'},
+};
+const FACTS=['비눗방울이 동그란 건 표면장력이 겉넓이를 가장 작게 만들기 때문이에요.','투명 페트병은 라벨을 떼고 따로 모으면 옷감으로 다시 태어나요.','알루미늄 캔은 녹여서 다시 캔으로 만들 수 있어요.','수달은 물이 깨끗한 강에서만 살아요. 우리나라 천연기념물이에요.','바다로 간 플라스틱은 잘게 부서져 미세플라스틱이 돼요.','비눗방울의 무지갯빛은 얇은 막에서 반사된 빛이 겹쳐서 생겨요.','과자 봉지는 이물질을 털어 내고 비닐류로 모아요.','물이 얼면 부피가 늘어나요. 그래서 얼음은 물에 떠요.'];
+
+/* ---------- 시작 문제 [문제, [정답, 오답...], 해설] ---------- */
+const QZ=[
+ ['비눗방울이 동그란 모양이 되는 가장 큰 까닭은?',['표면장력','중력','자기력','마찰력'],'비눗물 막은 표면장력 때문에 겉넓이를 가장 작게 만들려고 해요. 같은 부피에서 겉넓이가 가장 작은 모양이 공 모양이에요.'],
+ ['투명 페트병을 버릴 때 꼭 해야 할 일은?',['내용물을 비우고 라벨을 뗀다','뚜껑에 물을 채운다','종이와 함께 묶는다','잘게 자른다'],'내용물을 비우고 헹군 뒤 라벨을 떼면 깨끗한 재활용 원료가 돼요.'],
+ ['바다에서 플라스틱이 아주 잘게 부서진 것을 무엇이라고 할까?',['미세플라스틱','나노 유리','플랑크톤','산호 가루'],'5mm보다 작은 플라스틱 조각을 미세플라스틱이라고 해요. 물고기가 먹이로 착각해 먹기도 해요.'],
+ ['우리나라 수달은 어떤 동물일까?',['천연기념물','외래종','양서류','곤충'],'수달은 천연기념물이자 멸종위기 야생생물이에요. 깨끗한 강에서만 살 수 있어요.'],
+ ['물이 얼어 얼음이 되면 부피는 어떻게 될까?',['늘어난다','줄어든다','그대로다','없어진다'],'물은 얼면 부피가 늘어나요. 그래서 얼음은 물에 뜨고, 겨울에 수도관이 터지기도 해요.'],
+ ['과자 봉지는 어떤 종류로 분리배출할까?',['비닐류','종이류','유리류','일반 쓰레기만'],'과자 봉지는 이물질을 털어 내고 비닐류로 모아요.'],
+ ['물이 수증기가 되어 공기 중으로 날아가는 현상은?',['증발','응결','융해','응고'],'빨래가 마르는 것처럼 물이 수증기로 바뀌는 것을 증발이라고 해요.'],
+ ['공기 중에 가장 많이 들어 있는 기체는?',['질소','산소','이산화 탄소','수소'],'공기의 약 78%가 질소이고, 산소는 약 21%예요.'],
+ ['물고기가 물속에서 숨 쉴 때 쓰는 기체는?',['물에 녹아 있는 산소','물속 질소','물속 수소','물속 헬륨'],'물고기는 아가미로 물에 녹아 있는 산소를 받아들여요. 물이 더러워지면 산소가 줄어들어요.'],
+ ['우유팩(종이팩)은 어떻게 버리는 게 좋을까?',['헹궈 말려서 종이팩끼리 모은다','신문지와 함께 묶는다','비닐류에 넣는다','캔류에 넣는다'],'종이팩은 고급 펄프로 만들어서 일반 종이와 따로 모으면 화장지 등으로 다시 태어나요.'],
+ ['알루미늄 캔을 재활용하면 무엇으로 다시 만들 수 있을까?',['다시 알루미늄 캔','유리병','종이 상자','비닐봉지'],'알루미늄 캔은 녹여서 다시 캔으로 만들 수 있어요. 새로 만들 때보다 에너지도 훨씬 적게 들어요.'],
+ ['비눗방울에 무지갯빛이 보이는 까닭은?',['얇은 막에서 반사된 빛이 겹쳐서','비누에 물감이 있어서','바람이 색을 만들어서','공기가 빛나서'],'얇은 비눗물 막의 앞면과 뒷면에서 반사된 빛이 겹치면서 색이 생겨요. 이것을 빛의 간섭이라고 해요.'],
+];
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={
+ blow:()=>tn(500,900,.12,'sine',.06),
+ jump:()=>tn(300,620,.14,'square',.04),
+ catch:()=>{tn(700,1200,.1,'triangle',.08);tn(1000,1600,.12,'triangle',.06,.06)},
+ pop:()=>tn(900,200,.09,'square',.06),
+ kill:i=>{const b=523*Math.pow(1.12,i);tn(b,b*2,.18,'triangle',.09)},
+ item:()=>{tn(880,1320,.08,'square',.05);tn(1320,1760,.1,'square',.05,.07)},
+ hurt:()=>tn(400,80,.45,'sawtooth',.08),
+ clear:()=>[523,659,784,1047].forEach((f,i)=>tn(f,f,.16,'square',.06,i*.11)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},
+ no:()=>tn(300,180,.3,'sawtooth',.06),
+ hurry:()=>[880,660,880,660].forEach((f,i)=>tn(f,f,.1,'square',.05,i*.12)),
+};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 상태 ---------- */
+let state='intro',P,mons=[],bubs=[],items=[],parts=[],pops=[],score=0,hearts=3,maxHearts=3,lvl=1,best=store.get('best',0);
+let stageT=0,hurry=false,clearT=0,bannerT=0,bannerTxt='',bannerSub='',shotCd=0,caught={},quizRes=null,clock=0,shake=0,maxChain=0;
+const input={L:false,R:false,J:false,B:false,jEdge:false};
+function body(x,y,w,h){return {x,y,w,h,vx:0,vy:0,onG:false}}
+function resetRun(){score=0;lvl=1;caught={};maxChain=0;hearts=maxHearts=3}
+function startStage(){
+ buildMap(lvl-1);bubs=[];items=[];parts=[];mons=[];stageT=0;hurry=false;clearT=0;
+ P=body(2*T,(ROWS-1)*T-26,22,26);P.dir=1;P.inv=2;P.blowT=0;
+ const n=Math.min(7,2+Math.floor(lvl/2)),cols=[4,11,7,9,5,10,3];
+ for(let i=0;i<n;i++){
+  let k='pet';if(lvl>=3&&i%3===1)k='can';if(lvl>=5&&i===n-1)k='bag';
+  const e=body(cols[i]*T,T+2,24,24);e.k=k;e.dir=i%2?1:-1;e.st='walk';e.angry=false;e.jt=1+Math.random()*2;e.spawn=1.2+i*.25;
+  if(k==='bag'){e.vx=e.dir*1;e.vy=1}
+  mons.push(e);
+ }
+ bannerT=2.2;bannerTxt=`STAGE ${lvl}`;bannerSub=FACTS[(lvl-1)%FACTS.length];state='banner';
+}
+const spd=e=>{const b=Math.min(110,45+(lvl-1)*7)*(e.k==='can'?1.25:1);return b*(e.angry||hurry?1.55:1)};
+
+/* ---------- 몸 움직임 ---------- */
+function solidHit(x,y,w,h){const c0=Math.floor(x/T),c1=Math.floor((x+w-1)/T),r0=Math.floor(y/T),r1=Math.floor((y+h-1)/T);for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(tileAt(c,r)===1)return true;return false}
+function moveBody(b,dt){
+ b.x+=b.vx*dt;
+ if(solidHit(b.x,b.y,b.w,b.h)){if(b.vx>0)b.x=Math.floor((b.x+b.w)/T)*T-b.w;else if(b.vx<0)b.x=(Math.floor(b.x/T)+1)*T;b.hitWall=true}else b.hitWall=false;
+ const prevB=b.y+b.h;b.vy=Math.min(b.vy+1500*dt,620);b.y+=b.vy*dt;b.onG=false;
+ if(b.vy>0){const r=Math.floor((b.y+b.h)/T),c0=Math.floor((b.x+2)/T),c1=Math.floor((b.x+b.w-3)/T);
+  for(let c=c0;c<=c1;c++){const t=tileAt(c,r);if(t===1||(t===2&&prevB<=r*T+1)){b.y=r*T-b.h;b.vy=0;b.onG=true;break}}}
+ else if(b.vy<0&&solidHit(b.x,b.y,b.w,b.h)){b.y=(Math.floor(b.y/T)+1)*T;b.vy=0}
+}
+const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+
+/* ---------- 거품 ---------- */
+function blow(){
+ if(shotCd>0||bubs.length>=10)return;shotCd=.3;P.blowT=.18;
+ bubs.push({x:P.x+P.w/2+P.dir*14,y:P.y+12,vx:P.dir*400,vy:0,r:19,t:0,ph:'shot',e:null,life:6.5,wob:Math.random()*6});SFX.blow();
+}
+function popGroup(start){
+ const grp=[start],seen=new Set([start]);
+ for(let i=0;i<grp.length;i++){const a=grp[i];for(const b of bubs){if(seen.has(b)||b.dead||b.ph==='shot')continue;if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r+10){seen.add(b);grp.push(b)}}}
+ let n=0;
+ grp.forEach((b,i)=>{b.dead=true;for(let j=0;j<8;j++)parts.push({x:b.x,y:b.y,vx:Math.cos(j)*120,vy:Math.sin(j)*120,t:.4,c:'rgba(200,240,255,.9)',r:3});
+  if(b.e){const e=b.e;e.dead=true;const pts=Math.min(16000,1000*Math.pow(2,n));score+=pts;pops.push({x:b.x,y:b.y-10,s:'+'+pts.toLocaleString(),c:'#ffd24a',t:1.2,big:n>0});caught[e.k]=(caught[e.k]||0)+1;
+   setTimeout(()=>SFX.kill(i),i*70);n++;
+   items.push(Object.assign(body(b.x-10,b.y-10,20,20),{vx:(Math.random()-.5)*180,vy:-380,k:e.k,t:0}));}
+  else score+=10});
+ if(n>=2){pops.push({x:W/2,y:H/2-60,s:`연쇄 ${n}마리!`,c:'#ff7ad9',t:1.4,huge:1});shake=.25}
+ maxChain=Math.max(maxChain,n);if(!n)SFX.pop();
+}
+
+/* ---------- 한 프레임 ---------- */
+function step(dt){
+ clock+=dt;shake=Math.max(0,shake-dt);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+ for(const p of pops){p.y-=30*dt;p.t-=dt}pops=pops.filter(p=>p.t>0);
+ if(state==='banner'){bannerT-=dt;if(bannerT<=0)state='play';return}
+ if(state!=='play'&&state!=='clear')return;
+ stageT+=dt;shotCd-=dt;P.blowT-=dt;P.inv-=dt;
+ if(state==='play'&&!hurry&&stageT>45){hurry=true;pops.push({x:W/2,y:H/2,s:'서둘러요!',c:'#ff6b57',t:1.6,huge:1});SFX.hurry()}
+ /* 수달 */
+ P.vx=((input.R?1:0)-(input.L?1:0))*160;if(P.vx)P.dir=Math.sign(P.vx);
+ if(input.jEdge&&P.onG){P.vy=-640;SFX.jump()}input.jEdge=false;
+ if(input.B)blow();
+ moveBody(P,dt);
+ /* 몬스터 */
+ for(const e of mons){
+  if(e.dead||e.st==='caught')continue;
+  if(e.spawn>0){e.spawn-=dt;continue}
+  if(e.k==='bag'){const s=spd(e)*.9;e.x+=Math.sign(e.vx||1)*s*dt;e.y+=Math.sign(e.vy||1)*s*.7*dt;
+   if(e.x<T||e.x+e.w>W-T){e.vx=-e.vx;e.x=Math.max(T,Math.min(W-T-e.w,e.x))}if(e.y<T||e.y+e.h>H-T){e.vy=-e.vy;e.y=Math.max(T,Math.min(H-T-e.h,e.y))}e.dir=Math.sign(e.vx)||1;}
+  else{
+   e.vx=e.dir*spd(e);moveBody(e,dt);
+   if(e.hitWall)e.dir=-e.dir;
+   if(e.onG){const fx=e.dir>0?e.x+e.w+2:e.x-2,below=tileAt(Math.floor(fx/T),Math.floor((e.y+e.h+4)/T));
+    if(!below){const pb=P.y>e.y+20;if(!(pb&&Math.random()<.5))e.dir=-e.dir}
+    e.jt-=dt;if(e.jt<=0){e.jt=(e.k==='can'?1.2:2.2)+Math.random()*1.5;if(P.y+P.h<e.y+e.h-40&&Math.abs(P.x-e.x)<170)e.vy=-640}}
+  }
+  if(P.inv<=0&&overlap(P,{x:e.x+3,y:e.y+3,w:e.w-6,h:e.h-6}))hurt();
+ }
+ /* 거품 */
+ for(const b of bubs){
+  if(b.dead)continue;b.t+=dt;
+  if(b.ph==='shot'){b.x+=b.vx*dt;b.vx*=Math.pow(.05,dt);
+   for(const e of mons){if(e.dead||e.st==='caught'||e.spawn>0)continue;if(Math.hypot(b.x-(e.x+e.w/2),b.y-(e.y+e.h/2))<b.r+12){b.e=e;e.st='caught';b.life=Math.max(4.5,7-lvl*.2);b.ph='float';b.t=0;SFX.catch();pops.push({x:b.x,y:b.y-24,s:'가뒀다!',c:'#9ff0e6',t:.8});break}}
+   if(b.t>.34||b.x<T+b.r||b.x>W-T-b.r){b.ph='float';b.x=Math.max(T+b.r,Math.min(W-T-b.r,b.x))}}
+  else{b.vy+=(-45-b.vy)*2*dt;b.y+=b.vy*dt;b.x+=Math.sin(clock*2+b.wob)*12*dt;
+   if(b.y<T*3)b.x+=(W/2-b.x)*.6*dt;
+   if(b.y<T+b.r){b.y=T+b.r;b.vy=0}b.x=Math.max(T+b.r,Math.min(W-T-b.r,b.x));
+   b.life-=dt;
+   if(b.life<=0){b.dead=true;if(b.e){const e=b.e;e.st='walk';e.angry=true;e.x=b.x-12;e.y=b.y-12;e.vy=0;pops.push({x:b.x,y:b.y-20,s:'탈출! 화났다',c:'#ff6b57',t:1})}SFX.pop()}}
+ }
+ for(let i=0;i<bubs.length;i++)for(let j=i+1;j<bubs.length;j++){const a=bubs[i],b=bubs[j];if(a.dead||b.dead||a.ph==='shot'||b.ph==='shot')continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r+2;if(d<m){const k=(m-d)/2;a.x-=dx/d*k;a.y-=dy/d*k;b.x+=dx/d*k;b.y+=dy/d*k}}
+ for(const e of mons)if(e.st==='caught'&&!e.dead){const b=bubs.find(b=>b.e===e&&!b.dead);if(b){e.x=b.x-e.w/2;e.y=b.y-e.h/2}}
+ /* 수달이 거품에 닿으면 */
+ for(const b of bubs){if(b.dead||b.ph==='shot'&&b.t<.12)continue;
+  const cxp=Math.max(P.x,Math.min(b.x,P.x+P.w)),cyp=Math.max(P.y,Math.min(b.y,P.y+P.h));
+  if(Math.hypot(cxp-b.x,cyp-b.y)<b.r-2){
+   if(P.vy>0&&P.y+P.h<b.y&&input.J){P.vy=-560;b.vy=40;SFX.jump();break}
+   popGroup(b);break}}
+ bubs=bubs.filter(b=>!b.dead);
+ /* 재활용품 */
+ for(const it of items){it.t+=dt;moveBody(it,dt);it.vx*=Math.pow(.3,dt);if(it.t>.35&&overlap(P,it)){it.got=true;score+=300;pops.push({x:it.x+10,y:it.y-6,s:'♻ '+MON[it.k].item+' +300',c:'#9ff0a8',t:1});SFX.item()}if(it.t>9)it.got=true}
+ items=items.filter(i=>!i.got);
+ mons=mons.filter(e=>!e.dead);
+ /* 판 끝 */
+ if(state==='play'&&!mons.length){state='clear';clearT=0;SFX.clear();pops.push({x:W/2,y:H/2-20,s:'강이 깨끗해졌어요!',c:'#ffd24a',t:2,huge:1})}
+ if(state==='clear'){clearT+=dt;if(clearT>3||(clearT>1.2&&!items.length)){score+=Math.max(0,Math.round((45-stageT)*20));lvl++;startStage()}}
+}
+function hurt(){
+ hearts--;SFX.hurt();shake=.4;for(let j=0;j<14;j++)parts.push({x:P.x+11,y:P.y+13,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:.6,c:'#c98a5a',r:4});
+ if(hearts<=0){state='end';setTimeout(over,700);return}
+ P.x=2*T;P.y=(ROWS-1)*T-26;P.vx=P.vy=0;P.inv=2.2;P.dir=1;
+}
+
+/* ---------- 그리기 ---------- */
+let bgC=null;
+function bg(){
+ if(bgC)return bgC;bgC=document.createElement('canvas');bgC.width=W;bgC.height=H;const g=bgC.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1d7f8c');gr.addColorStop(.55,'#125e70');gr.addColorStop(1,'#0b3c4c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(180,240,240,.08)';g.lineWidth=3;for(let y=60;y<H;y+=46){g.beginPath();for(let x=0;x<=W;x+=12)g.lineTo(x,y+Math.sin(x/34+y)*5);g.stroke()}
+ for(let i=0;i<14;i++){const x=40+i*31+(i*53%17),h=40+(i*37%50);g.strokeStyle='rgba(90,170,110,.25)';g.lineWidth=4;g.beginPath();g.moveTo(x,H-T);g.quadraticCurveTo(x+8,H-T-h/2,x+(i%2?10:-6),H-T-h);g.stroke()}
+ return bgC;
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawTiles(){
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=grid[r][c];if(!t)continue;const x=c*T,y=r*T;
+  if(t===1){cx.fillStyle=(r+c)%2?'#3d5f63':'#36565a';cx.fillRect(x,y,T,T);cx.fillStyle='rgba(255,255,255,.06)';cx.fillRect(x+3,y+3,T-6,4)}
+  else{cx.fillStyle='#7a5a3a';rr(x+1,y+2,T-2,T-6,6);cx.fill();cx.fillStyle='#93c86a';rr(x+1,y,T-2,8,4);cx.fill();cx.fillStyle='rgba(0,0,0,.15)';cx.fillRect(x+6,y+14,T-12,3)}}
+}
+function drawOtter(){
+ if(P.inv>0&&Math.floor(clock*12)%2)return;
+ const x=P.x+P.w/2,y=P.y+P.h,d=P.dir,bob=P.onG&&P.vx?Math.sin(clock*18)*2:0;
+ cx.save();cx.translate(x,y);cx.scale(d*1.3,1.3);
+ cx.fillStyle='#6b4430';cx.beginPath();cx.ellipse(-13,-8,10,4,-.5,0,7);cx.fill();
+ cx.fillStyle='#8a5a3c';cx.beginPath();cx.ellipse(0,-11+bob,12,11,0,0,7);cx.fill();
+ cx.fillStyle='#f2dcc0';cx.beginPath();cx.ellipse(3,-9+bob,6,7,0,0,7);cx.fill();
+ cx.fillStyle='#8a5a3c';cx.beginPath();cx.arc(4,-24+bob,10,0,7);cx.fill();
+ cx.beginPath();cx.arc(-3,-32+bob,3,0,7);cx.arc(10,-32+bob,3,0,7);cx.fill();
+ cx.fillStyle='#f2dcc0';cx.beginPath();cx.ellipse(8,-21+bob,6,5,0,0,7);cx.fill();
+ cx.fillStyle='#1b1b1b';cx.beginPath();cx.arc(6,-27+bob,1.8,0,7);cx.arc(11,-27+bob,1.8,0,7);cx.fill();
+ cx.beginPath();cx.ellipse(11,-22+bob,2.4,1.7,0,0,7);cx.fill();
+ cx.strokeStyle='rgba(30,20,10,.6)';cx.lineWidth=.8;cx.beginPath();cx.moveTo(12,-21+bob);cx.lineTo(19,-23+bob);cx.moveTo(12,-20+bob);cx.lineTo(19,-19+bob);cx.stroke();
+ if(P.blowT>0){cx.fillStyle='#e86a6a';cx.beginPath();cx.arc(14,-19+bob,2.2,0,7);cx.fill()}
+ cx.fillStyle='#6b4430';cx.fillRect(-7,-3,5,3);cx.fillRect(3,-3,5,3);
+ cx.restore();
+}
+function drawMon(e,sc,ang){
+ const x=e.x+e.w/2,y=e.y+e.h/2,red=e.angry||hurry;cx.save();cx.translate(x,y);cx.scale((e.dir||1)*(sc||1.25),sc||1.25);if(ang)cx.rotate(ang);
+ const wob=Math.sin(clock*10+x)*1.5;
+ if(e.k==='pet'){cx.fillStyle=red?'rgba(255,140,140,.85)':'rgba(150,220,245,.85)';rr(-9,-9+wob,18,21,6);cx.fill();cx.fillStyle=red?'#c33':'#2f7fd1';cx.fillRect(-5,-14+wob,10,6);cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(-9,0+wob,18,5)}
+ else if(e.k==='can'){cx.fillStyle=red?'#ff3b3b':'#d94650';rr(-9,-11+wob,18,22,4);cx.fill();cx.fillStyle='#d8dde3';cx.fillRect(-9,-11+wob,18,4);cx.fillRect(-9,8+wob,18,3);cx.fillStyle='#fff';cx.font='8px sans-serif';cx.textAlign='center';cx.fillText('CAN',0,6+wob)}
+ else{cx.fillStyle=red?'rgba(255,170,170,.85)':'rgba(245,245,245,.85)';cx.beginPath();cx.moveTo(-11,10);for(let i=0;i<=4;i++)cx.lineTo(-11+i*5.5,10+(i%2?-4:0)+wob);cx.lineTo(11,-4);cx.quadraticCurveTo(0,-18,-11,-4);cx.closePath();cx.fill();cx.strokeStyle='rgba(200,200,200,.9)';cx.stroke()}
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(-3,-3+wob,3.4,0,7);cx.arc(4,-3+wob,3.4,0,7);cx.fill();
+ cx.fillStyle='#111';cx.beginPath();cx.arc(-2,-3+wob,1.7,0,7);cx.arc(5,-3+wob,1.7,0,7);cx.fill();
+ cx.strokeStyle='#111';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(-6,-8+wob);cx.lineTo(-1,-6+wob);cx.moveTo(7,-8+wob);cx.lineTo(2,-6+wob);cx.stroke();
+ cx.restore();
+}
+function drawBub(b){
+ const late=b.e&&b.life<1.6&&Math.floor(clock*8)%2;
+ if(b.e){drawMon(b.e,1,Math.sin(clock*3+b.wob)*.3)}
+ cx.fillStyle=b.e?(late?'rgba(255,120,120,.28)':'rgba(120,255,210,.22)'):'rgba(170,230,255,.18)';cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();
+ cx.strokeStyle=b.e?'rgba(160,255,225,.95)':'rgba(220,245,255,.85)';cx.lineWidth=2;cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=2.4;cx.beginPath();cx.arc(b.x,b.y,b.r-5,3.6,4.4);cx.stroke();
+}
+function drawItem(it){
+ const x=it.x+10,y=it.y+10;cx.fillStyle='#2bb673';cx.beginPath();cx.arc(x,y,10,0,7);cx.fill();cx.fillStyle='#fff';cx.font='13px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('♻',x,y+1);cx.textBaseline='alphabetic';
+}
+function txt(s,x,y,size,col,al){cx.font=`${size}px Jua,"Noto Sans KR",sans-serif`;cx.textAlign=al||'center';cx.lineWidth=Math.max(3,size/6);cx.strokeStyle='rgba(6,24,32,.85)';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y)}
+function draw(){
+ cx.setTransform(scale,0,0,scale,0,0);
+ const sk=shake>0?(Math.random()-.5)*8*shake:0;cx.translate(sk,sk*.6);
+ cx.drawImage(bg(),0,0);
+ if(!grid.length){return}
+ drawTiles();
+ for(const it of items)drawItem(it);
+ for(const e of mons)if(e.st!=='caught'&&!(e.spawn>0&&Math.floor(clock*10)%2))drawMon(e,0,0);
+ if(P)drawOtter();
+ for(const b of bubs)drawBub(b);
+ for(const p of parts){cx.globalAlpha=Math.max(0,p.t*2);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}cx.globalAlpha=1;
+ for(const q of pops){cx.globalAlpha=Math.min(1,q.t*2);txt(q.s,q.x,q.y,q.huge?32:q.big?22:17,q.c);cx.globalAlpha=1}
+ cx.setTransform(scale,0,0,scale,0,0);
+ cx.fillStyle='rgba(6,24,32,.55)';cx.fillRect(0,0,W,T);
+ txt(score.toLocaleString(),12,22,20,'#ffd24a','left');txt(`STAGE ${lvl}`,W/2-40,22,18,'#bff3ee');
+ txt('♥'.repeat(Math.max(0,hearts)),W/2+40,22,18,'#ff7a8a','left');
+ if(state==='banner'){cx.fillStyle='rgba(6,24,32,.55)';cx.fillRect(0,H/2-70,W,120);txt(bannerTxt,W/2,H/2-22,40,'#ffd24a');
+  cx.font='15px "Noto Sans KR",sans-serif';cx.fillStyle='#e8fbf8';cx.textAlign='center';wrap(bannerSub,W/2,H/2+12,W-60,20)}
+}
+function wrap(s,x,y,mw,lh){const ws=s.split(' ');let line='',yy=y;for(const w of ws){const t=line?line+' '+w:w;if(cx.measureText(t).width>mw&&line){cx.fillText(line,x,yy);line=w;yy+=lh}else line=t}cx.fillText(line,x,yy)}
+
+/* ---------- 루프 ---------- */
+let last=0,acc=0;
+function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;let n=0;while(acc>=1/60&&n<5){step(1/60);acc-=1/60;n++}if(n===5)acc=0;draw();requestAnimationFrame(loop)}
+function resize(){
+ const pad=$('pad').classList.contains('on')?80:0;
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-pad)*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 조작 ---------- */
+const KM={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'J',' ':'J',z:'B',Z:'B',x:'B',X:'B',Control:'B'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k)return;if(state==='play'||state==='clear'||state==='banner')e.preventDefault();au();if(k==='J'&&!input.J)input.jEdge=true;input[k]=true});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)input[k]=false});
+const touchy=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
+if(touchy)$('pad').classList.add('on');
+for(const [id,k] of [['pL','L'],['pR','R'],['pJ','J'],['pB','B']]){const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();au();try{b.setPointerCapture(e.pointerId)}catch(_){}if(k==='J'&&!input.J)input.jEdge=true;input[k]=true;b.classList.add('dn')});
+ const up=()=>{input[k]=false;b.classList.remove('dn')};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+ b.addEventListener('contextmenu',e=>e.preventDefault());}
+addEventListener('blur',()=>{input.L=input.R=input.J=input.B=false});
+
+/* ---------- 시작·끝 화면 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+let qBag=[];
+function intro(){
+ state='intro';resetRun();buildMap(0);P=null;mons=[];bubs=[];items=[];
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>거품 수달 대모험</h2><p>거품으로 쓰레기 몬스터를 가두고, 몸으로 톡 건드려 터뜨려요! 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🦦 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();maxHearts=right?4:3;hearts=maxHearts;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">♥ 하트 <b>${maxHearts}개</b>로 출발해요.</p><button class="go" id="goPlay">강으로 출발!</button>`;
+  $('goPlay').onclick=()=>{hide();startStage()};
+ });
+}
+function over(){
+ state='end';
+ const sc=score,nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('otter',sc);
+ const ks=Object.keys(caught),tot=ks.reduce((a,k)=>a+caught[k],0);
+ const L=ks.map(k=>`<li><b>${MON[k].n} ${caught[k]}마리</b> — ${esc(MON[k].how)}</li>`);
+ if(!L.length)L.push('<li>아직 잡은 몬스터가 없어요. 몬스터가 같은 발판에 오면 정면에서 거품을 쏘아 보세요!</li>');
+ show(`<h2>${nb?'🏆 최고 기록!':'모험 끝!'} ${sc.toLocaleString()}점</h2><p>STAGE ${lvl}까지 · 몬스터 ${tot}마리 정화${maxChain>=2?` · 최고 연쇄 ${maxChain}마리`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">한 번 더 모험!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">♻ 오늘 잡은 몬스터, 이렇게 버려요</p><ul class="learn">${L.join('')}</ul>
+ ${quizRes?`<ul class="learn"><li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li></ul>`:''}
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(sc,tot);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('otter',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(sc,tot){
+ const url='https://ttokttokgame.com/otter.html';
+ const text=`거품 수달 대모험 ${sc.toLocaleString()}점! STAGE ${lvl}까지 가서 쓰레기 몬스터 ${tot}마리를 거품으로 잡았어 🦦 너도 도전해 봐!`;
+ try{if(navigator.share){await navigator.share({title:'거품 수달 대모험',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+
+/* ---------- 전체 화면 ---------- */
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+window.__otr={scene:()=>{const mk=(x,y,k)=>{const e=body(0,0,24,24);e.k=k;e.dir=1;e.st='caught';mons.push(e);bubs.push({x,y,vx:0,vy:0,r:19,t:1,ph:'float',e,life:5,wob:x})};mk(200,60,'pet');mk(240,62,'can');mk(280,60,'pet');bubs.push({x:150,y:330,vx:0,vy:0,r:19,t:1,ph:'float',e:null,life:5,wob:1});P.x=120;P.y=(ROWS-1)*T-26;P.dir=1;P.blowT=1;P.inv=0;bubs.push({x:175,y:H-T-20,vx:300,vy:0,r:19,t:.1,ph:'shot',e:null,life:5,wob:2})},st:()=>({state,score,hearts,lvl,mons:mons.length,bubs:bubs.length,caught:Object.assign({},caught)}),input,P:()=>P,mons:()=>mons,step};
+</script>
+<script src="online.js" data-page="otter"></script>
+</body>
+</html>

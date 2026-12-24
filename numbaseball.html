@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 숫자 야구</title>
+<meta name="description" content="숨은 세 자리 숫자를 스트라이크와 볼 힌트로 추리해서 맞히는 무료 숫자 야구 게임이에요. 혼자 풀기와 컴퓨터와 먼저 맞히기 대결, 숫자 메모판까지! 한 번 물어볼 때마다 남은 가능성이 몇 가지인지 보여 줘서 경우의 수와 논리적 추론을 배워요.">
+<meta property="og:title" content="똑똑 숫자 야구">
+<meta property="og:description" content="1스트라이크 1볼! 숨은 숫자를 추리해서 맞혀 봐요">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#173a5e;--ink:#1a1f2b;--bg:#eef4fa;--acc:#e8533f;--grass:#2f8f4e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:linear-gradient(#2f8f4e,#267a41);border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:780px){#wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.panel h3{margin:0;font:400 20px Jua,sans-serif;color:var(--dark);display:flex;align-items:center;gap:8px}
+.panel h3 small{margin-left:auto;font:14px "Noto Sans KR",sans-serif;color:#667}
+.slots{display:flex;gap:8px;justify-content:center}
+.slot{width:64px;height:76px;border-radius:14px;background:#f1f5fb;border:3px solid #d6e0ee;display:grid;place-items:center;font:400 44px Jua,sans-serif;color:var(--dark)}
+.slot.cur{border-color:var(--acc);box-shadow:0 0 0 4px #e8533f33}
+.slot.hid{background:var(--dark);color:#fff}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pad button{min-height:52px;border:0;border-radius:12px;font:400 26px Jua,sans-serif;background:#f1f5fb;color:var(--dark);box-shadow:0 4px 0 #c9d5e6;cursor:pointer;position:relative}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #c9d5e6}
+.pad button:disabled{opacity:.35}
+.pad button.no{background:#e9e9e9;color:#aaa;text-decoration:line-through}
+.pad button.yes{background:#d9f5e3;color:#1c7a43;box-shadow:0 4px 0 #9ed8b3}
+.act{display:flex;gap:6px}
+.act button{flex:1;min-height:50px;border:0;border-radius:12px;font:400 20px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0003}
+#del{background:#fff;color:var(--dark);border:2px solid #d6e0ee}
+#ok{background:var(--acc);color:#fff;flex:2}
+#hint{background:#ffd24a;color:#5a4300}
+.memo{font-size:13px;color:#667;text-align:center;margin-top:-4px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:330px;overflow-y:auto}
+.log li{display:flex;align-items:center;gap:8px;background:#f6f9fd;border-radius:12px;padding:6px 10px}
+.log .n{font:400 15px Jua,sans-serif;color:#8a97ab;width:24px}
+.log .g{font:400 24px Jua,sans-serif;letter-spacing:3px;color:var(--dark)}
+.log .r{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;align-items:center;font:400 16px Jua,sans-serif;white-space:nowrap;text-align:right}
+.ball{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none}
+.ball.bs{background:#2fbf71}.ball.bb{background:#ffb020}.ball.bo{background:#e8533f}
+.log .left{flex-basis:100%;font:12px "Noto Sans KR",sans-serif;color:#8a97ab}
+.log li.new{animation:pop .35s}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+#msg{background:#fffbe8;border-radius:12px;padding:10px 12px;font-size:15px;min-height:64px}
+#msg strong{color:var(--acc);font:400 18px Jua,sans-serif}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;font:400 16px Jua,sans-serif;border:2px solid #fff6;background:transparent;color:#fff;border-radius:10px;padding:6px 8px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--grass);border-color:#fff}
+.ctrl{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.score{color:#fff;font:400 16px Jua,sans-serif;text-align:center}
+.score b{color:#ffd24a;font-weight:400}
+.cpuSide{display:none}
+.duel .cpuSide{display:flex}
+.legend{font-size:13px;color:#556;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0f2b1bd9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.big{font:400 48px/1 Jua,sans-serif;color:var(--acc);letter-spacing:6px}
+.tipbox{text-align:left;font-size:14px;background:#eef5ff;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 20px Jua,sans-serif;border:0;border-radius:12px;padding:10px 20px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #a93324}
+.stars{font-size:34px;letter-spacing:4px}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>숫자 야구</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div class="ctrl">
+  <div class="seg" id="modeSeg"><button data-m="solo" class="on">혼자 풀기</button><button data-m="duel">컴퓨터와 대결</button></div>
+  <div class="seg" id="lvSeg"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움 4자리</button></div>
+ </div>
+ <div class="panel" id="mine">
+  <h3>⚾ 내가 맞힐 숫자 <small id="tries">0/10번</small></h3>
+  <div class="slots" id="slots"></div>
+  <div class="pad" id="pad"></div>
+  <div class="memo">숫자를 <b>꾹 누르면</b> 메모(없음 ✕ → 있음 ○ → 지우기)를 바꿀 수 있어요</div>
+  <div class="act"><button id="del" aria-label="지우기">⌫</button><button id="hint">💡 3</button><button id="ok">던지기!</button></div>
+  <div id="msg"></div>
+ </div>
+ <div class="panel">
+  <h3>📋 기록 <small id="left"></small></h3>
+  <div class="legend"><span><i class="ball bs"></i>스트라이크: 숫자·자리 모두 맞음</span><span><i class="ball bb"></i>볼: 숫자만 맞음</span><span><i class="ball bo"></i>아웃: 하나도 없음</span></div>
+  <ul class="log" id="log"></ul>
+  <div class="cpuSide" style="flex-direction:column;gap:8px">
+   <h3>🤖 컴퓨터의 추리 <small id="cpuLeft"></small></h3>
+   <div class="slots" id="mySecret"></div>
+   <ul class="log" id="cpuLog"></ul>
+  </div>
+ </div>
+ <div class="ctrl"><div class="score">혼자 풀기 최고 기록 <b id="bestS">-</b> · 대결 전적 이김 <b id="dW">0</b> 짐 <b id="dL">0</b></div></div>
+
+ <div class="ov" id="setup"><div class="card">
+  <h2>🤖 컴퓨터와 대결!</h2>
+  <p>컴퓨터가 맞힐 <b>내 비밀 숫자</b>를 정해요.<br>서로 번갈아 물어서 <b>먼저 맞히는 쪽</b>이 이겨요.</p>
+  <div class="slots" id="setSlots" style="margin:10px 0"></div>
+  <div class="pad" id="setPad"></div>
+  <p style="font-size:13px;color:#667">같은 숫자는 두 번 쓸 수 없어요. 컴퓨터는 내 숫자를 볼 수 없어요!</p>
+  <button class="b" id="setRand" style="background:#7a8aa6;box-shadow:0 5px 0 #556">아무거나</button><button class="b" id="setOk">이 숫자로 시작</button>
+ </div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">홈런!</h2>
+  <div class="big" id="oN">123</div>
+  <div class="stars" id="oStar"></div>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">아웃이 나온 숫자는 아예 없는 숫자예요. 메모판에 ✕를 쳐 두면 추리가 쉬워져요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 숫자 야구, 이렇게 하고 이렇게 배워요</h2>
+<p>컴퓨터가 서로 다른 숫자로 된 비밀 숫자를 숨겨요. 숫자를 불러 보면 컴퓨터가 스트라이크·볼·아웃으로 힌트를 줘요. 힌트를 모아 추리해서 10번 안에 비밀 숫자를 맞히면 이겨요. 종이와 연필로 하던 그 숫자 야구 놀이예요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>스트라이크:</strong> 숫자도 맞고 자리도 맞아요.</li>
+<li><strong>볼:</strong> 숫자는 들어 있는데 자리가 달라요.</li>
+<li><strong>아웃:</strong> 부른 숫자가 하나도 없어요. 그 숫자들은 모두 지워도 돼요!</li>
+<li><strong>예시:</strong> 비밀 숫자가 427일 때 471을 부르면, 4는 스트라이크, 7은 볼이라 '1스트라이크 1볼'이에요.</li>
+<li><strong>컴퓨터와 대결:</strong> 내 비밀 숫자도 정해 두고, 번갈아 물어서 먼저 맞히는 쪽이 이겨요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>경우의 수:</strong> 0~9로 만든 서로 다른 세 자리 숫자는 10×9×8 = 720가지예요. 한 번 물을 때마다 남은 가능성이 몇 가지로 줄었는지 보여 줘요.</li>
+<li><strong>논리적 추론:</strong> 여러 힌트를 함께 따져서 답이 될 수 없는 것을 지워 나가는 힘이 자라요.</li>
+<li><strong>좋은 질문 고르기:</strong> 가능성을 가장 많이 줄이는 숫자를 부르는 게 실력이에요. 이건 컴퓨터 과학의 '정보량' 생각과 같아요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={key:()=>knock(.15,2600,.03),bat:()=>{knock(.7,1200,.09);knock(.4,2400,.04,.02)},s:i=>snd(880+i*110,.12,'square',.03,0,.15+i*.12),b:i=>snd(520,.12,'triangle',.05,0,.15+i*.12),out:()=>snd(220,.35,'sawtooth',.04,-80,.15),hr:()=>tune([523,659,784,1046,1318,1568],.09,.2),lose:()=>tune([440,370,311,262],.14,.25)};
+
+/* ---------- 규칙 ---------- */
+const LV=[{n:3,lo:1,max:10},{n:3,lo:0,max:10},{n:4,lo:0,max:10}];
+let lv=+(localStorage.getItem('nb-lv')??1),mode=localStorage.getItem('nb-mode')||'solo';
+function allCodes(L){const out=[],n=L.n,digs=[];for(let d=L.lo;d<=9;d++)digs.push(d);
+ const rec=(pre)=>{if(pre.length===n){out.push(pre.join(''));return}for(const d of digs)if(!pre.includes(d))rec([...pre,d])};rec([]);return out}
+function judge(secret,guess){let s=0,b=0;for(let i=0;i<guess.length;i++){if(secret[i]===guess[i])s++;else if(secret.includes(guess[i]))b++}return[s,b]}
+const JB=d=>'013678'.includes(String(d).slice(-1));const eun=d=>d+(JB(d)?'은':'는'),ieyo=d=>d+(JB(d)?'이에요':'예요');
+const fmt=([s,b])=>s===0&&b===0?'아웃':`${s?s+'스트라이크':''}${s&&b?' ':''}${b?b+'볼':''}`;
+
+/* ---------- 상태 ---------- */
+let L,ALL,secret,input,tries,cands,hints,over,memo,mySecret,cpuCands,cpuTries,busy,setIn;
+const store={get(k,d){try{const v=localStorage.getItem('nb-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nb-'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',{}),duel=store.get('duel',{w:0,l:0});
+function buildPad(el,onDigit,withMemo){el.innerHTML='';for(let d=0;d<=9;d++){const b=document.createElement('button');b.textContent=d;b.dataset.d=d;if(d<L.lo)b.disabled=true;
+ if(withMemo){let t=null,long=false;b.addEventListener('pointerdown',e=>{long=false;t=setTimeout(()=>{long=true;cycleMemo(d)},420)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{clearTimeout(t);if(ev==='pointerup'&&!long)onDigit(d)}));b.addEventListener('contextmenu',e=>e.preventDefault())}
+ else b.onclick=()=>onDigit(d);el.appendChild(b)}}
+function cycleMemo(d){memo[d]=memo[d]==='no'?'yes':memo[d]==='yes'?'':'no';navigator.vibrate&&navigator.vibrate(15);drawPad()}
+function drawPad(){$('pad').querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;b.classList.toggle('no',memo[d]==='no');b.classList.toggle('yes',memo[d]==='yes');if(d>=L.lo)b.disabled=over||busy||input.includes(d)})}
+function drawSlots(el,arr,cur){el.innerHTML='';for(let i=0;i<L.n;i++){const s=document.createElement('div');s.className='slot'+(i===arr.length&&cur?' cur':'');s.textContent=arr[i]??'';el.appendChild(s)}}
+function say(h){$('msg').innerHTML=h}
+function ui(){drawSlots($('slots'),input,!over);drawPad();$('tries').textContent=`${tries}/${L.max}번`;
+ $('left').textContent=`남은 ${cands.length.toLocaleString()}가지`;$('hint').textContent='💡 '+hints;$('hint').disabled=!hints||over||busy;$('ok').disabled=input.length!==L.n||over||busy;
+ const k=lv+'';$('bestS').textContent=best[k]?best[k]+'번':'-';$('dW').textContent=duel.w;$('dL').textContent=duel.l}
+function pushDigit(d){if(over||busy||input.length>=L.n||input.includes(d)||d<L.lo)return;input.push(d);SFX.key();ui()}
+function logRow(ul,n,g,res,left){const li=document.createElement('li');li.className='new';
+ const balls=res[0]===0&&res[1]===0?'<i class="ball bo"></i>':'<i class="ball bs"></i>'.repeat(res[0])+'<i class="ball bb"></i>'.repeat(res[1]);
+ li.innerHTML=`<span class="n">${n}</span><span class="g">${g}</span><span class="r">${balls} ${fmt(res)}${left!=null?`<span class="left">→ ${left.toLocaleString()}가지</span>`:''}</span>`;ul.prepend(li)}
+function guess(){if(input.length!==L.n||over||busy)return;const g=input.join('');input=[];tries++;const res=judge(secret,g);
+ const before=cands.length;cands=cands.filter(c=>{const r=judge(c,g);return r[0]===res[0]&&r[1]===res[1]});
+ SFX.bat();for(let i=0;i<res[0];i++)SFX.s(i);for(let i=0;i<res[1];i++)SFX.b(res[0]+i);if(!res[0]&&!res[1])SFX.out();
+ logRow($('log'),tries,g,res,cands.length);
+ if(!res[0]&&!res[1]){for(const ch of g)memo[+ch]='no'}
+ if(res[0]===L.n){ui();return finish(true)}
+ let m;const cut=before?Math.round((1-cands.length/before)*100):0;
+ if(!res[0]&&!res[1])m=`<strong>아웃!</strong> ${eun(g.split('').join(', '))} 하나도 없어요. 메모판에 ✕를 쳐 뒀어요.`;
+ else m=`<strong>${fmt(res)}</strong>`;
+ m+=`<br>가능성이 ${before.toLocaleString()}가지 → <b>${cands.length.toLocaleString()}가지</b>로 줄었어요(${cut}% 지움).`;
+ if(cands.length===1)m+=' <b>이제 답은 딱 하나!</b>';
+ say(m);
+ if(tries>=L.max&&mode==='solo'){ui();return finish(false)}
+ ui();if(mode==='duel')cpuTurn()}
+function cpuTurn(){busy=true;ui();say($('msg').innerHTML+'<br><span style="color:#667">🤖 컴퓨터가 생각 중…</span>');
+ setTimeout(()=>{let g;
+  if(lv===0&&Math.random()<0.45){const pool=ALL;g=pool[Math.random()*pool.length|0]}
+  else if(lv===2&&cpuCands.length>2&&cpuCands.length<400){g=bestQuestion(cpuCands)}
+  else g=cpuCands[Math.random()*cpuCands.length|0];
+  cpuTries++;const res=judge(mySecret.join(''),g);cpuCands=cpuCands.filter(c=>{const r=judge(c,g);return r[0]===res[0]&&r[1]===res[1]});
+  logRow($('cpuLog'),cpuTries,g,res,null);$('cpuLeft').textContent=`남은 ${cpuCands.length}가지`;busy=false;knock(.4,1500,.06);
+  if(res[0]===L.n){ui();return finish(false,true)}
+  ui()},700)}
+function bestQuestion(C){let bestG=C[0],bestScore=1e9;const pool=C.length>60?C.filter((_,i)=>i%Math.ceil(C.length/60)===0):C;
+ for(const g of pool){const m={};for(const c of C){const r=judge(c,g).join();m[r]=(m[r]||0)+1}const w=Math.max(...Object.values(m));if(w<bestScore){bestScore=w;bestG=g}}return bestG}
+const TIPS=[
+ '0~9로 만든 서로 다른 세 자리 숫자는 10×9×8 = 720가지예요. 첫 자리 10가지, 둘째 자리는 하나 빼서 9가지, 셋째 자리는 8가지라서 곱해요. 이게 \'경우의 수\'예요.',
+ '1~9만 쓰면 9×8×7 = 504가지, 0~9로 네 자리를 만들면 10×9×8×7 = 5040가지예요. 자리가 하나 늘면 가능성이 7배나 늘어나요!',
+ '아웃은 사실 아주 좋은 힌트예요. 숫자 3개를 한꺼번에 지울 수 있으니까요.',
+ '잘하는 사람은 \'답일 것 같은 숫자\'보다 \'가능성을 가장 많이 줄이는 숫자\'를 불러요. 컴퓨터 과학에서는 이걸 정보를 가장 많이 얻는 질문이라고 해요.',
+ '세 자리 숫자 야구는 최선을 다하면 누구나 7번 안에 반드시 맞힐 수 있다고 알려져 있어요.',
+ '이 놀이는 영국에서 \'황소와 암소(Bulls and Cows)\'라는 이름으로 100년 넘게 해 온 종이 놀이예요. 우리나라에서는 야구 용어를 빌려 숫자 야구가 되었어요.',
+ '여러 힌트를 함께 만족하는 답만 남기는 방법을 \'소거법\'이라고 해요. 탐정이 범인을 좁혀 가는 방법과 같아요.'];
+function finish(win,cpuWon){over=true;busy=false;ui();const k=lv+'';
+ if(mode==='solo'){if(win){SFX.hr();if(!best[k]||tries<best[k]){best[k]=tries;store.set('best',best)}}else SFX.lose()}
+ else{if(win){duel.w++;SFX.hr()}else{duel.l++;SFX.lose()}store.set('duel',duel)}
+ ui();
+ $('oN').textContent=secret;
+ if(mode==='solo'){$('oT').textContent=win?'⚾ 홈런!':'아쉬워요, 삼진!';const st=win?(tries<=L.n+2?3:tries<=L.n+4?2:1):0;$('oStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
+  $('oS').innerHTML=win?`<b>${tries}번</b> 만에 맞혔어요!${best[k]===tries?' 최고 기록이에요!':''}<br>처음 가능성 ${ALL.length.toLocaleString()}가지에서 하나를 찾아냈어요.`:`10번 안에 못 맞혔어요. 비밀 숫자는 위의 숫자였어요.<br>마지막에 남은 가능성은 ${cands.length}가지였어요.`}
+ else{$('oT').textContent=win?'🏆 대결 승리!':'🤖 컴퓨터 승리';$('oStar').textContent='';
+  $('oS').innerHTML=win?`내가 <b>${tries}번</b> 만에 먼저 맞혔어요! 컴퓨터는 아직 ${cpuCands.length}가지 중에 고민 중이었어요.`:`컴퓨터가 <b>${cpuTries}번</b> 만에 내 숫자 ${mySecret.join('')}를 맞혔어요. 컴퓨터의 비밀 숫자는 위의 숫자였어요.`}
+ $('oTip').innerHTML='<b>숫자 야구 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},win?1100:700)}
+function hint(){if(!hints||over||busy)return;hints--;tune([1200,1500,1800],.05,.1,'sine',.04);
+ const absent=[];for(let d=L.lo;d<=9;d++)if(!secret.includes(d+'')&&memo[d]!=='no')absent.push(d);
+ let h;if(absent.length&&(hints>0||Math.random()<.5)){const d=absent[Math.random()*absent.length|0];memo[d]='no';h=`<strong>💡 숫자 ${eun(d)} 없어요</strong><br>메모판에 ✕를 쳐 뒀어요.`}
+ else{const i=Math.random()*L.n|0;memo[+secret[i]]='yes';h=`<strong>💡 ${i+1}번째 자리는 ${ieyo(secret[i])}</strong><br>메모판에 ○를 쳐 뒀어요.`}
+ cands=cands.filter(c=>{for(let d=0;d<=9;d++){if(memo[d]==='no'&&c.includes(d+'')&&!secret.includes(d+''))return false}return true});
+ say(h+`<br>남은 가능성 ${cands.length.toLocaleString()}가지`);ui()}
+function newGame(){L=LV[lv];ALL=allCodes(L);secret=ALL[Math.random()*ALL.length|0];input=[];tries=0;cands=ALL.slice();hints=3;over=false;busy=false;memo={};
+ $('log').innerHTML='';$('cpuLog').innerHTML='';$('over').classList.remove('on');$('wrap').classList.toggle('duel',mode==='duel');
+ buildPad($('pad'),pushDigit,true);
+ say(`<strong>${['쉬움','보통','어려움'][lv]}: ${L.n}자리 비밀 숫자를 맞혀 봐요!</strong><br>${L.lo?'1~9':'0~9'} 중 서로 다른 숫자 ${L.n}개예요. 가능한 숫자는 모두 <b>${ALL.length.toLocaleString()}가지</b>(${L.lo?'9':'10'}×${L.lo?'8':'9'}×${L.lo?'7':'8'}${L.n===4?'×7':''})예요.`);
+ ui();if(mode==='duel')openSetup()}
+function openSetup(){setIn=[];$('setup').classList.add('on');buildPad($('setPad'),d=>{if(setIn.length<L.n&&!setIn.includes(d)&&d>=L.lo){setIn.push(d);SFX.key();drawSet()}},false);drawSet()}
+function drawSet(){drawSlots($('setSlots'),setIn,true);$('setPad').querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;b.disabled=d<L.lo||setIn.includes(d)||setIn.length>=L.n});$('setOk').disabled=setIn.length!==L.n;$('setOk').textContent=setIn.length===L.n?'이 숫자로 시작':`${L.n}자리를 골라요`;}
+$('setOk').onclick=()=>startDuel();
+$('setSlots').onclick=()=>{setIn.pop();drawSet()};
+$('setRand').onclick=()=>{setIn=ALL[Math.random()*ALL.length|0].split('').map(Number);drawSet()};
+function startDuel(){if(setIn.length!==L.n)return;mySecret=setIn.slice();cpuCands=ALL.slice();cpuTries=0;$('setup').classList.remove('on');
+ drawSlots($('mySecret'),mySecret,false);$('mySecret').querySelectorAll('.slot').forEach(s=>s.classList.add('hid'));$('cpuLeft').textContent=`남은 ${ALL.length}가지`;
+ say(`<strong>대결 시작!</strong><br>내 비밀 숫자는 <b>${mySecret.join('')}</b>. 내가 먼저 던져요. 먼저 맞히는 쪽이 이겨요!`);ui()}
+$('del').onclick=()=>{if(over||busy)return;input.pop();ui()};$('ok').onclick=guess;$('hint').onclick=hint;
+$('again').onclick=newGame;
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x.dataset[key]===String(val)))}
+$('modeSeg').onclick=e=>{const x=e.target.closest('button');if(!x)return;mode=x.dataset.m;localStorage.setItem('nb-mode',mode);seg('modeSeg','m',mode);newGame()};
+$('lvSeg').onclick=e=>{const x=e.target.closest('button');if(!x)return;lv=+x.dataset.l;localStorage.setItem('nb-lv',lv);seg('lvSeg','l',lv);newGame()};
+addEventListener('keydown',e=>{if($('setup').classList.contains('on'))return;if($('over').classList.contains('on')){if(e.key==='Enter'){e.preventDefault();newGame()}return}
+ if(/^[0-9]$/.test(e.key))pushDigit(+e.key);else if(e.key==='Backspace'){e.preventDefault();$('del').click()}else if(e.key==='Enter'){e.preventDefault();guess()}});
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/numbaseball.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 숫자 야구',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(mode==='solo'&&$('oT').textContent.includes('홈런')?`똑똑 숫자 야구에서 ${L.n}자리 숫자를 ${tries}번 만에 맞혔어! 너는 몇 번 만에 맞힐 수 있어?`:`똑똑 숫자 야구 한 판 어때? 숨은 숫자를 추리해서 맞히는 게임이야!`);
+seg('modeSeg','m',mode);seg('lvSeg','l',lv);
+window.__nb={get secret(){return secret},get cands(){return cands},type:s=>{for(const c of s)pushDigit(+c)},guess,get over(){return over},get busy(){return busy},get tries(){return tries},setMode:m=>{mode=m;newGame()},pick:s=>{setIn=s.split('').map(Number);startDuel()},get cpuTries(){return cpuTries}};
+newGame();
+}
+</script>
+<script src="online.js" data-page="numbaseball"></script>
+</body>
+</html>

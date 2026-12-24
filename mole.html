@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>충치균 뿅망치</title>
+<meta name="description" content="이빨에서 튀어나오는 충치균을 칫솔 뿅망치로 톡톡 잡는 두더지 잡기 게임. 콤보와 피버 타임을 즐기며 충치가 생기는 까닭과 3·3·3 양치 습관을 익혀요.">
+<meta property="og:title" content="충치균 뿅망치">
+<meta property="og:description" content="충치균을 톡톡! 두더지 잡기로 튼튼한 이 습관을 익혀요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 든든한 편대장
+   IDEA: 바다 위 하늘의 세로 슈팅, 끌기만 하면 자동 사격
+   COLOUR and TYPE: 바다 파랑 + 금빛 강조 #f5b942 / Jua + Noto Sans KR */
+:root{--bg:#fbf0f3;--panel:#fff;--line:#efd5dd;--ink:#3a1726;--mut:#7a5664;--acc:#d9466f;--ok:#22a06b;--no:#e5484d;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(74vh,720px)*4/5));margin:0 auto;border:3px solid #9b2f4f;border-radius:18px;overflow:hidden;background:#0d3d4a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:4/5;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:6px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(8,30,38,.6);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.pad{display:none;grid-template-columns:1fr 1fr 1.25fr 1.25fr;gap:8px;padding:8px;background:#0a2f39;touch-action:none}
+.pad.on{display:grid}
+.pad button{height:64px;border:0;border-radius:16px;font:400 22px Jua,sans-serif;color:#fff;background:#1d5663;box-shadow:0 4px 0 #0b2830;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad button.dn{transform:translateY(3px);box-shadow:0 1px 0 #0b2830;background:#27707f}
+.pad #pJ{background:#e8963a;box-shadow:0 4px 0 #9b5a1a}
+.pad #pB{background:#1f9e93;box-shadow:0 4px 0 #0f5d56}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(6,24,32,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(6,24,32,.35)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f0f7f6;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#f5b942,#e8963a);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b86d22}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b86d22}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:#14776e}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#e6f6f4;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .pad{width:100%;max-width:520px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#2f4950}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#2f4950}
+@media(max-width:600px){.guide table{font-size:13px}.guide th,.guide td{padding:6px 4px}}
+.bomb{position:absolute;right:10px;bottom:10px;z-index:5;width:62px;height:62px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(240,138,36,.85);color:#fff;font:400 22px Jua,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);touch-action:none}
+.bomb span{font-size:15px;margin-left:2px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>충치균 <b>뿅망치</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit"><canvas id="cv"></canvas></div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶ 전체</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">이빨에서 튀어나오는 충치균을 톡톡 눌러 잡아요. 웃는 유산균 친구는 때리면 안 돼요! 컴퓨터는 마우스로 클릭하거나 숫자 키패드 1~9를 눌러요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>충치균 뿅망치, 이렇게 놀고 이렇게 배워요</h2>
+<p>입속 이빨 아홉 개에서 충치균이 불쑥불쑥 튀어나와요. 칫솔 뿅망치로 톡톡 때려서 잡는 두더지 잡기 게임이에요. 충치균을 놓치면 이빨 건강이 줄어들고, 건강이 다 닳거나 시간이 끝나면 게임이 끝나요. 그런데 가끔 나오는 웃는 유산균 친구는 때리면 안 돼요!</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 이와 몸 건강 문제가 하나 나와요. 맞히면 이빨 건강을 가득 채운 채로, 틀리면 조금 적게 시작해요. 게임 중에는 문제가 나오지 않아요.</li>
+<li><strong>톡 잡기:</strong> 이빨 위로 고개를 내민 충치균을 누르면 잡혀요. 연달아 잡을수록 콤보가 쌓여 점수가 커져요.</li>
+<li><strong>단단한 균:</strong> 뿔 달린 보라색 충치균은 두 번 때려야 잡혀요.</li>
+<li><strong>황금 충치균:</strong> 반짝이는 황금 균을 잡으면 큰 점수와 함께 시간이 3초 늘어나요.</li>
+<li><strong>유산균 친구:</strong> 웃는 초록 친구를 때리면 점수가 깎이고 건강이 줄어요.</li>
+<li><strong>피버 타임:</strong> 콤보 10번을 이으면 5초 동안 점수가 두 배가 돼요.</li>
+<li><strong>점점 빨라져요:</strong> 처음엔 천천히 나오다가 시간이 갈수록 더 빨리, 더 많이 나와요.</li>
+</ul>
+
+<h3>충치는 왜 생길까?</h3>
+<div class="tw"><table>
+<thead><tr><th>단계</th><th>일어나는 일</th></tr></thead>
+<tbody>
+<tr><td>1. 음식 찌꺼기</td><td>단 음식을 먹고 나면 이 사이와 표면에 당분이 남아요.</td></tr>
+<tr><td>2. 충치균이 먹어요</td><td>입속 세균(뮤탄스균 등)이 당분을 먹고 산을 만들어요.</td></tr>
+<tr><td>3. 이가 녹아요</td><td>산이 이의 가장 바깥 단단한 층인 법랑질을 조금씩 녹여 구멍을 내요.</td></tr>
+<tr><td>4. 아파요</td><td>구멍이 깊어져 신경 가까이 가면 시리고 아파요. 일찍 치과에 가야 해요.</td></tr>
+</tbody></table></div>
+
+<h3>튼튼한 이를 지키는 습관</h3>
+<ul>
+<li><strong>3·3·3 양치:</strong> 하루 세 번, 밥 먹고 3분 안에, 3분 동안 닦아요.</li>
+<li><strong>자기 전 양치가 가장 중요해요.</strong> 잘 때는 침이 적게 나와서 세균이 활발해져요.</li>
+<li><strong>불소 치약:</strong> 불소는 이의 겉면을 단단하게 해서 산에 덜 녹게 해 줘요.</li>
+<li><strong>치실:</strong> 칫솔이 닿지 않는 이 사이는 치실로 닦아요.</li>
+<li><strong>정기 검진:</strong> 6개월에 한 번은 치과에서 검사를 받아요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 보건·체육:</strong> 건강한 생활 습관, 이 건강 지키기</li>
+<li><strong>초등 5학년 과학:</strong> 우리 몸의 구조와 기능(소화)</li>
+</ul>
+</article>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-mol-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-mol-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cv=$('cv'),cx=cv.getContext('2d'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+const W=480,H=600;let scale=1;
+const QZ=[
+ ['하루 세 번, 밥 먹고 3분 안에, 3분 동안 닦는 양치 습관은?',['3·3·3 양치','1·1·1 양치','5·5·5 양치','0·0·0 양치'],'하루 세 번, 식후 3분 안에, 3분 동안 닦는 것을 3·3·3 양치라고 해요.'],
+ ['양치를 가장 꼭 해야 하는 때는?',['자기 전','일어나자마자만','점심 전','운동 전'],'잘 때는 침이 적게 나와 세균이 활발해져요. 그래서 자기 전 양치가 가장 중요해요.'],
+ ['충치균이 당분을 먹고 만들어 이를 녹이는 것은?',['산','소금','물','산소'],'충치균은 당분을 먹고 산을 만들어요. 이 산이 이의 겉면을 녹여 구멍을 내요.'],
+ ['이의 가장 바깥에 있는, 몸에서 가장 단단한 부분은?',['법랑질','잇몸','혀','침샘'],'법랑질은 우리 몸에서 가장 단단한 조직이지만, 산에는 녹을 수 있어요.'],
+ ['치약에 들어 있어 이를 단단하게 해 주는 성분은?',['불소','설탕','소금','비타민 C'],'불소는 이의 겉면을 단단하게 만들어 산에 덜 녹게 도와줘요.'],
+ ['칫솔이 닿지 않는 이 사이를 닦을 때 쓰는 것은?',['치실','면봉','이쑤시개만','물티슈'],'치실을 이 사이에 넣어 위아래로 움직이면 음식 찌꺼기와 세균막을 없앨 수 있어요.'],
+ ['어른의 영구치는 사랑니까지 모두 몇 개일까?',['32개','20개','24개','40개'],'어린이의 젖니는 20개, 어른의 영구치는 사랑니까지 32개예요.'],
+ ['어린이의 젖니는 모두 몇 개일까?',['20개','10개','32개','28개'],'젖니는 20개이고, 6살 무렵부터 하나씩 빠지고 영구치가 나요.'],
+ ['음식을 씹을 때 나와서 소화를 돕고 입속을 씻어 주는 것은?',['침','땀','눈물','콧물'],'침은 녹말을 분해하는 소화 효소가 있고, 입속을 씻어 충치를 막는 데도 도움을 줘요.'],
+ ['치과 정기 검진은 얼마마다 받는 게 좋을까?',['6개월마다','10년마다','아플 때만','한 번도 안 받아도 된다'],'6개월에 한 번 검진을 받으면 충치를 일찍 찾아 작게 치료할 수 있어요.'],
+ ['충치를 막는 데 가장 좋은 간식은?',['물과 신선한 과일·채소','끈적한 캐러멜','탄산음료','사탕'],'끈적하고 단 간식은 이에 오래 붙어 충치균의 먹이가 돼요. 물과 아삭한 채소가 좋아요.'],
+];
+const FACT=['단 음식을 먹은 뒤에는 물로 입을 헹구기만 해도 도움이 돼요.','칫솔은 3개월마다 새것으로 바꾸는 게 좋아요.','혀에도 세균이 살아요. 혀도 살살 닦아 주세요.','탄산음료와 사탕은 이에 오래 남아 충치균의 먹이가 돼요.'];
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true)};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={
+ bonk:c=>{tn(300+Math.min(c,20)*30,120,.12,'square',.07);tn(1200,600,.05,'triangle',.05)},tough:()=>tn(200,150,.08,'square',.06),
+ gold:()=>[880,1100,1320,1760].forEach((f,i)=>tn(f,f,.08,'triangle',.07,i*.05)),bad:()=>tn(400,100,.35,'sawtooth',.07),
+ miss:()=>tn(220,160,.15,'triangle',.05),whiff:()=>tn(500,300,.05,'sine',.03),pop:()=>tn(500,800,.06,'sine',.04),
+ fever:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,f,.1,'square',.06,i*.07)),
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),end:()=>[784,659,523].forEach((f,i)=>tn(f,f,.2,'triangle',.07,i*.15)),
+};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au()};
+
+/* ---------- 이빨 9개 ---------- */
+const HOLES=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)HOLES.push({x:95+c*145,y:205+r*140,m:null,cav:0});
+let state='intro',score=0,health=100,timeLeft=75,el=0,spawnT=1,combo=0,maxCombo=0,fever=0,hits=0,taps=0,missed=0,bad=0,best=store.get('best',0),quizRes=null;
+let parts=[],pops=[],hams=[],clock=0,shake=0;
+const lvl=()=>Math.min(1,el/60);                     /* 0 → 1, 1분에 걸쳐 천천히 */
+function spawn(){
+ const free=HOLES.filter(h=>!h.m);if(!free.length)return;const h=free[Math.random()*free.length|0],r=Math.random(),L=lvl();
+ let k='germ';if(r<.06)k='gold';else if(r<.06+.08+L*.06)k='friend';else if(el>20&&r<.3+L*.15)k='tough';
+ const up=(k==='gold'?.75:1.7-L*.95)*(fever>0?.85:1);
+ h.m={k,t:0,st:'rise',up,hp:k==='tough'?2:1,hitT:0,bob:Math.random()*6};
+}
+function step(dt){
+ clock+=dt;shake=Math.max(0,shake-dt);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+ for(const p of pops){p.y-=40*dt;p.t-=dt}pops=pops.filter(p=>p.t>0);
+ for(const h of hams)h.t-=dt;hams=hams.filter(h=>h.t>0);
+ if(state!=='play')return;
+ el+=dt;timeLeft-=dt;fever=Math.max(0,fever-dt);
+ spawnT-=dt;if(spawnT<=0){spawn();if(lvl()>.5&&Math.random()<.35)spawn();spawnT=(1.15-lvl()*.65)*(fever>0?.6:1)*(.75+Math.random()*.5)}
+ for(const h of HOLES){const m=h.m;if(!m)continue;m.t+=dt;m.hitT-=dt;
+  if(m.st==='rise'&&m.t>.16){m.st='up';m.t=0}
+  else if(m.st==='up'&&m.t>m.up){m.st='down';m.t=0}
+  else if(m.st==='down'&&m.t>.16){if(m.k==='germ'||m.k==='tough'){health-=7;missed++;combo=0;h.cav=Math.min(3,h.cav+1);pops.push({x:h.x,y:h.y-60,s:'놓쳤다!',c:'#ff8a8a',t:.8});SFX.miss()}h.m=null}
+  else if(m.st==='hit'&&m.t>.3)h.m=null;
+ }
+ if(health<=0||timeLeft<=0){health=Math.max(0,health);timeLeft=Math.max(0,timeLeft);state='end';SFX.end();setTimeout(over,600)}
+}
+function tap(x,y){
+ if(state!=='play')return;taps++;hams.push({x,y,t:.18});
+ let hit=null;for(const h of HOLES){if(Math.abs(x-h.x)<62&&y>h.y-120&&y<h.y+40&&h.m&&(h.m.st==='up'||h.m.st==='rise')){hit=h;break}}
+ if(!hit){SFX.whiff();return}
+ const m=hit.m;
+ if(m.k==='friend'){bad++;combo=0;score=Math.max(0,score-300);health-=10;m.st='hit';m.t=0;shake=.3;pops.push({x:hit.x,y:hit.y-80,s:'친구는 안 돼요! -300',c:'#ff6b6b',t:1.1});SFX.bad();return}
+ m.hp--;m.hitT=.12;if(m.hp>0){SFX.tough();pops.push({x:hit.x,y:hit.y-90,s:'한 번 더!',c:'#d8b4ff',t:.6});return}
+ hits++;combo++;maxCombo=Math.max(maxCombo,combo);
+ const mul=Math.min(3,1+Math.floor(combo/5)*.5)*(fever>0?2:1),base=m.k==='gold'?500:m.k==='tough'?200:100,pts=Math.round(base*mul);score+=pts;
+ m.st='hit';m.t=0;SFX.bonk(combo);
+ if(m.k==='gold'){timeLeft+=3;SFX.gold();pops.push({x:hit.x,y:hit.y-110,s:'+3초!',c:'#ffd24a',t:1})}
+ pops.push({x:hit.x,y:hit.y-80,s:'+'+pts+(combo>=5?`  콤보 ${combo}`:''),c:fever>0?'#ff7ad9':'#fff',t:.8});
+ const col=m.k==='gold'?'#ffd24a':m.k==='tough'?'#a873e8':'#7ac943';for(let i=0;i<12;i++){const a=Math.random()*7,s=80+Math.random()*180;parts.push({x:hit.x,y:hit.y-60,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,t:.6,c:col,r:3+Math.random()*4})}
+ if(combo===10||combo===25||combo===45){fever=5;SFX.fever();pops.push({x:W/2,y:110,s:'🔥 피버 타임! 점수 2배',c:'#ff7ad9',t:1.6,huge:1})}
+}
+const toW=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();au();const p=toW(e);tap(p.x,p.y)});
+addEventListener('keydown',e=>{const n='789456123'.indexOf(e.key);if(n<0||state!=='play')return;e.preventDefault();const h=HOLES[n];tap(h.x,h.y-50)});
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawGerm(m,x,y){
+ const squash=m.st==='hit'?1-Math.min(1,m.t*4)*.6:1,ang=Math.sin(clock*6+m.bob)*.08;
+ cx.save();cx.translate(x,y);cx.rotate(ang);cx.scale(1/squash*.9+.1,squash);
+ if(m.k==='friend'){cx.fillStyle='#9be38a';cx.beginPath();cx.ellipse(0,-30,30,34,0,0,7);cx.fill();cx.strokeStyle='#5fb54f';cx.lineWidth=3;cx.stroke();
+  cx.fillStyle='#2a4';cx.beginPath();cx.arc(-10,-36,4,0,7);cx.arc(10,-36,4,0,7);cx.fill();cx.strokeStyle='#2a4';cx.lineWidth=3;cx.beginPath();cx.arc(0,-26,10,.2,Math.PI-.2);cx.stroke();
+  cx.fillStyle='#ff9ab0';cx.beginPath();cx.arc(-18,-24,5,0,7);cx.arc(18,-24,5,0,7);cx.fill();cx.fillStyle='#fff';cx.font='12px Jua';cx.textAlign='center';cx.fillText('유산균',0,-2)}
+ else{const gold=m.k==='gold',tough=m.k==='tough',col=gold?'#ffd24a':tough?'#9a5fe0':'#6dbf3c',dk=gold?'#c99a12':tough?'#6a35b0':'#3f8a1f';
+  cx.fillStyle=col;cx.beginPath();for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=(i%2?30:36)+Math.sin(clock*8+i)*1.5;cx.lineTo(Math.cos(a)*r,-30+Math.sin(a)*r*1.05)}cx.closePath();cx.fill();cx.strokeStyle=dk;cx.lineWidth=3;cx.stroke();
+  if(tough){cx.fillStyle='#e8d6ff';cx.beginPath();cx.moveTo(-18,-58);cx.lineTo(-10,-78);cx.lineTo(-4,-60);cx.moveTo(18,-58);cx.lineTo(10,-78);cx.lineTo(4,-60);cx.fill()}
+  const hit=m.st==='hit'||m.hitT>0;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(-11,-36,8,9,0,0,7);cx.ellipse(11,-36,8,9,0,0,7);cx.fill();
+  if(hit){cx.strokeStyle='#222';cx.lineWidth=3;for(const s of[-11,11]){cx.beginPath();cx.moveTo(s-5,-41);cx.lineTo(s+5,-31);cx.moveTo(s+5,-41);cx.lineTo(s-5,-31);cx.stroke()}}
+  else{cx.fillStyle='#222';cx.beginPath();cx.arc(-9,-35,4,0,7);cx.arc(13,-35,4,0,7);cx.fill();cx.strokeStyle='#222';cx.lineWidth=3;cx.beginPath();cx.moveTo(-20,-48);cx.lineTo(-4,-44);cx.moveTo(20,-48);cx.lineTo(4,-44);cx.stroke()}
+  cx.fillStyle='#7a1f1f';cx.beginPath();cx.ellipse(0,-18,10,hit?8:5,0,0,Math.PI);cx.fill();cx.fillStyle='#fff';cx.fillRect(-6,-18,4,4);cx.fillRect(2,-18,4,4);
+  if(gold){cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(-16,-50,3+Math.sin(clock*10)*2,0,7);cx.fill()}}
+ cx.restore();
+}
+function draw(){
+ cx.setTransform(scale,0,0,scale,0,0);const sk=shake>0?(Math.random()-.5)*12*shake:0;cx.translate(sk,0);
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,fever>0?'#ff6fa8':'#e8708a');g.addColorStop(.25,'#c94a68');g.addColorStop(1,'#8f2a45');cx.fillStyle=g;cx.fillRect(-20,0,W+40,H);
+ cx.fillStyle='#b03a58';cx.beginPath();cx.ellipse(W/2,H+40,260,130,0,0,7);cx.fill();
+ for(const h of HOLES){
+  cx.fillStyle='#e05878';rr(h.x-64,h.y-10,128,40,18);cx.fill();
+  /* 균: 이빨 뒤에서 솟아오름 */
+  const m=h.m;if(m){let up=m.st==='rise'?m.t/.16:m.st==='down'?1-m.t/.16:1;if(m.st==='hit')up=1-Math.max(0,m.t-.12)/.18;
+   cx.save();cx.beginPath();cx.rect(h.x-70,h.y-140,140,140);cx.clip();drawGerm(m,h.x,h.y+60-92*Math.max(0,up));cx.restore()}
+  cx.fillStyle='#fffdf6';cx.beginPath();cx.moveTo(h.x-50,h.y-6);cx.quadraticCurveTo(h.x-52,h.y-28,h.x-26,h.y-26);cx.quadraticCurveTo(h.x,h.y-18,h.x+26,h.y-26);cx.quadraticCurveTo(h.x+52,h.y-28,h.x+50,h.y-6);
+  cx.lineTo(h.x+40,h.y+44);cx.quadraticCurveTo(h.x+34,h.y+58,h.x+22,h.y+40);cx.lineTo(h.x,h.y+30);cx.lineTo(h.x-22,h.y+40);cx.quadraticCurveTo(h.x-34,h.y+58,h.x-40,h.y+44);cx.closePath();cx.fill();
+  cx.strokeStyle='#e9dccb';cx.lineWidth=3;cx.stroke();cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.ellipse(h.x-22,h.y-4,6,12,-.3,0,7);cx.fill();
+  for(let i=0;i<h.cav;i++){cx.fillStyle='#6b4a2a';cx.beginPath();cx.arc(h.x+12-i*14,h.y+12+i*6,5,0,7);cx.fill()}
+ }
+ for(const p of parts){cx.globalAlpha=Math.max(0,p.t*2);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}cx.globalAlpha=1;
+ for(const hm of hams){const a=hm.t/.18;cx.save();cx.translate(hm.x+26,hm.y-10);cx.rotate(-.9*a);cx.fillStyle='#4aa3ff';rr(-6,-4,12,70,6);cx.fill();cx.fillStyle='#fff';rr(-22,-26,44,24,8);cx.fill();cx.fillStyle='#8fd0ff';for(let i=0;i<5;i++)cx.fillRect(-18+i*8,-36,5,12);cx.restore()}
+ for(const q of pops){cx.globalAlpha=Math.min(1,q.t*2);txt(q.s,q.x,q.y,q.huge?28:20,q.c);cx.globalAlpha=1}
+ cx.setTransform(scale,0,0,scale,0,0);
+ cx.fillStyle='rgba(40,8,20,.55)';cx.fillRect(0,0,W,60);
+ txt(score.toLocaleString(),14,26,22,'#ffd24a','left');txt('⏱ '+Math.ceil(timeLeft),W/2-20,26,20,timeLeft<10?'#ff8a8a':'#fff');
+ cx.fillStyle='rgba(255,255,255,.2)';rr(40,38,W-54,12,6);cx.fill();txt('🦷',24,50,16,'#fff');cx.fillStyle=health>40?'#7ce0a8':health>20?'#ffd24a':'#ff6b6b';rr(40,38,(W-54)*Math.max(0,health)/100,12,6);cx.fill();
+ if(combo>=3)txt(`콤보 ${combo}`,W/2+40,26,18,fever>0?'#ff9ad9':'#bff','left');
+}
+function txt(s,x,y,size,col,al){cx.font=`${size}px Jua,"Noto Sans KR",sans-serif`;cx.textAlign=al||'center';cx.lineWidth=Math.max(3,size/6);cx.strokeStyle='rgba(40,8,20,.85)';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y)}
+
+let last=0,acc=0;
+function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;let n=0;while(acc>=1/60&&n<5){step(1/60);acc-=1/60;n++}if(n===5)acc=0;draw();requestAnimationFrame(loop)}
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,innerHeight*4/5);fit.style.width=w+'px';fit.style.height=w*1.25+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;
+}
+
+/* ---------- 시작·끝 ---------- */
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+let qBag=[];
+function intro(){
+ state='intro';score=0;health=100;timeLeft=75;el=0;spawnT=1;combo=0;maxCombo=0;fever=0;hits=0;taps=0;missed=0;bad=0;HOLES.forEach(h=>{h.m=null;h.cav=0});
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>충치균 뿅망치</h2><p>이빨에서 튀어나오는 충치균을 톡톡! 웃는 유산균 친구는 때리면 안 돼요. 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🦷 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{
+  au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();health=right?100:80;quizRes={q:q[0],a:q[1][0],exp:q[2]};
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">🦷 이빨 건강 <b>${health}%</b>로 시작해요.</p><button class="go" id="goPlay">시작!</button>`;
+  $('goPlay').onclick=()=>{hide();state='play';SFX.pop()};
+ });
+}
+function over(){
+ state='end';const sc=score,nb=sc>best;if(nb){best=sc;store.set('best',best)}
+ if(window.TTK&&TTK.submit)TTK.submit('mole',sc);
+ const acc=taps?Math.round(hits/taps*100):0;
+ const L=[`<li><b>충치가 생기는 까닭</b> 충치균이 당분을 먹고 산을 만들어 이의 겉면(법랑질)을 녹여요.</li>`,`<li><b>3·3·3 양치</b> 하루 세 번, 밥 먹고 3분 안에, 3분 동안 닦아요. 자기 전 양치가 가장 중요해요.</li>`,`<li><b>오늘의 이 상식</b> ${esc(FACT[Math.random()*FACT.length|0])}</li>`];
+ show(`<h2>${nb?'🏆 최고 기록!':health<=0?'이빨이 아파요!':'시간 끝!'} ${sc.toLocaleString()}점</h2><p>충치균 ${hits}마리 · 최고 콤보 ${maxCombo} · 정확도 ${acc}%${bad?` · 친구를 ${bad}번 때림`:''} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="btnrow"><button class="go" id="eRe">한 판 더!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🦷 튼튼한 이 해설</p><ul class="learn">${L.join('')}</ul>
+ ${quizRes?`<ul class="learn"><li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li></ul>`:''}
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(sc);
+ const el2=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('mole',el2),400);else el2.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'));
+}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(sc){
+ const url='https://ttokttokgame.com/mole.html';
+ const text=`충치균 뿅망치 ${sc.toLocaleString()}점! 충치균 ${hits}마리 잡고 최고 콤보 ${maxCombo} 🦷 너도 도전해 봐!`;
+ try{if(navigator.share){await navigator.share({title:'충치균 뿅망치',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}
+}
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕ 닫기':'⛶ 전체';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶ 전체';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+window.__mol={st:()=>({state,score,health,timeLeft,hits,missed,maxCombo}),step,tap,HOLES,scene:()=>{const ks=['germ','tough','friend','gold','germ'];[0,2,4,6,8].forEach((i,j)=>{HOLES[i].m={k:ks[j],t:0,st:'up',up:9,hp:2,hitT:0,bob:j}});HOLES[7].cav=2;score=3400;combo=12;fever=3;pops.push({x:95+145*2,y:350,s:'+200  콤보 12',c:'#ff7ad9',t:2})}};
+</script>
+<script src="online.js" data-page="mole"></script>
+</body>
+</html>

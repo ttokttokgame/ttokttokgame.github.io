@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>해적선 대포 대모험</title>
+<meta name="description" content="손가락으로 해적선을 몰면 대포가 알아서 적 배를 쏴요. 날아오는 포탄을 피하며 적 해적선과 거대 군함을 침몰시키고, 떠오른 보물 지도를 주워 세계 나라와 수도 20곳을 도감에 모아요.">
+<meta property="og:title" content="해적선 대포 대모험">
+<meta property="og:description" content="쾅쾅! 대포로 적 배를 가라앉히고 세계 보물 지도를 모아라">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fdf6e3;--gold:#ffc23d;--sea:#0f6e8c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0a3346;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(26px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+header h1 b{font-weight:400;color:var(--gold)}
+header a{margin-left:auto;color:#a9d3e0;font-size:14px;text-decoration:none}
+#wrap{position:relative;width:min(100%,calc(min(78vh,820px)*0.62));aspect-ratio:400/640;margin:0 auto;border:3px solid #6b4a1e;border-radius:20px;overflow:hidden;font-family:Jua,sans-serif;line-height:1.4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--sea)}
+#wrap.fs{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:17px;text-shadow:0 2px 0 #0008}
+.bar{height:12px;border-radius:6px;background:#0007;overflow:hidden;border:2px solid #0009}
+.bar i{display:block;height:100%;width:0;transition:width .15s}
+#hp i{background:linear-gradient(#ff6a55,#c3261a)}
+#xp i{background:linear-gradient(#ffe07a,#e09a10)}
+.tb{position:absolute;right:10px;bottom:12px;display:flex;gap:8px;z-index:4}
+.tb button{width:46px;height:46px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:18px;cursor:pointer}
+#toast{position:absolute;left:12px;right:12px;bottom:70px;background:#3a2410ee;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;pointer-events:none;opacity:0;transform:translateY(16px);transition:.3s;z-index:3}
+#toast.on{opacity:1;transform:none}
+#toast b{color:var(--gold);font-size:17px;font-weight:400}
+#toast em{display:block;font-style:normal;color:#9ff0c0;font-size:14px;margin-top:3px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#04202ccc;backdrop-filter:blur(3px);z-index:5}
+.ov.on{display:flex}
+.card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#f3e2bd;color:#3a2410;border:3px solid #8a5a22;border-radius:18px;padding:20px 16px;text-align:center;box-shadow:0 10px 0 #0006,inset 0 0 0 3px #d9b77a}
+.card h1{font-size:42px;line-height:1.05;margin:4px 0 6px;color:#b8321e;text-shadow:0 3px 0 #f9d27a}
+.card h2{font-size:30px;margin:0 0 10px;color:#b8321e}
+.card p{margin:6px 0 12px;font-size:16px}
+button.b{font:inherit;font-size:20px;min-height:52px;width:100%;border:0;border-radius:14px;background:#c8401f;color:#fff;box-shadow:0 5px 0 #7a220e;cursor:pointer;margin-top:8px}
+button.b:active{transform:translateY(3px);box-shadow:0 2px 0 #7a220e}
+button.b:focus-visible{outline:3px solid #3a2410;outline-offset:2px}
+button.sub{background:#8a6a3a;box-shadow:0 5px 0 #4a3418}
+.pick{display:flex;flex-direction:column;gap:4px}
+.pick button{background:#fffaf0;color:#3a2410;box-shadow:0 5px 0 #a88a5a;text-align:start;padding:10px 14px;font-size:18px}
+.pick button small{display:block;font-size:14px;color:#7a5a2a}
+.hint2{font-size:14px;opacity:.85}
+.book{max-height:50vh;overflow-y:auto;text-align:start;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.book div{background:#fff8e6;border:1px solid #d9b77a;border-radius:10px;padding:8px 10px;font-size:15px}
+.book div b{color:#b8321e;font-weight:400;font-size:17px}
+.book div.no{opacity:.45}
+.rank{list-style:none;margin:6px 0 0;padding:0;font:14px "Noto Sans KR",sans-serif;text-align:start}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid #0001}
+.rank li.me{background:#ffc23d55;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{opacity:.7}
+.endad p{font:12px "Noto Sans KR",sans-serif;opacity:.8;margin:10px 0 4px}
+.hint{max-width:680px;margin:10px auto 0;font-size:14px;color:#a9d3e0;text-align:center}
+.guide{max-width:760px;margin:26px auto 0;background:#fbf3df;color:#2e2010;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#b8321e}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>해적선 <b>대포 대모험</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="row"><span id="lv">Lv 1</span><span id="time">0:00</span><span id="kill">격침 0</span></div>
+  <div class="bar" id="hp"><i></i></div>
+  <div class="bar" id="xp"><i></i></div>
+</div>
+<div class="tb"><button id="bFs" aria-label="전체 화면">⛶</button><button id="bP" aria-label="일시정지">II</button></div>
+<div id="toast"></div>
+
+<div class="ov on" id="start"><div class="card">
+  <h1>해적선 대포 대모험</h1>
+  <p>화면 아무 데나 손가락을 대고 끌면 배가 그쪽으로 나아가요.<br>대포는 가까운 적 배를 알아서 쏴요.<br>빨간 포탄은 요리조리 피하세요!</p>
+  <p class="hint2">가라앉은 배에서 떠오른 보물 지도를 주우면 세계 나라와 수도가 도감에 모여요.</p>
+  <p class="hint2" id="bestTxt"></p>
+  <button class="b" id="go">출항!</button>
+  <button class="b sub bk">보물 지도 도감</button>
+</div></div>
+
+<div class="ov" id="up"><div class="card">
+  <h2>레벨 업!</h2>
+  <p>배를 하나 강화하세요</p>
+  <div class="pick" id="picks"></div>
+</div></div>
+
+<div class="ov" id="paused"><div class="card">
+  <h2>닻 내리고 쉬는 중</h2>
+  <button class="b" id="resume">다시 출항</button>
+  <button class="b sub bk">보물 지도 도감</button>
+  <button class="b sub" id="quit">처음으로</button>
+</div></div>
+
+<div class="ov" id="bookOv"><div class="card">
+  <h2>보물 지도 도감</h2>
+  <p id="bookN"></p>
+  <div class="book" id="book"></div>
+  <button class="b" id="bookX">닫기</button>
+</div></div>
+
+<div class="ov" id="over"><div class="card">
+  <h2 id="overT">배가 가라앉았다…</h2>
+  <p id="overS"></p>
+  <button class="b" id="again">다시 출항</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <button class="b sub bk">보물 지도 도감</button>
+  <p style="margin:14px 0 0">순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+</div></div>
+</div>
+<p class="hint">게임 화면 아무 데나 손가락을 대고 끌면 배가 그 방향으로 나아가요. 대포는 알아서 쏴요. 컴퓨터에서는 W·A·S·D나 방향키로 움직여요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>해적선 대포 대모험, 이렇게 놀고 이렇게 배워요</h2>
+<p>넓은 바다 한가운데서 내 해적선을 몰아 몰려오는 적 배들과 대포 싸움을 벌이는 게임이에요. 손가락으로 방향만 정하면 대포는 알아서 불을 뿜어요. 적 배가 쏘는 빨간 포탄을 피하면서 오래 버틸수록 점수가 올라가요. 처음엔 작은 돛단배만 오다가, 시간이 지나면 포를 쏘는 범선과 거대한 군함이 나타나요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>항해:</strong> 게임 화면 아무 데나 손가락을 대고 끌면 배가 그 방향으로 뱃머리를 돌려 나아가요.</li>
+<li><strong>대포:</strong> 사거리 안에 들어온 가장 가까운 적에게 자동으로 쏴요. 레벨이 오르면 대포 수와 장전 속도를 키울 수 있어요.</li>
+<li><strong>피하기:</strong> 적 범선은 빨간 포탄을 쏴요. 포탄은 천천히 날아오니 옆으로 비켜 가면 돼요.</li>
+<li><strong>금화와 레벨업:</strong> 가라앉은 배가 남긴 금화를 주우면 경험치가 차요. 레벨이 오르면 대포·돛·선체 중 하나를 강화해요.</li>
+<li><strong>거대 군함:</strong> 1분 30초마다 대포를 사방으로 쏘는 거대 군함이 나타나요.</li>
+<li><strong>보물 지도:</strong> 가라앉은 배에서 가끔 반짝이는 지도가 떠올라요. 주우면 선체 수리·연속 포격·금화 중 하나를 받아요. 게임은 멈추지 않아요.</li>
+</ul>
+<h3>보물 지도 속 세계 여행</h3>
+<p>보물 지도를 주울 때마다 대한민국, 일본, 중국, 몽골, 베트남, 인도, 이집트, 케냐, 남아프리카 공화국, 프랑스, 영국, 이탈리아, 그리스, 노르웨이, 미국, 캐나다, 브라질, 페루, 오스트레일리아, 뉴질랜드 가운데 한 나라가 수도와 한 줄 이야기와 함께 나타나요. 한 번 찾은 지도는 도감에 남아 언제든 다시 볼 수 있어요. 20개를 다 모으면 세계 일주 완성이에요.</p>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>세계 지리:</strong> 나라 이름과 수도, 그 나라가 어느 대륙에 있는지 자연스럽게 익혀요.</li>
+<li><strong>나라마다 다른 이야기:</strong> 피라미드, 마추픽추, 오로라, 마오리족처럼 그 나라를 대표하는 이야기를 한 줄씩 만나요.</li>
+<li><strong>움직이는 물체 피하기:</strong> 날아오는 포탄의 방향과 속도를 보고 어디로 비켜야 할지 판단하는 힘을 길러요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),cx=cv.getContext('2d'),wrap=$('wrap');
+let W=0,H=0;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);if(!running)preview()}
+new ResizeObserver(resize).observe(wrap);
+
+const MAPS=[
+ ['대한민국 · 서울','아시아','한글을 쓰는 나라예요. 수도 서울에는 600년 넘은 경복궁이 있어요.'],
+ ['일본 · 도쿄','아시아','네 개의 큰 섬과 수천 개의 작은 섬으로 이루어진 나라예요. 가장 높은 산은 후지산이에요.'],
+ ['중국 · 베이징','아시아','세계에서 가장 긴 성벽인 만리장성이 있어요. 종이와 나침반이 이곳에서 발명됐어요.'],
+ ['몽골 · 울란바토르','아시아','바다가 없는 초원의 나라예요. 사람들은 게르라는 둥근 천막집에서 살기도 해요.'],
+ ['베트남 · 하노이','아시아','남북으로 길쭉한 나라예요. 쌀국수 퍼와 하롱베이의 섬들이 유명해요.'],
+ ['인도 · 뉴델리','아시아','하얀 대리석 무덤 타지마할이 있어요. 숫자 0을 쓰는 방법이 이곳에서 발달했어요.'],
+ ['이집트 · 카이로','아프리카','나일강을 따라 문명이 꽃폈어요. 4,500년 전에 쌓은 기자의 피라미드가 있어요.'],
+ ['케냐 · 나이로비','아프리카','적도가 지나가는 나라예요. 사자·코끼리·기린이 사는 넓은 초원 사바나가 있어요.'],
+ ['남아프리카 공화국 · 프리토리아','아프리카','수도가 세 곳이에요. 행정 수도는 프리토리아, 아프리카 대륙의 남쪽 끝에 있어요.'],
+ ['프랑스 · 파리','유럽','1889년에 세운 에펠탑이 있어요. 빵 바게트와 치즈로 유명해요.'],
+ ['영국 · 런던','유럽','시계탑 빅벤과 템스강이 있어요. 축구가 처음 규칙을 갖춘 나라예요.'],
+ ['이탈리아 · 로마','유럽','장화처럼 생긴 반도의 나라예요. 로마에는 2,000년 된 경기장 콜로세움이 있어요.'],
+ ['그리스 · 아테네','유럽','올림픽과 민주주의가 시작된 곳이에요. 언덕 위에 파르테논 신전이 있어요.'],
+ ['노르웨이 · 오슬로','유럽','바다가 육지 깊숙이 들어온 피오르가 많아요. 겨울밤엔 오로라가 춤춰요.'],
+ ['미국 · 워싱턴 D.C.','북아메리카','50개 주가 모인 나라예요. 가장 큰 도시는 뉴욕이지만 수도는 워싱턴 D.C.예요.'],
+ ['캐나다 · 오타와','북아메리카','러시아 다음으로 땅이 넓은 나라예요. 국기에 단풍잎이 그려져 있어요.'],
+ ['브라질 · 브라질리아','남아메리카','세계에서 가장 큰 열대우림 아마존이 있어요. 포르투갈어를 써요.'],
+ ['페루 · 리마','남아메리카','안데스산맥 높은 곳에 잉카 제국의 도시 마추픽추가 남아 있어요.'],
+ ['오스트레일리아 · 캔버라','오세아니아','나라 하나가 대륙 하나예요. 캥거루와 코알라가 살아요.'],
+ ['뉴질랜드 · 웰링턴','오세아니아','남섬과 북섬으로 이루어져 있어요. 원주민 마오리족의 문화가 살아 있어요.'],
+];
+const store={get(k,d){try{const v=localStorage.getItem('pirate-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pirate-'+k,JSON.stringify(v))}catch(e){}}};
+let found=store.get('found',[]),best=store.get('best',0);
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function showBest(){$('bestTxt').textContent=best?`최고 기록 ${best.toLocaleString()}점`:''}showBest();
+
+let ac=null;
+function snd(f,d,type='square',v=.05,slide=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function boom(){if(!ac)return;try{const n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=700;s.buffer=b;g.gain.value=.25;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+
+let running=false,paused=false,last=0,S,P,foes,balls,eballs,coins,maps,parts,texts,waves;
+function reset(){
+  P={x:0,y:0,a:-Math.PI/2,spd:0,max:130,hp:100,mx:100,r:20,inv:0,cd:1.2,t:.5,n:1,dmg:20,range:260,bspd:360,regen:0,magnet:80,lv:1,xp:0,need:5};
+  S={time:0,kills:0,spawn:1,boss:90,shake:0,mapT:12,score:0};
+  foes=[];balls=[];eballs=[];coins=[];maps=[];parts=[];texts=[];waves=[];
+}
+reset();
+
+const joy={on:false,id:null,sx:0,sy:0,x:0,y:0},keys={};
+const rc=()=>cv.getBoundingClientRect();
+cv.addEventListener('pointerdown',e=>{if(!running||paused)return;e.preventDefault();const r=rc();joy.on=true;joy.id=e.pointerId;joy.sx=joy.x=e.clientX-r.left;joy.sy=joy.y=e.clientY-r.top;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){const r=rc();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top}});
+const pu=e=>{if(e.pointerId===joy.id)joy.on=false};addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+
+const T={
+  sloop:{r:16,hp:30,spd:70,dmg:8,xp:1,hull:'#7a4a24',sail:'#bfa77a',shoot:0},
+  brig:{r:22,hp:70,spd:48,dmg:14,xp:3,hull:'#5a2e18',sail:'#2a2a2a',shoot:3.2},
+  boss:{r:40,hp:900,spd:34,dmg:25,xp:25,hull:'#3a1a10',sail:'#8a1e1e',shoot:2.4}
+};
+function spawn(k){const t=T[k],a=Math.random()*Math.PI*2,d=Math.max(W,H)*.65+40,sc=1+S.time/100;
+  foes.push({k,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,a:0,r:t.r,hp:t.hp*sc,max:t.hp*sc,spd:t.spd*(1+S.time/500),dmg:t.dmg,xp:t.xp,cd:t.shoot?1.5+Math.random()*2:0,hit:0,ph:Math.random()*6})}
+function pick(){const t=S.time,r=Math.random();if(t>25&&r<.35+Math.min(.25,t/400))return'brig';return'sloop'}
+
+const UPS=[
+ {n:'대포 추가',d:'한 번에 포탄 +1발',f:()=>P.n++},
+ {n:'빠른 장전',d:'대포 쏘는 속도 +20%',f:()=>P.cd*=.8},
+ {n:'무거운 포탄',d:'포탄 위력 +40%',f:()=>P.dmg*=1.4},
+ {n:'망원경',d:'대포 사거리 +20%',f:()=>P.range*=1.2},
+ {n:'큰 돛',d:'배 속도 +12%',f:()=>P.max*=1.12},
+ {n:'참나무 선체',d:'최대 체력 +25, 전부 수리',f:()=>{P.mx+=25;P.hp=P.mx}},
+ {n:'목수 선원',d:'초당 체력 1 회복',f:()=>P.regen+=1},
+ {n:'갈고리',d:'금화를 더 멀리서 끌어옴',f:()=>P.magnet*=1.5},
+];
+function levelUp(){paused=true;joy.on=false;const pool=[...UPS].sort(()=>Math.random()-.5).slice(0,3);
+  $('picks').innerHTML=pool.map((u,i)=>`<button data-i="${i}">${u.n}<small>${u.d}</small></button>`).join('');
+  [...$('picks').children].forEach(b=>b.onclick=()=>{pool[b.dataset.i].f();$('up').classList.remove('on');paused=false;last=performance.now();snd(660,.15,'triangle',.06,400)});
+  $('up').classList.add('on');snd(520,.3,'triangle',.07,500)}
+
+function nearest(m){let b=null,bd=m*m;for(const e of foes){const d=(e.x-P.x)**2+(e.y-P.y)**2;if(d<bd){bd=d;b=e}}return b}
+function sink(e){e.dead=1;S.kills++;S.score+=e.k==='boss'?300:e.k==='brig'?30:15;boom();S.shake=e.k==='boss'?.5:.12;
+  for(let i=0;i<(e.k==='boss'?40:16);i++)parts.push({x:e.x,y:e.y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,t:.6,c:Math.random()<.5?'#ffb347':'#5a3a1a',s:4});
+  waves.push({x:e.x,y:e.y,r:e.r,t:1});
+  const n=e.k==='boss'?10:e.xp;for(let i=0;i<n;i++)coins.push({x:e.x+(Math.random()-.5)*e.r*1.4,y:e.y+(Math.random()-.5)*e.r*1.4,v:1});
+  if(S.mapT<=0||e.k==='boss'){maps.push({x:e.x,y:e.y,ph:0});S.mapT=16+Math.random()*8}
+  if(e.k==='boss')texts.push({x:e.x,y:e.y,t:1.6,s:'군함 격침!',big:1})}
+
+function update(dt){
+  S.time+=dt;S.mapT-=dt;S.score+=dt*2;
+  let mx=0,my=0;
+  if(joy.on){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy);if(l>8){mx=dx/l;my=dy/l;P.th=Math.min(1,l/50)}}
+  if(keys.a||keys.arrowleft)mx=-1;if(keys.d||keys.arrowright)mx=1;if(keys.w||keys.arrowup)my=-1;if(keys.s||keys.arrowdown)my=1;
+  if(mx||my){const ta=Math.atan2(my,mx);let da=Math.atan2(Math.sin(ta-P.a),Math.cos(ta-P.a));P.a+=Math.max(-4*dt,Math.min(4*dt,da));P.spd=Math.min(P.max*(joy.on?P.th:1),P.spd+260*dt)}
+  else P.spd=Math.max(0,P.spd-160*dt);
+  P.x+=Math.cos(P.a)*P.spd*dt;P.y+=Math.sin(P.a)*P.spd*dt;
+  P.inv=Math.max(0,P.inv-dt);P.hp=Math.min(P.mx,P.hp+P.regen*dt);
+  if(P.spd>40&&Math.random()<dt*14)waves.push({x:P.x-Math.cos(P.a)*20,y:P.y-Math.sin(P.a)*20,r:6,t:.8,trail:1});
+  // spawn
+  S.spawn-=dt;const rate=Math.max(.5,2.6-S.time/70);
+  while(S.spawn<=0){S.spawn+=rate;spawn(pick());if(S.time>60&&Math.random()<.3)spawn(pick())}
+  if(S.time>=S.boss){S.boss+=90;spawn('boss');texts.push({x:P.x,y:P.y-70,t:2,s:'거대 군함 출현!',big:1});snd(70,.9,'sawtooth',.08,30)}
+  // my cannons
+  P.t-=dt;if(P.t<=0){const tg=nearest(P.range);if(tg){P.t=P.cd;const a0=Math.atan2(tg.y-P.y,tg.x-P.x);
+    for(let i=0;i<P.n;i++){const a=a0+(i-(P.n-1)/2)*.14;balls.push({x:P.x+Math.cos(a)*14,y:P.y+Math.sin(a)*14,vx:Math.cos(a)*P.bspd,vy:Math.sin(a)*P.bspd,t:P.range/P.bspd+.15})}
+    boom();for(let i=0;i<5;i++)parts.push({x:P.x+Math.cos(a0)*20,y:P.y+Math.sin(a0)*20,vx:Math.cos(a0)*80+(Math.random()-.5)*60,vy:Math.sin(a0)*80+(Math.random()-.5)*60,t:.5,c:'#ddd',s:6})}}
+  for(const b of balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;for(const e of foes){if(e.dead)continue;if((e.x-b.x)**2+(e.y-b.y)**2<(e.r+5)**2){e.hp-=P.dmg;e.hit=.12;b.t=0;texts.push({x:e.x,y:e.y-e.r,t:.5,s:Math.round(P.dmg)});for(let i=0;i<5;i++)parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:.35,c:'#ffb347',s:3});if(e.hp<=0)sink(e);break}}
+    if(b.t<=0&&!b.splash){b.splash=1;waves.push({x:b.x,y:b.y,r:4,t:.5})}}
+  balls=balls.filter(b=>b.t>0);
+  // foes
+  for(const e of foes){if(e.dead)continue;const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;const t=T[e.k];
+    let ta=Math.atan2(dy,dx);if(t.shoot&&d<200)ta+=Math.PI/2; // 범선은 옆으로 돌며 포격
+    let da=Math.atan2(Math.sin(ta-e.a),Math.cos(ta-e.a));e.a+=Math.max(-2*dt,Math.min(2*dt,da));
+    e.x+=Math.cos(e.a)*e.spd*dt;e.y+=Math.sin(e.a)*e.spd*dt;e.hit=Math.max(0,e.hit-dt);e.ph+=dt*3;
+    if(t.shoot){e.cd-=dt;if(e.cd<=0&&d<340){e.cd=t.shoot*(0.8+Math.random()*.4);
+      const k=e.k==='boss'?8:1;for(let i=0;i<k;i++){const a=e.k==='boss'?i/k*Math.PI*2+S.time:Math.atan2(dy,dx);eballs.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,t:3})}snd(180,.15,'square',.03,-80)}}
+    if(d<e.r+P.r&&P.inv<=0){P.hp-=e.dmg;P.inv=.7;S.shake=.2;e.hp-=15;snd(120,.2,'square',.06,-50);if(e.hp<=0)sink(e);if(P.hp<=0){end();return}}
+    if(d>Math.max(W,H)*1.5)e.dead=1}
+  for(let i=0;i<foes.length;i++){const a=foes[i];for(let j=i+1;j<Math.min(foes.length,i+12);j++){const b=foes[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;if(d>0&&d<m){const p=(m-d)/2/d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p}}}
+  foes=foes.filter(e=>!e.dead);
+  for(const b of eballs){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;if(P.inv<=0&&(b.x-P.x)**2+(b.y-P.y)**2<(P.r)**2){b.t=0;P.hp-=12;P.inv=.6;S.shake=.2;boom();if(P.hp<=0){end();return}}}
+  eballs=eballs.filter(b=>b.t>0);
+  for(const c of coins){const dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);if(d<P.magnet){c.x+=dx/d*360*dt;c.y+=dy/d*360*dt}if(d<P.r+6){c.got=1;P.xp+=c.v;S.score+=2;snd(1300,.04,'sine',.02)}}
+  coins=coins.filter(c=>!c.got);
+  if(P.xp>=P.need){P.xp-=P.need;P.lv++;P.need=Math.round(P.need*1.3+3);levelUp()}
+  for(const m of maps){m.ph+=dt*3;if((m.x-P.x)**2+(m.y-P.y)**2<(P.r+16)**2){m.got=1;openMap(m)}}
+  maps=maps.filter(m=>!m.got);
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+  for(const w of waves){w.t-=dt;w.r+=(w.trail?14:40)*dt}waves=waves.filter(w=>w.t>0);
+  for(const t of texts){t.y-=30*dt;t.t-=dt}texts=texts.filter(t=>t.t>0);
+  S.shake=Math.max(0,S.shake-dt);
+}
+let toastT=0,rapid=0;
+function openMap(m){S.score+=50;
+  for(let i=0;i<14;i++)parts.push({x:m.x,y:m.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:.6,c:'#ffc23d',s:4});
+  const left=MAPS.map((_,i)=>i).filter(i=>!found.includes(i));const i=left.length?left[Math.floor(Math.random()*left.length)]:Math.floor(Math.random()*MAPS.length);
+  const isNew=!found.includes(i);if(isNew){found.push(i);store.set('found',found)}
+  const r=Math.floor(Math.random()*3);let rw;
+  if(r===0){P.hp=Math.min(P.mx,P.hp+40);rw='선체 수리 +40'}
+  else if(r===1){const c=P.cd;P.cd=c*.35;clearTimeout(rapid);rapid=setTimeout(()=>{P.cd=c},6000);rw='6초 동안 연속 포격!'}
+  else{P.xp+=Math.ceil(P.need*.6);rw='금화 듬뿍'}
+  const [n,cont,d]=MAPS[i];
+  $('toast').innerHTML=`<b>${isNew?'새 보물 지도':'보물 지도'}: ${n}</b> (${cont}, ${found.length}/${MAPS.length})<br>${d}<em>${rw}</em>`;
+  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5500);
+  [660,880,1100].forEach((f,k)=>setTimeout(()=>snd(f,.15,'triangle',.06),k*90))}
+
+// ---------- draw ----------
+function drawSea(ox,oy){
+  cx.fillStyle='#1182a6';cx.fillRect(0,0,W,H);
+  const T=80,sx=Math.floor(ox/T)-1,sy=Math.floor(oy/T)-1;
+  cx.strokeStyle='#ffffff22';cx.lineWidth=2;
+  for(let i=sx;i<sx+W/T+3;i++)for(let j=sy;j<sy+H/T+3;j++){const h=(i*73856093^j*19349663)>>>0;const x=i*T-ox+(h%40),y=j*T-oy+((h>>5)%40)+Math.sin(S.time*1.5+i+j)*3;
+    if(h%3===0){cx.strokeStyle='#ffffff22';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,10,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
+    if(h%29===0){cx.fillStyle='#0d6f8f';cx.beginPath();cx.ellipse(x+20,y+20,30,18,0,0,7);cx.fill()}
+    if(h%97===0){island(x,y)}}
+}
+function island(x,y){cx.fillStyle='#f2d891';cx.beginPath();cx.ellipse(x,y,34,20,0,0,7);cx.fill();cx.fillStyle='#5fae4e';cx.beginPath();cx.ellipse(x-4,y-4,22,12,0,0,7);cx.fill();
+  cx.strokeStyle='#6b4a1e';cx.lineWidth=3;cx.beginPath();cx.moveTo(x+6,y);cx.quadraticCurveTo(x+10,y-16,x+4,y-28);cx.stroke();cx.fillStyle='#2e8a3a';for(let k=0;k<5;k++){const a=k/5*6.28;cx.beginPath();cx.ellipse(x+4+Math.cos(a)*9,y-28+Math.sin(a)*5,10,3,a,0,7);cx.fill()}}
+function ship(x,y,a,r,hull,sail,flag,hit){
+  cx.save();cx.translate(x,y);cx.rotate(a);const s=r/20;cx.scale(s,s);
+  if(hit)cx.filter='brightness(2)';
+  cx.fillStyle='#0003';cx.beginPath();cx.ellipse(2,4,26,12,0,0,7);cx.fill();
+  cx.fillStyle=hull;cx.beginPath();cx.moveTo(28,0);cx.quadraticCurveTo(14,-13,-20,-11);cx.lineTo(-24,0);cx.lineTo(-20,11);cx.quadraticCurveTo(14,13,28,0);cx.fill();
+  cx.fillStyle='#c79a5a';cx.beginPath();cx.moveTo(22,0);cx.quadraticCurveTo(10,-8,-17,-7);cx.lineTo(-17,7);cx.quadraticCurveTo(10,8,22,0);cx.fill();
+  cx.strokeStyle='#a87a40';cx.lineWidth=1;for(let k=-12;k<18;k+=6){cx.beginPath();cx.moveTo(k,-7);cx.lineTo(k,7);cx.stroke()}
+  cx.fillStyle='#222';for(let k=-10;k<14;k+=8){cx.fillRect(k,-12,4,3);cx.fillRect(k,9,4,3)}
+  cx.fillStyle=sail;cx.beginPath();cx.moveTo(2,-17);cx.quadraticCurveTo(12,0,2,17);cx.lineTo(-2,17);cx.lineTo(-2,-17);cx.fill();
+  cx.beginPath();cx.moveTo(-10,-13);cx.quadraticCurveTo(-2,0,-10,13);cx.lineTo(-13,13);cx.lineTo(-13,-13);cx.fill();
+  cx.fillStyle='#5a3a1a';cx.beginPath();cx.arc(0,0,2.5,0,7);cx.arc(-11,0,2,0,7);cx.fill();
+  if(flag){cx.fillStyle=flag;cx.fillRect(-2,-2,-9,-5);cx.fillStyle='#fff';cx.fillRect(-7,-6,2,2)}
+  cx.restore();cx.filter='none'}
+function preview(){if(running)return;cx.save();S.time=performance.now()/1000;drawSea(-W/2,-H/2);ship(W/2,H/2+60,-Math.PI/2,26,'#6b3a1a','#f6efd9','#111');cx.restore()}
+function draw(){
+  let sx=0,sy=0;if(S.shake>0){sx=(Math.random()-.5)*10;sy=(Math.random()-.5)*10}
+  const ox=P.x-W/2+sx,oy=P.y-H/2+sy;drawSea(ox,oy);
+  for(const w of waves){cx.globalAlpha=Math.max(0,w.t)*(w.trail?.5:.8);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(w.x-ox,w.y-oy,w.r,0,7);cx.stroke()}cx.globalAlpha=1;
+  for(const c of coins){const x=c.x-ox,y=c.y-oy;cx.fillStyle='#ffc23d';cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();cx.fillStyle='#b8801a';cx.fillRect(x-2,y-2,4,4)}
+  for(const m of maps){const x=m.x-ox,y=m.y-oy+Math.sin(m.ph)*3;cx.fillStyle='#ffc23d55';cx.beginPath();cx.arc(x,y,22,0,7);cx.fill();cx.save();cx.translate(x,y);cx.rotate(Math.sin(m.ph)*.15);
+    cx.fillStyle='#f3e2bd';cx.fillRect(-13,-10,26,20);cx.strokeStyle='#8a5a22';cx.lineWidth=2;cx.strokeRect(-13,-10,26,20);cx.strokeStyle='#b8321e';cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(-8,5);cx.quadraticCurveTo(0,-8,6,2);cx.stroke();cx.setLineDash([]);
+    cx.lineWidth=2.5;cx.beginPath();cx.moveTo(4,-1);cx.lineTo(9,4);cx.moveTo(9,-1);cx.lineTo(4,4);cx.stroke();cx.restore()}
+  for(const e of foes){const t=T[e.k];ship(e.x-ox,e.y-oy,e.a,e.r,t.hull,t.sail,e.k==='boss'?'#ffc23d':'#b8321e',e.hit>0);
+    if(e.hp<e.max){cx.fillStyle='#0008';cx.fillRect(e.x-ox-e.r,e.y-oy-e.r-12,e.r*2,4);cx.fillStyle=e.k==='boss'?'#ffc23d':'#e44';cx.fillRect(e.x-ox-e.r,e.y-oy-e.r-12,e.r*2*Math.max(0,e.hp/e.max),4)}}
+  if(P.inv>0&&Math.floor(P.inv*20)%2)cx.globalAlpha=.5;
+  cx.strokeStyle='#ffe58a88';cx.lineWidth=3;cx.beginPath();cx.arc(P.x-ox,P.y-oy,P.r+10,0,7);cx.stroke();
+  ship(P.x-ox,P.y-oy,P.a,P.r,'#6b3a1a','#ffffff','#111');cx.globalAlpha=1;
+  for(const b of balls){cx.fillStyle='#222';cx.beginPath();cx.arc(b.x-ox,b.y-oy,4.5,0,7);cx.fill()}
+  for(const b of eballs){const x=b.x-ox,y=b.y-oy;cx.fillStyle='#ff5a3c55';cx.beginPath();cx.arc(x,y,10,0,7);cx.fill();cx.fillStyle='#d8321e';cx.beginPath();cx.arc(x,y,5.5,0,7);cx.fill()}
+  for(const p of parts){cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x-ox,p.y-oy,p.s*(p.c==='#ddd'?1.6-p.t:1),0,7);cx.fill()}cx.globalAlpha=1;
+  cx.textAlign='center';for(const t of texts){cx.globalAlpha=Math.min(1,t.t*2);cx.font=t.big?'28px Jua,sans-serif':'15px Jua,sans-serif';cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(t.s,t.x-ox,t.y-oy);cx.fillStyle=t.big?'#ffc23d':'#fff';cx.fillText(t.s,t.x-ox,t.y-oy)}cx.globalAlpha=1;
+  // offscreen map arrow
+  for(const m of maps){const x=m.x-ox,y=m.y-oy;if(x>-10&&x<W+10&&y>-10&&y<H+10)continue;const a=Math.atan2(y-H/2,x-W/2);const ex=Math.max(30,Math.min(W-30,W/2+Math.cos(a)*W)),ey=Math.max(90,Math.min(H-40,H/2+Math.sin(a)*H));
+    cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#ffc23d';cx.strokeStyle='#3a2306';cx.lineWidth=2;cx.beginPath();cx.moveTo(16,0);cx.lineTo(-8,-11);cx.lineTo(-3,0);cx.lineTo(-8,11);cx.closePath();cx.fill();cx.stroke();cx.restore();
+    cx.font='13px Jua,sans-serif';cx.fillStyle='#ffc23d';cx.fillText('지도',ex,ey+24)}
+  if(joy.on){cx.strokeStyle='#fff6';cx.lineWidth=3;cx.beginPath();cx.arc(joy.sx,joy.sy,50,0,7);cx.stroke();const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.min(50,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);cx.fillStyle='#fff7';cx.beginPath();cx.arc(joy.sx+Math.cos(a)*l,joy.sy+Math.sin(a)*l,22,0,7);cx.fill()}
+}
+function hud(){$('lv').textContent='Lv '+P.lv;$('time').textContent=fmt(S.time);$('kill').textContent='격침 '+S.kills;$('hp').firstElementChild.style.width=Math.max(0,P.hp/P.mx*100)+'%';$('xp').firstElementChild.style.width=(P.xp/P.need*100)+'%'}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(running&&!paused)update(dt);if(running){draw();hud()}requestAnimationFrame(loop)}
+
+let lastScore=0;
+function end(){if(!running)return;running=false;joy.on=false;clearTimeout(rapid);
+  const score=Math.floor(S.score);lastScore=score;const nb=score>best;if(nb){best=score;store.set('best',best)}
+  if(window.TTK&&TTK.submit)TTK.submit('pirate',score);
+  $('overT').textContent=nb?'새 기록!':'배가 가라앉았다…';
+  $('overS').textContent=`${score.toLocaleString()}점 · ${fmt(S.time)} 항해 · ${S.kills}척 격침 · 보물 지도 ${found.length}/${MAPS.length}`;
+  $('over').classList.add('on');boom();snd(200,.8,'sawtooth',.06,-150);showBest();
+  const el=$('rankList');el.innerHTML='<li class="empty">불러오는 중…</li>';if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('pirate',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+  adFrame($('endAd'))}
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/pirate.html';
+ try{if(navigator.share){await navigator.share({title:'해적선 대포 대모험',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`해적선 대포 대모험 ${lastScore.toLocaleString()}점! 보물 지도 ${found.length}장 모았어 🏴‍☠️ 너도 출항해 봐!`);
+function start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  reset();running=true;paused=false;last=performance.now();['start','over','paused','up','bookOv'].forEach(i=>$(i).classList.remove('on'))}
+$('go').onclick=start;$('again').onclick=start;
+$('bP').onclick=()=>{if(!running||$('up').classList.contains('on'))return;paused=true;$('paused').classList.add('on')};
+$('resume').onclick=()=>{paused=false;last=performance.now();$('paused').classList.remove('on')};
+$('quit').onclick=()=>{running=false;paused=false;$('paused').classList.remove('on');$('start').classList.add('on');preview()};
+function openBook(){$('bookN').textContent=`모은 보물 지도 ${found.length} / ${MAPS.length}`;
+  $('book').innerHTML=MAPS.map(([n,c,d],i)=>found.includes(i)?`<div><b>${n}</b> (${c})<br>${d}</div>`:`<div class="no"><b>???</b><br>아직 못 찾은 보물 지도</div>`).join('');$('bookOv').classList.add('on')}
+document.querySelectorAll('.bk').forEach(b=>b.onclick=openBook);$('bookX').onclick=()=>$('bookOv').classList.remove('on');
+$('bFs').onclick=async()=>{try{if(!document.fullscreenElement){await wrap.requestFullscreen();wrap.classList.add('fs')}else await document.exitFullscreen()}catch(_){wrap.classList.toggle('fs')}resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)wrap.classList.remove('fs');setTimeout(resize,50)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!$('up').classList.contains('on')){paused=true;$('paused').classList.add('on')}});
+resize();requestAnimationFrame(t=>{last=t;loop(t)});
+}
+</script>
+<script src="online.js" data-page="pirate"></script>
+</body>
+</html>

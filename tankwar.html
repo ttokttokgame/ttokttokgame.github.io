@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>똑똑 탱크 대전</title>
+<meta name="description" content="미로 같은 전장에서 내 탱크를 몰아 적 탱크 20대를 물리치고 우리 기지를 지키는 무료 탱크 게임이에요. 벽돌 벽은 부서지고 강철 벽은 막아요! 별·방패·시계·폭탄 아이템과 함께 무한궤도와 압력, 강철, 부력 같은 과학 상식도 배워요.">
+<meta property="og:title" content="똑똑 탱크 대전">
+<meta property="og:description" content="적 탱크 20대를 막아라! 우리 기지를 지키는 탱크 대전">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#2b3320;--ink:#1a1f2b;--bg:#eef0e6;--acc:#e0712b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#2b3320;border-radius:20px;padding:10px;user-select:none;-webkit-user-select:none;display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){#wrap{grid-template-columns:minmax(0,1fr) 170px}}
+#game{display:block;width:100%;height:auto;aspect-ratio:1;max-height:74vh;margin:0 auto;border-radius:8px;background:#111;touch-action:none;image-rendering:auto}
+.hud{display:flex;flex-direction:column;gap:8px;color:#fff;font-family:Jua,sans-serif}
+@media(max-width:759px){.hud{flex-direction:row;flex-wrap:wrap}.hud>div{flex:1}}
+.hud .box{background:#0004;border-radius:12px;padding:8px 10px;font-size:15px}
+.hud b{display:block;font:400 24px Jua,sans-serif;color:#ffd24a}
+#enemyIcons{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px}
+#enemyIcons i{aspect-ratio:1;background:#c9d1b6;border-radius:2px}
+#enemyIcons i.gone{background:#ffffff1a}
+.pad{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1}
+.dpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:4px}
+.dpad button,.fire{border:0;border-radius:14px;background:#fff;color:var(--dark);font:400 26px Jua,sans-serif;box-shadow:0 5px 0 #0008;touch-action:none;cursor:pointer}
+.dpad button.on,.fire.on{transform:translateY(3px);box-shadow:0 2px 0 #0008;background:#ffd24a}
+.fire{width:120px;height:120px;border-radius:50%;background:#e0712b;color:#fff;font-size:26px}
+.msgbar{grid-column:1/-1;background:#fff;border-radius:12px;padding:8px 12px;font-size:15px;min-height:46px}
+.msgbar strong{color:var(--acc);font:400 17px Jua,sans-serif}
+@media(min-width:760px) and (hover:hover){.pad{display:none}}
+@media(max-width:759px){#game{width:min(100%,54vh);max-height:none}.pad{order:1}.msgbar{order:2;font-size:14px;min-height:0}.hud{order:3}.hud .box{padding:6px 8px;font-size:13px}.hud b{font-size:20px}
+ .dpad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px)}.fire{width:108px;height:108px}}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#151a0fd9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.big{font:400 44px/1 Jua,sans-serif;color:var(--acc)}
+.tipbox{text-align:left;font-size:14px;background:#f1f3ea;border-radius:12px;padding:10px 12px;margin:8px 0}
+.seg{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.seg button{font:400 16px Jua,sans-serif;border:2px solid #d4d9c4;background:#fff;color:var(--dark);border-radius:10px;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.b{font:400 21px Jua,sans-serif;border:0;border-radius:12px;padding:10px 22px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #9a4a17}
+.keys{font-size:13px;color:#667;margin:4px 0 0}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>탱크 대전</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <canvas id="game" width="624" height="624" aria-label="탱크 대전 게임 화면"></canvas>
+ <div class="hud">
+  <div class="box">스테이지<b id="stg">1</b></div>
+  <div class="box">내 탱크<b id="lives">3</b></div>
+  <div class="box">점수<b id="score">0</b></div>
+  <div class="box">남은 적<b id="left">20</b><div id="enemyIcons"></div></div>
+ </div>
+ <div class="msgbar" id="msg"><strong>우리 기지(깃발)를 지켜요!</strong> 적 탱크 20대를 모두 물리치면 다음 스테이지예요.</div>
+ <div class="pad">
+  <div class="dpad"><span></span><button data-d="0" aria-label="위">▲</button><span></span><button data-d="3" aria-label="왼쪽">◀</button><span></span><button data-d="1" aria-label="오른쪽">▶</button><span></span><button data-d="2" aria-label="아래">▼</button><span></span></div>
+  <button class="fire" id="fire">쾅!</button>
+ </div>
+ <div class="ov on" id="start"><div class="card">
+  <h2>🛡️ 똑똑 탱크 대전</h2>
+  <p>내 탱크를 몰아 <b>적 탱크 20대</b>를 물리치고<br>아래쪽 <b>우리 기지(깃발)</b>를 지켜요!</p>
+  <div class="tipbox">🧱 벽돌 벽은 쏘면 부서지고, ⬜ 강철 벽은 막아요<br>🌊 물은 탱크가 못 건너요(포탄은 날아가요) · 🌳 숲에 숨을 수 있어요<br>✨ 반짝이는 적을 잡으면 아이템이 나와요<br>컴퓨터: 방향키(WASD) 이동 · 스페이스 쏘기 · P 멈춤</div>
+  <div class="seg" id="lvSeg"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <button class="b" id="go">출동!</button>
+  <p class="keys">최고 점수: <b id="bestS">0</b> · 최고 스테이지 <b id="bestStg">-</b></p>
+ </div></div>
+ <div class="ov" id="stageOv"><div class="card"><h2 id="sgT">스테이지 1</h2><div class="tipbox" id="sgTip"></div><button class="b" id="sgGo">시작!</button></div></div>
+ <div class="ov" id="pauseOv"><div class="card"><h2>잠깐 멈춤 ⏸</h2><button class="b" id="resume">계속하기</button></div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">기지를 잃었어요!</h2>
+  <div class="big" id="oM">0점</div>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 출동</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">적 포탄은 내 포탄으로 맞혀서 없앨 수도 있어요. 기지 앞 벽돌이 뚫리지 않게 조심하세요!</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 탱크 대전, 이렇게 하고 이렇게 배워요</h2>
+<p>위에서 내려다본 전장에서 내 탱크를 움직여 적 탱크를 물리치는 게임이에요. 적은 위쪽 세 곳에서 계속 나타나 우리 기지를 노려요. 적 20대를 모두 물리치면 스테이지를 깨고, 기지가 부서지거나 내 탱크를 모두 잃으면 끝나요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>움직이기·쏘기:</strong> 휴대폰은 화면 아래 방향 버튼과 '쾅!' 버튼, 컴퓨터는 방향키와 스페이스로 해요.</li>
+<li><strong>지형:</strong> 벽돌은 부서지고, 강철은 별 아이템을 3개 모아야 부술 수 있어요. 물은 탱크가 못 건너고, 숲은 탱크를 가려 줘요.</li>
+<li><strong>적 탱크:</strong> 보통 탱크, 빠른 탱크, 포탄이 빠른 탱크, 네 번 맞혀야 하는 단단한 탱크가 있어요.</li>
+<li><strong>아이템:</strong> ⭐ 포탄 강화, 🛡 무적 방패, ⏱ 적 멈춤, 💣 화면의 적 모두 폭파, 🧱 기지 벽을 강철로, ❤ 탱크 하나 더.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>압력:</strong> 탱크가 무거워도 진흙에 빠지지 않는 건 무한궤도가 무게를 넓게 나눠서예요. 압력 = 힘 ÷ 넓이!</li>
+<li><strong>재료 과학:</strong> 흙을 구운 벽돌, 철에 탄소를 섞은 강철처럼 재료마다 단단함이 다른 이유를 배워요.</li>
+<li><strong>부력과 밀도:</strong> 쇠로 만든 배는 뜨는데 탱크는 왜 가라앉을까요? 아이템을 먹으면 이런 상식이 나와요.</li>
+<li><strong>공간 감각과 판단력:</strong> 적이 오는 길을 읽고 기지를 지킬 자리를 고르는 힘이 자라요.</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(v=.25,f=800,d=.2,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={shoot:()=>{snd(900,.06,'square',.03,-500)},brick:()=>noise(.25,1400,.08),steel:()=>snd(1400,.08,'square',.025,-200),boom:()=>noise(.6,500,.45),big:()=>{noise(.8,300,.8);snd(80,.6,'sawtooth',.06,-40)},item:()=>tune([880,1175,1568],.06,.12,'square',.035),get:()=>tune([784,988,1175,1568,1976],.05,.1,'square',.035),start:()=>tune([392,523,659,784,659,784],.1,.16,'square',.04),over:()=>tune([392,330,262,196],.18,.3,'triangle',.05),clear:()=>tune([523,659,784,1046,784,1046,1318],.1,.18,'square',.04),hitArmor:()=>snd(500,.06,'square',.03)};
+
+/* ---------- 맵 (13×13 칸, 칸 하나 = 작은 칸 2×2) ---------- */
+const MAPS=[
+[".............",".B.B.B.B.B.B.",".B.B.B.B.B.B.",".B.B.BSB.B.B.",".B.B.B.B.B.B.",".B.B.....B.B.",".....B.B.....","S.BB.....BB.S",".....B.B.....",".B.B.BBB.B.B.",".B.B.B.B.B.B.",".B.B.....B.B.","............."],
+["...S...S.....",".B.S...B.B.B.",".B....BB.BSB.",".B.B....B...S","B..B..S..TTB.","TT...S..B.TT.",".BBB..TTTS.B.","...S.TTT.....","SB.S.B.B.TT..",".B.B.BBB.B.B.",".B.B.B.B.B.B.",".B.B.....B.B.","............."],
+["....TTT......",".TTTTB.B.BTT.","TTB......BTT.","TTBB.WW..BB.T","TT..WW...TT.T","T.B..WW.BTTT.",".BB...TT..BB.",".BTT.W..WW.B.","...TTWW..B...","SB.TTBBB.B.BS",".B.T.B.B.TTB.",".B.B.....B.B.","............."],
+[".............","BBSSBB.BBSSBB",".............","..WW.....WW..","..WW.TTT.WW..",".....TTT.....","SB..BBBBB..BS","....B...B....","TT..B.S.B..TT","TT..B...B..TT",".B.........B.",".BB.......BB.","............."],
+["....S...S....",".TTTB...BTTT.",".TBBB...BBBT.",".T...SSS...T.",".T.BB...BB.T.","...B..W..B...","WW.B.WWW.B.WW","...B..W..B...",".T.BB...BB.T.",".T....S....T.",".TBBB...BBBT.",".TTT.....TTT.","............."],
+["..S...S...S..",".BBB.BBB.BBB.",".B.........B.",".B.WWW.WWW.B.","...WTTTTTW...","SS.WTSSSTW.SS","...WTTTTTW...",".B.WWW.WWW.B.",".B.........B.",".BBB.BBB.BBB.","......T......","TT.B.....B.TT","............."]];
+const STAGE_TIPS=[
+ '탱크 바퀴에 감긴 <b>무한궤도</b>는 무거운 몸무게를 넓은 땅에 나눠 줘요. <b>압력 = 힘 ÷ 넓이</b>라서, 넓게 누를수록 진흙에 덜 빠져요. 눈 위에서 스키를 신으면 안 빠지는 것과 같은 원리예요.',
+ '<b>숲</b>에 들어가면 탱크가 잘 안 보여요. 동물들이 사는 곳과 비슷한 색으로 숨는 <b>보호색</b>처럼, 군대도 주변 색에 맞춘 무늬로 몸을 숨겨요. 이걸 <b>위장</b>이라고 해요.',
+ '<b>물</b>을 탱크가 못 건너는 건 무겁기 때문이에요. 물에 뜨려면 몸 전체가 같은 부피의 물보다 가벼워야 해요. 쇠로 만든 큰 배가 뜨는 건 속이 비어 있어서 전체로 보면 물보다 가볍기 때문이에요(<b>부력</b>).',
+ '<b>강철</b>은 철에 탄소를 아주 조금(약 2% 이하) 섞어 만들어요. 그냥 철보다 훨씬 단단하고 질겨서 다리, 건물 뼈대, 자동차에 쓰여요.',
+ '<b>벽돌</b>은 흙을 틀에 넣고 불에 구워 만들어요. 사람들은 5000년도 더 전부터 벽돌로 집을 지었어요. 굽는 온도가 높을수록 더 단단해져요.',
+ '포탄이 곧게 날아가는 건 <b>관성</b> 때문이에요. 움직이는 물체는 다른 힘이 작용하지 않으면 계속 같은 방향, 같은 빠르기로 움직이려고 해요.'];
+const ITEM_TIPS={
+ star:'⭐ <b>포탄 강화!</b> 단단한 물체끼리 부딪치면 더 빠른 쪽이 더 큰 힘을 줘요. 3개 모으면 강철도 뚫어요.',
+ helmet:'🛡 <b>무적 방패!</b> 진짜 탱크는 앞쪽 장갑을 비스듬히 기울여요. 포탄이 미끄러지고, 같은 두께라도 뚫어야 할 길이가 길어지거든요.',
+ clock:'⏱ <b>적 멈춤!</b> 1초는 원래 지구가 한 바퀴 도는 시간을 8만 6400으로 나눈 거였어요. 지금은 원자의 떨림으로 더 정확하게 재요.',
+ grenade:'💣 <b>모두 폭파!</b> 폭발은 아주 짧은 시간에 기체가 확 늘어나면서 둘레를 세게 미는 현상이에요.',
+ shovel:'🧱 <b>기지 벽이 강철로!</b> 성벽을 겹겹이 쌓는 것처럼, 중요한 곳은 단단한 재료로 여러 겹 지켜요.',
+ tank:'❤ <b>탱크 하나 더!</b> 탱크(tank)라는 이름은 처음 만들 때 비밀을 지키려고 \'물탱크\'라고 둘러댄 데서 왔대요.'};
+const ITEM_ICON={star:'⭐',helmet:'🛡',clock:'⏱',grenade:'💣',shovel:'🧱',tank:'❤'};
+
+/* ---------- 상태 ---------- */
+const N=26,cv=$('game'),g=cv.getContext('2d');let Q=24;
+const store={get(k,d){try{const v=localStorage.getItem('tank-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tank-'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',0),bestStg=store.get('bestStg',0),lv=store.get('lv',1);
+let T,stage,lives,score,player,enemies,bullets,fx,items,queue,spawnT,freezeT,shovelT,running=false,paused=false,over=false,baseAlive,kills,lastT=0,inputDir=-1,firing=false,stageClearT=-1;
+const DX=[0,1,0,-1],DY=[-1,0,1,0];
+const BASE={x:12,y:24};
+const ETYPES=[{n:'보통',sp:3.2,bs:16,hp:1,pts:100,fire:1.1,col:'#c9d1b6'},{n:'빠른',sp:5.6,bs:16,hp:1,pts:200,fire:1.0,col:'#9fd3ff'},{n:'포탄 빠른',sp:3.6,bs:26,hp:1,pts:300,fire:1.4,col:'#ffb36b'},{n:'단단한',sp:2.8,bs:18,hp:4,pts:400,fire:1.2,col:'#7fdc8c'}];
+function buildMap(s){const M=MAPS[s%MAPS.length];T=Array.from({length:N},()=>Array(N).fill(0));
+ const code={'.':0,B:1,S:2,W:3,T:4};for(let r=0;r<13;r++)for(let c=0;c<13;c++){const v=code[M[r][c]]||0;for(let a=0;a<2;a++)for(let b=0;b<2;b++)T[r*2+a][c*2+b]=v}
+ for(const[x,y]of[[0,0],[12,0],[24,0],[8,24],[16,24]])for(let a=0;a<2;a++)for(let b=0;b<2;b++)T[y+a][x+b]=0;
+ baseWall(1);}
+function baseWall(v){for(let y=23;y<26;y++)for(let x=11;x<15;x++){if(x>=12&&x<14&&y>=24)T[y][x]=0;else T[y][x]=v}}
+function makeQueue(s){const mix=[[16,2,2,0],[12,4,2,2],[10,4,3,3],[8,5,4,3],[6,5,5,4],[4,6,5,5]][Math.min(5,s)].slice();if(lv===0)mix[0]+=mix[3],mix[3]=0;
+ const q=[];mix.forEach((n,t)=>{for(let i=0;i<n;i++)q.push(t)});for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
+ return q.map((t,i)=>({t,bonus:i===3||i===10||i===17}))}
+function newPlayer(){return{x:8,y:24,dir:0,moving:false,shield:3,power:player?Math.min(player.power,0):0,isP:true,cool:0,spawnT:0}}
+function startStage(s){stage=s;buildMap(s);enemies=[];bullets=[];fx=[];items=[];queue=makeQueue(s);spawnT=0.5;freezeT=0;shovelT=0;baseAlive=true;kills=0;stageClearT=-1;
+ const pw=player?player.power:0;player=newPlayer();player.power=pw;
+ $('sgT').textContent=`스테이지 ${s+1}`;$('sgTip').innerHTML=STAGE_TIPS[s%STAGE_TIPS.length];$('stageOv').classList.add('on');running=false;hud();draw()}
+function beginStage(){$('stageOv').classList.remove('on');running=true;SFX.start();say(`<strong>스테이지 ${stage+1} 출동!</strong> 적 탱크 20대가 와요. 기지를 지켜요!`)}
+function newGame(){score=0;lives=3;player=null;over=false;$('start').classList.remove('on');$('over').classList.remove('on');startStage(0)}
+function say(h){$('msg').innerHTML=h}
+function hud(){$('stg').textContent=stage+1;$('lives').textContent=lives;$('score').textContent=score.toLocaleString();const left=queue.length+enemies.length;$('left').textContent=left;
+ const el=$('enemyIcons');if(el.children.length!==20){el.innerHTML='';for(let i=0;i<20;i++)el.appendChild(document.createElement('i'))}[...el.children].forEach((c,i)=>c.classList.toggle('gone',i>=queue.length))}
+
+/* ---------- 충돌 ---------- */
+const solidT=v=>v===1||v===2||v===3;
+function blockedRect(x,y,self){if(x<0||y<0||x>N-2||y>N-2)return true;
+ for(let r=Math.floor(y);r<Math.ceil(y+2);r++)for(let c=Math.floor(x);c<Math.ceil(x+2);c++){if(r<0||c<0||r>=N||c>=N)return true;if(solidT(T[r][c]))return true}
+ if(baseAlive||true){if(x<BASE.x+2&&x+2>BASE.x&&y<BASE.y+2&&y+2>BASE.y)return true}
+ for(const o of [player,...enemies]){if(!o||o===self||o.dead||o.spawnT>0&&o!==player&&!o.isP&&false)continue;if(o.spawning)continue;if(Math.abs(o.x-x)<1.95&&Math.abs(o.y-y)<1.95){const before=Math.abs(o.x-self.x)<1.95&&Math.abs(o.y-self.y)<1.95;if(!before)return true}}
+ return false}
+function moveTank(t,dir,dt){if(t.dir!==dir){if(dir%2===0)t.x=Math.round(t.x);else t.y=Math.round(t.y);t.dir=dir}
+ const sp=(t.isP?6.2:t.sp)*dt;const nx=t.x+DX[dir]*sp,ny=t.y+DY[dir]*sp;
+ const onIce=false;
+ if(!blockedRect(nx,ny,t)){t.x=nx;t.y=ny;return true}
+ // 한 칸 끝까지 밀착
+ const nx2=dir===1?Math.floor(t.x+0.001):dir===3?Math.ceil(t.x-0.001):t.x,ny2=dir===2?Math.floor(t.y+0.001):dir===0?Math.ceil(t.y-0.001):t.y;if(!blockedRect(nx2,ny2,t)){t.x=nx2;t.y=ny2}
+ return false}
+function fire(t){const max=t.isP?(t.power>=1?2:1):1;if(bullets.filter(b=>b.owner===t).length>=max||t.cool>0)return;
+ const cx=t.x+1+DX[t.dir]*1,cy=t.y+1+DY[t.dir]*1;const sp=t.isP?(t.power>=1?28:20):t.bs;
+ bullets.push({x:cx,y:cy,dir:t.dir,sp,owner:t,isP:!!t.isP,power:t.isP?t.power:0});t.cool=t.isP?0.18:0.5;if(t.isP)SFX.shoot()}
+function hitTerrain(b){const vx=b.dir%2===0,cx=Math.round(b.x),cy=Math.round(b.y);let r,c;
+ if(vx){r=Math.floor(b.y);if(b.dir===2)r=Math.floor(b.y);const cols=[cx-1,cx];let hit=false,steel=false;
+  for(const cc of cols){if(r<0||r>=N||cc<0||cc>=N)continue;const v=T[r][cc];if(v===1){hit=true}else if(v===2){hit=true;steel=true}}
+  if(!hit)return false;for(const cc of cols){if(r<0||r>=N||cc<0||cc>=N)continue;const v=T[r][cc];if(v===1||(v===2&&b.power>=2))T[r][cc]=0;
+   const r2=r+(b.dir===0?-1:1);if(b.power>=2&&r2>=0&&r2<N&&(T[r2][cc]===1))T[r2][cc]=0}
+  if(b.isP)(steel&&b.power<2?SFX.steel:SFX.brick)();return true}
+ else{c=Math.floor(b.x);const rows=[cy-1,cy];let hit=false,steel=false;
+  for(const rr of rows){if(c<0||c>=N||rr<0||rr>=N)continue;const v=T[rr][c];if(v===1)hit=true;else if(v===2){hit=true;steel=true}}
+  if(!hit)return false;for(const rr of rows){if(c<0||c>=N||rr<0||rr>=N)continue;const v=T[rr][c];if(v===1||(v===2&&b.power>=2))T[rr][c]=0}
+  if(b.isP)(steel&&b.power<2?SFX.steel:SFX.brick)();return true}}
+function boom(x,y,big){fx.push({x,y,t:0,big});big?SFX.big():SFX.boom()}
+
+/* ---------- 진행 ---------- */
+function update(dt){if(!running||paused)return;
+ if(stageClearT>=0){stageClearT+=dt;if(stageClearT>2.2){stageClearT=-1;score+=0;bestStg=Math.max(bestStg,stage+1);store.set('bestStg',bestStg);startStage(stage+1)}}
+ // 생성
+ spawnT-=dt;if(spawnT<=0&&queue.length&&enemies.length<(lv===2?5:4)){const pts=[[12,0],[24,0],[0,0]];const p=pts[(20-queue.length)%3];
+  const probe={x:p[0],y:p[1],dir:2};if(!blockedRect(p[0],p[1],probe)){const q=queue.shift(),ty=ETYPES[q.t];enemies.push({x:p[0],y:p[1],dir:2,t:q.t,sp:ty.sp*(lv===0?.8:lv===2?1.12:1),bs:ty.bs,hp:ty.hp,bonus:q.bonus,spawning:0.9,cool:1,turnT:1,isP:false});spawnT=[3,2.2,1.6][lv]}else spawnT=0.4;hud()}
+ // 플레이어
+ const P=player;if(P){if(P.spawning>0)P.spawning-=dt;P.cool=Math.max(0,P.cool-dt);if(P.shield>0)P.shield-=dt;
+  if(!P.dead&&!(P.spawning>0)){if(inputDir>=0){moveTank(P,inputDir,dt);P.moving=true}else P.moving=false;if(firing)fire(P)}}
+ // 적
+ for(const e of enemies){if(e.spawning>0){e.spawning-=dt;continue}e.cool-=dt;if(e.flash)e.flash-=dt;if(freezeT>0)continue;
+  e.turnT-=dt;const ok=moveTank(e,e.dir,dt);
+  if(!ok||e.turnT<=0){e.turnT=1+Math.random()*2.5;const r=Math.random();let d;
+   const tx=r<.45?BASE.x:P?P.x:BASE.x,ty=r<.45?BASE.y:P?P.y:BASE.y;
+   if(r<.7){const dx=tx-e.x,dy=ty-e.y;d=Math.random()<.5?(Math.abs(dx)>1?(dx>0?1:3):(dy>0?2:0)):(dy>0?2:dx>0?1:3)}else d=Math.random()*4|0;
+   if(!ok&&d===e.dir)d=(d+1+(Math.random()*3|0))%4;e.dir=d}
+  if(e.cool<=0){fire(e);e.cool=(0.6+Math.random()*1.6)/ETYPES[e.t].fire/(lv===2?1.3:lv===0?0.7:1)}}
+ if(freezeT>0)freezeT-=dt;
+ if(shovelT>0){shovelT-=dt;if(shovelT<=0)baseWall(1)}
+ // 포탄
+ for(const b of bullets){if(b.dead)continue;const steps=Math.ceil(b.sp*dt/0.5);for(let s=0;s<steps&&!b.dead;s++){b.x+=DX[b.dir]*b.sp*dt/steps;b.y+=DY[b.dir]*b.sp*dt/steps;
+  if(b.x<0||b.y<0||b.x>N||b.y>N){b.dead=true;if(b.isP)SFX.steel();break}
+  if(hitTerrain(b)){b.dead=true;fx.push({x:b.x,y:b.y,t:0,small:true});break}
+  if(b.x>BASE.x&&b.x<BASE.x+2&&b.y>BASE.y&&b.y<BASE.y+2&&baseAlive){b.dead=true;baseAlive=false;boom(BASE.x+1,BASE.y+1,true);setTimeout(()=>gameOver('base'),1200);break}
+  for(const o of bullets){if(o===b||o.dead||o.isP===b.isP)continue;if(Math.abs(o.x-b.x)<.6&&Math.abs(o.y-b.y)<.6){o.dead=b.dead=true;break}}if(b.dead)break;
+  if(b.isP){for(const e of enemies){if(e.spawning>0||e.dead)continue;if(b.x>e.x&&b.x<e.x+2&&b.y>e.y&&b.y<e.y+2){b.dead=true;e.hp--;
+     if(e.bonus){e.bonus=false;dropItem()}
+     if(e.hp<=0){e.dead=true;boom(e.x+1,e.y+1);score+=ETYPES[e.t].pts;kills++;fx.push({x:e.x+1,y:e.y+1,t:0,pts:ETYPES[e.t].pts})}else{e.flash=.15;SFX.hitArmor()}break}}}
+  else if(P&&!P.dead&&!(P.spawning>0)&&b.x>P.x&&b.x<P.x+2&&b.y>P.y&&b.y<P.y+2){b.dead=true;if(P.shield<=0)killPlayer()}}}
+ bullets=bullets.filter(b=>!b.dead);enemies=enemies.filter(e=>!e.dead);
+ // 아이템
+ for(const it of items){it.t+=dt;if(P&&!P.dead&&Math.abs(P.x-it.x)<1.6&&Math.abs(P.y-it.y)<1.6){it.got=true;useItem(it.k)}}
+ items=items.filter(i=>!i.got&&i.t<15);
+ for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<(f.pts?1:f.big?1:f.small?.2:.5));
+ if(!queue.length&&!enemies.length&&stageClearT<0&&baseAlive&&!over){stageClearT=0;SFX.clear();score+=1000;say(`<strong>🎉 스테이지 ${stage+1} 클리어! +1000점</strong> 적 탱크 20대를 모두 물리쳤어요.`)}
+ hud()}
+function dropItem(){const ks=['star','star','helmet','clock','grenade','shovel','tank'];const k=ks[Math.random()*ks.length|0];
+ for(let tries=0;tries<50;tries++){const x=(Math.random()*12|0)*2,y=(Math.random()*11|0)*2+2;let ok=true;for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(solidT(T[y+a][x+b]))ok=false;if(ok){items.push({k,x,y,t:0});SFX.item();return}}}
+function useItem(k){SFX.get();const P=player;
+ if(k==='star')P.power=Math.min(2,P.power+1);else if(k==='helmet')P.shield=10;else if(k==='clock')freezeT=8;
+ else if(k==='grenade'){for(const e of enemies){if(e.spawning>0)continue;e.dead=true;boom(e.x+1,e.y+1);kills++}}
+ else if(k==='shovel'){baseWall(2);shovelT=15}else if(k==='tank')lives++;
+ score+=500;say(ITEM_TIPS[k]+(k==='star'?` (지금 ${P.power+1}단계)`:''));hud()}
+function killPlayer(){const P=player;boom(P.x+1,P.y+1);P.dead=true;lives--;hud();
+ if(lives<=0){setTimeout(()=>gameOver('lives'),1100);return}
+ setTimeout(()=>{if(over)return;player=newPlayer();player.power=0;player.spawning=.8;say('<strong>새 탱크 출동!</strong> 잠깐 동안은 방패가 지켜 줘요.')},1000)}
+function gameOver(why){if(over)return;over=true;running=false;SFX.over();const isBest=score>best;if(isBest){best=score;store.set('best',best)}bestStg=Math.max(bestStg,stage);store.set('bestStg',bestStg);
+ $('oT').textContent=why==='base'?'기지를 잃었어요!':'탱크를 모두 잃었어요!';$('oM').textContent=score.toLocaleString()+'점';
+ $('oS').innerHTML=`스테이지 <b>${stage+1}</b>까지 · 이번 스테이지에서 적 <b>${kills}</b>대 물리침${isBest&&score>0?'<br>🎉 최고 점수!':''}<br><small>최고 ${best.toLocaleString()}점</small>`;
+ $('oTip').innerHTML='<b>탱크 과학 상식</b><br>'+STAGE_TIPS[Math.random()*STAGE_TIPS.length|0];
+ $('bestS').textContent=best.toLocaleString();$('bestStg').textContent=bestStg||'-';
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},400)}
+
+/* ---------- 그리기 ---------- */
+function draw(){const W=cv.width;Q=W/N;g.fillStyle='#111';g.fillRect(0,0,W,W);
+ const now=performance.now()/1000;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=T[r][c],x=c*Q,y=r*Q;
+  if(v===1){g.fillStyle='#b4532a';g.fillRect(x,y,Q,Q);g.fillStyle='#d9783f';const h=Q/2;g.fillRect(x+((r%2)?0:1),y+1,h-1.5,h-1.5);g.fillRect(x+((r%2)?h:h+1)-((r%2)?0:0),y+h+0.5,h-1.5,h-1.5);g.fillStyle='#7a3416';g.fillRect(x,y+h-0.5,Q,1)}
+  else if(v===2){g.fillStyle='#9aa3ad';g.fillRect(x,y,Q,Q);g.fillStyle='#e8eef3';g.fillRect(x+Q*.2,y+Q*.2,Q*.6,Q*.6);g.fillStyle='#6a737c';g.fillRect(x+Q*.8,y+Q*.2,Q*.2,Q*.8);g.fillRect(x+Q*.2,y+Q*.8,Q*.8,Q*.2)}
+  else if(v===3){g.fillStyle=(Math.floor(now*2)+r+c)%2?'#2f6fd6':'#3b7ee6';g.fillRect(x,y,Q,Q);g.fillStyle='#8ec0ff';g.fillRect(x+Q*.15,y+Q*.4,Q*.4,Q*.12)}}
+ // 기지
+ const bx=BASE.x*Q,by=BASE.y*Q;if(baseAlive){g.fillStyle='#2a2a2a';g.fillRect(bx,by,2*Q,2*Q);g.fillStyle='#ffd24a';g.fillRect(bx+Q*.35,by+Q*.3,Q*.15,Q*1.4);g.fillStyle='#e84a4a';g.beginPath();g.moveTo(bx+Q*.5,by+Q*.3);g.lineTo(bx+Q*1.65,by+Q*.65);g.lineTo(bx+Q*.5,by+Q);g.fill();g.fillStyle='#ffd24a';g.fillRect(bx+Q*.15,by+Q*1.6,Q*1.7,Q*.25)}
+ else{g.fillStyle='#444';g.fillRect(bx,by,2*Q,2*Q);g.strokeStyle='#888';g.lineWidth=2;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+2*Q,by+2*Q);g.moveTo(bx+2*Q,by);g.lineTo(bx,by+2*Q);g.stroke()}
+ // 아이템
+ for(const it of items){if(it.t>11&&Math.floor(it.t*6)%2)continue;g.fillStyle='rgba(255,255,255,.9)';g.fillRect(it.x*Q+2,it.y*Q+2,2*Q-4,2*Q-4);g.font=`${Q*1.3}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ITEM_ICON[it.k],it.x*Q+Q,it.y*Q+Q*1.05)}
+ // 탱크
+ const tanks=[...enemies];if(player&&!player.dead)tanks.push(player);
+ for(const t of tanks){if(t.spawning>0){const k=Math.sin(t.spawning*20);g.fillStyle='rgba(255,255,255,.85)';const s=Q*(0.6+0.4*Math.abs(k));g.save();g.translate(t.x*Q+Q,t.y*Q+Q);g.rotate(t.spawning*6);g.fillRect(-s/2,-s*0.12,s,s*0.24);g.fillRect(-s*0.12,-s/2,s*0.24,s);g.restore();continue}
+  const col=t.isP?'#ffd24a':(t.bonus&&Math.floor(now*6)%2?'#ff5a5a':t.flash>0?'#fff':t.t===3?['#7fdc8c','#ffd24a','#ff9a5a','#ffffff'][Math.max(0,t.hp-1)]:ETYPES[t.t].col);
+  tank(t.x*Q,t.y*Q,t.dir,col,t.isP,(t.isP&&t.moving)||(!t.isP&&freezeT<=0));
+  if(t.isP&&t.shield>0){g.strokeStyle=`hsla(${now*400%360},90%,70%,.9)`;g.lineWidth=2;g.beginPath();g.arc(t.x*Q+Q,t.y*Q+Q,Q*1.15,0,7);g.stroke()}}
+ // 숲(위에 덮기)
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(T[r][c]===4){const x=c*Q,y=r*Q;g.fillStyle='#2e7d32';g.fillRect(x,y,Q,Q);g.fillStyle='#4caf50';g.beginPath();g.arc(x+Q*.35,y+Q*.4,Q*.32,0,7);g.arc(x+Q*.7,y+Q*.65,Q*.28,0,7);g.fill()}
+ // 포탄
+ g.fillStyle='#fff';for(const b of bullets){g.beginPath();g.arc(b.x*Q,b.y*Q,Q*.22,0,7);g.fill()}
+ // 효과
+ for(const f of fx){if(f.pts){g.font=`400 ${Q*1.1}px Jua,sans-serif`;g.textAlign='center';g.fillStyle='#fff';g.fillText(f.pts,f.x*Q,f.y*Q-f.t*Q);continue}
+  const R=(f.big?3.2:f.small?.7:1.8)*Q*(0.4+f.t*(f.small?5:2));g.fillStyle=`rgba(255,${f.small?230:160},60,${Math.max(0,1-f.t*(f.small?5:2))})`;g.beginPath();g.arc(f.x*Q,f.y*Q,R,0,7);g.fill()}
+ if(freezeT>0){g.fillStyle='rgba(120,180,255,.08)';g.fillRect(0,0,W,W)}
+ if(stageClearT>=0){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,W*0.4,W,W*0.2);g.font=`400 ${Q*2.2}px Jua,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd24a';g.fillText(`스테이지 ${stage+1} 클리어!`,W/2,W/2)}
+}
+function tank(x,y,dir,col,isP,anim){const s=Q*2;g.save();g.translate(x+s/2,y+s/2);g.rotate(dir*Math.PI/2);
+ const tr=performance.now()/60%2<1&&anim;
+ g.fillStyle='#333';g.fillRect(-s*.47,-s*.45,s*.24,s*.9);g.fillRect(s*.23,-s*.45,s*.24,s*.9);
+ g.fillStyle='#777';for(let i=0;i<5;i++){const yy=-s*.42+i*s*.19+(tr?s*.09:0);g.fillRect(-s*.45,yy,s*.2,s*.06);g.fillRect(s*.25,yy,s*.2,s*.06)}
+ g.fillStyle=col;g.fillRect(-s*.26,-s*.32,s*.52,s*.66);g.beginPath();g.arc(0,s*.02,s*.2,0,7);g.fillStyle=shade(col);g.fill();
+ g.fillStyle=col;g.fillRect(-s*.06,-s*.52,s*.12,s*.46);if(isP){g.fillStyle='#fff';g.fillRect(-s*.05,s*.1,s*.1,s*.1)}
+ g.restore()}
+function shade(c){return c==='#ffd24a'?'#d4a71f':c==='#ff5a5a'?'#c43a3a':'#00000033'}
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;update(dt);if(T)draw();requestAnimationFrame(loop)}
+function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr/N)*N;if(w&&Math.abs(cv.width-w)>4){cv.width=cv.height=w}}
+new ResizeObserver(fit).observe(cv);
+
+/* ---------- 입력 ---------- */
+const held=[];function setDir(){inputDir=held.length?held[held.length-1]:-1}
+document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!held.includes(d))held.push(d);b.classList.add('on');setDir()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{const i=held.indexOf(d);if(i>=0)held.splice(i,1);b.classList.remove('on');setDir()}))});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();firing=true;$('fire').classList.add('on')});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('fire').addEventListener(ev,()=>{firing=false;$('fire').classList.remove('on')}));
+const KD={ArrowUp:0,w:0,W:0,ArrowRight:1,d:1,D:1,ArrowDown:2,s:2,S:2,ArrowLeft:3,a:3,A:3};
+addEventListener('keydown',e=>{if(e.key in KD){e.preventDefault();const d=KD[e.key];if(!held.includes(d))held.push(d);setDir()}
+ else if(e.key===' '){e.preventDefault();if($('stageOv').classList.contains('on'))return beginStage();if($('start').classList.contains('on')||$('over').classList.contains('on'))return newGame();firing=true}
+ else if(e.key==='Enter'){if($('stageOv').classList.contains('on'))beginStage();else if($('start').classList.contains('on')||$('over').classList.contains('on'))newGame()}
+ else if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause()});
+addEventListener('keyup',e=>{if(e.key in KD){const i=held.indexOf(KD[e.key]);if(i>=0)held.splice(i,1);setDir()}else if(e.key===' ')firing=false});
+function togglePause(){if(!running&&!paused)return;paused=!paused;$('pauseOv').classList.toggle('on',paused)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
+$('resume').onclick=togglePause;$('sgGo').onclick=beginStage;
+document.querySelectorAll('#lvSeg button').forEach(b=>{b.classList.toggle('on',+b.dataset.l===lv);b.onclick=()=>{lv=+b.dataset.l;store.set('lv',lv);document.querySelectorAll('#lvSeg button').forEach(x=>x.classList.toggle('on',x===b))}});
+$('go').onclick=newGame;$('again').onclick=newGame;$('bestS').textContent=best.toLocaleString();$('bestStg').textContent=bestStg||'-';
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/tankwar.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 탱크 대전',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 탱크 대전에서 스테이지 ${stage+1}까지 가서 ${score.toLocaleString()}점! 너는 기지를 지킬 수 있어?`);
+window.__tw={get P(){return player},get enemies(){return enemies},get queue(){return queue},get stage(){return stage},get over(){return over},get running(){return running},get T(){return T},get score(){return score},get lives(){return lives},begin:beginStage,newGame,set dir(d){inputDir=d},set firing(f){firing=f},useItem,killAll:()=>{queue.length=0;for(const e of enemies){e.dead=true}}};
+buildMap(0);queue=makeQueue(0);stage=0;lives=3;score=0;player=newPlayer();enemies=[];bullets=[];fx=[];items=[];baseAlive=true;hud();fit();requestAnimationFrame(loop);
+}
+</script>
+<script src="online.js" data-page="tankwar"></script>
+</body>
+</html>

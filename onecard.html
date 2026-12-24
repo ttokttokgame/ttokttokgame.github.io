@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 원카드 - 컴퓨터와 카드 대결</title>
+<meta name="description" content="같은 무늬나 숫자를 내고 공격 카드로 왕창 먹이는 무료 원카드 게임이에요. 컴퓨터 1~3명, 쉬움·보통·어려움, 7 무늬 바꾸기, J·Q·K 특수 카드, 원카드 외치기까지. 확률과 수 세기를 놀면서 배워요.">
+<meta property="og:title" content="똑똑 원카드 - 컴퓨터와 카드 대결">
+<meta property="og:description" content="원카드! 외치고 먼저 털면 승리">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0f4a2e;--ink:#1a1f2b;--bg:#f6efe3;--acc:#e0483a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#0f4a2e;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #062615}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1808d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d4513}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+#table{position:relative;max-width:600px;width:100%;margin:0 auto;background:radial-gradient(ellipse at center,#1f8a55,#0c5233 75%);border-radius:18px;padding:10px 8px 12px;box-shadow:inset 0 0 0 6px #6b3d1c,inset 0 0 0 9px #3b200c;min-height:540px;color:#fff;font-family:Jua,sans-serif;user-select:none}
+.opps{display:flex;justify-content:space-around;gap:6px;min-height:96px}
+.opp{flex:1;text-align:center;border-radius:12px;padding:4px 2px;transition:.2s}
+.opp.turn{background:#ffffff26;box-shadow:0 0 0 3px #ffd24a}
+.opp.out{opacity:.4}
+.opp .nm{font-size:15px}.opp .ct{font-size:13px;color:#d6f5e3}
+.backs{position:relative;height:56px;margin:2px auto 0;width:120px}
+.backs i{position:absolute;top:0;width:38px;height:54px;border-radius:6px;background:repeating-linear-gradient(45deg,#c33 0 6px,#a11 6px 12px);border:2px solid #fff;box-shadow:0 2px 3px #0006}
+.mid{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0 28px;position:relative}
+.pile{position:relative;width:78px;height:112px}
+.deck{cursor:pointer}
+.deck i{position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(45deg,#c33 0 7px,#a11 7px 14px);border:3px solid #fff;box-shadow:0 3px 6px #0007}
+.deck b{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:14px;color:#d6f5e3}
+.cardv{width:78px;height:112px;border-radius:9px;background:#fff;color:#222;position:relative;box-shadow:0 3px 6px #0007;border:1px solid #ccc;flex:none}
+.cardv .tl{position:absolute;left:6px;top:4px;font:700 20px/1 "Noto Sans KR",sans-serif;text-align:center}
+.cardv .br{position:absolute;right:6px;bottom:4px;font:700 20px/1 "Noto Sans KR",sans-serif;transform:rotate(180deg);text-align:center}
+.cardv .ce{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px}
+.cardv.red{color:#d62828}.cardv.jk .ce{font-size:22px;text-align:center;line-height:1.1}
+.info{text-align:center;font-size:16px;min-height:24px;margin:4px 0}
+.info .suit{display:inline-block;background:#fff;border-radius:8px;padding:0 8px;margin-left:4px}
+.atk{display:inline-block;background:#e0483a;border-radius:8px;padding:2px 10px;margin-left:6px;animation:pulse .8s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.hand{display:flex;justify-content:center;flex-wrap:nowrap;padding:16px 4px 6px;min-height:130px;overflow-x:auto}
+.hand .cardv{margin-left:-30px;cursor:pointer;transition:transform .15s}
+.hand .cardv:first-child{margin-left:0}
+.hand .cardv.ok{transform:translateY(-14px);box-shadow:0 0 0 3px #ffd24a,0 6px 10px #0008}
+.hand .cardv.no{filter:brightness(.72)}
+.me{text-align:center;font-size:16px;border-radius:10px;padding:2px}
+.me.turn{background:#ffffff26;box-shadow:0 0 0 3px #ffd24a}
+.btns{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.btns button{font:18px Jua,sans-serif;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 0 #0005}
+#drawBtn{background:#fff;color:#0f4a2e}#oneBtn{background:#ffd24a;color:#222}
+#oneBtn.hot{animation:pulse .4s infinite alternate;background:#ff5a3c;color:#fff}
+#suitPick{position:absolute;inset:0;background:#0009;display:none;align-items:center;justify-content:center;border-radius:18px;z-index:5;flex-direction:column;gap:12px}
+#suitPick.on{display:flex}
+#suitPick div{display:flex;gap:10px}
+#suitPick button{font-size:42px;width:70px;height:80px;border-radius:12px;border:0;background:#fff;cursor:pointer}
+.fly{position:fixed;z-index:50;pointer-events:none;transition:all .35s ease}
+@media(max-width:520px){.cardv{width:60px;height:88px}.cardv .tl,.cardv .br{font-size:16px}.cardv .ce{font-size:30px}.pile{width:60px;height:88px}.hand .cardv{margin-left:-26px}#table{min-height:480px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>원카드</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="table">
+  <div class="opps" id="opps"></div>
+  <div class="mid"><div class="pile deck" id="deck"><i></i><b id="deckN">0장</b></div><div class="pile" id="discard"></div></div>
+  <div class="info" id="info"></div>
+  <div class="me" id="meBox">나 · <span id="myN">0</span>장</div>
+  <div class="hand" id="hand"></div>
+  <div class="btns"><button id="drawBtn">🂠 카드 받기</button><button id="oneBtn">☝️ 원카드!</button></div>
+  <div id="suitPick"><p style="font-size:20px">7! 바꿀 무늬를 고르세요</p><div><button data-s="S">♠</button><button data-s="H" style="color:#d62828">♥</button><button data-s="D" style="color:#d62828">♦</button><button data-s="C">♣</button></div></div>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="score" id="est">확률 꿀팁: -</div>
+  <div class="row seg" id="np"><button data-n="1">컴퓨터 1명</button><button data-n="2" class="on">2명</button><button data-n="3">3명</button></div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="row ctl"><button id="newg">새 판</button><button id="rules">규칙 보기</button></div>
+  <div class="score">전적 — 이김 <b id="rW">0</b> · 짐 <b id="rL">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">바닥 카드와 같은 무늬나 같은 숫자를 내요. 낼 게 없으면 카드 받기! 한 장 남으면 원카드를 외치세요.</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 원카드, 이렇게 하고 이렇게 배워요</h2>
+<p>원카드는 트럼프 카드로 하는 우리나라의 인기 카드 놀이예요. 손에 든 카드를 가장 먼저 모두 내면 이겨요. 외국의 '우노'와 비슷해요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>내기:</strong> 바닥 카드와 무늬(♠♥♦♣)나 숫자가 같은 카드를 한 장 내요. 낼 수 있는 카드는 위로 올라와 있어요.</li>
+<li><strong>받기:</strong> 낼 카드가 없거나 내기 싫으면 '카드 받기'로 한 장 가져오고 차례가 넘어가요.</li>
+<li><strong>공격 카드:</strong> 2는 +2장, A는 +3장, ♠A는 +5장, 흑백 조커는 +5장, 컬러 조커는 +7장! 공격을 받으면 같거나 더 센 공격 카드로 막아 넘길 수 있어요. 못 막으면 쌓인 만큼 받아요.</li>
+<li><strong>특수 카드:</strong> 7은 무늬 바꾸기, J는 다음 사람 건너뛰기, Q는 방향 바꾸기, K는 한 번 더 내기예요.</li>
+<li><strong>원카드!:</strong> 한 장이 남으면 바로 '원카드!'를 눌러요. 늦으면 한 장을 받아요. 컴퓨터가 한 장 남았을 때 먼저 누르면 컴퓨터가 한 장 받아요!</li>
+<li><strong>파산:</strong> 손에 카드가 20장이 넘으면 탈락이에요.</li>
+</ul>
+<h3>이기는 요령</h3>
+<ul>
+<li><strong>공격 카드는 아껴 두기:</strong> 상대가 공격할 때 막을 카드로 쓰면 좋아요.</li>
+<li><strong>7은 마지막 무기:</strong> 내가 많이 가진 무늬로 바꾸면 다음에 낼 카드가 늘어요.</li>
+<li><strong>상대가 못 낸 무늬 기억하기:</strong> 상대가 카드를 받았던 무늬는 그 사람이 없을 가능성이 커요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>확률:</strong> 카드 52장 중 하트는 13장, 뽑을 확률은 13/52 = 1/4 = 25%예요. 게임 중에 지금 남은 카드로 확률을 계산해 보여 줘요.</li>
+<li><strong>수 세기와 기억:</strong> 이미 나온 카드를 기억하면 남은 카드를 짐작할 수 있어요.</li>
+<li><strong>전략:</strong> 언제 공격하고 언제 아낄지 판단하는 힘을 길러요.</li>
+</ul>
+</article>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const SFX={play:()=>knock(.5,1400,.06),draw:()=>snd(600,.08,'triangle',.04,-200),atk:()=>{snd(220,.25,'sawtooth',.05,-80);knock(.6,200,.12)},special:()=>tune([660,880],.06,.1,'triangle',.05),one:()=>tune([880,1175,1568],.06,.12,'square',.05),bad:()=>snd(180,.2,'square',.04),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+const store={get(k,d){try{const v=localStorage.getItem('onecard-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('onecard-'+k,JSON.stringify(v))}catch(e){}}};
+const SUITS=['S','H','D','C'],SY={S:'♠',H:'♥',D:'♦',C:'♣'},SN={S:'스페이드',H:'하트',D:'다이아몬드',C:'클로버'},RN=r=>({1:'A',11:'J',12:'Q',13:'K'}[r]||String(r));
+const TIPS=['트럼프 카드 52장은 무늬 4가지 × 숫자 13장이에요. 4 × 13 = 52!','하트를 뽑을 확률은 13/52 = 1/4 = 25%예요.','A를 뽑을 확률은 4/52 = 1/13, 약 7.7%예요.','빨간 카드(하트, 다이아몬드)를 뽑을 확률은 26/52 = 1/2 = 50%예요.','카드 52장은 1년 52주, 무늬 4개는 사계절, 13장은 한 계절의 주 수와 같다는 재미있는 이야기가 있어요.','트럼프(trump)는 영어로 \'으뜸패\'라는 뜻이에요. 우리나라에서는 카드 전체를 트럼프라고 불러요.','K, Q, J처럼 사람 그림이 있는 카드를 \'그림 카드\'라고 해요. 모두 12장이에요.','이미 나온 카드를 기억하면 남은 카드를 짐작할 수 있어요. 이걸 \'카드 카운팅\'이라고 해요.','원카드는 외국의 \'크레이지 에이트\', \'우노\'와 비슷한 놀이예요.','확률은 0부터 1 사이의 수예요. 0은 절대 안 일어나는 일, 1은 반드시 일어나는 일이에요.'];
+let np=store.get('np',2),lv=store.get('lv',1),score=store.get('score',{w:0,l:0});
+let P,deck,pile,curSuit,pend,pendPow,dir,turn,busy,over,oneWait,picking,moves,dry=0;
+const isJ=c=>c.s==='BJ'||c.s==='CJ';
+const pow=c=>c.s==='CJ'?7:c.s==='BJ'?5:c.r===2?2:c.r===1?(c.s==='S'?5:3):0;
+const top=()=>pile[pile.length-1];
+const effSuit=()=>curSuit||top().s;
+function matches(c){const t=top();if(isJ(c)||isJ(t))return true;return c.s===effSuit()||(!curSuit&&c.r===t.r)||(curSuit&&c.r===t.r&&c.r===7)}
+function canPlay(c){if(pend>0)return pow(c)>0&&pow(c)>=pendPow&&(isJ(c)||matches(c));return matches(c)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){const d=[];for(const s of SUITS)for(let r=1;r<=13;r++)d.push({s,r});d.push({s:'BJ',r:0},{s:'CJ',r:0});return shuffle(d)}
+function take(){if(!deck.length){const t=pile.pop();deck=shuffle(pile);pile=[t];say('<strong>카드 더미를 다시 섞었어요 🔀</strong><br>바닥에 쌓인 카드를 섞어서 새 더미를 만들었어요.')}return deck.pop()}
+function alivePs(){return P.filter(p=>!p.out)}
+function nextIdx(from,step=1){let i=from;for(let k=0;k<step;){i=(i+dir+P.length)%P.length;if(!P[i].out)k++}return i}
+const subj=i=>i===0?'내가':P[i].name+'가';
+/* 그리기 */
+function cardHTML(c){if(isJ(c))return`<div class="cardv jk ${c.s==='CJ'?'red':''}"><div class="ce">🃏<br>${c.s==='CJ'?'컬러':'흑백'}<br>조커</div></div>`;
+ const red=c.s==='H'||c.s==='D';return`<div class="cardv ${red?'red':''}"><div class="tl">${RN(c.r)}<br>${SY[c.s]}</div><div class="ce">${SY[c.s]}</div><div class="br">${RN(c.r)}<br>${SY[c.s]}</div></div>`}
+function sortHand(h){const o={S:0,H:1,D:2,C:3,BJ:4,CJ:5};h.sort((a,b)=>o[a.s]-o[b.s]||a.r-b.r)}
+function render(){
+ $('opps').innerHTML=P.slice(1).map((p,k)=>{const i=k+1,n=p.hand.length,show=Math.min(n,8),w=38+(show-1)*10;
+  return`<div class="opp ${turn===i&&!over?'turn':''} ${p.out?'out':''}"><div class="nm">${p.name}${p.out?' (파산)':''}</div><div class="backs" style="width:${w}px">${Array.from({length:show},(_,j)=>`<i style="left:${j*10}px"></i>`).join('')}</div><div class="ct">${n}장${n===1?' ☝️':''}</div></div>`}).join('');
+ $('deckN').textContent=deck.length+'장';$('discard').innerHTML=cardHTML(top());
+ let inf=curSuit?`현재 무늬 <span class="suit" style="color:${curSuit==='H'||curSuit==='D'?'#d62828':'#222'}">${SY[curSuit]} ${SN[curSuit]}</span>`:isJ(top())?'조커 다음은 아무 카드나 OK':`${SN[top().s]||''} 또는 ${RN(top().r)}`;
+ if(pend)inf+=`<span class="atk">공격 +${pend}장!</span>`;$('info').innerHTML=inf;
+ sortHand(P[0].hand);const myTurn=turn===0&&!busy&&!over&&!picking&&!oneWait;
+ $('hand').innerHTML=P[0].hand.map((c,i)=>cardHTML(c).replace('class="cardv',`data-i="${i}" class="cardv ${myTurn?(canPlay(c)?'ok':'no'):''}`)).join('');
+ $('myN').textContent=P[0].hand.length;$('meBox').classList.toggle('turn',turn===0&&!over);
+ $('drawBtn').disabled=!myTurn;$('drawBtn').textContent=pend?`🂠 ${pend}장 받기`:'🂠 카드 받기';
+ $('oneBtn').classList.toggle('hot',!!oneWait);$('oneBtn').textContent=oneWait&&oneWait.who!==0?'☝️ 원카드 뺏기!':'☝️ 원카드!';
+ updateProb()}
+function updateProb(){if(turn!==0||over){return}const seen=new Set(P[0].hand.concat(pile).map(c=>c.s+c.r));const unseen=[];for(const c of newDeckOrdered())if(!seen.has(c.s+c.r))unseen.push(c);
+ const ok=unseen.filter(canPlay).length;if(!unseen.length)return;const pc=Math.round(ok/unseen.length*100);
+ $('est').innerHTML=`확률 꿀팁: 내가 모르는 카드 ${unseen.length}장 중 지금 낼 수 있는 카드는 ${ok}장 → 카드를 받으면 낼 수 있을 확률 <b>${ok}/${unseen.length} ≈ ${pc}%</b>`}
+function newDeckOrdered(){const d=[];for(const s of SUITS)for(let r=1;r<=13;r++)d.push({s,r});d.push({s:'BJ',r:0},{s:'CJ',r:0});return d}
+function say(h){$('msg').innerHTML=h}
+/* 진행 */
+function newGame(){deck=newDeck();P=[{name:'나',hand:[],out:false,lack:new Set()}];
+ for(let i=1;i<=np;i++)P.push({name:['🐰 토끼','🐻 곰돌이','🦊 여우'][i-1],hand:[],out:false,lack:new Set()});
+ for(let k=0;k<7;k++)for(const p of P)p.hand.push(deck.pop());
+ let t;do{t=deck.pop();if(pow(t)||isJ(t)||[7,11,12,13].includes(t.r)){deck.unshift(t);t=null}}while(!t);pile=[t];
+ curSuit=null;pend=0;pendPow=0;dir=1;turn=0;dry=0;busy=false;over=false;oneWait=null;picking=false;moves=0;$('over').classList.remove('on');render();
+ say(`<strong>원카드 시작! 카드 7장씩 받았어요 🃏</strong><br>바닥의 ${cardName(t)}와(과) 같은 무늬나 같은 숫자를 내세요. 올라와 있는 카드가 낼 수 있는 카드예요.`)}
+function cardName(c){return isJ(c)?(c.s==='CJ'?'컬러 조커':'흑백 조커'):SY[c.s]+RN(c.r)}
+function play(pi,idx,suitChoice){const p=P[pi],c=p.hand.splice(idx,1)[0];pile.push(c);curSuit=null;moves++;dry=0;
+ let note=`${subj(pi)} ${cardName(c)}를 냈어요.`,again=false,skip=1;
+ if(pow(c)){pend+=pow(c);pendPow=pow(c);SFX.atk();note=`${subj(pi)} ${cardName(c)} 공격! 쌓인 공격 +${pend}장`}else SFX.play();
+ if(c.r===7){curSuit=suitChoice;SFX.special();note+=` 무늬를 ${SY[curSuit]} ${SN[curSuit]}로 바꿨어요.`}
+ if(c.r===11){skip=2;SFX.special();note+=' 다음 사람 건너뛰기!'}
+ if(c.r===12){if(alivePs().length>2)dir*=-1;else skip=2;SFX.special();note+=alivePs().length>2?' 방향이 바뀌었어요!':' 한 번 더!'}
+ if(c.r===13){again=true;SFX.special();note+=' K라서 한 번 더!'}
+ if(!p.hand.length){render();return finish(pi)}
+ say(`<strong>${note}</strong>`);
+ const go=()=>{if(over)return;turn=again?pi:nextIdx(pi,skip);render();loop()};
+ if(p.hand.length===1)startOne(pi,go);else{render();go()}}
+function draw(pi){const p=P[pi],n=pend||1,wasAtk=!!pend;
+ if(!wasAtk)p.lack.add(effSuit());
+ let got=0;for(let k=0;k<n;k++){const c=take();if(c){p.hand.push(c);got++}}pend=0;pendPow=0;SFX.draw();dry=got?0:dry+1;
+ if(dry>=alivePs().length*2){const ps=alivePs().map(q=>P.indexOf(q)).sort((a,b)=>P[a].hand.length-P[b].hand.length);say('<strong>더 받을 카드가 없어서 게임이 끝났어요</strong><br>카드가 가장 적은 사람이 이겨요.');render();return finish(ps[0])}
+ say(`<strong>${subj(pi)} 카드를 ${n}장 받았어요${wasAtk?' 😱':''}</strong><br>${wasAtk?'공격을 막지 못해서 쌓인 만큼 받았어요.':TIPS[moves%TIPS.length]}`);
+ if(p.hand.length>=20){p.out=true;say(`<strong>${subj(pi)} 카드가 20장이 넘어서 파산했어요 💸</strong>`);
+  if(pi===0){render();return finish(-1)}if(alivePs().length===1){render();return finish(0)}}
+ turn=nextIdx(pi);render();loop()}
+function startOne(pi,go){oneWait={who:pi,go};render();
+ if(pi===0){say($('msg').innerHTML+'<br><b>☝️ 한 장 남았어요! 3초 안에 \'원카드!\'를 누르세요!</b>');oneWait.t=setTimeout(()=>{if(!oneWait)return;const w=oneWait;oneWait=null;P[0].hand.push(take());SFX.bad();say('<strong>원카드를 늦게 외쳐서 1장을 받았어요 😅</strong><br>한 장 남으면 바로 눌러야 해요!');w.go()},3000)}
+ else{const d=[2600,1700,1000][lv]+Math.random()*500;say($('msg').innerHTML+`<br><b>${P[pi].name}가 한 장 남았어요! 먼저 '원카드 뺏기!'를 누르면 한 장 먹여요!</b>`);
+  oneWait.t=setTimeout(()=>{if(!oneWait)return;const w=oneWait;oneWait=null;SFX.one();say(`<strong>${P[pi].name}: "원카드!" ☝️</strong><br>컴퓨터가 먼저 외쳤어요. 한 장만 내면 끝나니 공격 카드로 막아 보세요!`);w.go()},d)}}
+$('oneBtn').onclick=()=>{if(!oneWait){return}clearTimeout(oneWait.t);const w=oneWait;oneWait=null;SFX.one();
+ if(w.who===0)say('<strong>원카드! ☝️ 잘 외쳤어요</strong><br>이제 한 장만 내면 이겨요!');
+ else{P[w.who].hand.push(take());say(`<strong>원카드 뺏기 성공! 🎉</strong><br>${P[w.who].name}가 늦어서 한 장을 받았어요.`)}w.go()};
+function loop(){if(over||oneWait)return;if(turn!==0){busy=true;render();setTimeout(cpuTurn,[900,800,700][lv]+Math.random()*300)}else{busy=false;render();
+ if(pend)say($('msg').innerHTML+`<br><b>⚡ 공격 +${pend}장! 같거나 더 센 공격 카드로 막거나, 받으세요.</b>`)}}
+function cpuTurn(){if(over)return;const p=P[turn],pi=turn,opts=p.hand.map((c,i)=>[c,i]).filter(([c])=>canPlay(c));
+ if(!opts.length){busy=false;return draw(pi)}
+ const nx=P[nextIdx(pi)],nxLow=nx.hand.length<=2,count={};p.hand.forEach(c=>{count[c.s]=(count[c.s]||0)+1});
+ let best=null,bv=-1e9;
+ for(const[c,i]of opts){let v=lv===0?Math.random()*10:0;
+  if(lv>0){v+=(count[c.s]||0)*.3;
+   if(isJ(c))v+=nxLow||pend?6:-5;else if(pow(c))v+=nxLow?5:pend?3:-1;
+   if(c.r===7)v+=opts.length===1?3:-3;
+   if(c.r===13)v+=opts.length>1?2:-1;
+   if(c.r===11||c.r===12)v+=nxLow?3:0;
+   if(lv===2&&nx.lack.has(c.s))v+=2.5;
+   if(p.hand.length===2&&opts.length===2&&c.r===13)v+=4;
+   v+=Math.random()*(lv===1?1.5:.4)}
+  if(v>bv){bv=v;best=[c,i]}}
+ let suit=null;if(best[0].r===7){const rest=p.hand.filter((_,k)=>k!==best[1]&&!isJ(p.hand[k]));const cs={};rest.forEach(c=>cs[c.s]=(cs[c.s]||0)+1+(lv===2&&nx.lack.has(c.s)?.5:0));suit=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0]||SUITS[Math.random()*4|0]}
+ busy=false;play(pi,best[1],suit)}
+$('hand').onclick=e=>{const el=e.target.closest('.cardv');if(!el||turn!==0||busy||over||picking||oneWait)return;const i=+el.dataset.i,c=P[0].hand[i];
+ if(!canPlay(c)){SFX.bad();return say(pend?`<strong>지금은 공격을 받는 중이에요 ⚡</strong><br>+${pendPow} 이상인 공격 카드(같은 무늬·숫자나 조커)만 낼 수 있어요. 없으면 ${pend}장을 받아요.`:`<strong>${cardName(c)}는 낼 수 없어요</strong><br>바닥과 같은 무늬나 같은 숫자를 내세요.`)}
+ if(c.r===7){picking=i;$('suitPick').classList.add('on');render();return}
+ play(0,i,null)};
+document.querySelectorAll('#suitPick button').forEach(b=>b.onclick=()=>{const i=picking;picking=false;$('suitPick').classList.remove('on');play(0,i,b.dataset.s)});
+$('drawBtn').onclick=()=>{if(turn!==0||busy||over||picking||oneWait)return;draw(0)};
+$('deck').onclick=()=>$('drawBtn').click();
+function finish(win){over=true;busy=false;if(oneWait){clearTimeout(oneWait.t);oneWait=null}render();const me=win===0;me?score.w++:score.l++;store.set('score',score);showScore();
+ $('oT').textContent=me?'이겼어요! 🎉':'아쉽게 졌어요';
+ $('oS').innerHTML=me?`카드를 가장 먼저 다 털었어요!<br>${['쉬움','보통','어려움'][lv]} 컴퓨터 ${np}명을 이겼어요 · ${moves}번 냈어요`:win<0?'카드가 20장이 넘어서 파산했어요.':`${P[win].name}가 먼저 카드를 다 털었어요.<br>남은 내 카드 ${P[0].hand.length}장`;
+ $('oTip').innerHTML='<b>카드와 확률 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];setTimeout(()=>me?SFX.win():SFX.lose(),200);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+function showScore(){$('rW').textContent=score.w;$('rL').textContent=score.l}
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x.dataset[key]===String(val)))}
+$('np').onclick=e=>{const b=e.target.closest('button');if(!b)return;np=+b.dataset.n;store.set('np',np);seg('np','n',np);newGame()};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.l;store.set('lv',lv);seg('lv','l',lv);newGame()};
+$('rules').onclick=()=>say('<strong>규칙 요약</strong><br>같은 무늬·숫자 내기 · 2(+2) A(+3) ♠A(+5) 흑백조커(+5) 컬러조커(+7) 공격 · 7 무늬 바꾸기 · J 건너뛰기 · Q 방향 바꾸기 · K 한 번 더 · 한 장 남으면 원카드! · 20장 넘으면 파산');
+$('newg').onclick=()=>{if(oneWait)clearTimeout(oneWait.t);newGame()};$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/onecard.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 원카드',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 원카드에서 ${$('oT').textContent} 너도 한 판 해 봐!`);
+window.__oc={get P(){return P},get turn(){return turn},get busy(){return busy},get over(){return over},get oneWait(){return oneWait},get pend(){return pend},canPlay:c=>canPlay(c),play:(i,s)=>play(0,i,s),draw:()=>draw(0),one:()=>$('oneBtn').click()};
+seg('np','n',np);seg('lv','l',lv);showScore();newGame();
+}
+</script>
+<script src="online.js" data-page="onecard"></script>
+</body>
+</html>

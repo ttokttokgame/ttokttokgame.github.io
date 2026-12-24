@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 몬스터 배틀 - 속성 상성 대결</title>
+<meta name="description" content="물·불·풀·전기·땅 다섯 속성 몬스터로 번갈아 기술을 쓰는 무료 턴제 배틀 게임이에요. 첫 친구를 고르고 10번의 대결을 이겨 챔피언이 되어 봐요. 물이 불을 끄는 이유, 전기가 땅으로 흘러가는 이유처럼 상성마다 과학 원리를 배우고 몬스터 10마리를 모아요.">
+<meta property="og:title" content="똑똑 몬스터 배틀">
+<meta property="og:description" content="물은 불을, 불은 풀을! 과학으로 이기는 몬스터 대결">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#2a2350;--ink:#1a1f2b;--bg:#f0eefa;--acc:#ff6b4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:760px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#2a2350;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:560px}
+.arena{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#9fd8ff 0,#d4f0ff 48%,#8fd07a 48%,#6fb85c 100%);aspect-ratio:4/3;max-height:52vh;width:100%}
+.slot{position:absolute;width:38%;display:flex;flex-direction:column;align-items:center}
+.slot.foe{right:5%;top:6%}
+.slot.me{left:5%;bottom:4%}
+.mon{width:100%;aspect-ratio:1;position:relative;transition:transform .2s}
+.mon svg{width:100%;height:100%;filter:drop-shadow(0 8px 0 #0002)}
+.slot.me .mon svg{transform:scaleX(-1)}
+.mon.hit{animation:hit .45s}
+.mon.atk{animation:atkF .4s}
+.slot.me .mon.atk{animation:atkM .4s}
+.mon.faint{animation:faint .8s forwards}
+.mon.enter{animation:enter .5s}
+@keyframes hit{0%,100%{transform:none;filter:none}20%{transform:translateX(-8px);filter:brightness(2.2)}40%{transform:translateX(8px)}60%{transform:translateX(-5px);filter:brightness(2)}80%{transform:translateX(4px)}}
+@keyframes atkF{50%{transform:translate(-26%,20%) scale(1.06)}}
+@keyframes atkM{50%{transform:translate(26%,-20%) scale(1.06)}}
+@keyframes faint{to{transform:translateY(40%) scale(.6);opacity:0}}
+@keyframes enter{from{transform:scale(.2);opacity:0}}
+.card2{position:absolute;background:#fffffff2;border-radius:12px;padding:6px 10px;min-width:44%;box-shadow:0 3px 0 #0002;font-family:Jua,sans-serif}
+.card2.foe{left:4%;top:6%}.card2.me{right:4%;bottom:6%}
+.card2 .nm{display:flex;align-items:center;gap:6px;font-size:17px;color:var(--dark)}
+.card2 .nm small{margin-left:auto;font-size:14px;color:#666}
+.hp{height:10px;border-radius:6px;background:#e3e0ef;overflow:hidden;margin-top:3px}
+.hp span{display:block;height:100%;background:#3fc46b;transition:width .5s,background .5s}
+.hpn{font-size:13px;color:#555;text-align:right}
+.tb{display:inline-block;font:400 12px Jua,sans-serif;color:#fff;border-radius:6px;padding:0 6px;line-height:18px}
+.float{position:absolute;font:400 28px Jua,sans-serif;color:#fff;-webkit-text-stroke:1.5px #3a1a10;pointer-events:none;animation:fl 1s forwards;z-index:3}
+.float.big{color:#ffd24a;font-size:34px}
+@keyframes fl{to{transform:translateY(-50px);opacity:0}}
+.fx{position:absolute;width:20%;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:2;animation:fxa .5s forwards}
+@keyframes fxa{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+#log{background:#fff;border-radius:14px;padding:10px 12px;min-height:76px;font-size:15px}
+#log strong{font:400 18px Jua,sans-serif;color:var(--acc)}
+#log .why{display:block;margin-top:4px;font-size:14px;background:#f4f1ff;border-radius:8px;padding:6px 8px;color:#3a3160}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.moves button{border:0;border-radius:14px;padding:8px 10px;min-height:62px;font:400 18px Jua,sans-serif;color:#fff;cursor:pointer;box-shadow:0 5px 0 #0006;text-align:left;position:relative}
+.moves button small{display:block;font:12px "Noto Sans KR",sans-serif;opacity:.95}
+.moves button em{position:absolute;right:8px;top:6px;font:400 12px Jua,sans-serif;font-style:normal;background:#fff;color:#c0392b;border-radius:6px;padding:0 5px}
+.moves button em.lo{color:#5a6b8a}
+.moves button:disabled{opacity:.45}
+.subbar{display:flex;gap:6px}
+.subbar button{flex:1;border:0;border-radius:12px;min-height:44px;font:400 16px Jua,sans-serif;background:#fff;color:var(--dark);cursor:pointer;box-shadow:0 4px 0 #0005}
+.subbar button:disabled{opacity:.45}
+.top{display:flex;justify-content:space-between;color:#d8d2ff;font:400 16px Jua,sans-serif}
+.top b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:#17123ad9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(520px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:18px 14px;text-align:center}
+.card h2{font:400 30px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 10px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.pick button{border:3px solid #e6e1f7;background:#faf9ff;border-radius:14px;padding:6px 4px;cursor:pointer;font:400 17px Jua,sans-serif;color:var(--dark)}
+.pick button:hover,.pick button.on{border-color:var(--acc)}
+.pick .mini{width:100%;aspect-ratio:1}
+.pick small{display:block;font:12px "Noto Sans KR",sans-serif;color:#666}
+.coll{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.coll div{background:#f4f1ff;border-radius:10px;padding:2px;font:11px "Noto Sans KR",sans-serif;color:#555}
+.coll div.no svg{filter:brightness(0) opacity(.25)}
+.chart{border-collapse:collapse;margin:6px auto;font-size:13px}
+.chart td,.chart th{border:1px solid #e3def5;padding:3px 5px;text-align:center}
+.chart .s{background:#ffe1da;color:#c0392b;font-weight:700}.chart .w{background:#e6ecf7;color:#5a6b8a}
+.tipbox{text-align:left;font-size:14px;background:#f4f1ff;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 20px Jua,sans-serif;border:0;border-radius:12px;padding:10px 20px;min-height:50px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #b33f24}
+.b.gray{background:#8a86a3;box-shadow:0 5px 0 #5e5a77}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>몬스터 배틀</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div class="top"><span>대결 <b id="stg">1</b>/10</span><span>회복약 <b id="pot">2</b> · 모은 몬스터 <b id="collN">0</b>/10</span></div>
+ <div class="arena" id="arena">
+  <div class="card2 foe"><div class="nm"><span id="fName">-</span><span class="tb" id="fType"></span><small id="fLv"></small></div><div class="hp"><span id="fHp"></span></div></div>
+  <div class="slot foe"><div class="mon" id="fMon"></div></div>
+  <div class="slot me"><div class="mon" id="mMon"></div></div>
+  <div class="card2 me"><div class="nm"><span id="mName">-</span><span class="tb" id="mType"></span><small id="mLv"></small></div><div class="hp"><span id="mHp"></span></div><div class="hpn" id="mHpN"></div></div>
+ </div>
+ <div id="log"></div>
+ <div class="moves" id="moves"></div>
+ <div class="subbar"><button id="bSwitch">🔁 교체</button><button id="bPot">🧪 회복약</button><button id="bChart">📊 상성표</button></div>
+
+ <div class="ov on" id="start"><div class="card">
+  <h2>🌟 첫 친구를 골라요!</h2>
+  <p>함께 10번의 대결을 이겨 <b>챔피언</b>이 되어 봐요.<br>상대 속성에 강한 기술을 쓰면 피해가 <b>2배</b>예요!</p>
+  <div class="pick" id="starters"></div>
+  <div class="tipbox">💧 물은 🔥 불에 강하고, 🔥 불은 🌿 풀에 강하고, 🌿 풀은 💧 물에 강해요. ⚡ 전기와 🪨 땅도 있어요. 과학 원리를 알면 이기는 길이 보여요!</div>
+  <p style="font-size:14px;color:#666">모은 몬스터</p>
+  <div class="coll" id="coll"></div>
+  <p style="font-size:13px;color:#888">최고 기록: <b id="bestS">-</b></p>
+ </div></div>
+ <div class="ov" id="chartOv"><div class="card"><h2>📊 속성 상성표</h2><p style="font-size:14px">왼쪽이 공격 기술, 위쪽이 맞는 몬스터예요. <b style="color:#c0392b">2배</b>는 효과 굉장, <b style="color:#5a6b8a">½</b>은 효과 별로예요.</p><div id="chartBox"></div><div class="tipbox" id="chartWhy"></div><button class="b" id="chartClose">닫기</button></div></div>
+ <div class="ov" id="teamOv"><div class="card"><h2 id="teamT">누구로 바꿀까요?</h2><div class="pick" id="teamPick"></div><button class="b gray" id="teamClose">취소</button></div></div>
+ <div class="ov" id="winOv"><div class="card"><h2 id="wT">이겼어요!</h2><p id="wS"></p><div class="pick" id="wPick" style="grid-template-columns:1fr"></div><div id="wBtns"></div></div></div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">아쉽게 졌어요</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">처음부터 다시</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">기술 버튼의 <b style="color:#c0392b">굉장!</b> 표시는 상대에게 2배 피해를 주는 기술이에요. 몬스터를 교체하면 불리한 상성을 피할 수 있어요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 몬스터 배틀, 이렇게 하고 이렇게 배워요</h2>
+<p>물·불·풀·전기·땅 다섯 속성의 몬스터가 번갈아 기술을 쓰는 턴제 대결 게임이에요. 첫 친구 몬스터를 골라 10번의 대결을 이기면 챔피언! 이긴 상대 몬스터는 친구로 데려올 수 있어서 최대 3마리 팀을 꾸려요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>기술 고르기:</strong> 기술 4개 중 하나를 눌러요. 빠른 몬스터가 먼저 공격해요.</li>
+<li><strong>상성:</strong> 상대 속성에 강한 기술은 피해가 2배, 약한 기술은 절반이에요. 내 속성과 같은 기술은 1.5배 더 세요.</li>
+<li><strong>교체와 회복약:</strong> 불리하면 다른 몬스터로 교체하고, 위험하면 회복약을 써요. 둘 다 한 턴을 써요.</li>
+<li><strong>성장:</strong> 이기면 경험치를 얻어 레벨이 오르고, 상대 몬스터를 친구로 데려올 수 있어요.</li>
+</ul>
+<h3>상성 속 과학</h3>
+<ul>
+<li><strong>물 → 불:</strong> 물은 불의 열을 빼앗고 공기(산소)를 막아 불을 꺼요.</li>
+<li><strong>불 → 풀:</strong> 나무와 풀은 탄소가 많아 잘 타요.</li>
+<li><strong>풀 → 물, 땅:</strong> 뿌리가 물을 빨아들이고, 흙을 꽉 붙잡아요.</li>
+<li><strong>전기 → 물:</strong> 물속에 녹은 소금 같은 이온이 전기를 잘 흘려요.</li>
+<li><strong>땅 → 전기, 불:</strong> 전기는 땅으로 흘러 사라지고(접지), 흙을 덮으면 산소가 막혀 불이 꺼져요.</li>
+<li><strong>물 → 땅:</strong> 흐르는 물은 오랜 시간 바위와 흙을 깎아 내요(침식).</li>
+</ul>
+</article>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(v=.25,f=800,d=.2,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+const SFX={hit:e=>{noise(.4,e>1?1800:e<1?500:1000,.18);if(e>1)snd(1200,.15,'square',.03,400,.05)},heal:()=>tune([660,880,1100],.07,.15,'sine',.05),faint:()=>snd(500,.6,'triangle',.06,-420),win:()=>tune([523,659,784,1046,784,1046,1318],.1,.18,'square',.04),lose:()=>tune([440,370,311,262],.16,.28),lv:()=>tune([784,988,1175,1568],.07,.14,'square',.035),go:()=>tune([392,523,659],.08,.12,'square',.035),miss:()=>snd(300,.2,'sine',.03,-150),buff:()=>tune([523,784],.08,.12,'sine',.04)};
+
+/* ---------- 속성 ---------- */
+const TY={water:{n:'물',e:'💧',c:'#3d8bff'},fire:{n:'불',e:'🔥',c:'#ff6b2e'},grass:{n:'풀',e:'🌿',c:'#3fae5a'},elec:{n:'전기',e:'⚡',c:'#e0b400'},ground:{n:'땅',e:'🪨',c:'#a0703c'},normal:{n:'보통',e:'⭐',c:'#8a86a3'}};
+const TL=['water','fire','grass','elec','ground'];
+const EFF={water:{fire:2,ground:2,grass:.5,water:.5},fire:{grass:2,water:.5,ground:.5,fire:.5},grass:{water:2,ground:2,fire:.5,grass:.5},elec:{water:2,ground:.5,grass:.5,elec:.5},ground:{elec:2,fire:2,grass:.5,water:.5}};
+const WHY={
+ 'water>fire':'물은 불의 열을 빼앗고, 불이 타는 데 필요한 공기(산소)를 막아서 불을 꺼요.',
+ 'water>ground':'흐르는 물은 오랜 시간 바위와 흙을 깎아 내요. 이걸 침식이라고 해요. 그랜드 캐니언도 강물이 깎아 만들었어요.',
+ 'fire>grass':'나무와 풀은 탄소가 많이 든 물질이라 불에 잘 타요. 그래서 산불이 무서워요.',
+ 'grass>water':'식물의 뿌리는 물을 빨아들여 잎까지 올려 보내요. 키 큰 나무는 하루에 수백 리터의 물을 빨아올려요.',
+ 'grass>ground':'식물의 뿌리는 흙을 그물처럼 꽉 붙잡아요. 그래서 나무가 많은 산은 비가 와도 흙이 잘 무너지지 않아요.',
+ 'elec>water':'물속에 녹아 있는 소금 같은 이온이 전기를 잘 흘려요. 젖은 손으로 콘센트를 만지면 위험한 이유예요.',
+ 'ground>elec':'전기는 땅으로 흘러 퍼져 사라지는 성질이 있어요. 건물의 피뢰침은 번개를 땅으로 흘려보내 우리를 지켜 줘요(접지).',
+ 'ground>fire':'불에 흙이나 모래를 덮으면 공기(산소)가 막혀서 불이 꺼져요. 그래서 소방 모래함이 있어요.',
+ 'fire<water':'불 기술은 물 몬스터에게 약해요. 물이 열을 빼앗아 불이 금방 식어 버려요.',
+ 'elec<ground':'전기 기술은 땅 몬스터에게 잘 안 통해요. 전기가 땅으로 흘러 사라지거든요.',
+ 'elec<grass':'마른 나무와 풀은 전기가 잘 통하지 않는 물질(절연체)에 가까워요.',
+ 'fire<ground':'흙과 돌은 불에 타지 않아요. 오히려 불을 덮어 꺼 버려요.',
+ 'grass<fire':'풀 기술은 불 몬스터에게 약해요. 풀은 불에 타 버리니까요.',
+ 'water<grass':'물 기술은 풀 몬스터에게 약해요. 식물은 물을 쭉쭉 빨아들여 오히려 힘을 얻어요.',
+ 'water<water':'같은 물끼리는 섞일 뿐이라 큰 효과가 없어요.','fire<fire':'불끼리는 더 뜨거워질 뿐 큰 피해를 주지 못해요.','grass<grass':'풀끼리는 서로 엉킬 뿐이에요.','elec<elec':'전기끼리는 큰 효과가 없어요.',
+ 'ground<grass':'땅 기술은 풀 몬스터에게 약해요. 뿌리가 흙을 꽉 붙잡고 있거든요.','ground<water':'땅 기술은 물 몬스터에게 약해요. 물이 흙을 씻어 내려 버려요.'};
+const eff=(mt,dt)=>mt==='normal'?1:(EFF[mt][dt]||1);
+const why=(mt,dt)=>{const e=eff(mt,dt);return e>1?WHY[mt+'>'+dt]:e<1?(WHY[mt+'<'+dt]||WHY[dt+'>'+mt]):''};
+
+/* ---------- 기술 ---------- */
+const MV={
+ splash:{n:'물대포',t:'water',p:45,a:100},wave:{n:'파도타기',t:'water',p:75,a:90},
+ ember:{n:'불꽃',t:'fire',p:45,a:100},blast:{n:'화염폭발',t:'fire',p:80,a:85},
+ leaf:{n:'잎날리기',t:'grass',p:45,a:100},vine:{n:'덩굴채찍',t:'grass',p:75,a:90},
+ zap:{n:'찌릿찌릿',t:'elec',p:45,a:100},bolt:{n:'번개',t:'elec',p:85,a:80},
+ sand:{n:'돌던지기',t:'ground',p:45,a:100},quake:{n:'지진',t:'ground',p:80,a:90},
+ tackle:{n:'몸통박치기',t:'normal',p:40,a:100},
+ guard:{n:'단단해지기',t:'normal',p:0,a:100,fx:'def',d:'방어 올리기'},
+ cheer:{n:'힘내기',t:'normal',p:0,a:100,fx:'atk',d:'공격 올리기'},
+ rest:{n:'쉬기',t:'normal',p:0,a:100,fx:'heal',d:'체력 40% 회복'}};
+/* ---------- 몬스터 ---------- */
+const MON=[
+ {k:'pong',n:'퐁당이',t:'water',s:'drop',c:'#5aa8ff',c2:'#bfe2ff',b:[48,44,50,45],m:['splash','tackle','guard','wave'],f:'물방울 몬스터. 물은 0℃에서 얼고 100℃에서 끓어요.'},
+ {k:'gorae',n:'파도고래',t:'water',s:'round',c:'#3b6fd6',c2:'#a9ccff',b:[62,50,52,35],m:['splash','wave','rest','sand'],f:'고래는 물고기가 아니라 젖을 먹여 키우는 포유류예요. 숨을 쉬러 물 위로 올라와요.'},
+ {k:'bul',n:'불꼬미',t:'fire',s:'flame',c:'#ff7a3a',c2:'#ffd27a',b:[42,52,40,56],m:['ember','tackle','cheer','blast'],f:'촛불 불꽃의 바깥쪽이 안쪽보다 더 뜨거워요. 공기를 더 많이 만나기 때문이에요.'},
+ {k:'hwa',n:'화르르',t:'fire',s:'round',c:'#e8452c',c2:'#ffb35a',b:[52,60,46,50],m:['ember','blast','guard','leaf'],f:'불이 타려면 탈 것, 산소, 높은 온도 세 가지가 꼭 필요해요. 하나만 없애도 불이 꺼져요.'},
+ {k:'ssak',n:'새싹콩',t:'grass',s:'bean',c:'#52c06a',c2:'#c8f0b0',b:[50,46,52,44],m:['leaf','tackle','rest','vine'],f:'콩은 싹이 틀 때 떡잎 두 장이 먼저 나와요. 떡잎에는 싹이 자랄 양분이 들어 있어요.'},
+ {k:'deong',n:'덩굴곰',t:'grass',s:'round',c:'#2f8f4e',c2:'#a6dd8e',b:[64,56,58,30],m:['leaf','vine','guard','splash'],f:'덩굴 식물은 줄기를 감아 올라가며 햇빛을 더 많이 받으려고 해요.'},
+ {k:'jjirit',n:'찌릿냥',t:'elec',s:'cat',c:'#ffd23f',c2:'#fff0a8',b:[40,50,40,62],m:['zap','tackle','cheer','bolt'],f:'겨울에 털옷을 벗을 때 찌릿한 건 정전기예요. 마찰로 전기가 쌓였다가 한꺼번에 흘러서 그래요.'},
+ {k:'beon',n:'번쩍새',t:'elec',s:'bird',c:'#f5b800',c2:'#fff6c8',b:[46,58,42,64],m:['zap','bolt','guard','ember'],f:'번개는 태양 표면보다 몇 배나 뜨거워요. 그 열에 공기가 갑자기 팽창하면서 천둥소리가 나요.'},
+ {k:'doldol',n:'돌돌이',t:'ground',s:'rock',c:'#9b7b5a',c2:'#d6c3a5',b:[54,48,64,30],m:['sand','tackle','guard','quake'],f:'바위도 비, 바람, 얼음에 조금씩 부서져 흙이 돼요. 1cm 흙이 생기는 데 수백 년이 걸려요.'},
+ {k:'dudu',n:'두더킹',t:'ground',s:'mole',c:'#7a5636',c2:'#e8c9a4',b:[58,62,50,48],m:['sand','quake','cheer','zap'],f:'두더지는 눈이 거의 안 보이지만, 코와 수염으로 땅속 벌레를 찾아요.'}];
+const MI=Object.fromEntries(MON.map(m=>[m.k,m]));
+
+function monSVG(m){const c=m.c,c2=m.c2;let body='',acc='';
+ const eyes=`<circle cx="80" cy="92" r="9" fill="#222"/><circle cx="120" cy="92" r="9" fill="#222"/><circle cx="83" cy="88" r="3.5" fill="#fff"/><circle cx="123" cy="88" r="3.5" fill="#fff"/><ellipse cx="68" cy="110" rx="9" ry="6" fill="#ff8fa3" opacity=".6"/><ellipse cx="132" cy="110" rx="9" ry="6" fill="#ff8fa3" opacity=".6"/><path d="M92 112 Q100 120 108 112" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(m.s==='drop')body=`<path d="M100 22 C130 70 160 95 160 128 A60 60 0 0 1 40 128 C40 95 70 70 100 22Z" fill="${c}"/><ellipse cx="78" cy="78" rx="10" ry="18" fill="${c2}" opacity=".7"/>`;
+ else if(m.s==='flame')body=`<path d="M100 20 C112 50 140 52 132 82 C150 72 158 96 158 120 A58 58 0 0 1 42 120 C42 92 58 76 70 66 C70 80 80 86 86 84 C80 60 92 40 100 20Z" fill="${c}"/><path d="M100 90 C112 104 122 112 122 132 A22 22 0 0 1 78 132 C78 116 92 106 100 90Z" fill="${c2}"/>`;
+ else if(m.s==='bean')body=`<ellipse cx="100" cy="122" rx="58" ry="54" fill="${c}"/><path d="M100 70 C98 50 100 40 100 34" stroke="#2f7d3a" stroke-width="6" fill="none"/><ellipse cx="82" cy="34" rx="20" ry="11" fill="${c2}" transform="rotate(-25 82 34)"/><ellipse cx="118" cy="34" rx="20" ry="11" fill="${c2}" transform="rotate(25 118 34)"/>`;
+ else if(m.s==='cat')body=`<path d="M50 70 L58 28 L84 58 L116 58 L142 28 L150 70 Z" fill="${c}"/><ellipse cx="100" cy="110" rx="58" ry="56" fill="${c}"/><path d="M60 40 L66 58 L74 50Z M140 40 L134 58 L126 50Z" fill="#ff8fa3"/><path d="M150 150 L176 128 L166 150 L186 140" stroke="#e0a000" stroke-width="7" fill="none" stroke-linejoin="round"/>`;
+ else if(m.s==='bird')body=`<ellipse cx="100" cy="112" rx="56" ry="54" fill="${c}"/><path d="M100 58 L88 26 L104 44 L112 20 L116 50Z" fill="#e09000"/><path d="M44 110 Q20 100 26 80 Q40 96 54 96Z" fill="${c2}"/><path d="M156 110 Q180 100 174 80 Q160 96 146 96Z" fill="${c2}"/><path d="M92 104 L100 116 L108 104Z" fill="#ff8a00"/>`;
+ else if(m.s==='rock')body=`<path d="M48 150 L40 104 L60 64 L104 46 L146 62 L162 104 L152 150 Z" fill="${c}"/><path d="M60 64 L104 46 L96 72Z M146 62 L162 104 L140 90Z" fill="${c2}" opacity=".6"/>`;
+ else if(m.s==='mole')body=`<ellipse cx="100" cy="114" rx="60" ry="56" fill="${c}"/><ellipse cx="100" cy="124" rx="34" ry="30" fill="${c2}"/><ellipse cx="100" cy="108" rx="11" ry="8" fill="#ff8fa3"/><path d="M40 150 l-10 10 M46 154 l-6 12 M160 150 l10 10 M154 154 l6 12" stroke="#5a3a1e" stroke-width="5" stroke-linecap="round"/><path d="M70 40 L100 22 L130 40 L124 52 L76 52Z" fill="#ffd23f"/>`;
+ else body=`<ellipse cx="100" cy="112" rx="62" ry="58" fill="${c}"/><ellipse cx="100" cy="132" rx="38" ry="28" fill="${c2}" opacity=".8"/>`;
+ if(m.k==='gorae')acc=`<path d="M100 54 C96 40 86 34 80 30 M100 54 C104 40 114 34 120 30 M100 54 L100 26" stroke="${c2}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+ if(m.k==='hwa')acc=`<path d="M70 60 C66 40 78 34 80 22 C88 36 96 40 92 60Z M108 60 C106 38 118 30 124 18 C130 36 136 44 128 62Z" fill="#ffd23f"/>`;
+ if(m.k==='deong')acc=`<circle cx="56" cy="62" r="16" fill="${c}"/><circle cx="144" cy="62" r="16" fill="${c}"/><path d="M40 140 Q30 120 46 104 M160 140 Q170 120 154 104" stroke="#1f6a35" stroke-width="6" fill="none"/><ellipse cx="46" cy="102" rx="10" ry="6" fill="${c2}"/>`;
+ const eyeY=m.s==='rock'||m.s==='mole'?0:m.s==='drop'?18:m.s==='flame'?12:0;
+ return `<svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="172" rx="56" ry="8" fill="#0002"/>${body}${acc}<g transform="translate(0 ${eyeY})">${eyes}</g></svg>`}
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('mon-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mon-'+k,JSON.stringify(v))}catch(e){}}};
+let caught=store.get('caught',{}),best=store.get('best',0);
+let team,act,foe,stage,potions,busy=false,over=false;
+function mkMon(k,lv){const s=MI[k];const m={k,lv,exp:0,st:{atk:0,def:0}};calc(m);m.hp=m.mhp;return m}
+function calc(m){const b=MI[m.k].b,L=m.lv;const old=m.mhp||0;m.mhp=Math.floor(b[0]*L/22+L+12);m.atk=Math.floor(b[1]*L/40+6);m.def=Math.floor(b[2]*L/40+6);m.spd=Math.floor(b[3]*L/40+6);if(old&&m.hp!=null)m.hp=Math.min(m.mhp,m.hp+(m.mhp-old))}
+const needExp=m=>m.lv*8;
+function catchMark(k){if(!caught[k]){caught[k]=1;store.set('caught',caught)}}
+function collUI(){const el=$('coll');el.innerHTML='';MON.forEach(m=>{const d=document.createElement('div');d.className=caught[m.k]?'':'no';d.innerHTML=monSVG(m)+(caught[m.k]?m.n:'???');el.appendChild(d)});$('collN').textContent=Object.keys(caught).length;$('bestS').textContent=best?`${best}번째 대결까지${best>10?' (챔피언!)':''}`:'-'}
+function startersUI(){const el=$('starters');el.innerHTML='';['pong','bul','ssak'].forEach(k=>{const m=MI[k];const b=document.createElement('button');b.innerHTML=`<div class="mini">${monSVG(m)}</div>${m.n}<small>${TY[m.t].e} ${TY[m.t].n} 속성</small>`;b.onclick=()=>begin(k);el.appendChild(b)})}
+function begin(k){team=[mkMon(k,5)];act=0;stage=1;potions=2;over=false;catchMark(k);$('start').classList.remove('on');$('over').classList.remove('on');SFX.go();nextFoe()}
+function foeFor(s){const mine=team[act].k;let pool=MON.filter(m=>!['pong','bul','ssak'].includes(m.k)||s>3);
+ if(s===10)pool=MON.filter(m=>['hwa','deong','beon','dudu','gorae'].includes(m.k));
+ const mt=MI[mine].t;if(s===1){const p1=pool.filter(m=>eff(mt,m.t)>1);if(p1.length)pool=p1}else if(s<=3){const safe=pool.filter(m=>eff(m.t,mt)<=1);if(safe.length)pool=safe}
+ if(foe&&pool.length>1)pool=pool.filter(m=>m.k!==foe.k);
+ const pick=pool[Math.random()*pool.length|0];const lv=s===1?3:s<=3?2+s:3+s+(s===10?2:0);return mkMon(pick.k,lv)}
+function nextFoe(){foe=foeFor(stage);foe.isFoe=true;$('stg').textContent=Math.min(stage,10);render(true,true);
+ log(`<strong>${stage===10?'👑 챔피언 대결! ':''}야생의 ${MI[foe.k].n}(이)가 나타났다!</strong> ${TY[MI[foe.k].t].e} ${TY[MI[foe.k].t].n} 속성 · Lv ${foe.lv}<span class="why">💡 ${MI[foe.k].f}</span>`);busy=false;movesUI()}
+function cur(){return team[act]}
+function hpBar(el,m){const p=Math.max(0,m.hp/m.mhp);el.style.width=p*100+'%';el.style.background=p>.5?'#3fc46b':p>.2?'#ffb020':'#ff4a3a'}
+function render(newFoe,newMe){const f=MI[foe.k],me=MI[cur().k];
+ if(newFoe){$('fMon').innerHTML=monSVG(f);$('fMon').className='mon enter'}if(newMe){$('mMon').innerHTML=monSVG(me);$('mMon').className='mon enter'}
+ $('fName').textContent=f.n;$('fType').textContent=TY[f.t].e+TY[f.t].n;$('fType').style.background=TY[f.t].c;$('fLv').textContent='Lv'+foe.lv;hpBar($('fHp'),foe);
+ $('mName').textContent=me.n;$('mType').textContent=TY[me.t].e+TY[me.t].n;$('mType').style.background=TY[me.t].c;$('mLv').textContent='Lv'+cur().lv;hpBar($('mHp'),cur());$('mHpN').textContent=`${Math.max(0,cur().hp)}/${cur().mhp}`;
+ $('pot').textContent=potions;$('collN').textContent=Object.keys(caught).length}
+function log(h){$('log').innerHTML=h}
+function movesUI(){const el=$('moves');el.innerHTML='';const me=cur(),ft=MI[foe.k].t;
+ MI[me.k].m.forEach(id=>{const mv=MV[id];const b=document.createElement('button');b.style.background=TY[mv.t].c;
+  const e=mv.p?eff(mv.t,ft):1;b.innerHTML=`${mv.n}<small>${TY[mv.t].e} ${TY[mv.t].n} · ${mv.p?'위력 '+mv.p+(mv.a<100?' · 명중 '+mv.a+'%':''):mv.d}</small>${e>1?'<em>굉장!</em>':e<1?'<em class="lo">별로</em>':''}`;
+  b.disabled=busy||over;b.onclick=()=>turn({mv:id});el.appendChild(b)});
+ $('bSwitch').disabled=busy||over||team.filter(m=>m.hp>0).length<2;$('bPot').disabled=busy||over||!potions||cur().hp>=cur().mhp}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function floatAt(side,txt,big){const a=$('arena');const d=document.createElement('div');d.className='float'+(big?' big':'');d.textContent=txt;
+ const r=side==='foe'?{l:'62%',t:'18%'}:{l:'18%',t:'52%'};d.style.left=r.l;d.style.top=r.t;a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function fxAt(side,color){const a=$('arena');const d=document.createElement('div');d.className='fx';d.style.background=`radial-gradient(circle,${color} 0,${color}88 40%,transparent 70%)`;
+ const r=side==='foe'?{l:'66%',t:'20%'}:{l:'16%',t:'52%'};d.style.left=r.l;d.style.top=r.t;a.appendChild(d);setTimeout(()=>d.remove(),550)}
+async function useMove(atk,def,id,side){const mv=MV[id],A=MI[atk.k],D=MI[def.k];const atkEl=side==='me'?$('mMon'):$('fMon'),defEl=side==='me'?$('fMon'):$('mMon'),defSide=side==='me'?'foe':'me';
+ const who=side==='me'?A.n:'상대 '+A.n;log(`<strong>${who}의 ${mv.n}!</strong>`);atkEl.className='mon atk';await sleep(420);atkEl.className='mon';
+ if(Math.random()*100>=mv.a){SFX.miss();log(`<strong>${who}의 ${mv.n}!</strong> 그러나 빗나갔다!`);await sleep(900);return}
+ if(mv.fx){if(mv.fx==='heal'){const h=Math.floor(atk.mhp*.4);atk.hp=Math.min(atk.mhp,atk.hp+h);SFX.heal();floatAt(side,'+'+h);log(`<strong>${who}의 ${mv.n}!</strong> 체력을 ${h} 회복했다.`)}
+  else{const k=mv.fx;if(atk.st[k]>=2){log(`<strong>${who}의 ${mv.n}!</strong> 더는 올라가지 않는다.`)}else{atk.st[k]++;SFX.buff();log(`<strong>${who}의 ${mv.n}!</strong> ${k==='atk'?'공격':'방어'}이 올라갔다! ▲`)}}
+  render();await sleep(1000);return}
+ const e=eff(mv.t,D.t),stab=mv.t===A.t?1.5:1,crit=Math.random()<1/16?1.5:1;const aS=atk.atk*(1+.5*atk.st.atk),dS=def.def*(1+.5*def.st.def);
+ let dmg=Math.floor(((2*atk.lv/5+2)*mv.p*aS/dS/50+2)*stab*e*crit*(0.85+Math.random()*.15));dmg=Math.max(1,dmg);
+ def.hp=Math.max(0,def.hp-dmg);SFX.hit(e);fxAt(defSide,TY[mv.t].c);defEl.className='mon hit';floatAt(defSide,'-'+dmg,e>1);render();
+ let msg=`<strong>${who}의 ${mv.n}!</strong>`;if(crit>1)msg+=' 급소에 맞았다!';
+ if(e>1)msg+=` <b style="color:#c0392b">효과가 굉장했다! (×2)</b>`;else if(e<1)msg+=` <b style="color:#5a6b8a">효과가 별로인 듯하다… (×½)</b>`;
+ const w=mv.p?why(mv.t,D.t):'';if(w)msg+=`<span class="why">🔬 ${w}</span>`;log(msg);await sleep(w?1900:1000);defEl.className='mon'}
+function aiMove(){const me=foe,ft=MI[cur().k].t;const opts=MI[me.k].m.map(id=>{const mv=MV[id];let sc=mv.p?mv.p*eff(mv.t,ft)*(mv.t===MI[me.k].t?1.5:1)*mv.a/100:0;
+  if(mv.fx==='heal')sc=me.hp<me.mhp*.4?90:0;if(mv.fx&&mv.fx!=='heal')sc=me.st[mv.fx]<1&&me.hp>me.mhp*.6?40:5;return[id,sc+Math.random()*25]});opts.sort((a,b)=>b[1]-a[1]);return opts[0][0]}
+async function turn(action){if(busy||over)return;busy=true;movesUI();
+ const me=cur();const foeMv=aiMove();
+ if(action.mv){const meFirst=me.spd>foe.spd||(me.spd===foe.spd&&Math.random()<.5);
+  const order=meFirst?[['me',action.mv],['foe',foeMv]]:[['foe',foeMv],['me',action.mv]];
+  for(const[side,id]of order){const a=side==='me'?cur():foe,d=side==='me'?foe:cur();if(a.hp<=0||d.hp<=0)continue;await useMove(a,d,id,side);if(foe.hp<=0||cur().hp<=0)break}}
+ else{if(action.sw!=null){const old=MI[cur().k].n;act=action.sw;cur().st={atk:0,def:0};render(false,true);log(`<strong>${old}, 돌아와! 가라, ${MI[cur().k].n}!</strong>`);SFX.go();await sleep(1000)}
+  else if(action.pot){potions--;const h=Math.floor(cur().mhp*.6);cur().hp=Math.min(cur().mhp,cur().hp+h);SFX.heal();floatAt('me','+'+h);render();log(`<strong>회복약을 썼다!</strong> ${MI[cur().k].n}의 체력이 ${h} 회복됐다.`);await sleep(1000)}
+  await useMove(foe,cur(),foeMv,'foe')}
+ if(foe.hp<=0){$('fMon').className='mon faint';SFX.faint();log(`<strong>상대 ${MI[foe.k].n}(이)가 쓰러졌다!</strong>`);await sleep(1100);return winBattle()}
+ if(cur().hp<=0){$('mMon').className='mon faint';SFX.faint();log(`<strong>${MI[cur().k].n}(이)가 쓰러졌다…</strong>`);await sleep(1100);
+  const alive=team.map((m,i)=>[m,i]).filter(([m])=>m.hp>0);if(!alive.length)return lose();
+  return openTeam(true)}
+ busy=false;movesUI()}
+async function winBattle(){SFX.win();const gain=foe.lv*10;const lines=[];
+ for(const m of team){if(m.hp<=0)continue;const g=m===cur()?gain:Math.floor(gain*.8);m.exp+=g;while(m.exp>=needExp(m)){m.exp-=needExp(m);m.lv++;calc(m);lines.push(`${MI[m.k].n} 레벨 ${m.lv}!`)}}
+ if(lines.length)setTimeout(SFX.lv,600);
+ for(const m of team){m.st={atk:0,def:0};if(m.hp<=0)m.hp=Math.floor(m.mhp*.3);else m.hp=Math.min(m.mhp,m.hp+Math.floor(m.mhp*.5))}
+ if(stage%3===0)potions++;
+ best=Math.max(best,stage+(stage>=10?1:0));store.set('best',best);
+ if(stage>=10){over=true;$('oT').textContent='👑 챔피언이 되었어요!';$('oS').innerHTML=`10번의 대결을 모두 이겼어요!<br>팀: ${team.map(m=>MI[m.k].n+' Lv'+m.lv).join(', ')}`;$('oTip').innerHTML='<b>과학 상식</b><br>'+WHY[Object.keys(WHY)[Math.random()*8|0]];collUI();setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},400);return}
+ const fm=MI[foe.k];$('wT').textContent=`🎉 대결 ${stage} 승리!`;$('wS').innerHTML=`경험치 +${gain}${lines.length?'<br><b>'+lines.join(' · ')+'</b>':''}<br>팀의 체력이 절반쯤 회복됐어요.${stage%3===0?' 회복약 +1!':''}`;
+ const wp=$('wPick');wp.innerHTML='';const btns=$('wBtns');btns.innerHTML='';
+ const already=team.some(m=>m.k===foe.k);
+ if(!already){wp.innerHTML=`<button style="cursor:default"><div class="mini" style="width:120px;margin:0 auto">${monSVG(fm)}</div>${fm.n}<small>${TY[fm.t].e} ${TY[fm.t].n} 속성 · ${fm.f}</small></button>`;
+  if(team.length<3){btns.innerHTML='<button class="b" id="wJoin">친구로 데려가기</button><button class="b gray" id="wSkip">그냥 가기</button>';
+   $('wJoin').onclick=()=>{const nm=mkMon(foe.k,Math.max(foe.lv-1,Math.max(...team.map(m=>m.lv))-1,3));team.push(nm);catchMark(foe.k);proceed(`${fm.n}(이)가 친구가 되었어요!`)}}
+  else{btns.innerHTML=team.map((m,i)=>`<button class="b gray" data-rep="${i}" style="font-size:16px">${MI[m.k].n} 대신</button>`).join('')+'<button class="b" id="wSkip">그냥 가기</button>';
+   btns.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rep;team[i]=mkMon(foe.k,Math.max(foe.lv-1,Math.max(...team.map(m=>m.lv))-1,3));if(act===i)act=i;catchMark(foe.k);proceed(`${fm.n}(이)가 팀에 들어왔어요!`)})}
+ }else btns.innerHTML='<button class="b" id="wSkip">다음 대결로</button>';
+ $('wSkip').onclick=()=>proceed('');$('winOv').classList.add('on')}
+function proceed(msg){$('winOv').classList.remove('on');stage++;if(cur().hp<=0)act=team.findIndex(m=>m.hp>0);render(false,true);nextFoe();if(msg)log(`<strong>${msg}</strong> 다음 상대: ${MI[foe.k].n} ${TY[MI[foe.k].t].e}<span class="why">💡 ${MI[foe.k].f}</span>`)}
+function lose(){over=true;busy=false;SFX.lose();collUI();$('oT').textContent='아쉽게 졌어요';$('oS').innerHTML=`<b>${stage}번째 대결</b>까지 갔어요.<br>모은 몬스터 ${Object.keys(caught).length}/10`;
+ $('oTip').innerHTML='<b>이기는 요령</b><br>상대 속성을 보고 <b style="color:#c0392b">굉장!</b> 표시가 있는 기술을 쓰거나, 상성이 좋은 몬스터로 교체해 봐요. 상성표 버튼으로 언제든 확인할 수 있어요.';
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},500)}
+function openTeam(forced){$('teamT').textContent=forced?'다음 몬스터를 내보내요!':'누구로 바꿀까요?';const el=$('teamPick');el.innerHTML='';
+ team.forEach((m,i)=>{const s=MI[m.k],b=document.createElement('button');const e=MV[s.m[0]]?eff(s.t,MI[foe.k].t):1;
+  b.innerHTML=`<div class="mini">${monSVG(s)}</div>${s.n}<small>${TY[s.t].e}${TY[s.t].n} · Lv${m.lv} · ${m.hp}/${m.mhp}${e>1?' · <b style="color:#c0392b">유리!</b>':e<1?' · 불리':''}</small>`;
+  b.disabled=m.hp<=0||i===act;if(b.disabled)b.style.opacity=.4;b.onclick=()=>{$('teamOv').classList.remove('on');if(forced){act=i;cur().st={atk:0,def:0};render(false,true);log(`<strong>가라, ${s.n}!</strong>`);SFX.go();busy=false;movesUI()}else turn({sw:i})};el.appendChild(b)});
+ $('teamClose').style.display=forced?'none':'';$('teamOv').classList.add('on')}
+$('teamClose').onclick=()=>$('teamOv').classList.remove('on');
+$('bSwitch').onclick=()=>{if(!busy&&!over)openTeam(false)};
+$('bPot').onclick=()=>{if(!busy&&!over&&potions)turn({pot:1})};
+$('bChart').onclick=()=>{let h='<table class="chart"><tr><th>공격＼맞음</th>'+TL.map(t=>`<th>${TY[t].e}${TY[t].n}</th>`).join('')+'</tr>';
+ for(const a of TL){h+=`<tr><th>${TY[a].e}${TY[a].n}</th>`+TL.map(d=>{const e=eff(a,d);return `<td class="${e>1?'s':e<1?'w':''}">${e>1?'2배':e<1?'½':'-'}</td>`}).join('')+'</tr>'}
+ $('chartBox').innerHTML=h+'</table>';$('chartWhy').innerHTML=Object.entries(WHY).filter(([k])=>k.includes('>')).map(([k,v])=>{const[a,d]=k.split('>');return `<b>${TY[a].e}${TY[a].n} → ${TY[d].e}${TY[d].n}</b> ${v}`}).join('<br>');$('chartOv').classList.add('on')};
+$('chartClose').onclick=()=>$('chartOv').classList.remove('on');
+$('again').onclick=()=>{$('over').classList.remove('on');collUI();startersUI();$('start').classList.add('on')};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/monbattle.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 몬스터 배틀',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 몬스터 배틀에서 ${stage>=10&&over&&$('oT').textContent.includes('챔피언')?'챔피언이 됐어!':stage+'번째 대결까지 갔어!'} 몬스터 ${Object.keys(caught).length}마리 모았어. 너도 해 봐!`);
+window.__mb={get team(){return team},get foe(){return foe},get busy(){return busy},get over(){return over},get stage(){return stage},turn,begin,eff,MI,aiMove};
+collUI();startersUI();
+// 첫 화면용 더미
+team=[mkMon('pong',5)];act=0;foe=mkMon('bul',5);stage=1;potions=2;render(true,true);log('<strong>첫 친구를 골라 모험을 시작해요!</strong>');movesUI();
+}
+</script>
+<script src="online.js" data-page="monbattle"></script>
+</body>
+</html>

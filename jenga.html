@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>물리 젠가 3D</title>
+<meta name="description" content="나무 탑에서 블록을 살살 밀어 빼고 맨 위에 쌓는 3D 젠가. 헐거운 블록을 찾고, 천천히 밀어 흔들림을 줄이고, 무게중심이 받침면 안에 있는지 따져 봐요. 마찰력과 무게중심을 손끝으로 배워요.">
+<meta property="og:title" content="물리 젠가 3D">
+<meta property="og:description" content="살살… 와르르! 블록을 빼서 위에 쌓는 3D 젠가">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 손끝 승부를 응원하는 목공소 아저씨
+   IDEA: 빼면 빠질수록 아슬아슬한 나무 탑, 블록 하나에 마찰과 무게중심
+   COLOUR and TYPE: 따뜻한 원목 + 짙은 초록 펠트 + 주황 강조 #f07c2a / Jua + Noto Sans KR */
+:root{--bg:#f4efe6;--panel:#fff;--line:#e3d8c6;--ink:#2b2218;--mut:#6f6252;--acc:#e8711f;--ok:#22a06b;--no:#e5484d;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font:400 clamp(28px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:none}
+.stage{position:relative;width:min(100%,calc(min(70vh,700px)*3/4));margin:0 auto;border:3px solid #3a2a1a;border-radius:18px;overflow:hidden;background:#1d2a22;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fit{position:relative;width:100%;aspect-ratio:3/4;margin:0 auto}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;top:6px;right:8px;display:flex;gap:5px;z-index:6}
+.tb button{font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:rgba(20,14,8,.6);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 8px;cursor:pointer}
+.hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;max-width:64%}
+.hud span{font:400 15px Jua,sans-serif;color:#fff;background:rgba(20,14,8,.6);border-radius:9px;padding:2px 8px}
+.hud span.hl{background:rgba(232,113,31,.92)}
+.wob{position:absolute;left:10px;top:40px;z-index:5;width:16px;height:min(42%,220px);border-radius:9px;background:rgba(20,14,8,.55);border:2px solid rgba(255,255,255,.65);overflow:hidden;pointer-events:none}
+.wob i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#3fd17a,#f5d142 55%,#f08a24 75%,#e5484d)}
+.wob b{position:absolute;left:20px;bottom:-2px;font:400 12px Jua,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
+.wobL{position:absolute;left:4px;top:calc(40px + min(42%,220px) + 6px);z-index:5;font:400 12px Jua,sans-serif;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.ban{position:absolute;left:50%;top:40%;transform:translate(-50%,-6px);z-index:5;width:min(88%,420px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.ban.on{opacity:1;transform:translate(-50%,0)}
+.ban b{display:block;font:400 clamp(22px,6vw,30px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #4a2208,0 0 12px rgba(0,0,0,.5)}
+.ban i{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px}
+.tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:max-content;max-width:92%;font:700 13px/1.4 "Noto Sans KR",sans-serif;color:#fff;background:rgba(20,14,8,.66);border-radius:12px;padding:5px 10px;text-align:center;pointer-events:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px 10px 8px;background:rgba(20,14,8,.5);z-index:7}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(20,10,0,.4)}
+.card h2{font:400 25px/1.15 Jua,sans-serif;margin:0 0 4px}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.card .q{color:var(--ink);font-weight:700;font-size:17px;line-height:1.35;margin:4px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:#f7f2ea;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.opts button.ok{background:#e3f7ec;border-color:var(--ok)}
+.opts button.no{background:#fde8e8;border-color:var(--no)}
+.opts button:disabled{cursor:default}
+.res{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.res b.ok{color:var(--ok)}.res b.no{color:var(--no)}
+.go{margin-top:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffa259,#e8711f);color:#fff;font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a84a0c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a84a0c}
+.sec{width:100%;min-height:42px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1 1 9em;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.stats div{background:#f7f2ea;border-radius:12px;padding:6px 4px;text-align:center;font-size:13px;color:var(--mut)}
+.stats b{display:block;font:400 22px Jua,sans-serif;color:var(--ink)}
+.learn{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.learn li{margin-bottom:5px}
+.learn b{color:#b5520f}
+.rank{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.rank li.me{background:#fdf0e3;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{color:var(--mut)}
+.endad{margin-top:12px}
+.endad p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 6px}
+.endad iframe{display:block;margin:0 auto;border-radius:8px}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 8px;background:#2a1d12;border-top:2px solid #160e07}
+.grp{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
+.grp em{font:400 13px/1.1 Jua,sans-serif;font-style:normal;color:#f3e3cc;text-align:center;min-width:3.4em}
+.cb{flex:none;font:400 17px Jua,sans-serif;border:0;border-radius:10px;padding:7px 10px;cursor:pointer;color:#fff;background:#6b4a2b;box-shadow:0 3px 0 #3d2814}
+.cb:disabled{opacity:.4;cursor:default}
+#bHint{color:#3a2a00;background:#ffd24a;box-shadow:0 3px 0 #b8901a}
+.stage.fs{position:fixed;inset:0;z-index:50;width:auto;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.fs .fit{aspect-ratio:auto;flex:none}
+.stage.fs .cbar{width:100%;max-width:640px}
+body.fsOn{overflow:hidden}
+.hint{margin:8px auto 0;max-width:640px;color:var(--mut);font-size:14px;text-align:center}
+.guide{max-width:720px;margin:30px auto 0;padding:0 4px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75;color:#3f3427}
+.guide p{margin:0 0 12px}.guide ul{margin:0 0 12px;padding-left:20px}.guide li{margin-bottom:6px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>물리 <b>젠가 3D</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div class="stage" id="stage">
+ <div class="fit" id="fit">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hl" id="hS">0점</span><span id="hN">뺀 블록 0</span><span id="hH">18층</span></div>
+  <div class="wob"><i id="wobI"></i></div><div class="wobL">흔들림</div>
+  <div class="ban" id="ban"><b id="banT"></b><i id="banI"></i></div>
+  <div class="tip" id="tip">블록을 톡 눌러 고르세요</div>
+ </div>
+ <div class="cbar">
+  <div class="grp"><button class="cb" id="bRL" aria-label="탑 왼쪽으로 돌리기">⟲</button><em>돌리기</em><button class="cb" id="bRR" aria-label="탑 오른쪽으로 돌리기">⟳</button></div>
+  <div class="grp"><button class="cb" id="bDn" aria-label="아래층 보기">▼</button><em>높이</em><button class="cb" id="bUp" aria-label="위층 보기">▲</button></div>
+  <button class="cb" id="bHint">💡2</button>
+ </div>
+ <div class="tb"><button id="bSnd">🔊</button><button id="bFs">⛶</button></div>
+ <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<p class="hint">블록을 톡 눌러 고른 다음, 그 블록 위에서 손가락을 대고 화살표 쪽으로 천천히 밀어요. 빨리 밀수록 탑이 크게 흔들려요. 빈 곳을 끌면 탑이 돌아가요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>물리 젠가 3D, 이렇게 놀고 이렇게 배워요</h2>
+<p>나무 블록 54개를 3개씩 엇갈려 18층으로 쌓은 탑에서, 블록을 하나씩 살살 밀어 빼고 맨 위에 다시 올리는 게임이에요. 탑이 무너지기 전까지 몇 개를 뺄 수 있는지 겨뤄요. 손끝으로 하는 놀이지만 그 안에는 마찰력과 무게중심이라는 물리가 고스란히 들어 있어요.</p>
+
+<h3>하는 방법</h3>
+<ul>
+<li><strong>시작 문제:</strong> 마찰과 무게중심에 관한 문제가 하나 나와요. 맞히면 '💡 헐거운 블록 보기'를 하나 더 받아요. 노는 동안에는 문제가 나오지 않아요.</li>
+<li><strong>블록 고르기:</strong> 블록을 톡 누르면 주황색으로 빛나고, 밀어야 할 방향이 화살표로 보여요. 블록은 지금 보고 있는 쪽에서 반대편으로 밀려요.</li>
+<li><strong>밀어 빼기:</strong> 고른 블록 위에 손가락을 대고 화살표 쪽으로 끌어요. 반쯤 넘게 나오면 블록이 쏙 빠져서 저절로 맨 위에 올라가요.</li>
+<li><strong>흔들림 막대:</strong> 왼쪽 막대가 탑의 흔들림이에요. 무게를 받치는 블록을 빠르게 밀수록 막대가 빨리 차요. 꼭대기까지 차면 탑이 와르르 무너져요. 손을 떼고 기다리면 흔들림이 가라앉아요.</li>
+<li><strong>탑 돌리기:</strong> 빈 곳을 좌우로 끌거나 ⟲ ⟳ 버튼으로 탑을 돌려요. ▲ ▼로 보는 높이를 바꿔요.</li>
+<li><strong>규칙:</strong> 맨 위의 다 차지 않은 층과 그 바로 아래층의 블록은 뺄 수 없어요. 진짜 젠가 규칙과 같아요.</li>
+</ul>
+
+<h3>블록 하나에 담긴 물리</h3>
+<ul>
+<li><strong>블록마다 두께가 조금씩 달라요:</strong> 진짜 젠가 블록도 두께가 아주 조금씩 달라요. 그래서 같은 층에서도 두꺼운 블록이 위 무게를 받치고, 얇은 블록은 위층에 닿지 않아 헐거워요. 헐거운 블록은 거의 흔들림 없이 쏙 빠져요.</li>
+<li><strong>마찰력과 누르는 힘:</strong> 마찰력은 누르는 힘이 클수록 커져요. 위층 무게를 받치는 블록은 위아래로 꽉 눌려 있어서 밀 때 마찰이 크고, 그 힘이 위층까지 전해져 탑이 흔들려요. 받치는 블록이 한 층에 셋보다 둘, 둘보다 하나일 때 한 블록이 받는 무게가 커져서 더 흔들려요.</li>
+<li><strong>천천히 밀기:</strong> 확 밀면 위층 블록들이 짧은 시간에 큰 힘을 받아 크게 흔들려요. 천천히 밀면 같은 거리를 밀어도 흔들림이 작아요. 충격량과 관성을 손으로 느끼는 거예요.</li>
+<li><strong>무게중심과 받침면:</strong> 물체는 무게중심이 받침면 안쪽에 있어야 서 있을 수 있어요. 한 층에 가운데 블록 하나만 남으면 무게중심 바로 아래를 받치니까 버티지만, 가장자리 블록 하나만 남으면 무게중심이 받침면 밖으로 나가 탑이 쓰러져요.</li>
+<li><strong>높을수록 아슬아슬:</strong> 블록을 위에 쌓을수록 탑 전체의 무게중심이 높아져요. 무게중심이 높으면 조금만 흔들려도 받침면을 벗어나기 쉬워요.</li>
+</ul>
+
+<h3>잘하는 요령</h3>
+<ul>
+<li>먼저 '💡'로 헐거운 블록을 찾아보세요. 헐거운 블록부터 빼면 흔들림이 거의 없어요.</li>
+<li>무게를 받치는 블록은 아주 천천히, 흔들림 막대를 보면서 밀어요. 노란색이 넘으면 손을 떼고 기다렸다가 다시 밀어요.</li>
+<li>한 층에서 가장자리 두 개를 빼서 가운데 하나만 남기는 건 괜찮지만, 가운데와 한쪽을 빼서 가장자리 하나만 남기면 안 돼요.</li>
+</ul>
+
+<h3>교과서와 이렇게 연결돼요</h3>
+<ul>
+<li><strong>초등 과학:</strong> 물체의 무게, 수평 잡기, 여러 가지 힘</li>
+<li><strong>중학 과학:</strong> 힘과 운동, 마찰력, 무게중심과 안정성</li>
+<li><strong>고등 물리:</strong> 힘의 평형과 돌림힘, 운동량과 충격량</li>
+</ul>
+</article>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cannon@0.6.2/build/cannon.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ttok-jenga-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ttok-jenga-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+const cv=$('cv'),fit=$('fit'),stage=$('stage'),ov=$('ov'),card=$('card');
+
+/* ---------- 소리 ---------- */
+const AU={c:null,on:store.get('snd',true),scr:null};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state==='suspended')AU.c.resume()}catch(e){}}
+function tn(f1,f2,d,type,v,t0){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function nz(d,v,f,hp,t0){const c=AU.c;if(!c||!AU.on)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;fl.type=hp?'highpass':'bandpass';fl.frequency.value=f||1200;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(c.currentTime+(t0||0))}
+function scrape(on,amt){const c=AU.c;if(!c||!AU.on){if(AU.scr){try{AU.scr.s.stop()}catch(e){}AU.scr=null}return}
+ if(on&&!AU.scr){const n=c.sampleRate*2|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=true;fl.type='bandpass';fl.frequency.value=900;fl.Q.value=1.4;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(c.destination);s.start();AU.scr={s,g,fl}}
+ if(AU.scr){AU.scr.g.gain.setTargetAtTime(on?cl(amt,0,1)*0.09:0,c.currentTime,0.04);if(on)AU.scr.fl.frequency.setTargetAtTime(600+amt*900,c.currentTime,0.05)}}
+const SFX={
+ tick:()=>{tn(1500,1200,.04,'triangle',.05);nz(.03,.05,2500)},
+ sel:()=>{tn(520,700,.07,'triangle',.06)},
+ pop:()=>{tn(380,760,.12,'triangle',.08);nz(.06,.08,1800)},
+ place:()=>{nz(.09,.16,700);tn(180,120,.12,'triangle',.08)},
+ knock:()=>{nz(.12,.14,500);tn(140,90,.14,'triangle',.07)},
+ warn:()=>tn(240,200,.12,'square',.03),
+ crash:()=>{for(let i=0;i<14;i++){nz(.14,.16*(1-i/16),rnd(300,1100),0,i*0.07+rnd(0,.05))}tn(110,45,.9,'sawtooth',.06)},
+ ok:()=>{tn(660,660,.1,'triangle',.08);tn(880,880,.16,'triangle',.08,.1)},no:()=>tn(300,180,.3,'sawtooth',.06),
+ hint:()=>[660,880,1100].forEach((f,i)=>tn(f,f,.08,'triangle',.05,i*.06))};
+$('bSnd').textContent=AU.on?'🔊':'🔇';
+$('bSnd').onclick=()=>{AU.on=!AU.on;store.set('snd',AU.on);$('bSnd').textContent=AU.on?'🔊':'🔇';au();if(!AU.on)scrape(false)};
+
+/* ---------- 3D 장면 ---------- */
+const L=1.5,W=0.5,H=0.3,TH=0.012,NLV=18;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x24342a);scene.fog=new THREE.Fog(0x24342a,16,34);
+const camera=new THREE.PerspectiveCamera(40,3/4,0.1,100);
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x2a3a2e,0.6));
+const key=new THREE.DirectionalLight(0xffefd6,0.95);key.position.set(5,11,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+Object.assign(key.shadow.camera,{left:-5,right:5,top:9,bottom:-2,near:1,far:30});key.shadow.bias=-0.0015;scene.add(key);
+const fillL=new THREE.DirectionalLight(0xbfd8ff,0.25);fillL.position.set(-6,4,-5);scene.add(fillL);
+/* 펠트 탁자 */
+(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2f5a3c';g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){g.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},0,${Math.random()*.05})`;g.fillRect(Math.random()*256,Math.random()*256,2,2)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);t.encoding=THREE.sRGBEncoding;
+ const m=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshStandardMaterial({map:t,roughness:1}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(9,0.18,10,64),new THREE.MeshStandardMaterial({color:0x5a3a1e,roughness:.6}));rim.rotation.x=Math.PI/2;rim.position.y=0.05;scene.add(rim)})();
+/* 나뭇결 텍스처 몇 장 */
+function woodTex(seed){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');let s=seed*9301+49297;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const base=[206+r()*30,156+r()*30,98+r()*30];g.fillStyle=`rgb(${base.map(v=>v|0)})`;g.fillRect(0,0,256,64);
+ for(let i=0;i<26;i++){const y=r()*64,a=.05+r()*.12,amp=1+r()*3,ph=r()*6;g.strokeStyle=`rgba(120,70,30,${a})`;g.lineWidth=.6+r()*1.6;g.beginPath();for(let x=0;x<=256;x+=8)g.lineTo(x,y+Math.sin(x/40+ph)*amp);g.stroke()}
+ if(r()<.6){const kx=30+r()*190,ky=10+r()*44;for(let k=0;k<5;k++){g.strokeStyle=`rgba(110,60,25,${.18-k*.03})`;g.beginPath();g.ellipse(kx,ky,4+k*3,2+k*1.5,0,0,7);g.stroke()}}
+ const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(60,30,10,.35)');gr.addColorStop(.12,'rgba(60,30,10,0)');gr.addColorStop(.88,'rgba(60,30,10,0)');gr.addColorStop(1,'rgba(60,30,10,.35)');g.fillStyle=gr;g.fillRect(0,0,256,64);
+ g.strokeStyle='rgba(70,35,10,.45)';g.lineWidth=3;g.strokeRect(0,0,256,64);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+function endTex(seed){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#d7a86c';g.fillRect(0,0,64,64);for(let i=0;i<7;i++){g.strokeStyle=`rgba(130,80,35,${.12+Math.random()*.1})`;g.beginPath();g.arc(-20+seed%3*6,70,30+i*9,0,7);g.stroke()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const WT=[0,1,2,3,4,5].map(woodTex),ET=[endTex(0),endTex(1)];
+function blockMats(i){const side=new THREE.MeshStandardMaterial({map:WT[i%6],roughness:.72,metalness:0});const end=new THREE.MeshStandardMaterial({map:ET[i%2],roughness:.8});
+ return [end,end,side,side,side,side]}/* +x -x +y -y +z -z ; 길이 방향 x */
+const boxGeo=new THREE.BoxGeometry(L*0.985,1,W*0.955);
+/* 화살표 */
+const arrow=new THREE.Group();(()=>{const m=new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.95,depthTest:false});
+ const sh=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.12),m);sh.position.x=0.25;const hd=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.3,12),m);hd.rotation.z=-Math.PI/2;hd.position.x=0.62;arrow.add(sh,hd);arrow.renderOrder=9;sh.renderOrder=hd.renderOrder=9;arrow.visible=false;scene.add(arrow)})();
+
+/* ---------- 상태 ---------- */
+let state='intro',blocks=[],lv=[],sel=null,score=0,pulled=0,wob=0,hints=2,clock=0,quizRes=null,best=store.get('best',0),
+ camA=0.62,camAT=0.62,camY=2.7,camYT=2.7,flying=null,crash=null,lastPush=0,pushV=0,warnT=0,hintT=0,endWhy='',maxH=NLV;
+let seedS=1;const srnd=()=>(seedS=(seedS*16807)%2147483647)/2147483647;
+const axisOf=l=>l%2===0?'x':'z';/* 긴 쪽 방향 */
+const offOf=s=>(s-1)*W;
+function build(){
+ blocks.forEach(b=>{scene.remove(b.m)});blocks=[];lv=[];seedS=(Math.random()*2147483646|0)+1;
+ for(let l=0;l<NLV;l++){const row=[null,null,null];let anyFull=false;const sh=[0,1,2].map(()=>srnd()<0.36);if(sh.every(x=>x))sh[srnd()*3|0]=false;if(sh[1]&&(sh[0]!==sh[2]))sh[1]=false;/* 가장자리 하나만 받치는 층은 없어요 */
+  for(let s=0;s<3;s++){const b=mkBlock(l,s,H-(sh[s]?TH:0));row[s]=b}lv.push(row)}
+ layout(true)}
+let bid=0;
+function mkBlock(l,s,h){const m=new THREE.Mesh(boxGeo,blockMats(bid));m.castShadow=m.receiveShadow=true;m.scale.y=h*0.985;scene.add(m);
+ const b={id:bid++,l,s,h,out:0,dir:1,m,y:0,ty:0,bear:true,gone:false,glow:0};m.userData.b=b;blocks.push(b);return b}
+/* 층의 바닥 높이와 받침 블록 계산 */
+function layout(snap){let y=0;
+ for(let l=0;l<lv.length;l++){const row=lv[l].filter(Boolean);if(!row.length){continue}
+  const mh=Math.max(...row.map(b=>b.h));row.forEach(b=>{b.bear=b.h>=mh-1e-6;b.ty=y+b.h/2;if(snap)b.y=b.ty});
+  /* 받치는 블록이 한쪽 가장자리뿐이면 위층이 살짝 기울어 나머지 블록에도 기대요 */
+  const bo=row.filter(b=>b.bear).map(b=>offOf(b.s));if(Math.min(...bo)>0.01||Math.max(...bo)<-0.01)row.forEach(b=>b.bear=true);
+  y+=mh}
+ return y}
+function topLevel(){for(let l=lv.length-1;l>=0;l--)if(lv[l].some(Boolean))return l;return -1}
+function canPick(b){const t=topLevel();const full=lv[t].every(Boolean);return b.l<(full?t:t-1)}
+function posOf(b){const ax=axisOf(b.l),o=offOf(b.s);return ax==='x'?{x:b.out*b.dir,z:o}:{x:o,z:b.out*b.dir}}
+/* 무게중심이 받침면 안에 있는지: 가장 위험한 층의 여유(음수면 쓰러짐)와 기울 방향 */
+function stability(skip){let worst=9,wl=-1,dir={x:0,z:0};
+ const lvls=lv.map(r=>r.filter(b=>b&&b!==skip&&!b.gone));
+ for(let l=0;l<lvls.length;l++){const row=lvls[l];if(!row.length)break;
+  let mx=0,mz=0,n=0;for(let k=l+1;k<lvls.length;k++)for(const b of lvls[k]){const p=posOf(b);mx+=p.x;mz+=p.z;n++}
+  if(!n)continue;mx/=n;mz/=n;
+  const ax=axisOf(l),offs=row.map(b=>offOf(b.s));const lo=Math.min(...offs)-W/2,hi=Math.max(...offs)+W/2;
+  const along=ax==='x'?mz:mx,across=ax==='x'?mx:mz;
+  const m=Math.min(along-lo,hi-along,L/2-Math.abs(across));
+  if(m<worst){worst=m;wl=l;const c=(lo+hi)/2;const d=along-c||(Math.random()-.5);dir=ax==='x'?{x:0,z:Math.sign(d)}:{x:Math.sign(d),z:0}}}
+ return {m:worst,l:wl,dir}}
+
+/* ---------- 흐름 ---------- */
+let banH=0;function banner(t,i,ms){$('banT').textContent=t;$('banI').textContent=i||'';$('banI').style.display=i?'':'none';$('ban').classList.add('on');clearTimeout(banH);banH=setTimeout(()=>$('ban').classList.remove('on'),ms||2400)}
+function tip(t){$('tip').textContent=t}
+function show(h){card.innerHTML=h;ov.hidden=false;card.scrollTop=0}
+function hide(){ov.hidden=true}
+function hud(){$('hS').textContent=score.toLocaleString()+'점';$('hN').textContent='뺀 블록 '+pulled;$('hH').textContent=(topLevel()+1)+'층';$('bHint').textContent='💡'+hints;$('bHint').disabled=state!=='play'||hints<=0}
+const QZ=[
+ ['물체가 쓰러지지 않고 서 있으려면 무게중심이 어디에 있어야 할까?',['받침면 안쪽 위','받침면 바깥쪽','가장 높은 곳','어디든 상관없다'],'무게중심에서 똑바로 내린 선이 받침면 안에 떨어져야 물체가 서 있어요. 밖으로 나가면 쓰러져요.'],
+ ['위층 무게를 받치는 블록을 밀면 잘 안 빠지는 까닭은?',['위아래로 꽉 눌려 마찰력이 커서','블록이 더 가벼워서','공기 저항 때문에','블록이 자석이라서'],'마찰력은 누르는 힘이 클수록 커요. 무게를 받치는 블록은 꽉 눌려 있어서 마찰이 커요.'],
+ ['젠가 한 층에 가장자리 블록 하나만 남으면 탑은 어떻게 될까?',['무게중심이 받침면 밖이라 쓰러진다','가운데 하나 남은 것과 똑같이 버틴다','오히려 더 튼튼해진다','공중에 뜬다'],'위층의 무게중심은 탑 가운데에 있어요. 가장자리 블록 하나로는 가운데를 받칠 수 없어서 쓰러져요.'],
+ ['같은 블록을 밀 때 탑이 덜 흔들리는 방법은?',['천천히 민다','한 번에 확 민다','위에서 누르며 민다','블록을 비틀며 민다'],'확 밀면 위층이 짧은 시간에 큰 힘(충격)을 받아요. 천천히 밀면 힘이 나뉘어 전해져 덜 흔들려요.'],
+ ['마찰력의 크기를 정하는 두 가지는?',['누르는 힘과 맞닿은 면의 거칠기','물체의 색과 온도','물체의 이름과 모양','바람과 소리'],'마찰력은 두 면을 누르는 힘이 크고, 면이 거칠수록 커져요.'],
+ ['탑을 높이 쌓을수록 조금만 기울어도 위험해지는 까닭은?',['무게중심이 높아져 받침면을 벗어나기 쉬워서','블록이 가벼워져서','중력이 약해져서','마찰이 사라져서'],'무게중심이 높으면 같은 각도로 기울어도 무게중심이 옆으로 더 많이 움직여 받침면 밖으로 나가기 쉬워요.'],
+ ['젠가 블록 두께가 아주 조금씩 다르면 생기는 일은?',['얇은 블록은 위 무게를 덜 받아 헐겁게 빠진다','두꺼운 블록이 더 잘 빠진다','모든 블록이 똑같이 빠진다','얇은 블록은 절대 안 빠진다'],'얇은 블록은 위층에 닿지 않아 눌리는 힘이 거의 없어요. 그래서 마찰이 작아 쉽게 빠져요.']];
+let qBag=[];
+function intro(){
+ state='intro';score=0;pulled=0;wob=0;hints=2;sel=null;flying=null;crash=null;endWhy='';arrow.visible=false;scrape(false);
+ crash=null;build();camYT=2.7;hud();
+ if(!qBag.length)qBag=shuffle(QZ.map((_,i)=>i));const q=QZ[qBag.pop()],opts=shuffle(q[1]);
+ show(`<h2>물리 젠가 3D</h2><p>나무 탑에서 블록을 살살 밀어 빼고 맨 위에 올려요. 탑이 무너지기 전까지 몇 개나 뺄 수 있을까요? 최고 기록 ${best.toLocaleString()}점</p>
+ <p class="q">🪵 시작 문제: ${esc(q[0])}</p><div class="opts" id="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="qres"></div>`);
+ const bs=[...$('opts').children];
+ bs.forEach(btn=>btn.onclick=()=>{au();const right=btn.textContent===q[1][0];bs.forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add('ok')});if(!right)btn.classList.add('no');
+  SFX[right?'ok':'no']();hints=right?3:2;quizRes={q:q[0],a:q[1][0],exp:q[2]};hud();
+  $('qres').innerHTML=`<p class="res"><b class="${right?'ok':'no'}">${right?'정답!':'아쉬워요.'}</b> ${esc(q[2])}</p><p class="res">${right?'💡 <b>헐거운 블록 보기</b>를 3번 쓸 수 있어요.':'💡 헐거운 블록 보기를 2번 쓸 수 있어요.'}</p><button class="go" id="goPlay">시작!</button>`;
+  $('goPlay').onclick=()=>{hide();start()}})}
+function start(){state='play';hud();banner('살살 빼 보세요','블록을 톡 골라 화살표 쪽으로 천천히 밀어요',2600);tip('블록을 톡 눌러 고르세요')}
+function select(b){if(sel===b)return;if(sel){sel.glow=0}sel=b;if(!b){arrow.visible=false;tip('블록을 톡 눌러 고르세요');return}
+ SFX.sel();if(b.out<0.001){/* 보는 쪽 반대편으로 밀어요 */const ax=axisOf(b.l);const cx=Math.sin(camA),cz=Math.cos(camA);b.dir=-(Math.sign(ax==='x'?cx:cz)||1)}
+ tip(b.bear?'무게를 받치는 블록이에요. 아주 천천히!':'헐거운 블록이에요. 쏙 빠질 거예요')}
+function pushBy(d,dt){/* d: 밀어낸 거리(블록 길이 비율) */
+ const b=sel;if(!b||state!=='play')return;d=Math.max(-b.out/L,d);if(Math.abs(d)<1e-5)return;b.out=cl(b.out+d*L,0,L);
+ const v=Math.abs(d)/Math.max(dt,1/120);pushV=pushV*0.7+v*0.3;lastPush=clock;
+ const t=topLevel(),above=(t-b.l)/NLV,row=lv[b.l].filter(Boolean),nb=row.filter(x=>x.bear).length;
+ let g;if(!b.bear)g=0.05;else g=(0.3+0.55/nb)*(0.45+0.75*above)*2.1;
+ g*=1+2.4*Math.max(0,pushV-0.22);wob+=Math.abs(d)*g;if(d>0&&b.bear)scrape(true,Math.min(1,pushV*1.5+0.2));
+ if(wob>0.72&&clock-warnT>0.5){warnT=clock;SFX.warn()}
+ if(b.out>L*0.64)extract(b)}
+function extract(b){scrape(false);SFX.pop();lv[b.l][b.s]=null;b.gone=true;sel=null;arrow.visible=false;
+ const st=stability(null);layout(false);
+ const dropRow=lv[b.l].filter(Boolean);
+ if(st.m<0.015){collapse(st.dir,'무게중심이 받침면 밖으로 나갔어요');return}
+ /* 받치던 블록이 빠지면 위층이 살짝 내려앉아요 */
+ if(b.bear&&!dropRow.some(x=>x.h>=b.h-1e-6)){wob+=0.16;setTimeout(()=>SFX.knock(),120)}
+ const t=topLevel(),gain=10+2*Math.max(0,t-b.l);score+=gain;pulled++;
+ /* 맨 위로 날아가요 */
+ let tl=t,row=lv[tl];if(row.every(Boolean)){tl=t+1;lv[tl]=lv[tl]||[null,null,null];row=lv[tl]}
+ const s=[0,2,1].find(k=>!row[k]);row[s]=b;b.flyFrom={x:b.m.position.x,y:b.m.position.y,z:b.m.position.z,ry:b.m.rotation.y};
+ const nl=tl;b.l=nl;b.s=s;b.out=0;b.gone=false;b.flyT=0;flying=b;
+ const ny=layout(false);b.y=b.flyFrom.y;maxH=Math.max(maxH,nl+1);
+ banner('+'+gain+'점',b.bear?'받치던 블록을 잘 뺐어요!':'헐거운 블록 쏙!',1100);hud();camYT=Math.max(camYT,Math.min(ny-1.2,camYT+0.3))}
+let crashW=null;
+function collapse(dir,why){if(state==='crash'||state==='end')return;state='crash';endWhy=why;scrape(false);sel=null;arrow.visible=false;SFX.crash();tip('와르르!');
+ if(!window.CANNON){setTimeout(over,1600);return}
+ const w=new CANNON.World();w.gravity.set(0,-9.8,0);w.broadphase=new CANNON.SAPBroadphase(w);w.solver.iterations=8;
+ const mat=new CANNON.Material();w.addContactMaterial(new CANNON.ContactMaterial(mat,mat,{friction:.45,restitution:.08}));
+ const gb=new CANNON.Body({mass:0,material:mat});gb.addShape(new CANNON.Plane());gb.quaternion.setFromEuler(-Math.PI/2,0,0);w.addBody(gb);
+ const st=stability(null),fromL=Math.max(1,st.l>=0&&st.m<0.05?st.l:(lastPushL||1));
+ crash={w,list:[],t:0};
+ for(const b of blocks){if(b.gone)continue;const m=b.m;const bd=new CANNON.Body({mass:1,material:mat});bd.addShape(new CANNON.Box(new CANNON.Vec3(L/2,b.h/2*0.98,W/2)));
+  bd.position.set(m.position.x,m.position.y,m.position.z);bd.quaternion.set(m.quaternion.x,m.quaternion.y,m.quaternion.z,m.quaternion.w);
+  if(b.l>=fromL){const k=(b.l-fromL+1)/(NLV-fromL+2);bd.velocity.set(dir.x*(0.6+k*2.4)+rnd(-.3,.3),rnd(-.2,.3),dir.z*(0.6+k*2.4)+rnd(-.3,.3));bd.angularVelocity.set(dir.z*k*2+rnd(-.5,.5),rnd(-1,1),-dir.x*k*2+rnd(-.5,.5))}
+  else if(b.l>=fromL-2){bd.velocity.set(rnd(-.4,.4),0,rnd(-.4,.4))}
+  w.addBody(bd);crash.list.push([b,bd])}
+ setTimeout(over,3600)}
+let lastPushL=1;
+function over(){if(state==='end')return;state='end';if(crash)crash.frozen=true;scrape(false);
+ const nb=score>best;if(nb){best=score;store.set('best',best)}if(window.TTK&&TTK.submit)TTK.submit('jenga',score);
+ show(`<h2>🪵 와르르! ${score.toLocaleString()}점${nb?' ✨':''}</h2><p>${esc(endWhy)} · 최고 기록 ${best.toLocaleString()}점</p>
+ <div class="stats"><div><b>${pulled}</b>뺀 블록</div><div><b>${maxH}</b>가장 높은 층</div><div><b>${hints}</b>남은 💡</div></div>
+ <div class="btnrow"><button class="go" id="eRe">다시 쌓기!</button></div>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">📘 오늘 느껴 본 과학</p>
+ <ul class="learn"><li><b>마찰력과 누르는 힘</b> 위층을 받치는 블록은 꽉 눌려 마찰이 커서 밀 때 탑이 함께 흔들렸어요. 얇아서 헐거운 블록은 눌리는 힘이 없어 쏙 빠졌죠.</li><li><b>무게중심과 받침면</b> 한 층에 가운데 블록 하나만 남아도 버티지만, 가장자리 하나만 남으면 무게중심이 받침면 밖으로 나가 쓰러져요.</li><li><b>천천히 밀기</b> 확 밀면 짧은 시간에 큰 힘이 전해져 크게 흔들리고, 천천히 밀면 덜 흔들려요.</li><li><b>높을수록 아슬아슬</b> 위에 쌓을수록 무게중심이 높아져 조금만 흔들려도 넘어지기 쉬워요.</li>
+ ${quizRes?`<li><b>시작 문제</b> ${esc(quizRes.q)} → ${esc(quizRes.a)}. ${esc(quizRes.exp)}</li>`:''}</ul>
+ <p style="color:var(--ink);font-weight:700;margin-top:12px">🏆 순위표 (상위 10명)</p><ol class="rank" id="rankList"><li class="empty">불러오는 중…</li></ol>
+ <div class="btnrow"><button class="sec" id="eShare" style="background:#fee500;border-color:#fee500;color:#191919">카톡으로 자랑하기</button></div>
+ <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>`);
+ $('eRe').onclick=intro;$('eShare').onclick=()=>share(`물리 젠가 3D ${score.toLocaleString()}점! 블록 ${pulled}개를 빼고 ${maxH}층까지 쌓았어 🪵 너도 해 봐!`);
+ const el=$('rankList');if(window.TTK&&TTK.watch)setTimeout(()=>TTK.watch('jenga',el),400);else el.innerHTML='<li class="empty">순위표를 불러오지 못했어요.</li>';
+ adFrame($('endAd'))}
+function adFrame(box){const w=Math.max(280,Math.min(520,Math.round(box.clientWidth||320))),h=w<500?150:140;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){
+ const url='https://ttokttokgame.com/jenga.html';
+ try{if(navigator.share){await navigator.share({title:'물리 젠가 3D',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('eShare').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('eShare').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+
+/* ---------- 힌트 ---------- */
+$('bHint').onclick=()=>{au();if(state!=='play'||hints<=0)return;hints--;hintT=3;SFX.hint();hud();
+ const n=blocks.filter(b=>!b.gone&&!b.bear&&canPick(b)).length;banner(n?`헐거운 블록 ${n}개`:'헐거운 블록이 없어요',n?'초록으로 빛나는 블록은 위 무게를 받지 않아요':'받치는 블록을 아주 천천히 밀어야 해요',2200)};
+
+/* ---------- 입력 ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+let drag=null;
+function pick(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
+ const hit=ray.intersectObjects(blocks.filter(b=>!b.gone&&b!==flying).map(b=>b.m),false)[0];return hit?hit.object.userData.b:null}
+function screenDir(b){/* 블록을 dir 쪽으로 밀 때 화면에서 움직이는 방향(px) */
+ const r=cv.getBoundingClientRect(),p0=b.m.position.clone(),ax=axisOf(b.l)==='x'?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1);
+ const p1=p0.clone().addScaledVector(ax,b.dir*0.5);p0.project(camera);p1.project(camera);
+ let dx=(p1.x-p0.x)*r.width/2,dy=-(p1.y-p0.y)*r.height/2;const len=Math.hypot(dx,dy);
+ if(len<18)return{x:0,y:-1,k:L/(r.height*0.35)};/* 화면 안쪽으로 밀 땐 위로 끌기 */
+ return{x:dx/len,y:dy/len,k:0.5/len*0.9}}
+cv.addEventListener('pointerdown',e=>{au();if(state!=='play')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const b=pick(e);
+ if(b&&canPick(b)){select(b);const sd=screenDir(b);drag={id:e.pointerId,mode:'push',x:e.clientX,y:e.clientY,sd,t:performance.now()};lastPushL=b.l}
+ else{if(b&&!canPick(b)){banner('맨 위쪽은 못 빼요','다 찬 맨 위층과 그 위는 뺄 수 없어요',1500)}
+  drag={id:e.pointerId,mode:'rot',x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()}}});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ const now=performance.now(),dt=Math.max(0.004,(now-drag.t)/1000);drag.t=now;
+ if(drag.mode==='push'){const d=(dx*drag.sd.x+dy*drag.sd.y)*drag.sd.k;pushBy(d/L,dt)}
+ else{const r=cv.getBoundingClientRect();camAT-=dx/r.width*3.2;camYT=cl(camYT+dy/r.height*6,1,topY()+0.5)}});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;
+ if(drag.mode==='rot'&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6&&sel){select(null)}
+ drag=null;scrape(false)};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+const rotStep=s=>()=>{au();camAT+=s*Math.PI/2};
+$('bRL').onclick=rotStep(1);$('bRR').onclick=rotStep(-1);
+$('bUp').onclick=()=>{camYT=cl(camYT+1,1,topY()+0.5)};$('bDn').onclick=()=>{camYT=cl(camYT-1,1,topY()+0.5)};
+addEventListener('keydown',e=>{if(state!=='play')return;if(e.key==='ArrowLeft')camAT+=0.3;else if(e.key==='ArrowRight')camAT-=0.3;else if(e.key==='ArrowUp')camYT=cl(camYT+0.4,1,topY()+.5);else if(e.key==='ArrowDown')camYT=cl(camYT-0.4,1,topY()+.5);else return;e.preventDefault()});
+function topY(){return layout(false)}
+
+/* ---------- 그리기 ---------- */
+const tmpE=new THREE.Euler(),hl=new THREE.Color(0xff9a3c),hg=new THREE.Color(0x4ff08a),black=new THREE.Color(0);
+function place(b,dt){const ax=axisOf(b.l),o=offOf(b.s),m=b.m;
+ b.y+=(b.ty-b.y)*Math.min(1,dt*14);
+ const t=topLevel(),rel=Math.max(0,b.l-(sel?sel.l:lastPushL));
+ const sw=wob*wob*0.05*Math.min(1,rel/6)*Math.sin(clock*9+b.l*0.25),sw2=wob*0.012*Math.sin(clock*13+b.id);
+ const px=ax==='x'?b.out*b.dir:o,pz=ax==='x'?o:b.out*b.dir;
+ m.position.set(px+sw*Math.cos(camA)+sw2,b.y,pz-sw*Math.sin(camA));m.rotation.set(0,ax==='x'?0:Math.PI/2,sw*0.3)}
+function render(dt){
+ if(crash){crash.t+=dt;const n=crash.frozen?0:Math.min(4,Math.ceil(dt/(1/90)));for(let i=0;i<n;i++)crash.w.step(1/90);
+  for(const [b,bd] of crash.list){b.m.position.set(bd.position.x,bd.position.y,bd.position.z);b.m.quaternion.set(bd.quaternion.x,bd.quaternion.y,bd.quaternion.z,bd.quaternion.w)}}
+ else{for(const b of blocks){if(b.gone)continue;if(b===flying){
+   b.flyT+=dt/0.75;const k=Math.min(1,b.flyT),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=b.flyFrom,ax=axisOf(b.l);
+   const tx=ax==='x'?0:offOf(b.s),tz=ax==='x'?offOf(b.s):0,ty=b.ty;
+   b.m.position.set(f.x+(tx-f.x)*e,f.y+(ty-f.y)*e+Math.sin(k*Math.PI)*1.2,f.z+(tz-f.z)*e);
+   b.m.rotation.set(0,f.ry+((ax==='x'?0:Math.PI/2)-f.ry)*e,0);
+   if(k>=1){flying=null;b.y=b.ty;SFX.place();wob+=0.05;const st=stability(null);if(st.m<0.015)collapse(st.dir,'맨 위 무게중심이 받침면 밖으로 나갔어요')}}
+  else place(b,dt)}}
+ /* 빛내기 */
+ for(const b of blocks){const want=b===sel?1:(hintT>0&&!b.gone&&!b.bear&&canPick(b)?0.75+0.25*Math.sin(clock*8):0);b.glow+=(want-b.glow)*Math.min(1,dt*10);
+  const em=b===sel?hl:hg;b.m.material.forEach(mm=>{mm.emissive.copy(black).lerp(em,b.glow*0.45)})}
+ if(sel&&state==='play'){const ax=axisOf(sel.l);arrow.visible=true;const p=sel.m.position;const back=-(L/2)-0.05+sel.out*0;
+  arrow.position.set(p.x,p.y+0.02,p.z);const dirV=ax==='x'?new THREE.Vector3(sel.dir,0,0):new THREE.Vector3(0,0,sel.dir);
+  arrow.position.addScaledVector(dirV,-(L/2+0.9));arrow.position.y+=0.12;arrow.rotation.set(0,ax==='x'?(sel.dir>0?0:Math.PI):(sel.dir>0?-Math.PI/2:Math.PI/2),0)}
+ /* 카메라 */
+ camA+=(camAT-camA)*Math.min(1,dt*6);camY+=(camYT-camY)*Math.min(1,dt*5);
+ const R=10.2+Math.max(0,camY-3)*0.3;camera.position.set(Math.sin(camA)*R,camY+3.4,Math.cos(camA)*R);camera.lookAt(0,camY-0.15,0);
+ key.position.set(Math.sin(camA+0.9)*7,camY+9,Math.cos(camA+0.9)*7);key.target.position.set(0,camY-1,0);key.target.updateMatrixWorld();
+ renderer.render(scene,camera)}
+let last=0;
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;clock+=dt;
+ if(state==='play'){const pushing=clock-lastPush<0.12;wob=Math.max(0,wob-dt*(pushing?0.1:0.3));if(!pushing)pushV*=Math.pow(0.02,dt);if(hintT>0)hintT-=dt;
+  if(!pushing&&AU.scr)scrape(false);
+  if(wob>=1){const s=stability(null);const d=sel?(axisOf(sel.l)==='x'?{x:0,z:Math.random()<.5?1:-1}:{x:Math.random()<.5?1:-1,z:0}):s.dir;collapse(d,'탑이 너무 크게 흔들렸어요')}}
+ $('wobI').style.height=Math.min(100,wob*100)+'%';
+ render(dt);requestAnimationFrame(loop)}
+function resize(){
+ if(stage.classList.contains('fs')){const w=Math.min(innerWidth,(innerHeight-60)*3/4);fit.style.width=w+'px';fit.style.height=w*4/3+'px'}else{fit.style.width='';fit.style.height=''}
+ const r=fit.getBoundingClientRect();renderer.setSize(Math.max(1,Math.round(r.width)),Math.max(1,Math.round(r.height)),false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}
+window.__jenga={st:()=>({state,score,pulled,wob:+wob.toFixed(3),top:topLevel(),sel:sel&&{l:sel.l,s:sel.s,bear:sel.bear,out:+sel.out.toFixed(2)}}),
+ pick:(l,s)=>{const b=lv[l]&&lv[l][s];if(b)select(b);return !!b},push:(d,dt)=>pushBy(d,dt||1/60),stab:()=>stability(null),
+ loose:()=>blocks.filter(b=>!b.gone&&!b.bear&&canPick(b)).map(b=>[b.l,b.s]),bear:()=>lv.map(r=>r.map(b=>b?(b.bear?'B':'.'):'_').join('')),go:()=>{hide();start()},camTo:a=>{camAT=a}};
+$('bFs').onclick=async()=>{
+ const on=!stage.classList.contains('fs');stage.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('bFs').textContent=on?'✕':'⛶';
+ try{if(on&&stage.requestFullscreen)await stage.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ resize()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('fs')){stage.classList.remove('fs');document.body.classList.remove('fsOn');$('bFs').textContent='⛶';resize()}});
+document.addEventListener('visibilitychange',()=>{last=0;scrape(false)});
+addEventListener('resize',resize);
+resize();intro();requestAnimationFrame(loop);
+</script>
+<script src="online.js" data-page="jenga"></script>
+</body>
+</html>

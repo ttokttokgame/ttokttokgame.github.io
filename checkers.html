@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 체커 - 대각선 점프 보드게임</title>
+<meta name="description" content="대각선으로 움직이며 상대 말을 뛰어넘어 잡는 무료 체커 게임이에요. 쉬움·보통·어려움 컴퓨터, 둘이서 두기, 연속 점프, 왕 만들기, 힌트와 무르기까지. 수를 미리 읽는 힘을 길러요.">
+<meta property="og:title" content="똑똑 체커 - 대각선 점프 보드게임">
+<meta property="og:description" content="뛰어넘어 잡아라! 컴퓨터와 체커 한 판">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#5a1a1a;--ink:#1a1f2b;--bg:#f6efe3;--acc:#c8402e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#5a1a1a;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:600px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 #320c0c}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#ff8a7a,#b3161b)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#777,#111);box-shadow:0 0 0 2px #888}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#2a1808d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #7d4513}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>체커</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><canvas id="board" width="600" height="600" aria-label="체커 판"></canvas></div>
+ <div class="side">
+  <div class="cnt"><div class="k" id="cK"><i></i><span id="nK">빨강</span><b id="sK">0</b></div><div class="w" id="cW"><i></i><span id="nW">검정</span><b id="sW">0</b></div></div>
+  <div class="ratio" id="ratio">숫자는 남은 말 개수예요 · 👑는 왕</div>
+  <div class="row ctl"><button id="undo">↩ 무르기</button><button id="hint" class="hint">💡 힌트 3</button></div>
+  <div class="row ctl"><button id="newg">새 판</button></div>
+  <div id="msg"></div>
+  <div class="score" id="est">말 비율: 반반이에요</div>
+  <div class="row seg" id="mode"><button data-m="cpu" class="on">컴퓨터와</button><button data-m="two">둘이서</button></div>
+  <div class="row seg" id="lv"><button data-l="0">쉬움</button><button data-l="1" class="on">보통</button><button data-l="2">어려움</button></div>
+  <div class="row seg" id="side"><button data-s="0" class="on">내가 먼저</button><button data-s="1">컴퓨터 먼저</button></div>
+    <div class="row seg" id="show"><button data-a="1" class="on">갈 곳 표시 켜기</button><button data-a="0">끄기</button></div>
+  <div class="score">전적 — 이김 <b id="rW">0</b> · 짐 <b id="rL">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">이겼어요!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">한 판 더</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">내 말을 누르고 갈 칸을 누르세요. 상대 말을 대각선으로 뛰어넘으면 잡을 수 있어요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>똑똑 체커, 이렇게 두고 이렇게 배워요</h2>
+<p>체커는 8×8 판의 어두운 칸 32개만 쓰는 보드게임이에요. 말은 대각선으로만 움직이고, 상대 말을 뛰어넘어 잡아요. 상대 말을 모두 잡거나 더 움직일 수 없게 만들면 이겨요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>움직이기:</strong> 말은 앞쪽 대각선으로 한 칸씩 가요. 내 말을 누르면 갈 수 있는 칸이 표시돼요.</li>
+<li><strong>잡기:</strong> 바로 앞 대각선에 상대 말이 있고 그 뒤 칸이 비어 있으면 뛰어넘어 잡아요.</li>
+<li><strong>꼭 잡기:</strong> 잡을 수 있는 말이 있으면 반드시 잡아야 해요. 잡아야 하는 말은 반짝이며 알려 줘요.</li>
+<li><strong>연속 점프:</strong> 뛰어넘은 뒤에도 또 잡을 수 있으면 이어서 계속 뛰어요.</li>
+<li><strong>왕 👑:</strong> 상대 쪽 끝줄에 닿으면 왕이 되어 뒤로도 움직일 수 있어요.</li>
+<li><strong>무승부:</strong> 50수 동안 잡기도, 일반 말의 이동도 없으면 비겨요.</li>
+</ul>
+<h3>이기는 요령</h3>
+<ul>
+<li><strong>맨 뒷줄 지키기:</strong> 뒷줄 말을 남겨 두면 상대가 왕이 되기 어려워요.</li>
+<li><strong>가운데 차지하기:</strong> 가운데 말은 양쪽으로 갈 수 있어 힘이 세요.</li>
+<li><strong>교환 계산:</strong> 하나 주고 둘 잡는 수를 노려요. 꼭 잡기 규칙을 이용하면 상대를 원하는 곳으로 끌어낼 수 있어요.</li>
+</ul>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>수 읽기:</strong> "내가 여기 가면 상대는 어떻게 할까?"를 몇 수 앞까지 생각하는 힘이 자라요.</li>
+<li><strong>비율:</strong> 남은 말 수를 보고 누가 얼마나 앞서는지 비율로 알려 줘요.</li>
+<li><strong>컴퓨터 과학 이야기:</strong> 체커는 컴퓨터가 끝까지 '풀어 버린' 게임이에요. 그 이야기도 게임 속에서 들려줘요.</li>
+</ul>
+</article>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+const SFX={move:()=>knock(.5,900,.06),cap:()=>{knock(.6,1500,.07);knock(.4,2100,.05,.07)},king:()=>tune([784,988,1175,1568],.08,.15,'triangle',.05),bad:()=>snd(200,.15,'square',.03),sel:()=>snd(700,.05,'sine',.03),win:()=>tune([523,659,784,1046,1318],.11,.22),lose:()=>tune([440,370,311,262],.14,.25,'triangle',.05)};
+const store={get(k,d){try{const v=localStorage.getItem('checkers-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('checkers-'+k,JSON.stringify(v))}catch(e){}}};
+/* ---------- 엔진: 1 빨강 말, 2 빨강 왕, -1 검정 말, -2 검정 왕. 빨강은 아래에서 위로 ---------- */
+const DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]],inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function initBoard(){const b=new Int8Array(64);for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2){if(r<3)b[r*8+c]=-1;else if(r>4)b[r*8+c]=1}return b}
+function jumps(b,i,v,dirs,path,x,out){let any=false;const r=i>>3,c=i&7;
+ for(const d of dirs){const r2=r+2*d[0],c2=c+2*d[1];if(!inb(r2,c2))continue;const m=(r+d[0])*8+c+d[1],t=r2*8+c2;
+  if(b[m]*v<0&&!x.includes(m)&&(b[t]===0||t===path[0])){any=true;const np=path.concat(t),nx=x.concat(m);
+   if(Math.abs(v)===1&&(v>0?r2===0:r2===7))out.push({p:np,x:nx});else jumps(b,t,v,dirs,np,nx,out)}}
+ if(!any&&x.length)out.push({p:path,x})}
+function genMoves(b,side){const caps=[],steps=[];
+ for(let i=0;i<64;i++){const v=b[i];if(v*side<=0)continue;const r=i>>3,c=i&7;
+  const dirs=Math.abs(v)===2?DIRS:DIRS.filter(d=>d[0]===-side);
+  jumps(b,i,v,dirs,[i],[],caps);
+  if(!caps.length)for(const d of dirs){const r2=r+d[0],c2=c+d[1];if(inb(r2,c2)&&!b[r2*8+c2])steps.push({p:[i,r2*8+c2],x:[]})}}
+ return caps.length?caps:steps}
+function apply(b,m){const n=b.slice(),v=n[m.p[0]],to=m.p[m.p.length-1];n[m.p[0]]=0;for(const q of m.x)n[q]=0;
+ const r=to>>3;n[to]=Math.abs(v)===1&&(v>0?r===0:r===7)?v*2:v;return n}
+function evalB(b){let s=0;for(let i=0;i<64;i++){const v=b[i];if(!v)continue;const r=i>>3,c=i&7,cen=(c>=2&&c<=5&&r>=2&&r<=5)?5:0;
+ if(v===1)s+=100+(7-r)*4+(r===7?10:0)+cen;else if(v===-1)s-=100+r*4+(r===0?10:0)+cen;
+ else if(v===2)s+=170+cen*2;else s-=170+cen*2}
+ let n=0,rk=[],bk=[],rp=[],bp=[];for(let i=0;i<64;i++){const v=b[i];if(!v)continue;n++;if(v>0){rp.push(i);if(v===2)rk.push(i)}else{bp.push(i);if(v===-2)bk.push(i)}}
+ if(n<=10&&Math.abs(s)>=60){const lead=s>0?rk:bk,tg=s>0?bp:rp;let dsum=0;for(const k of lead){let md=9;for(const t of tg)md=Math.min(md,Math.max(Math.abs((k>>3)-(t>>3)),Math.abs((k&7)-(t&7))));dsum+=md}
+  const adj=(24-n)*3-dsum*3;s+=s>0?adj:-adj}
+ return s}
+let nodes,deadline,stop;
+function negamax(b,side,depth,a,bt,ply){if((++nodes&1023)===0&&performance.now()>deadline){stop=true}
+ if(stop)return 0;const ms=genMoves(b,side);if(!ms.length)return -10000+ply;
+ const isCap=ms[0].x.length>0;if(depth<=0&&(!isCap||depth<-6))return side*evalB(b);
+ ms.sort((m1,m2)=>m2.x.length-m1.x.length);
+ for(const m of ms){const v=-negamax(apply(b,m),-side,depth-1,-bt,-a,ply+1);if(stop)return 0;if(v>a)a=v;if(a>=bt)break}
+ return a}
+function think(b,side,maxD,ms,noise){const moves=genMoves(b,side);if(!moves.length)return null;if(moves.length===1)return{m:moves[0],v:0};
+ deadline=performance.now()+ms;stop=false;nodes=0;let best=moves[0],bv=0;
+ for(let d=1;d<=maxD;d++){let cb=null,cv=-1e9;
+  for(const m of moves){const v=-negamax(apply(b,m),-side,d-1,-1e9,-cv,1)+(noise?Math.random()*noise:0);if(stop)break;if(v>cv){cv=v;cb=m}}
+  if(stop)break;best=cb;bv=cv;moves.sort((x,y)=>x===cb?-1:y===cb?1:0);if(Math.abs(cv)>9000)break}
+ return{m:best,v:bv}}
+
+/* ---------- 게임 ---------- */
+const TIPS=['체커 판은 8×8 = 64칸이지만, 말은 어두운 칸 32개에서만 움직여요.','처음에는 한 사람당 말이 12개씩, 모두 24개예요.','영국에서는 체커를 \'드래프츠(draughts)\'라고 불러요. 미국에서는 \'체커(checkers)\'라고 해요.','2007년 캐나다 앨버타 대학의 \'치누크\' 프로그램이 체커를 완전히 풀었어요. 양쪽이 실수 없이 두면 반드시 무승부래요!','치누크는 사람과 겨루는 체커 세계 선수권에서 타이틀을 딴 첫 컴퓨터 프로그램이에요.','체커처럼 판 위에서 뛰어넘어 잡는 놀이는 아주 오래전부터 있었어요. 지금 같은 체커는 중세 유럽에서 모양을 갖췄다고 해요.','맨 뒷줄 말을 지키면 상대가 왕이 되기 어려워요.','가운데 칸의 말은 양쪽 대각선으로 갈 수 있어서 힘이 세요.','\'꼭 잡기\' 규칙을 이용해 말 하나를 미끼로 주고, 상대가 잡으러 오면 두 개를 잡는 작전이 있어요.','왕(👑)은 뒤로도 갈 수 있어서 일반 말 두 개 가까운 힘을 가져요.','말이 대각선으로 한 칸 갈 때, 가로로 한 칸과 세로로 한 칸을 동시에 가는 거예요. 좌표로 쓰면 (+1, +1)처럼요.'];
+const cv=$('board'),ctx=cv.getContext('2d'),CS=75;
+let mode=store.get('mode','cpu'),lv=store.get('lv',1),me=store.get('me',0),showDots=store.get('dots',1),score=store.get('score',{w:0,l:0,d:0});
+let B,turn,hist,over,busy,sel,part,hints,hintM,last,quiet,moveNo,anim=null;
+const mySide=()=>me===0?1:-1,isCpu=s=>mode==='cpu'&&s!==mySide();
+const flip=()=>mode==='cpu'&&me===1;
+const NM={1:'빨강','-1':'검정'};
+const who=s=>mode==='cpu'?(s===mySide()?'나':'컴퓨터'):NM[s];
+const subj=s=>mode==='cpu'?(s===mySide()?'내가':'컴퓨터가'):NM[s]+'이',topic=s=>mode==='cpu'?(s===mySide()?'나는':'컴퓨터는'):NM[s]+'은';
+function say(h){$('msg').innerHTML=h}
+function count(s){let n=0;for(const v of B)if(v*s>0)n++;return n}
+function ui(){const r=count(1),k=count(-1);$('sK').textContent=r;$('sW').textContent=k;
+ $('nK').textContent=mode==='cpu'?who(1):'빨강';$('nW').textContent=mode==='cpu'?who(-1):'검정';
+ $('cK').classList.toggle('on',!over&&turn===1);$('cW').classList.toggle('on',!over&&turn===-1);
+ $('hint').textContent=`💡 힌트 ${hints}`;$('hint').disabled=!hints||over||busy||isCpu(turn);$('undo').disabled=over||busy||!hist.length||isCpu(turn);
+ const a=count(mode==='cpu'?mySide():1),o=count(mode==='cpu'?-mySide():-1),pc=Math.round(a/(a+o)*100);
+ $('est').innerHTML=`말 비율: <b>${mode==='cpu'?'나':'빨강'} ${a}</b> : <b>${o} ${mode==='cpu'?'컴퓨터':'검정'}</b> → ${mode==='cpu'?'내':'빨강'} 말이 전체의 <b>${pc}%</b>`;
+ ['lv','side'].forEach(i=>$(i).style.display=mode==='cpu'?'':'none')}
+/* 그리기 */
+const sq=i=>{let r=i>>3,c=i&7;if(flip()){r=7-r;c=7-c}return[c*CS+CS/2,r*CS+CS/2]};
+function piece(x,y,v,alpha){ctx.save();ctx.globalAlpha=alpha;const R=CS*.38;
+ ctx.beginPath();ctx.arc(x+2,y+5,R,0,7);ctx.fillStyle='#0005';ctx.fill();
+ const g=ctx.createRadialGradient(x-R*.3,y-R*.35,R*.1,x,y,R);if(v>0){g.addColorStop(0,'#ff8a7a');g.addColorStop(1,'#b3161b')}else{g.addColorStop(0,'#6a6a6a');g.addColorStop(1,'#111')}
+ ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=v>0?'#ffb3a8':'#888';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,R*.72,0,7);ctx.stroke();
+ if(Math.abs(v)===2){ctx.font=`${R*1.05}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('👑',x,y+2)}ctx.restore()}
+let t0=performance.now(),hover=-1;
+function cands(){if(sel<0)return[];return genMoves(B,turn).filter(m=>part.every((p,k)=>m.p[k]===p))}
+function draw(){const t=(performance.now()-t0)/1000;
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){ctx.fillStyle=(r+c)%2?'#9a5a35':'#f3dcb6';ctx.fillRect(c*CS,r*CS,CS,CS)}
+ if(last){for(const i of [last.p[0],last.p[last.p.length-1]]){const[x,y]=sq(i);ctx.fillStyle='#ffd24a44';ctx.fillRect(x-CS/2,y-CS/2,CS,CS)}}
+ const showB=B.slice(),ghost=new Set();let selAt=-1;
+ if(sel>=0&&part.length>1){const v=showB[part[0]];showB[part[0]]=0;showB[part[part.length-1]]=v;selAt=part[part.length-1];
+  for(const m of cands())m.x.slice(0,part.length-1).forEach(q=>ghost.add(q))}
+ else if(sel>=0)selAt=sel;
+ let animSkip=-1;if(anim){animSkip=anim.m.p[0];}
+ const must=new Set();if(!over&&!busy&&!isCpu(turn)&&showDots){const ms=genMoves(B,turn);if(ms.length&&ms[0].x.length)ms.forEach(m=>must.add(m.p[0]))}
+ for(let i=0;i<64;i++){const v=showB[i];if(!v||i===animSkip)continue;const[x,y]=sq(i);
+  let al=ghost.has(i)?.35:1;if(anim&&anim.m.x.includes(i)&&anim.k>anim.m.x.indexOf(i))al=Math.max(0,1-(anim.k-anim.m.x.indexOf(i)));
+  if(must.has(i)&&sel<0){ctx.strokeStyle=`rgba(255,210,74,${.6+.4*Math.sin(t*6)})`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,CS*.45,0,7);ctx.stroke()}
+  piece(x,y,v,al)}
+ if(selAt>=0){const[x,y]=sq(selAt);ctx.strokeStyle='#4ade80';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,CS*.45,0,7);ctx.stroke()}
+ if(sel>=0&&showDots){const nx=new Set();for(const m of cands())if(m.p.length>part.length)nx.add(m.p[part.length]);
+  for(const i of nx){const[x,y]=sq(i);ctx.fillStyle='#4ade80cc';ctx.beginPath();ctx.arc(x,y,CS*.15,0,7);ctx.fill()}}
+ if(hintM){for(const[k,i]of [[0,hintM.p[0]],[1,hintM.p[hintM.p.length-1]]]){const[x,y]=sq(i);ctx.strokeStyle='#ffd24a';ctx.lineWidth=5;ctx.setLineDash(k?[8,6]:[]);ctx.beginPath();ctx.arc(x,y,CS*(.42+.05*Math.sin(t*5)),0,7);ctx.stroke();ctx.setLineDash([])}}
+ if(anim){const e=Math.min(anim.m.p.length-1,(performance.now()-anim.t)/170);anim.k=e;const k=Math.floor(e),f=e-k;
+  const a=sq(anim.m.p[k]),b=sq(anim.m.p[Math.min(k+1,anim.m.p.length-1)]);const hop=anim.m.x.length?Math.sin(f*Math.PI)*12:0;
+  piece(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f-hop,anim.v,1);if(e>=anim.m.p.length-1){const cb=anim.cb;anim=null;cb()}}
+ requestAnimationFrame(draw)}
+function sqAt(e){const r=cv.getBoundingClientRect(),k=600/r.width;let c=Math.floor((e.clientX-r.left)*k/CS),rr=Math.floor((e.clientY-r.top)*k/CS);if(!inb(rr,c))return -1;if(flip()){rr=7-rr;c=7-c}return rr*8+c}
+/* 진행 */
+function setup(){B=initBoard();turn=1;hist=[];over=false;busy=false;sel=-1;part=[];hints=3;hintM=null;last=null;quiet=0;moveNo=0;anim=null}
+function exec(m){const side=turn,v=B[m.p[0]];hist.push({B:B.slice(),turn,last,quiet,moveNo});busy=true;sel=-1;part=[];hintM=null;
+ anim={m,v,t:performance.now(),k:0,cb:()=>{const before=B[m.p[0]];B=apply(B,m);last=m;moveNo++;
+  const to=m.p[m.p.length-1],kinged=Math.abs(before)===1&&Math.abs(B[to])===2;
+  if(m.x.length||Math.abs(before)===1)quiet=0;else quiet++;
+  let note;
+  if(kinged){SFX.king();note=`<strong>${mode==='cpu'&&side===mySide()?'내':who(side)+'의'} 말이 왕이 됐어요! 👑</strong><br>끝줄에 닿은 말은 왕이 되어 뒤로도 움직일 수 있어요.`}
+  else if(m.x.length){SFX.cap();note=m.x.length>1?`<strong>${subj(side)} 연속 점프로 ${m.x.length}개를 잡았어요! 🎉</strong><br>뛰어넘은 뒤 또 잡을 수 있으면 계속 이어서 뛰어요.`:`<strong>${subj(side)} 말 1개를 잡았어요!</strong><br>대각선으로 바로 붙은 상대 말 뒤 칸이 비어 있으면 뛰어넘어 잡아요.`}
+  else{SFX.move();note=`<strong>${moveNo}수째</strong><br>${TIPS[moveNo%TIPS.length]}`}
+  turn=-side;busy=false;say(note);ui();checkEnd()||next()}};ui()}
+function checkEnd(){const ms=genMoves(B,turn);
+ if(!ms.length){const win=-turn;over=true;ui();const lost=count(turn)===0;
+  setTimeout(()=>finish(win,lost?`${who(turn)} 말이 모두 잡혔어요.`:`${topic(turn)} 더 움직일 수 있는 말이 없어요.`),500);return true}
+ if(quiet>=50){over=true;ui();setTimeout(()=>finish(0,'50수 동안 잡기도, 일반 말 이동도 없어서 무승부예요.'),500);return true}
+ if(!isCpu(turn)&&ms[0].x.length&&showDots)say($('msg').innerHTML+'<br><small>⚡ 잡을 수 있는 말이 있어요! 반짝이는 말로 꼭 잡아야 해요.</small>');
+ return false}
+function next(){if(isCpu(turn))cpuTurn()}
+function cpuTurn(){busy=true;ui();setTimeout(()=>{if(over)return;const[d,ms,noise]=[[2,200,60],[6,700,4],[14,1600,0]][lv];
+ const r=think(B,turn,d,ms,noise);busy=false;if(r)exec(r.m)},380)}
+function finish(win,why){over=true;ui();let t;
+ if(win===0){t='무승부예요';if(mode==='cpu'){score.d++;store.set('score',score)}}
+ else if(mode==='two')t=`${NM[win]} 승리!`;else{t=win===mySide()?'이겼어요!':'아쉽게 졌어요';win===mySide()?score.w++:score.l++;store.set('score',score)}
+ showScore();$('oT').textContent=t;$('oS').innerHTML=`${why}<br>${moveNo}수 만에 끝났어요${mode==='cpu'?` · ${['쉬움','보통','어려움'][lv]} 컴퓨터`:''}`;
+ $('oTip').innerHTML='<b>체커 상식</b><br>'+TIPS[Math.random()*TIPS.length|0];
+ setTimeout(()=>t==='아쉽게 졌어요'?SFX.lose():SFX.win(),200);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'));try{$('over').querySelector('.card').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},900)}
+function showScore(){$('rW').textContent=score.w;$('rL').textContent=score.l}
+function newGame(){setup();$('over').classList.remove('on');ui();
+ say(`<strong>체커를 시작해요!</strong><br>${mode==='cpu'?(me===0?'나는 빨강(아래)이고 먼저 둬요. 내 말을 누르고 초록 점으로 옮기세요.':'컴퓨터(빨강)가 먼저 둬요. 나는 검정이고 판 아래쪽이에요.'):'빨강부터 번갈아 두세요.'}`);next()}
+cv.addEventListener('pointerdown',e=>{if(over||busy||isCpu(turn))return;const i=sqAt(e);if(i<0)return;
+ const all=genMoves(B,turn);
+ if(sel>=0){const cs=cands(),nx=cs.filter(m=>m.p[part.length]===i);
+  if(nx.length){part.push(i);SFX.sel();const done=nx.filter(m=>m.p.length===part.length);
+   if(done.length){exec(done.sort((a,b)=>b.x.length-a.x.length)[0]);return}
+   if(nx.length===1||nx.every(m=>m.p.join()===nx[0].p.join())){exec(nx[0]);return}
+   say('<strong>계속 뛰어요!</strong><br>더 잡을 수 있어요. 다음 초록 점을 누르세요.');return}
+  if(part.length>1)return;}
+ if(B[i]*turn>0){const mine=all.filter(m=>m.p[0]===i);
+  if(!mine.length){SFX.bad();sel=-1;part=[];say(all.length&&all[0].x.length?'<strong>꼭 잡아야 해요! ⚡</strong><br>잡을 수 있는 말이 있으면 반드시 잡아야 해요. 반짝이는 말을 골라 보세요.':'<strong>이 말은 지금 갈 곳이 없어요</strong><br>다른 말을 골라 보세요.');return}
+  sel=i;part=[i];SFX.sel();return}
+ sel=-1;part=[]});
+$('undo').onclick=()=>{if(!hist.length||over||busy)return;
+ if(mode==='cpu'){while(hist.length){const h=hist.pop();B=h.B;turn=h.turn;last=h.last;quiet=h.quiet;moveNo=h.moveNo;if(turn===mySide())break}}
+ else{const h=hist.pop();B=h.B;turn=h.turn;last=h.last;quiet=h.quiet;moveNo=h.moveNo}
+ sel=-1;part=[];hintM=null;ui();say('<strong>한 수 물렀어요.</strong><br>다시 잘 생각해서 둬 보세요.');if(isCpu(turn))cpuTurn()};
+$('hint').onclick=()=>{if(!hints||over||busy||isCpu(turn))return;const r=think(B,turn,10,900,0);if(!r)return;hints--;hintM=r.m;tune([1200,1500,1800],.05,.1,'sine',.04);
+ const why=r.m.x.length?`상대 말 ${r.m.x.length}개를 잡을 수 있어요!`:r.v>150?'몇 수 앞을 읽어 보니 이 수로 상대 말을 잡게 돼요.':r.v<-150?'어려운 상황이에요. 이 수가 가장 덜 잃는 수예요.':'몇 수 앞까지 읽어 보니 가장 안전한 수예요.';
+ say(`<strong>💡 힌트: 노란 동그라미</strong><br>실선 말을 점선 칸으로 옮겨 보세요. ${why}`);ui()};
+function seg(id,key,val){document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x.dataset[key]===String(val)))}
+function syncUI(){seg('mode','m',mode);seg('lv','l',lv);seg('side','s',me);seg('show','a',showDots)}
+function segClick(id,fn){$(id).onclick=e=>{const x=e.target.closest('button');if(!x||busy)return;fn(x.dataset);syncUI()}}
+segClick('mode',d=>{mode=d.m;store.set('mode',mode);newGame()});
+segClick('lv',d=>{lv=+d.l;store.set('lv',lv);newGame()});
+segClick('side',d=>{me=+d.s;store.set('me',me);newGame()});
+segClick('show',d=>{showDots=+d.a;store.set('dots',showDots)});
+$('newg').onclick=()=>{if(!busy)newGame()};$('again').onclick=newGame;
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/checkers.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 체커',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 체커에서 ${$('oT').textContent} 너도 한 판 둬 봐!`);
+window.__ck={get B(){return B},get turn(){return turn},get over(){return over},get busy(){return busy},isCpu:s=>isCpu(s),gen:()=>genMoves(B,turn),exec:m=>exec(m),think:(d,ms)=>think(B,turn,d,ms,0),apply,genMoves};
+syncUI();showScore();newGame();requestAnimationFrame(draw);
+}
+</script>
+<script src="online.js" data-page="checkers"></script>
+</body>
+</html>
