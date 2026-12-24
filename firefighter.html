@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 소방관 출동 - 불의 종류에 맞는 소화기로 불 끄기</title>
+<meta name="description" content="불난 건물에 출동해 물, 폼, 이산화탄소, 분말 소화기를 골라 불을 끄는 무료 소방관 게임이에요. 일반·기름·전기·주방 화재를 구별하고 불의 3요소와 소화기 사용법, 화재 대피 요령을 배워요.">
+<meta property="og:title" content="똑똑 소방관 출동 - 불마다 맞는 소화기로 꺼라!">
+<meta property="og:description" content="기름 불에 물을 뿌리면? 불의 과학을 배우는 소방관 게임">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#3a0d0d;--ink:#1a1f2b;--bg:#eef2f8;--acc:#ff3b2f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#2a0f12;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:760px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 6px 0 #070d1d;user-select:none;-webkit-user-select:none}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 250px}}
+.keys{font:13px "Noto Sans KR",sans-serif;color:#cfd8ea;background:#0003;border-radius:12px;padding:8px 10px;line-height:1.6}
+.keys b{color:#ffd24a;font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0a1024d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #9a4a00}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+#lvGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
+#lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
+#lvGrid small{display:block;font-size:10px;color:#c07a10}
+#fsBtn{position:absolute;right:10px;top:14%;z-index:5;width:44px;height:44px;border:0;border-radius:10px;background:#0009;color:#fff;font-size:22px;cursor:pointer}
+#fsBtn:focus-visible{outline:3px solid #ffd24a}
+#boardBox.fs{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#140a2e url(img/hero/city.webp) center/cover no-repeat}
+#boardBox.fs::before{content:'';position:absolute;inset:0;backdrop-filter:blur(10px) brightness(.6);-webkit-backdrop-filter:blur(10px) brightness(.6)}
+#boardBox.fs #board{position:relative;width:auto;height:auto;max-width:100vw;max-height:100vh;max-height:100dvh;aspect-ratio:16/10;border-radius:0;box-shadow:0 0 40px #000a}
+#boardBox.fs #over{z-index:3}
+body.fsOn{overflow:hidden}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>소방관 출동</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><button id="fsBtn" type="button" aria-label="전체 화면">⛶</button>
+  <canvas id="board" width="1280" height="800" aria-label="불난 건물 화재 진압"></canvas>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="keys"><b>📱 폰</b> 불을 꾹 누르고 있으면 물을 뿌려요 · 아래 버튼으로 소화기 바꾸기<br><b>⌨️ PC</b> 마우스 꾹 · <b>1</b> 물 <b>2</b> 폼 <b>3</b> CO₂ <b>4</b> 분말</div>
+  <div class="row ctl"><button id="pauseBtn">⏸ 잠깐 멈춤</button><button id="restart">🔄 처음부터</button></div>
+  <details id="notes" class="keys" style="cursor:pointer"></details>
+  <div class="score">최고 기록 <b id="best">0</b>단계 · 최고 점수 <b id="bestS">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">출동 끝!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 출동 ▶</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">기름 불(B)과 주방 불(K)에 물을 뿌리면 불이 확 번지고, 전기 불(C)에 물을 뿌리면 감전돼요. 불 위에 뜬 글자를 보고 소화기를 골라요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<section class="guide" style="max-width:860px;margin:22px auto 0;padding:0 4px;line-height:1.75">
+<h2>🚒 똑똑 소방관 출동 하는 법</h2>
+<p>불난 건물 창문에 불이 붙어요. 불을 꾹 누르면 그쪽으로 소화약제를 뿌려요. 불을 오래 두면 점점 커지고 옆 창문으로 번지며, 건물 피해가 100%가 되면 출동 실패예요. 창문 안에 갇힌 사람이 보이면 그 불부터 꺼서 구조해요.</p>
+<h3>🔥 불의 종류와 맞는 소화기</h3>
+<ul>
+<li><b>A급 일반 화재(나무·종이·천)</b>: 💧물, 🧯분말 모두 잘 꺼져요.</li>
+<li><b>B급 유류 화재(기름·휘발유)</b>: 🫧폼이나 🧯분말! 물을 뿌리면 기름이 튀며 불이 번져요.</li>
+<li><b>C급 전기 화재(전기 배선·콘센트)</b>: ❄️이산화탄소나 🧯분말! 물이나 폼은 전기가 통해 감전될 수 있어요.</li>
+<li><b>K급 주방 화재(식용유)</b>: 🫧K급 소화기(폼)! 물을 부으면 기름이 폭발하듯 솟구쳐요.</li>
+</ul>
+<h3>📘 불의 과학</h3>
+<p>불이 붙으려면 <b>탈 것(연료), 산소, 열</b> 세 가지가 모두 있어야 해요. 이것을 불의 3요소라고 해요. 물은 열을 빼앗아 온도를 낮추고, 폼은 불 위를 덮어 산소를 막고, 이산화탄소는 산소를 밀어내요. 분말 소화기는 화학 반응을 끊어 여러 종류의 불에 쓸 수 있지만 양이 적어요.</p>
+<h3>🧯 소화기 사용법</h3>
+<p>① 안전핀을 뽑고 ② 바람을 등지고 노즐을 불 쪽으로 향한 뒤 ③ 손잡이를 꽉 누르고 ④ 빗자루로 쓸듯이 불의 아랫부분부터 골고루 뿌려요. 불이 천장까지 번졌다면 끄려 하지 말고 바로 대피해요.</p>
+<h3>🏃 화재 대피 요령</h3>
+<p>"불이야!" 크게 외치고 119에 신고해요. 연기는 위로 차오르니 젖은 수건으로 코와 입을 막고 낮은 자세로 대피해요. 엘리베이터는 타지 말고 계단을 이용해요.</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+
+const store={get(k,d){try{const v=localStorage.getItem('fire-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fire-'+k,JSON.stringify(v))}catch(e){}}};
+const cv=$('board'),ctx=cv.getContext('2d'),W=640,H=400,GROUND=356;
+const BX=150,BY=44,COLS=4,ROWS=3,WW=62,WH=56,GX=22,GY=34;
+const WIN=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)WIN.push({c,r,x:BX+24+c*(WW+GX)+WW/2,y:BY+30+r*(WH+GY)+WH/2,f:null});
+const TYPES={A:{n:'A 일반',full:'일반 화재',col:'#ffffff',ico:'🪵'},B:{n:'B 기름',full:'기름(유류) 화재',col:'#ffd23f',ico:'🛢️'},C:{n:'C 전기',full:'전기 화재',col:'#5ab0ff',ico:'⚡'},K:{n:'K 주방',full:'주방(식용유) 화재',col:'#ff9a3c',ico:'🍳'}};
+const TOOLS=[{k:'water',n:'물',ico:'💧',col:'#4fc3ff'},{k:'foam',n:'폼',ico:'🫧',col:'#f4f1e6'},{k:'co2',n:'CO₂',ico:'❄️',col:'#c9e7ff'},{k:'powder',n:'분말',ico:'🧯',col:'#ffb3b3'}];
+// 효과: 양수=끄는 속도, 음수=역효과(번짐), 'shock'=감전
+const EFF={water:{A:1.1,B:-1,C:'shock',K:-1.6},foam:{A:.7,B:1.2,C:'shock',K:1.2},co2:{A:.35,B:.9,C:1.2,K:.3},powder:{A:1.3,B:1.3,C:1.3,K:.45}};
+const NOTES=[
+['불의 3요소','불이 붙으려면 <b>탈 것(연료)·산소·열</b> 세 가지가 다 있어야 해요. 하나만 없애도 불은 꺼져요.'],
+['물이 불을 끄는 원리','물은 불의 <b>열을 빼앗아</b> 온도를 낮춰요. 나무·종이 같은 A급 일반 화재에 잘 들어요.'],
+['기름 불에 물은 금지!','기름은 물보다 가벼워 물 위에 떠요. 물을 뿌리면 <b>불붙은 기름이 튀며 번져요</b>. B급 유류 화재엔 폼이나 분말!'],
+['폼 소화기의 원리','폼은 거품으로 불 위를 <b>이불처럼 덮어 산소를 막아요</b>. 기름 불과 주방 불에 좋아요.'],
+['전기 불엔 물·폼 금지!','물과 폼에는 전기가 통해서 <b>감전</b>될 수 있어요. C급 전기 화재엔 이산화탄소나 분말을 써요. 가능하면 차단기부터 내려요.'],
+['이산화탄소 소화기','CO₂는 공기보다 무거워 불을 덮고 <b>산소를 밀어내요</b>. 물기가 안 남아 전기 기계에 좋아요. 좁은 방에선 숨이 막힐 수 있어 조심!'],
+['주방 식용유 불(K급)','식용유 불에 물을 부으면 물이 순간 끓어 <b>기름이 폭발하듯 솟구쳐요</b>. 불을 끄고 뚜껑을 덮거나 K급 소화기를 써요.'],
+['만능 분말 소화기','ABC 분말은 A·B·C급 불을 모두 꺼요. 하지만 <b>양이 적어서</b> 10~20초면 다 써요. 아껴서 써야 해요.'],
+['소화기 사용법','① 안전핀 뽑기 ② 바람을 등지고 노즐 조준 ③ 손잡이 꽉 누르기 ④ <b>빗자루로 쓸듯이 불 아래쪽부터</b> 뿌리기!'],
+['불이 나면 이렇게!','"불이야!" 외치고 <b>119</b> 신고. 젖은 수건으로 코와 입을 막고 <b>낮은 자세</b>로, 엘리베이터 말고 계단으로 대피해요.']];
+let notesSeen=store.get('notes',[]);
+let best=store.get('best',0),bestS=store.get('bestS',0);$('best').textContent=best;$('bestS').textContent=bestS;
+let S,state='title',parts=[],drops=[],pointer={x:320,y:150,down:false},touchUI=false,tool=0,paused=false;
+function newGame(){S={wave:0,score:0,dmg:0,hearts:3,saved:0,out:0,t:0,toSpawn:0,spawnT:0,powder:0,shockT:0,flash:0,msgT:0,msg:'',note:null,noteT:0};WIN.forEach(w=>w.f=null);parts=[];drops=[];nextWave()}
+function typesFor(w){return w<2?['A']:w<3?['A','A','B']:w<4?['A','B','C']:['A','B','C','K']}
+function nextWave(){S.wave++;S.toSpawn=2+S.wave*2;S.spawnT=.6;S.powder=3;WIN.forEach(w=>w.f=null);
+ say(`🚒 ${S.wave}단계 출동! `+(S.wave===2?'기름 불(B) 등장!':S.wave===3?'전기 불(C) 등장!':S.wave===4?'주방 불(K) 등장!':''),2.5)}
+function say(m,t=2){if(S){S.msg=m;S.msgT=t}$('msg').innerHTML=m}
+function spawnFire(type){const free=WIN.filter(w=>!w.f);if(!free.length)return false;const w=free[Math.floor(Math.random()*free.length)];
+ const ts=typesFor(S.wave);w.f={type:type||ts[Math.floor(Math.random()*ts.length)],I:.25,over:0,person:Math.random()<.35,flare:0};knock(.12,500,.2);return true}
+function update(dt){if(state!=='play'||paused)return;S.t+=dt;S.msgT-=dt;S.flash=Math.max(0,S.flash-dt*2);S.shockT-=dt;
+ if(S.toSpawn>0){S.spawnT-=dt;if(S.spawnT<=0){if(spawnFire())S.toSpawn--;S.spawnT=Math.max(.8,3.0-S.wave*.3)+Math.random()*.8}}
+ const grow=.06+S.wave*.018;
+ for(const w of WIN){const f=w.f;if(!f)continue;f.I+=grow*dt;f.flare=Math.max(0,f.flare-dt);
+  if(f.I>1){f.I=Math.min(f.I,1.25);f.over+=dt;S.dmg+=dt*(1.3+S.wave*.15);
+   if(f.over>3.5){f.over=0;const nb=WIN.filter(o=>!o.f&&Math.abs(o.c-w.c)+Math.abs(o.r-w.r)===1);if(nb.length){const o=nb[Math.floor(Math.random()*nb.length)];o.f={type:f.type,I:.3,over:0,person:false,flare:0};say('🔥 불이 옆 창문으로 번졌어요!',1.5)}}}
+  // 불꽃 입자
+  const n=Math.random()<f.I*1.6?2:1;for(let i=0;i<n;i++)parts.push({x:w.x+(Math.random()-.5)*WW*.7*Math.min(1,f.I+.3),y:w.y+WH*.3,vx:(Math.random()-.5)*12,vy:-30-Math.random()*40*f.I,life:.5+Math.random()*.4,max:.9,k:'fire',t:f.type,s:4+f.I*7});
+  if(Math.random()<.25+f.I*.3)parts.push({x:w.x+(Math.random()-.5)*20,y:w.y-WH*.4,vx:(Math.random()-.5)*8+6,vy:-18-Math.random()*14,life:2,max:2,k:'smoke',s:6+f.I*8,dark:f.type==='B'||f.type==='K'});
+  if(f.type==='C'&&Math.random()<.15)parts.push({x:w.x+(Math.random()-.5)*30,y:w.y+(Math.random()-.5)*20,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.25,max:.25,k:'spark'});
+ }
+ // 분사
+ if(pointer.down){const T=TOOLS[tool];if(T.k==='powder'&&S.powder<=0){if(S.msgT<0)say('🧯 분말 소화기를 다 썼어요! 다른 소화기를 골라요.',1.5)}
+  else{const nx=320,ny=GROUND-40;for(let i=0;i<3;i++){const a=Math.atan2(pointer.y-ny,pointer.x-nx)+(Math.random()-.5)*.12,sp=420+Math.random()*80;drops.push({x:nx,y:ny,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.9,tx:pointer.x,ty:pointer.y,col:T.col,k:T.k})}
+   if(T.k==='powder')S.powder=Math.max(0,S.powder-dt/2.2);
+   for(const w of WIN){const f=w.f;if(!f)continue;if(Math.hypot(pointer.x-w.x,pointer.y-w.y)>42)continue;const e=EFF[T.k][f.type];
+    if(e==='shock'){if(S.shockT<=0){S.shockT=1.2;S.hearts--;S.flash=1;snd(90,.4,'square',.08,40);say(`⚡ 감전! ${TYPES[f.type].full}에 ${T.n}은 전기가 통해요. 이산화탄소나 분말로!`,2.5);if(S.hearts<=0)return gameOver('감전')}}
+    else if(e<0){f.I+=-e*dt*.9;f.flare=.3;S.dmg+=dt*2;if(S.msgT<.3)say(`💥 ${TYPES[f.type].full}에 ${T.n}을 뿌리면 불이 확 번져요! 폼이나 분말로!`,2.2);
+     if(Math.random()<.3)parts.push({x:w.x+(Math.random()-.5)*40,y:w.y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*90,life:.6,max:.6,k:'fire',t:f.type,s:9})}
+    else{f.I-=e*dt*.42;if(Math.random()<.4)parts.push({x:w.x+(Math.random()-.5)*30,y:w.y,vx:(Math.random()-.5)*20,vy:-25,life:1.2,max:1.2,k:'steam',s:6});
+     if(f.I<=0){S.score+=100*S.wave;S.out++;tune([660,880],.07,.1,'triangle',.05);if(f.person){S.saved++;S.score+=300;say('🙌 구조 성공! 사람을 구했어요 +300',1.6)}w.f=null}}}}}
+ for(const d of drops){d.life-=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=200*dt;if(Math.hypot(d.x-d.tx,d.y-d.ty)<14)d.life=Math.min(d.life,.05)}drops=drops.filter(d=>d.life>0&&d.y<H);
+ for(const p of parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='smoke'){p.s+=dt*10}}parts=parts.filter(p=>p.life>0);if(parts.length>900)parts.splice(0,parts.length-900);
+ if(S.dmg>=100){S.dmg=100;return gameOver('피해')}
+ if(S.toSpawn<=0&&WIN.every(w=>!w.f)){waveClear()}
+ $('msg').innerHTML=S.msgT>0?S.msg:`🚒 ${S.wave}단계 · 남은 불 ${WIN.filter(w=>w.f).length+S.toSpawn} · 점수 ${S.score.toLocaleString()}`}
+function waveClear(){state='note';const i=Math.min(NOTES.length-1,S.wave-1);S.note=i;if(!notesSeen.includes(i)){notesSeen.push(i);store.set('notes',notesSeen);renderNotes()}
+ S.score+=Math.round((100-S.dmg)*10);if(S.wave>best){best=S.wave;store.set('best',best);$('best').textContent=best}
+ tune([523,659,784,1046],.1,.18,'triangle',.06);say(`✅ ${S.wave}단계 진압 완료! 화면을 누르면 다음 출동`,99)}
+function gameOver(why){state='over';if(S.score>bestS){bestS=S.score;store.set('bestS',bestS)}$('bestS').textContent=bestS;
+ $('oT').textContent=why==='감전'?'감전으로 출동 실패…':'건물이 다 탔어요…';
+ $('oS').innerHTML=`<b>${S.wave}단계</b> · 점수 ${S.score.toLocaleString()}<br>불 ${S.out}개 진압 · ${S.saved}명 구조<br>최고 기록 ${best}단계`;
+ const n=NOTES[Math.floor(Math.random()*NOTES.length)];$('oTip').innerHTML=`<b>🔥 ${n[0]}</b><br>${n[1]}`;snd(160,.7,'sawtooth',.05,-100);
+ setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},600)}
+function renderNotes(){$('notes').innerHTML=`<summary><b>📘 불의 과학 노트 ${notesSeen.length}/10</b> (단계를 깰 때마다 열려요)</summary>`+NOTES.map((n,i)=>notesSeen.includes(i)?`<p style="margin:6px 0"><b>${i+1}. ${n[0]}</b><br>${n[1]}</p>`:`<p style="margin:6px 0;opacity:.5">${i+1}. ???</p>`).join('')}
+renderNotes();
+/* ---------- 그리기 ---------- */
+let BG=null;
+function mk(w,h){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);return[c,x]}
+function buildBG(){const[c,x]=mk(W,H);let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0d24');g.addColorStop(.6,'#2a1630');g.addColorStop(1,'#4a1f1f');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<90;i++){x.fillStyle=`rgba(255,255,255,${.2+Math.random()*.6})`;x.fillRect(Math.random()*W,Math.random()*H*.5,1,1)}
+ // 먼 빌딩
+ for(let px=0;px<W;){const w=30+Math.random()*50,h=60+Math.random()*120;x.fillStyle='#160f24';x.fillRect(px,GROUND-h,w,h);for(let yy=GROUND-h+8;yy<GROUND-6;yy+=12)for(let xx=px+5;xx<px+w-6;xx+=9)if(Math.random()<.25){x.fillStyle='rgba(255,210,140,.5)';x.fillRect(xx,yy,4,6)}px+=w+3}
+ // 본 건물
+ const bw=COLS*(WW+GX)-GX+48,bh=ROWS*(WH+GY)+30;g=x.createLinearGradient(BX,0,BX+bw,0);g.addColorStop(0,'#6b3a30');g.addColorStop(.5,'#8a4a3b');g.addColorStop(1,'#5a2f27');x.fillStyle=g;x.fillRect(BX,BY,bw,bh+ (GROUND-BY-bh));
+ x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1;for(let yy=BY;yy<GROUND;yy+=7){x.beginPath();x.moveTo(BX,yy);x.lineTo(BX+bw,yy);x.stroke();for(let xx=BX+((yy/7)%2?0:9);xx<BX+bw;xx+=18){x.beginPath();x.moveTo(xx,yy);x.lineTo(xx,yy+7);x.stroke()}}
+ x.fillStyle='#3a1d18';x.fillRect(BX-8,BY-10,bw+16,12);x.fillStyle='#2b1512';x.fillRect(BX+bw/2-40,BY-26,80,16);x.fillStyle='#ffd24a';x.font='bold 11px Jua,sans-serif';x.textAlign='center';x.fillText('똑똑 빌딩',BX+bw/2,BY-14);
+ for(const w of WIN){x.fillStyle='#22140f';x.fillRect(w.x-WW/2-4,w.y-WH/2-4,WW+8,WH+8);x.fillStyle='#3a2a2a';x.fillRect(w.x-WW/2,w.y-WH/2,WW,WH);x.fillStyle='#5b4848';x.fillRect(w.x-WW/2,w.y+WH/2+2,WW,4)}
+ // 문
+ x.fillStyle='#2a1a12';x.fillRect(BX+bw/2-26,GROUND-50,52,50);x.fillStyle='#ffcf7a55';x.fillRect(BX+bw/2-22,GROUND-46,44,20);
+ // 땅·도로
+ g=x.createLinearGradient(0,GROUND,0,H);g.addColorStop(0,'#2a2a33');g.addColorStop(1,'#141419');x.fillStyle=g;x.fillRect(0,GROUND,W,H-GROUND);for(let i=0;i<W;i+=40){x.fillStyle='#e8c34a';x.fillRect(i,GROUND+28,20,3)}
+ // 소방차
+ x.save();x.translate(28,GROUND-46);x.fillStyle='#c4161c';x.fillRect(0,10,96,30);x.fillRect(64,0,32,40);x.fillStyle='#9ad2ff';x.fillRect(70,5,22,14);x.fillStyle='#fff';x.fillRect(0,26,64,4);x.fillStyle='#ddd';x.fillRect(4,4,56,4);for(let i=6;i<58;i+=8)x.fillRect(i,2,2,8);
+ x.fillStyle='#111';[18,78].forEach(cx=>{x.beginPath();x.arc(cx,42,8,0,7);x.fill();x.fillStyle='#777';x.beginPath();x.arc(cx,42,3.5,0,7);x.fill();x.fillStyle='#111'});x.fillStyle='#fff';x.font='bold 9px Jua,sans-serif';x.fillText('119',30,22);x.restore();
+ BG=c}
+function glow(x,y,r,c,a){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a==null?1:a;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
+const FCOL={A:['255,240,180','255,140,30','200,40,0'],B:['255,220,120','255,110,0','120,30,0'],C:['220,240,255','90,170,255','40,60,200'],K:['255,235,150','255,150,40','190,60,0']};
+function drawWindowInside(w){const f=w.f;const x=w.x,y=w.y;if(!f)return;
+ const t=f.type;ctx.save();ctx.beginPath();ctx.rect(x-WW/2,y-WH/2,WW,WH);ctx.clip();
+ const g=ctx.createRadialGradient(x,y+10,2,x,y,WW*.8);g.addColorStop(0,`rgba(${FCOL[t][1]},${.55+f.I*.4})`);g.addColorStop(1,'rgba(40,10,0,.9)');ctx.fillStyle=g;ctx.fillRect(x-WW/2,y-WH/2,WW,WH);
+ // 물건
+ ctx.globalAlpha=.85;if(t==='A'){ctx.fillStyle='#4a2a12';ctx.fillRect(x-20,y+12,40,8);ctx.fillRect(x-16,y+6,10,6)}if(t==='B'){ctx.fillStyle='#2a2a2a';ctx.fillRect(x-12,y,24,26);ctx.fillStyle='#ffd23f';ctx.fillRect(x-12,y+8,24,3)}
+ if(t==='C'){ctx.fillStyle='#bfc6d1';ctx.fillRect(x-14,y-2,28,26);ctx.fillStyle='#333';ctx.fillRect(x-10,y+3,8,6);ctx.fillRect(x+2,y+3,8,6)}if(t==='K'){ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(x,y+16,16,5,0,0,7);ctx.fill();ctx.fillRect(x+14,y+14,14,3)}
+ ctx.globalAlpha=1;
+ if(f.person){const py=y+6+Math.sin(S.t*6+w.c)*1.5;ctx.fillStyle='#ffd6b0';ctx.beginPath();ctx.arc(x-18,py-10,5,0,7);ctx.fill();ctx.fillStyle='#3d7bd9';ctx.fillRect(x-22,py-5,8,14);ctx.strokeStyle='#ffd6b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-22,py-3);ctx.lineTo(x-28,py-12+Math.sin(S.t*10)*3);ctx.stroke()}
+ ctx.restore();
+ glow(x,y,30+f.I*40,`rgba(${FCOL[t][1]},.6)`,.9);
+}
+function drawLabel(w){const f=w.f,x=w.x,y=w.y,t=f.type;
+ // 라벨
+ const lab=TYPES[t];ctx.font='bold 12px Jua,sans-serif';ctx.textAlign='center';const tw=ctx.measureText(lab.ico+' '+lab.n).width+12;ctx.fillStyle='rgba(0,0,0,.8)';ctx.beginPath();ctx.roundRect(x-tw/2,y-WH/2-18,tw,16,5);ctx.fill();ctx.strokeStyle=lab.col;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=lab.col;ctx.fillText(lab.ico+' '+lab.n,x,y-WH/2-6);
+ // 세기 바
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-WW/2,y+WH/2+8,WW,4);ctx.fillStyle=f.I>1?'#ff2e2e':'#ff9a3c';ctx.fillRect(x-WW/2,y+WH/2+8,WW*Math.min(1,f.I),4);
+ if(f.person){ctx.font='9px Jua,sans-serif';ctx.fillStyle='#fff';ctx.fillText('살려 주세요!',x,y+WH/2+22)}}
+function drawFirefighter(){const x=320,y=GROUND;const a=Math.atan2(pointer.y-(y-40),pointer.x-x);ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,2,22,5,0,0,7);ctx.fill();
+ ctx.fillStyle='#222';ctx.fillRect(-11,-22,9,22);ctx.fillRect(2,-22,9,22);ctx.fillStyle='#d9a400';ctx.fillRect(-11,-12,22,3);
+ let g=ctx.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#8a6a1e');g.addColorStop(.5,'#c9a03a');g.addColorStop(1,'#7a5a16');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-15,-52,30,32,6);ctx.fill();
+ ctx.fillStyle='#e6ff4d';ctx.fillRect(-15,-34,30,3);ctx.fillStyle='#c0c0c0';ctx.fillRect(-15,-30,30,2);
+ ctx.fillStyle='#c62828';ctx.fillRect(-9,-60,18,10);ctx.fillStyle='#f1c79f';ctx.beginPath();ctx.arc(0,-60,8,0,7);ctx.fill();
+ ctx.fillStyle='#d32f2f';ctx.beginPath();ctx.arc(0,-63,10,Math.PI,0);ctx.fill();ctx.fillRect(-13,-64,26,3);ctx.fillStyle='#ffd24a';ctx.fillRect(-3,-73,6,6);
+ ctx.save();ctx.translate(0,-40);ctx.rotate(a);ctx.fillStyle='#8a6a1e';ctx.fillRect(0,-4,20,8);const T=TOOLS[tool];
+ if(T.k==='water'||T.k==='foam'){ctx.fillStyle='#333';ctx.fillRect(18,-3,16,6);ctx.fillStyle='#bbb';ctx.fillRect(32,-4,5,8)}else{ctx.fillStyle=T.k==='co2'?'#222':'#d32f2f';ctx.beginPath();ctx.roundRect(8,-9,14,18,4);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(22,-2,14,4)}
+ ctx.restore();
+ if(TOOLS[tool].k==='water'||TOOLS[tool].k==='foam'){ctx.strokeStyle='#8b1a1a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,-30);ctx.quadraticCurveTo(-120,10,-205,-14);ctx.stroke()}
+ ctx.restore()}
+function toolRects(){return TOOLS.map((t,i)=>({x:W-4-(4-i)*58,y:H-40,w:54,h:36}))}
+function draw(){if(!BG)buildBG();ctx.setTransform(2,0,0,2,0,0);ctx.drawImage(BG,0,0,W,H);
+ if(S)for(const w of WIN)drawWindowInside(w);
+ ctx.save();for(const p of parts){const k=p.life/p.max;
+  if(p.k==='smoke'){ctx.fillStyle=p.dark?`rgba(25,20,20,${k*.3})`:`rgba(110,100,110,${k*.2})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}}
+ ctx.globalCompositeOperation='lighter';for(const p of parts){const k=p.life/p.max;
+  if(p.k==='fire'){const c=FCOL[p.t],cc=k>.6?c[0]:k>.3?c[1]:c[2];ctx.fillStyle=`rgba(${cc},${k*.8})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(.5+k*.6),0,7);ctx.fill()}
+  else if(p.k==='spark'){ctx.strokeStyle=`rgba(200,230,255,${k})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke()}
+  else if(p.k==='steam'){ctx.fillStyle=`rgba(220,230,240,${k*.25})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(2-k),0,7);ctx.fill()}}
+ ctx.globalCompositeOperation='source-over';
+ for(const d of drops){ctx.fillStyle=d.col;ctx.globalAlpha=Math.min(1,d.life*2)*(d.k==='co2'||d.k==='powder'?.5:.85);const r=d.k==='water'?2.2:d.k==='foam'?3.4:4.5;ctx.beginPath();ctx.arc(d.x,d.y,r,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.restore();
+ if(S)for(const w of WIN)if(w.f)drawLabel(w);
+ drawFirefighter();
+ if(state==='play'&&pointer.down){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pointer.x,pointer.y,14,0,7);ctx.stroke()}
+ // HUD
+ if(S){ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect(8,8,206,40,8);ctx.fill();ctx.font='bold 13px Jua,sans-serif';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(`🚒 ${S.wave}단계   점수 ${S.score.toLocaleString()}`,16,24);
+  ctx.fillText('건물 피해',16,41);ctx.fillStyle='#333';ctx.fillRect(74,33,90,9);ctx.fillStyle=S.dmg>70?'#ff2e2e':'#ff9a3c';ctx.fillRect(74,33,90*S.dmg/100,9);ctx.fillStyle='#fff';ctx.fillText(Math.round(S.dmg)+'%',168,41);
+  ctx.textAlign='right';ctx.font='15px sans-serif';ctx.fillText('❤️'.repeat(Math.max(0,S.hearts))+'🖤'.repeat(3-Math.max(0,S.hearts)),W-10,26);
+  toolRects().forEach((r,i)=>{const T=TOOLS[i],on=i===tool;ctx.fillStyle=on?'rgba(255,210,74,.95)':'rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,8);ctx.fill();ctx.textAlign='center';ctx.font='14px sans-serif';ctx.fillText(T.ico,r.x+15,r.y+23);ctx.font='bold 11px Jua,sans-serif';ctx.fillStyle=on?'#3a0d0d':'#fff';ctx.fillText(T.n,r.x+37,r.y+16);ctx.font='9px Jua,sans-serif';ctx.fillText(i+1+'',r.x+37,r.y+29);
+   if(T.k==='powder'){ctx.fillStyle='#333';ctx.fillRect(r.x+4,r.y+r.h-5,r.w-8,3);ctx.fillStyle='#ff5252';ctx.fillRect(r.x+4,r.y+r.h-5,(r.w-8)*S.powder/3,3)}})
+  if(S.flash>0){ctx.fillStyle=`rgba(150,200,255,${S.flash*.45})`;ctx.fillRect(0,0,W,H)}}
+ if(state==='title'){ctx.fillStyle='rgba(10,5,10,.7)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ff6a3c';ctx.font='42px Jua,sans-serif';ctx.fillText('🚒 똑똑 소방관 출동',W/2,120);ctx.fillStyle='#fff';ctx.font='16px Jua,sans-serif';
+  ['불을 꾹 누르면 소화약제를 뿌려요','불 위 글자(A·B·C·K)를 보고 맞는 소화기를 골라요','기름 불에 물 ✗   전기 불에 물 ✗'].forEach((l,i)=>ctx.fillText(l,W/2,170+i*28));ctx.fillStyle='#ffd24a';ctx.font='22px Jua,sans-serif';ctx.fillText('화면을 눌러 출동!',W/2,280)}
+ if(state==='note'&&S.note!=null){const n=NOTES[S.note];ctx.fillStyle='rgba(10,5,10,.75)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.roundRect(90,70,460,240,16);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#c62828';ctx.font='15px Jua,sans-serif';ctx.fillText(`✅ ${S.wave}단계 진압 완료! · 📘 불의 과학 노트 ${S.note+1}`,W/2,100);
+  ctx.fillStyle='#3a0d0d';ctx.font='26px Jua,sans-serif';ctx.fillText(n[0],W/2,140);ctx.font='15px "Noto Sans KR",sans-serif';const txt=n[1].replace(/<[^>]+>/g,'');let line='',yy=178;
+  for(const ch of txt){if(ctx.measureText(line+ch).width>410){ctx.fillText(line,W/2,yy);yy+=24;line=''}line+=ch}ctx.fillText(line,W/2,yy);ctx.fillStyle='#c62828';ctx.font='16px Jua,sans-serif';ctx.fillText('화면을 누르면 다음 출동 ▶',W/2,290)}
+ if(paused&&state==='play'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='30px Jua,sans-serif';ctx.fillText('잠깐 멈춤',W/2,H/2)}}
+/* ---------- 입력 ---------- */
+function toLocal(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touchUI=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=toLocal(e);e.preventDefault();
+ if(state==='title'){newGame();state='play';return}if(state==='note'){state='play';nextWave();return}if(state!=='play')return;
+ const tr=toolRects();for(let i=0;i<tr.length;i++){const r=tr[i];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){tool=i;snd(700,.06);say(`${TOOLS[i].ico} ${TOOLS[i].n} 소화기로 바꿨어요`,1);return}}
+ pointer.x=p.x;pointer.y=p.y;pointer.down=true});
+cv.addEventListener('pointermove',e=>{const p=toLocal(e);pointer.x=p.x;pointer.y=Math.min(p.y,GROUND-60)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>pointer.down=false));
+document.addEventListener('keydown',e=>{if(['1','2','3','4'].includes(e.key)){tool=+e.key-1}if(e.key==='p'||e.key==='Escape')paused=!paused});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'▶ 계속하기':'⏸ 잠깐 멈춤'};
+$('restart').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+$('again').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/firefighter.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 소방관 출동',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 소방관 출동에서 ${S.wave}단계까지 불을 끄고 ${S.saved}명을 구했어요! 너도 해 봐!`);
+$('fsBtn').onclick=()=>{const bx=$('boardBox'),on=!bx.classList.contains('fs');bx.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('fsBtn').textContent=on?'✕':'⛶';
+ try{if(on){const r=bx.requestFullscreen?bx.requestFullscreen():bx.webkitRequestFullscreen&&bx.webkitRequestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('boardBox').classList.contains('fs')){$('boardBox').classList.remove('fs');document.body.classList.remove('fsOn');$('fsBtn').textContent='⛶'}});
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt)}catch(e){console.error(e)}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+say('🚒 화면을 눌러 출동하세요!',99);
+window.__ff={get S(){return S},get state(){return state},set state(v){state=v},update,newGame,pointer,setTool:i=>tool=i,WIN,nextWave};
+}</script><script src="online.js" data-page="firefighter"></script></body></html>
