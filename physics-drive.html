@@ -459,7 +459,7 @@ function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)ret
  let ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
  if(ang===0&&sideways())ang=rawX>0?90:270;
  let g;if(ang===90)g=a.y;else if(ang===270||ang===-90)g=-a.y;else if(ang===180)g=a.x;else g=-a.x;
- if(isIOS)g=-g;if(invert)g=-g;gNow=g;if(g0===null)g0=g;let v=(g-g0)/4.2;if(Math.abs(v)<.06)v=0;tilt=Math.max(-1,Math.min(1,v))}
+ if(isIOS)g=-g;g=-g;/* 운전대 방향: 왼쪽으로 돌리면 좌회전 */if(invert)g=-g;gNow=g;if(g0===null)g0=g;let v=(g-g0)/4.2;if(Math.abs(v)<.06)v=0;tilt=Math.max(-1,Math.min(1,v))}
 function pad(id,set){const b=$(id);const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true);b.classList.add('on')};const off=()=>{set(false);b.classList.remove('on')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 pad('bLeft',v=>padL=v);$('bJump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('bJump').addEventListener('contextmenu',e=>e.preventDefault());pad('bRight',v=>padR=v);{const b=$('bGas');let t0=0,toggled=false;
