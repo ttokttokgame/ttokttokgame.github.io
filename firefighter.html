@@ -117,7 +117,7 @@ body.fsOn{overflow:hidden}
 
 <section class="guide" style="max-width:860px;margin:22px auto 0;padding:0 4px;line-height:1.75">
 <h2>🚒 똑똑 소방관 출동 하는 법</h2>
-<p>건물을 반으로 자른 것처럼 방 안이 다 보여요. 불을 꾹 누르면 그쪽으로 소화약제를 뿌려요. 불을 오래 두면 점점 커지고 옆방으로 번지며, 건물 피해가 100%가 되면 출동 실패예요.</p>
+<p>건물을 반으로 자른 것처럼 방 안이 다 보여요. 불을 꾹 누르면 그쪽으로 소화약제를 뿌려요. 불은 금세 커져서 다 자라기 전부터 옆방으로 옮겨붙으며, 건물 피해가 100%가 되면 출동 실패예요.</p>
 <h3>👨‍🚒 소방관마다 하는 일이 달라요</h3>
 <ul>
 <li><b>호스 대원(나)</b>: 건물 밖에서 불을 꺼서 길을 열어 줘요. 손을 떼고 있으면 일반 화재(A)만 약하게 자동으로 꺼요.</li>
@@ -193,8 +193,8 @@ function newGame(){S={wave:0,score:0,dmg:0,hearts:3,saved:0,out:0,t:0,toSpawn:0,
  crew=[mkCrew('res','구조 1호','#ff8a1f'),mkCrew('ext','진압대원','#e53935')];WIN.forEach(w=>{w.f=null;w.v=null;w.smoke=0});parts=[];drops=[];sel=-1;nextWave()}
 function typesFor(w){return w<2?['A']:w<3?['A','B']:w<4?['A','B','C']:['A','B','C','K']}
 const typeOf=w=>typesFor(S.wave).includes(w.nat)?w.nat:'A';
-function nextWave(){S.wave++;S.toSpawn=2+S.wave*2;S.spawnT=.6;S.powder=3;S.first=S.wave>1&&S.wave<5?['','','B','C','K'][S.wave]:null;
- S.vLeft=Math.min(6,1+Math.floor(S.wave*.8));S.vT=1.2;S.wLost=0;S.wSaved=0;S.wDmg=0;S.dmg=Math.max(0,S.dmg-40);
+function nextWave(){S.wave++;S.toSpawn=4+Math.floor(S.wave*1.6);S.spawnT=.6;S.powder=3;S.first=S.wave>1&&S.wave<5?['','','B','C','K'][S.wave]:null;
+ S.vLeft=Math.min(9,1+S.wave);S.vT=1.2;S.wLost=0;S.wSaved=0;S.wDmg=0;S.dmg=Math.max(0,S.dmg-25);
  WIN.forEach(w=>{w.f=null;w.v=null;w.smoke=0});sel=-1;
  if(S.wave===3)crew.push(mkCrew('res','구조 2호','#ffc21f'));
  crew.forEach(a=>{a.ammo=1;a.tgt=null;a.order=null;a.st='idle'});
@@ -249,24 +249,25 @@ function crewStep(a,dt){a.sayT-=dt;a.moving=false;a.block=null;a.walk+=dt;a.spra
   if(Math.random()<.8)parts.push({x:a.x+a.dir*13,y:a.y-17,vx:a.dir*(90+Math.random()*50),vy:(Math.random()-.5)*26-4,life:.5,max:.5,k:'steam',s:4});if(hit.f.I<=0)putOut(hit,60,a.name)}}
 function putOut(w,p,who){S.score+=p*S.wave;S.out++;w.f=null;tune([660,880],.07,.1,'triangle',.05);for(let i=0;i<8;i++)parts.push({x:w.x+(Math.random()-.5)*50,y:w.y+10,vx:(Math.random()-.5)*20,vy:-22,life:1.3,max:1.3,k:'steam',s:9})}
 function update(dt){if(state!=='play'||paused)return;S.t+=dt;S.msgT-=dt;S.flash=Math.max(0,S.flash-dt*2);S.shockT-=dt;S.amb-=dt;const d0=S.dmg;
- if(S.toSpawn>0){S.spawnT-=dt;if(S.spawnT<=0){if(spawnFire())S.toSpawn--;S.spawnT=Math.max(1.5,4.6-S.wave*.35)+Math.random()}}
- if(S.vLeft>0){S.vT-=dt;if(S.vT<=0){if(spawnVictim())S.vLeft--;S.vT=Math.max(4,9-S.wave*.5)}}
- const grow=.045+S.wave*.011;
+ if(S.toSpawn>0){S.spawnT-=dt;if(S.spawnT<=0){const n=S.wave<2?1:1+(Math.random()<Math.min(.8,.2+S.wave*.07));for(let k=0;k<n&&S.toSpawn>0;k++)if(spawnFire())S.toSpawn--;S.spawnT=Math.max(2.2,4-S.wave*.16)+Math.random()}}
+ if(S.vLeft>0){S.vT-=dt;if(S.vT<=0){if(spawnVictim())S.vLeft--;S.vT=Math.max(3.2,8-S.wave*.6)}}
+ const grow=.062+S.wave*.0085;
  for(const w of WIN){const f=w.f;
   w.smoke+=((f?Math.min(1,.35+f.I*.65):0)-w.smoke)*dt*(f?.22:.16);
   if(w.r>0){const u=at(w.r-1,w.c);if(w.smoke>u.smoke+.25)u.smoke+=dt*.03}
-  if(w.v){const v=w.v;v.hp-=dt*(1.3+w.smoke*4+(f&&f.I>.6?2.5:0));if(v.hp<40&&!v.warn){v.warn=1;say(`😷 ${w.name}에 연기가 가득해요! 서둘러요!`,2);snd(300,.3,'square',.04)}
+  if(w.v){const v=w.v;v.hp-=dt*(1.5+S.wave*.08+w.smoke*4.2+(f&&f.I>.6?3:0));if(v.hp<40&&!v.warn){v.warn=1;say(`😷 ${w.name}에 연기가 가득해요! 서둘러요!`,2);snd(300,.3,'square',.04)}
    if(v.hp<=0){if(v.by){v.by.tgt=null;v.by.order=null}w.v=null;S.hearts--;S.wLost++;S.flash=.6;snd(200,.5,'sawtooth',.05,-80);say('🪜 늦었어요! 사다리차가 창문으로 급히 구했어요 ❤️ -1',2.6);if(S.hearts<=0)return gameOver('구조')}}
   if(!f)continue;f.I+=grow*dt;f.flare=Math.max(0,f.flare-dt);
-  if(f.I>1){f.I=Math.min(f.I,1.25);f.over+=dt;S.dmg+=dt*(1.1+S.wave*.12);
-   if(f.over>4.5){f.over=0;const nb=WIN.filter(o=>!o.f&&Math.abs(o.c-w.c)+Math.abs(o.r-w.r)===1);if(nb.length){const o=nb[Math.floor(Math.random()*nb.length)];ignite(o,.3);say(`🔥 불이 ${o.name}으로 번졌어요!`.replace(/(실|방|재)으로/,(m,a)=>a==='재'?a+'로':a==='실'?a+'로':m),1.5)}}}
+  if(f.I>1){f.I=Math.min(f.I,1.25);S.dmg+=dt*(1.1+S.wave*.06)}
+  if(f.I>.7){f.over+=dt*(f.I>1?1.5:1);
+   if(f.over>Math.max(2.6,4.2-S.wave*.16)){f.over=0;const nb=WIN.filter(o=>!o.f&&Math.abs(o.c-w.c)+Math.abs(o.r-w.r)===1);if(nb.length){const o=nb[Math.floor(Math.random()*nb.length)];ignite(o,.3);say(`🔥 불이 ${o.name}으로 번졌어요!`.replace(/(실|방|재)으로/,(m,a)=>a==='재'?a+'로':a==='실'?a+'로':m),1.5)}}}
   if(Math.random()<f.I*.8)parts.push({x:w.x+(Math.random()-.5)*RW*.6*Math.min(1,f.I+.3),y:FY(w.r)-10,vx:(Math.random()-.5)*14,vy:-26-Math.random()*36*f.I,life:.5+Math.random()*.4,max:.9,k:'fire',t:f.type,s:1.5+f.I*2});
   if(f.type==='C'&&Math.random()<.15)parts.push({x:w.x+(Math.random()-.5)*40,y:w.y+(Math.random()-.3)*20,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.25,max:.25,k:'spark'})}
  for(const a of crew)crewStep(a,dt);
  // 바깥 호스: 누르면 직접, 손을 떼고 있으면 일반(A) 불만 약하게 자동
  idle=pointer.down?0:idle+dt;auto=null;
  if(pointer.down)hose(pointer.x,pointer.y,TOOLS[tool],1,dt);
- else if(idle>1.2){let b=null;for(const w of WIN)if(w.f&&w.f.type==='A'&&(!b||w.f.I>b.f.I))b=w;if(b){auto=b;hose(b.x,FY(b.r)-14,TOOLS[0],.3,dt)}}
+ else if(idle>1.2){let b=null;for(const w of WIN)if(w.f&&w.f.type==='A'&&(!b||w.f.I>b.f.I))b=w;if(b){auto=b;hose(b.x,FY(b.r)-14,TOOLS[0],.22,dt)}}
  for(const d of drops){d.life-=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=220*dt}drops=drops.filter(d=>{if(d.life<=0&&Math.random()<.25)parts.push({x:d.x,y:d.y,vx:(Math.random()-.5)*60,vy:-30-Math.random()*30,life:.3,max:.3,k:'splash',c:d.col});return d.life>0});
  for(const p of parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='star')p.vy+=150*dt}parts=parts.filter(p=>p.life>0);if(parts.length>500)parts.splice(0,parts.length-500);
  S.wDmg+=Math.max(0,S.dmg-d0);
@@ -283,7 +284,7 @@ function hose(tx,ty,T,pw,dt){
  if(e==='shock'){if(S.shockT<=0){S.shockT=1.2;S.hearts--;S.flash=1;snd(90,.4,'square',.08,40);say(`⚡ 감전! ${TYPES[f.type].full}에 ${T.n}은 전기가 통해요. 이산화탄소나 분말로!`,2.5);if(S.hearts<=0)return gameOver('감전')}}
  else if(e<0){f.I=Math.min(1.25,f.I-e*dt*.9);f.flare=.3;S.dmg+=dt*2;if(S.msgT<.3)say(`💥 ${TYPES[f.type].full}에 ${T.n}을 뿌리면 불이 확 번져요! ${f.type==='K'?'폼으로!':'폼이나 분말로!'}`,2.2);
   if(Math.random()<.3)parts.push({x:w.x+(Math.random()-.5)*40,y:w.y+10,vx:(Math.random()-.5)*160,vy:-60-Math.random()*50,life:.5,max:.5,k:'fire',t:f.type,s:5})}
- else{f.I-=e*dt*.42*pw;w.smoke=Math.max(0,w.smoke-dt*.05);if(Math.random()<.4)parts.push({x:w.x+(Math.random()-.5)*40,y:FY(w.r)-14,vx:(Math.random()-.5)*20,vy:-25,life:1.1,max:1.1,k:'steam',s:7});
+ else{f.I-=e*dt*.4*pw;w.smoke=Math.max(0,w.smoke-dt*.05);if(Math.random()<.4)parts.push({x:w.x+(Math.random()-.5)*40,y:FY(w.r)-14,vx:(Math.random()-.5)*20,vy:-25,life:1.1,max:1.1,k:'steam',s:7});
   if(f.I<=0)putOut(w,100)}}
 function waveClear(){state='note';const i=ORD[(S.wave-1)%ORD.length];S.note=i;if(!notesSeen.includes(i)){notesSeen.push(i);store.set('notes',notesSeen);renderNotes()}
  S.stars=1+(S.wLost===0?1:0)+(S.wDmg<8?1:0);pointer.down=false;S.noteAt=performance.now();
