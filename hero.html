@@ -417,10 +417,10 @@ function drawBeam(){if(!S.beam)return;const bc=beamCol(),segs=S.beam.segs,fl=.8+
  ctx.restore();const end=segs[segs.length-1];glow(end[2],end[3],22*fl,bc+'cc');glow(end[2],end[3],8,'#ffffff');for(let i=1;i<segs.length;i++)glow(segs[i][0],segs[i][1],18,'#e0fbfc')}
 
 /* ===== 일러스트 스프라이트 ===== */
-const IMG={};let imgOK=0;const IMGN=['stand','laser','punch','fly','drone','drone_b','drone_y','boss','city'];
+const IMG={};let imgOK=0;const IMGN=['tank','rocket','stand','laser','punch','fly','drone','drone_b','drone_y','boss','city'];
 for(const n of IMGN){const im=new Image();im.onload=()=>{imgOK++};im.src='img/hero/'+n+'.webp';IMG[n]=im}
 const ready=()=>imgOK>=IMGN.length;
-const HS=1.25,SPR={stand:[55*HS,81*HS],laser:[58.7*HS,56*HS],punch:[67.7*HS,38*HS],fly:[63*HS,31.7*HS],drone:[55,34.8],boss:[140,148.3]};
+const HS=1.25,SPR={stand:[55*HS,81*HS],laser:[58.7*HS,56*HS],punch:[67.7*HS,38*HS],fly:[63*HS,31.7*HS],drone:[55,34.8],tank:[66,46.1],rocket:[42,23.8],boss:[140,148.3]};
 function drawBG(){if(!ready())return drawBGV();const w=400*IMG.city.width/IMG.city.height,o=(S.t*9)%(w*2);
  for(let k=-1;k<3;k++){const x=k*w*2-o;ctx.drawImage(IMG.city,x,0,w,400);ctx.save();ctx.translate(x+w*2,0);ctx.scale(-1,1);ctx.drawImage(IMG.city,0,0,w,400);ctx.restore()}
  ctx.fillStyle='rgba(20,10,50,.18)';ctx.fillRect(0,0,W,H)}
@@ -434,7 +434,9 @@ function drawHero(){if(!ready())return drawHeroV();const f=S.face,p=heroPose(),[
  ctx.save();ctx.translate(S.x,S.y+bob);ctx.scale(f,1);ctx.rotate(S.sang);if(S.inv>0&&Math.floor(S.t*20)%2)ctx.globalAlpha=.6;
  ctx.drawImage(IMG[p],-w/2,-h/2,w,h);ctx.restore();
  if(S.beam){glow(S.x+f*17.5,S.y-21,10,'#ffffff')}}
-function drawEnemy(e){if(!ready()||!(e.k==='drone'||e.k==='shield'||e.k==='boss'))return drawEnemyV(e);const hc=e.hit>0;
+function drawEnemy(e){if(!ready())return drawEnemyV(e);const hc=e.hit>0;
+ if(e.k==='tank'){const[w,h]=SPR.tank,fl=S.x>e.x?1:-1;ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(e.x,e.y+18,30,5,0,0,7);ctx.fill();ctx.save();ctx.translate(e.x,e.y-6+Math.sin(S.t*30)*.6);ctx.scale(fl,1);if(hc)ctx.filter='brightness(2.4)';ctx.drawImage(IMG.tank,-w/2,-h/2,w,h);ctx.restore();if(e.hp<e.max)hpBar(e);return}
+ if(e.k==='rocket'){const[w,h]=SPR.rocket,a=Math.atan2(e.vy||0,e.vx||-1);ctx.save();ctx.translate(e.x,e.y);ctx.rotate(a+.44);if(hc)ctx.filter='brightness(2.4)';ctx.drawImage(IMG.rocket,-w*.62,-h/2,w,h);ctx.restore();if(e.lock)glow(e.x-Math.cos(a)*18,e.y-Math.sin(a)*18,14,'rgba(255,150,40,.8)');return}
  if(e.k==='boss'){const[w,h]=SPR.boss,bob=Math.sin(S.t*2)*3,pulse=.6+.4*Math.sin(S.t*8);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(e.x,GROUND+4,50,7,0,0,7);ctx.fill();
   ctx.save();if(hc)ctx.filter='brightness(2.2)';ctx.drawImage(IMG.boss,e.x-w/2,e.y-h/2+bob,w,h);ctx.restore();glow(e.x-13,e.y-29+bob,22+pulse*16,'rgba(255,150,40,.75)');return}
  const[w,h]=SPR.drone,img=e.k==='shield'?IMG.drone_b:(S.wave>=6&&e.max>8?IMG.drone_y:IMG.drone);const fl=e.k==='shield'?e.face:(S.x>e.x?1:-1),bob=Math.sin(S.t*5+(e.ph||0))*2,sc=e.k==='shield'?1.15:1;
