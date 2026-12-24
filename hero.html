@@ -224,7 +224,7 @@ function update(dt){S.t+=dt;S.waveT+=dt;
  // laser
  const want=(keys.j||keys[' ']||laserBtn)&&!S.overheat;S.beam=null;
  if(want){S.heat=Math.min(100,S.heat+dt*34*S.cool);if(S.heat>=100){S.overheat=true;say('<strong>🔥 과열!</strong><br>레이저가 식을 때까지 잠깐 기다려요. 그동안 주먹 돌진!');snd(180,.4,'sawtooth',.04,-100)}
-  const ex=S.x+S.face*6,ey=S.y-13;let tgt=dirToNearest(),ang=null;
+  const ex=S.x+S.face*17.5,ey=S.y-21;let tgt=dirToNearest(),ang=null;
   if(tgt&&tgt.k==='shield'&&tgt.shield!==false&&Math.sign(ex-tgt.x)===tgt.face){for(const m of S.mirrors){const a0=Math.atan2(m.y-ey,m.x-ex);const r=castRay(ex,ey,Math.cos(a0),Math.sin(a0),1,true);if(r.hitE===tgt&&r.bounces>0){ang=a0;break}}}
   if(ang==null){if(tgt){ang=Math.atan2(tgt.y-ey,tgt.x-ex)}else ang=S.face>0?0:Math.PI}
   if(Math.cos(ang)*S.face<-.2)S.face=Math.sign(Math.cos(ang));
@@ -319,13 +319,13 @@ function buildLayers(){L={};const R=rnd2(7);
   for(let i=0;i<W*2;i+=44){x.fillStyle='#ffd24a';x.fillRect(i,14,22,3)}for(let i=0;i<W*2;i+=90){const lg=x.createRadialGradient(i+20,4,1,i+20,4,40);lg.addColorStop(0,'rgba(255,210,120,.35)');lg.addColorStop(1,'rgba(255,210,120,0)');x.fillStyle=lg;x.fillRect(i-20,-10,80,40)}L.road=c}
  // vignette
  {const[c,x]=mkC(W,H);const g=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,0,20,.55)');x.fillStyle=g;x.fillRect(0,0,W,H);L.vig=c}}
-function drawBG(){if(!L)buildLayers();const t=S.t;ctx.drawImage(L.sky,0,0,W,H);
+function drawBGV(){if(!L)buildLayers();const t=S.t;ctx.drawImage(L.sky,0,0,W,H);
  // search lights
  ctx.save();ctx.globalCompositeOperation='lighter';for(const[bx,sp,ph]of[[120,.35,0],[470,.28,2]]){const a=-Math.PI/2+Math.sin(t*sp+ph)*.55;const g=ctx.createLinearGradient(bx,GROUND,bx+Math.cos(a)*420,GROUND+Math.sin(a)*420);g.addColorStop(0,'rgba(180,220,255,.22)');g.addColorStop(1,'rgba(180,220,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(bx,GROUND);ctx.lineTo(bx+Math.cos(a-.06)*440,GROUND+Math.sin(a-.06)*440);ctx.lineTo(bx+Math.cos(a+.06)*440,GROUND+Math.sin(a+.06)*440);ctx.closePath();ctx.fill()}ctx.restore();
  for(const[k,sp]of[['far',4],['mid',10],['near',22]]){const o=(t*sp)%(W*2);ctx.drawImage(L[k],-o,0,W*2,H);ctx.drawImage(L[k],W*2-o,0,W*2,H)}
  const o=(t*60)%(W*2);ctx.drawImage(L.road,-o,GROUND,W*2,H-GROUND+2);ctx.drawImage(L.road,W*2-o,GROUND,W*2,H-GROUND+2)}
 function glow(x,y,r,c,a){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a==null?1:a;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
-function drawHero(){const x=S.x,y=S.y,f=S.face,sp0=Math.hypot(S.vx,S.vy),kt=Math.max(0,Math.min(1,(sp0-30)/120));let ta=kt>0?Math.atan2(S.vy,S.vx)+Math.PI/2:0;if(ta>Math.PI)ta-=2*Math.PI;S.tilt=(S.tilt||0)+((ta*kt)-(S.tilt||0))*.25;S.kfly=(S.kfly||0)+(kt-(S.kfly||0))*.2;const kf=S.kfly,bob=Math.sin(S.t*6)*2*(1-kf);
+function drawHeroV(){const x=S.x,y=S.y,f=S.face,sp0=Math.hypot(S.vx,S.vy),kt=Math.max(0,Math.min(1,(sp0-30)/120));let ta=kt>0?Math.atan2(S.vy,S.vx)+Math.PI/2:0;if(ta>Math.PI)ta-=2*Math.PI;S.tilt=(S.tilt||0)+((ta*kt)-(S.tilt||0))*.25;S.kfly=(S.kfly||0)+(kt-(S.kfly||0))*.2;const kf=S.kfly,bob=Math.sin(S.t*6)*2*(1-kf);
  // afterimages
  S.trail=(S.trail||[]);if(sp0>140||S.dash>0){S.trail.push({x,y,a:S.tilt,life:.25})}for(const tr of S.trail)tr.life-=1/60;S.trail=S.trail.filter(t=>t.life>0).slice(-8);
  for(const tr of S.trail){ctx.save();ctx.translate(tr.x,tr.y);ctx.rotate(tr.a);ctx.scale(1.4,1.4);ctx.globalAlpha=tr.life*.5;ctx.fillStyle=S.dash>0?'#ffd24a':'#19c3b3';ctx.beginPath();ctx.ellipse(0,-4,9,18,0,0,7);ctx.fill();ctx.restore()}
@@ -368,7 +368,7 @@ function drawHero(){const x=S.x,y=S.y,f=S.face,sp0=Math.hypot(S.vx,S.vy),kt=Math
  ctx.restore();
  if(S.beam)glow(x+f*3,y-13,14,'#ffffff',.9)}
 function metal(x0,y0,x1,y1,c1,c2){const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,c1);g.addColorStop(.5,c2);g.addColorStop(1,c1);return g}
-function drawEnemy(e){ctx.save();ctx.translate(e.x,e.y);const hc=e.hit>0,t=S.t+e.ph;
+function drawEnemyV(e){ctx.save();ctx.translate(e.x,e.y);const hc=e.hit>0,t=S.t+e.ph;
  if(e.k==='drone'){ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,16,10,3,0,0,7);ctx.fill();
   ctx.fillStyle=hc?'#fff':metal(-14,-8,14,8,'#59637a','#c9d2e3');ctx.beginPath();ctx.ellipse(0,0,14,8.5,0,0,7);ctx.fill();ctx.strokeStyle='#2b3245';ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle='#2b3245';ctx.fillRect(-18,-10,10,2);ctx.fillRect(8,-10,10,2);ctx.fillRect(-14,-9,2,5);ctx.fillRect(12,-9,2,5);
@@ -408,6 +408,32 @@ function drawBooms(dt){for(const b of S.booms||[]){b.t+=dt;const k=b.t/.5,R=(14+
 function drawBeam(){if(!S.beam)return;const bc=beamCol(),segs=S.beam.segs,fl=.8+Math.random()*.4;ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
  for(const[w,c]of[[18*fl,bc+'22'],[9*fl,bc+'66'],[4,bc+'dd'],[1.6,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const g of segs){ctx.moveTo(g[0],g[1]);ctx.lineTo(g[2],g[3])}ctx.stroke()}
  ctx.restore();const end=segs[segs.length-1];glow(end[2],end[3],22*fl,bc+'cc');glow(end[2],end[3],8,'#ffffff');for(let i=1;i<segs.length;i++)glow(segs[i][0],segs[i][1],18,'#e0fbfc')}
+
+/* ===== 일러스트 스프라이트 ===== */
+const IMG={};let imgOK=0;const IMGN=['stand','laser','punch','fly','drone','drone_b','drone_y','boss','city'];
+for(const n of IMGN){const im=new Image();im.onload=()=>{imgOK++};im.src='img/hero/'+n+'.webp';IMG[n]=im}
+const ready=()=>imgOK>=IMGN.length;
+const HS=1.25,SPR={stand:[55*HS,81*HS],laser:[58.7*HS,56*HS],punch:[67.7*HS,38*HS],fly:[63*HS,31.7*HS],drone:[55,34.8],boss:[140,148.3]};
+function drawBG(){if(!ready())return drawBGV();const w=400*IMG.city.width/IMG.city.height,o=(S.t*9)%(w*2);
+ for(let k=-1;k<3;k++){const x=k*w*2-o;ctx.drawImage(IMG.city,x,0,w,400);ctx.save();ctx.translate(x+w*2,0);ctx.scale(-1,1);ctx.drawImage(IMG.city,0,0,w,400);ctx.restore()}
+ ctx.fillStyle='rgba(20,10,50,.18)';ctx.fillRect(0,0,W,H)}
+function heroPose(){if(S.dash>0)return'punch';if(S.beam)return'laser';return Math.hypot(S.vx,S.vy)>40?'fly':'stand'}
+function drawHero(){if(!ready())return drawHeroV();const f=S.face,p=heroPose(),[w,h]=SPR[p];
+ let ang=0;if(p==='fly'){const a=Math.atan2(S.vy,Math.abs(S.vx)+1);ang=Math.max(-1,Math.min(1,a))+.08}
+ S.sang=(S.sang||0)+(ang-(S.sang||0))*.2;const bob=p==='stand'?Math.sin(S.t*4)*2:0;
+ S.trail=(S.trail||[]);if(p==='fly'||p==='punch')S.trail.push({x:S.x,y:S.y,p,a:S.sang,f,life:.22});for(const t of S.trail)t.life-=1/60;S.trail=S.trail.filter(t=>t.life>0).slice(-6);
+ for(const t of S.trail){const[tw,th]=SPR[t.p];ctx.save();ctx.translate(t.x,t.y);ctx.scale(t.f,1);ctx.rotate(t.a);ctx.globalAlpha=t.life*1.3;ctx.filter='brightness(1.6) saturate(.5)';ctx.drawImage(IMG[t.p],-tw/2,-th/2,tw,th);ctx.restore()}
+ if(S.beam)glow(S.x+f*17.5,S.y-21,30,beamCol()+'88');if(S.dash>0)glow(S.x+f*30,S.y-4,30,'rgba(255,190,60,.7)');
+ ctx.save();ctx.translate(S.x,S.y+bob);ctx.scale(f,1);ctx.rotate(S.sang);if(S.inv>0&&Math.floor(S.t*20)%2)ctx.globalAlpha=.6;
+ ctx.drawImage(IMG[p],-w/2,-h/2,w,h);ctx.restore();
+ if(S.beam){glow(S.x+f*17.5,S.y-21,10,'#ffffff')}}
+function drawEnemy(e){if(!ready()||!(e.k==='drone'||e.k==='shield'||e.k==='boss'))return drawEnemyV(e);const hc=e.hit>0;
+ if(e.k==='boss'){const[w,h]=SPR.boss,bob=Math.sin(S.t*2)*3,pulse=.6+.4*Math.sin(S.t*8);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(e.x,GROUND+4,50,7,0,0,7);ctx.fill();
+  ctx.save();if(hc)ctx.filter='brightness(2.2)';ctx.drawImage(IMG.boss,e.x-w/2,e.y-h/2+bob,w,h);ctx.restore();glow(e.x-13,e.y-29+bob,22+pulse*16,'rgba(255,150,40,.75)');return}
+ const[w,h]=SPR.drone,img=e.k==='shield'?IMG.drone_b:(S.wave>=6&&e.max>8?IMG.drone_y:IMG.drone);const fl=e.k==='shield'?e.face:(S.x>e.x?1:-1),bob=Math.sin(S.t*5+(e.ph||0))*2,sc=e.k==='shield'?1.15:1;
+ ctx.save();ctx.translate(e.x,e.y+bob);ctx.scale(-fl*sc,sc);if(hc)ctx.filter='brightness(2.4)';ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
+ if(e.k==='shield'&&e.shield!==false){ctx.save();ctx.translate(e.x,e.y+bob);ctx.globalCompositeOperation='lighter';const sx=e.face*10,sg=ctx.createRadialGradient(sx,0,12,sx,0,30);sg.addColorStop(0,'rgba(120,220,255,0)');sg.addColorStop(.8,'rgba(120,220,255,.5)');sg.addColorStop(1,'rgba(120,220,255,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,0,30,e.face>0?-1.2:Math.PI-1.2,e.face>0?1.2:Math.PI+1.2);ctx.lineTo(sx,0);ctx.fill();ctx.strokeStyle=`rgba(200,245,255,${.6+.3*Math.sin(S.t*6)})`;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(sx,0,28,e.face>0?-1.1:Math.PI-1.1,e.face>0?1.1:Math.PI+1.1);ctx.stroke();ctx.restore()}
+ if(e.hp<e.max)hpBar(e)}
 
 function drawUI(){ // hp & heat
  ctx.fillStyle='#0008';ctx.beginPath();ctx.roundRect(10,10,190,40,8);ctx.fill();ctx.font='bold 11px Jua,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText('체력',18,22);ctx.fillText(S.overheat?'과열!':'레이저 열',18,40);
