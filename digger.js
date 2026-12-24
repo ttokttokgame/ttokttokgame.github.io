@@ -132,7 +132,7 @@ function finish(){const{c,r,t}=P.dig;P.x=c+.5;P.y=r+1-R-.02;P.dig=null;P.vy=0;gr
   const m=r+1;if(m>G.best){G.best=m;while(G.ml<MILES.length&&m>=MILES[G.ml][0]){toast('📏 <b>'+(m*M).toLocaleString()+'m</b><br>'+MILES[G.ml][1]);G.ml++}}}
 function take(c,r,t){const L=LAYERS[layerOf(r)];burst(c+.5,r+.5,7,[L.c,L.l,L.d]);
   if(t>=10){const o=ORES[t-10];if(cargoN()>=lv('bag')){say('화물칸이 가득!','#ffd23c');snd(160,.15,'square',.05,-40);if(!P.full){P.full=1;toast('📦 <b>화물칸이 가득 찼어요</b><br>위로 올라가서 팔면 더 큰 화물칸을 살 수 있어요.')}}
-    else{G.cargo[t-10]=(G.cargo[t-10]||0)+1;say('+'+o.n,o.l);burst(c+.5,r+.5,8,[o.c,o.l],6);const f=440+70*(t-10);snd(f,.1,'triangle',.07);setTimeout(()=>snd(f*1.5,.16,'triangle',.06),70)}}
+    else{G.cargo[t-10]=(G.cargo[t-10]||0)+1;say('+'+o.n,t===10?'#e2e3ee':o.l);burst(c+.5,r+.5,8,[o.c,o.l],6);const f=440+70*(t-10);snd(f,.1,'triangle',.07);setTimeout(()=>snd(f*1.5,.16,'triangle',.06),70)}}
   else if(t===3){noise(.5,600,.4);burst(c+.5,r+.5,30,['#ffd23c','#ff7a2e','#fff3b0'],12,6);blast(c,r,1,1);hurt(22,'가스 폭발');if(!G.gas){G.gas=1;toast('💥 <b>가스 주머니!</b><br>초록 거품이 보이는 흙은 피하세요. 옛날 광부들은 가스를 먼저 느끼는 카나리아를 데리고 다녔어요.')}}
   else if(t===4){hurt(28,'용암');burst(c+.5,r+.5,20,['#ff5a1e','#ffc12e'],8,5);noise(.4,900,.2)}
   else if(t===5)treasure(layerOf(r)+1);
