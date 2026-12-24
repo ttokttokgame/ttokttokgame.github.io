@@ -69,7 +69,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
 #lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
 #lvGrid small{display:block;font-size:10px;color:#c07a10}
-#fsBtn{position:absolute;right:10px;bottom:10px;z-index:5;width:44px;height:44px;border:0;border-radius:10px;background:#0009;color:#fff;font-size:22px;cursor:pointer}
+#fsBtn{position:absolute;right:10px;top:14%;z-index:5;width:44px;height:44px;border:0;border-radius:10px;background:#0009;color:#fff;font-size:22px;cursor:pointer}
 #fsBtn:focus-visible{outline:3px solid #ffd24a}
 #boardBox.fs{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#140a2e url(img/hero/city.webp) center/cover no-repeat}
 #boardBox.fs::before{content:'';position:absolute;inset:0;backdrop-filter:blur(10px) brightness(.6);-webkit-backdrop-filter:blur(10px) brightness(.6)}
@@ -219,7 +219,7 @@ function dirToNearest(){let best=null,bd=1e9;for(const e of S.en){const d=Math.h
 function update(dt){S.t+=dt;S.waveT+=dt;
  // input
  let ix=0,iy=0;if(keys.ArrowLeft||keys.a)ix--;if(keys.ArrowRight||keys.d)ix++;if(keys.ArrowUp||keys.w)iy--;if(keys.ArrowDown||keys.s)iy++;
- if(joy){ix=joy.dx;iy=joy.dy}const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
+ if(joy){ix=joy.dx;iy=joy.dy;S.tgt=null}else if(S.tgt&&!ix&&!iy){const tx=S.tgt.x-S.x,ty=Math.min(GROUND-30,S.tgt.y)-S.y,d=Math.hypot(tx,ty);if(d<8)S.tgt=null;else{const k=Math.min(1,d/45);ix=tx/d*k;iy=ty/d*k;if(d<40){S.vx*=.9;S.vy*=.9}}}const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  const acc=900*S.spd,maxv=230*S.spd;
  if(S.dash>0){S.dash-=dt}else{S.vx+=ix*acc*dt;S.vy+=iy*acc*dt;const sp=Math.hypot(S.vx,S.vy);if(sp>maxv){S.vx*=maxv/sp;S.vy*=maxv/sp}S.vx*=Math.pow(.08,dt);S.vy*=Math.pow(.08,dt)}
  if(Math.abs(ix)>.2)S.face=Math.sign(ix);
@@ -451,7 +451,10 @@ function drawUI(){ // hp & heat
  if(S.boss){const b=S.boss;ctx.fillStyle='#0009';ctx.fillRect(170,H-24,300,12);ctx.fillStyle='#ef233c';ctx.fillRect(170,H-24,300*Math.max(0,b.hp/b.max),12);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 10px Jua,sans-serif';ctx.fillText('거대 로봇 보스',320,H-18)}
  // touch controls
  if(touchUI){ctx.globalAlpha=.85;btn(LB.x,LB.y,LB.r,laserBtn?'#ff3b3b':'#ff3b3b99','🔴',S.overheat?'과열':'레이저');btn(PB.x,PB.y,PB.r,S.dashCd>0?'#ffffff44':'#ffd24acc','👊',S.dashCd>0?'':'주먹');ctx.globalAlpha=1;
-  if(joy){ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox,joy.oy,36,0,7);ctx.stroke();ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(joy.ox+joy.dx*36,joy.oy+joy.dy*36,16,0,7);ctx.fill()}}}
+  {const jx=joy?joy.ox:78,jy=joy?joy.oy:322,kx=joy?joy.dx*36:0,ky=joy?joy.dy*36:0;ctx.save();ctx.globalAlpha=joy?1:.8;const g=ctx.createRadialGradient(jx,jy,8,jx,jy,44);g.addColorStop(0,'rgba(25,195,179,.25)');g.addColorStop(1,'rgba(10,20,60,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(jx,jy,44,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2.5;ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.save();ctx.translate(jx+Math.cos(a)*32,jy+Math.sin(a)*32);ctx.rotate(a);ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-3,-6);ctx.lineTo(-3,6);ctx.fill();ctx.restore()}
+ const kg=ctx.createRadialGradient(jx+kx-5,jy+ky-5,2,jx+kx,jy+ky,19);kg.addColorStop(0,'#7ff5e8');kg.addColorStop(1,'#0f8a80');ctx.fillStyle=kg;ctx.beginPath();ctx.arc(jx+kx,jy+ky,19,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+ if(!joy){ctx.fillStyle='#fff';ctx.font='bold 11px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('이동',jx,jy)}ctx.restore()}}}
 function btn(x,y,r,c,ic,l){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${r*.7|0}px serif`;ctx.fillStyle='#000';ctx.fillText(ic,x,y-4);ctx.font='bold 10px Jua,sans-serif';ctx.fillStyle='#fff';ctx.fillText(l,x,y+r*.55)}
 const LB={x:588,y:330,r:40},PB={x:510,y:358,r:30};let touchUI=matchMedia('(pointer:coarse)').matches;
 function draw(){ctx.setTransform(2,0,0,2,0,0);if(shake>0)ctx.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);drawBG();
@@ -459,13 +462,14 @@ function draw(){ctx.setTransform(2,0,0,2,0,0);if(shake>0)ctx.translate((Math.ran
  for(const e of S.en)drawEnemy(e);
  for(const m of S.mirrors){const mx=Math.cos(m.a)*m.len/2,my=Math.sin(m.a)*m.len/2;glow(m.x,m.y,m.len*.55,'rgba(180,240,255,.35)');ctx.lineCap='round';ctx.strokeStyle='#3d4560';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(m.x-mx,m.y-my);ctx.lineTo(m.x+mx,m.y+my);ctx.stroke();ctx.strokeStyle='#e0fbfc';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(m.x-mx,m.y-my);ctx.lineTo(m.x+mx,m.y+my);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m.x-mx*.6,m.y-my*.6-1);ctx.lineTo(m.x-mx*.2,m.y-my*.2-1);ctx.stroke()}
  drawBeam();
+ if(S.tgt){const a=.5+.3*Math.sin(S.t*10);ctx.strokeStyle=`rgba(127,245,232,${a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(S.tgt.x,S.tgt.y,9+Math.sin(S.t*10)*2,0,7);ctx.stroke();ctx.beginPath();ctx.arc(S.tgt.x,S.tgt.y,2.5,0,7);ctx.fillStyle='#7ff5e8';ctx.fill()}
  drawHero();drawBooms(1/60);
  for(const b of S.shots){glow(b.x,b.y,b.r*3.2,b.homing?'rgba(251,133,0,.8)':'rgba(255,60,90,.8)');ctx.fillStyle=b.homing?'#fb8500':'#ff5d5d';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,7);ctx.fill()}
  ctx.save();for(const p of S.parts){ctx.globalAlpha=Math.max(0,Math.min(1,p.life*2));ctx.fillStyle=p.c;if(p.deb){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.life*12);ctx.fillRect(-3,-1.5,6,3);ctx.restore()}else{ctx.globalCompositeOperation='lighter';ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}}ctx.restore();ctx.globalAlpha=1;
  for(const t of S.texts){ctx.globalAlpha=Math.max(0,t.life);ctx.font='bold 14px Jua,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000a';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
  if(flash>0){ctx.fillStyle=`rgba(255,0,0,${flash*1.5})`;ctx.fillRect(0,0,W,H)}
  ctx.drawImage(L.vig,0,0,W,H);drawUI();
- if(state==='title'){ctx.fillStyle='#000a';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ffd24a';ctx.font='bold 40px Jua,sans-serif';ctx.fillText('똑똑맨 하늘 영웅',W/2,140);ctx.fillStyle='#fff';ctx.font='17px Jua,sans-serif';ctx.fillText('안경 레이저 🔴 · 주먹 돌진 👊 · 로봇 군단을 막아라!',W/2,180);ctx.font='bold 22px Jua,sans-serif';ctx.fillStyle='#80ed99';ctx.fillText(touchUI?'화면을 톡 눌러 출동!':'클릭하거나 아무 키나 눌러 출동!',W/2,240);ctx.font='13px Jua,sans-serif';ctx.fillStyle='#cfd8ea';ctx.fillText(touchUI?'왼쪽 끌기: 날기 · 오른쪽 🔴 꾹: 레이저 · 👊 톡: 돌진':'방향키/WASD 날기 · J/스페이스 레이저 · K 주먹 돌진',W/2,275)}
+ if(state==='title'){ctx.fillStyle='#000a';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ffd24a';ctx.font='bold 40px Jua,sans-serif';ctx.fillText('똑똑맨 하늘 영웅',W/2,140);ctx.fillStyle='#fff';ctx.font='17px Jua,sans-serif';ctx.fillText('안경 레이저 🔴 · 주먹 돌진 👊 · 로봇 군단을 막아라!',W/2,180);ctx.font='bold 22px Jua,sans-serif';ctx.fillStyle='#80ed99';ctx.fillText(touchUI?'화면을 톡 눌러 출동!':'클릭하거나 아무 키나 눌러 출동!',W/2,240);ctx.font='13px Jua,sans-serif';ctx.fillStyle='#cfd8ea';ctx.fillText(touchUI?'화면 톡: 그곳으로 날기 · 조이스틱도 OK · 🔴 꾹: 레이저 · 👊: 돌진':'방향키/WASD 날기 · J/스페이스 레이저 · K 주먹 돌진',W/2,275)}
  if(state==='cards'){ctx.fillStyle='#000b';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ffd24a';ctx.font='bold 26px Jua,sans-serif';ctx.fillText(`${S.wave}웨이브 클리어! 능력을 골라요`,W/2,62);
   {const N=NOTES[S.cardNote||0];ctx.fillStyle='#1d2b53';ctx.beginPath();ctx.roundRect(40,86,560,96,12);ctx.fill();ctx.textAlign='left';ctx.fillStyle='#ffd24a';ctx.font='bold 14px Jua,sans-serif';ctx.fillText(`📘 레이저 과학 노트 ${(S.cardNote||0)+1}. ${N.t}`,54,102);ctx.fillStyle='#fff';ctx.font='11px Jua,sans-serif';const words=N.d.split(' ');let line='',ly=122;for(const wd of words){if(ctx.measureText(line+wd).width>330){ctx.fillText(line,54,ly);line='';ly+=15}line+=wd+' '}ctx.fillText(line,54,ly);drawFig(N.fig,400,90,190,88);ctx.textAlign='center'}
   cards.forEach((u,i)=>{const x=60+i*180,y=196,w=160,h=150;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.fillStyle='#14213d';ctx.font='bold 17px Jua,sans-serif';ctx.fillText(u.n,x+w/2,y+40);ctx.font='12px Jua,sans-serif';ctx.fillStyle='#555';ctx.fillText(u.d,x+w/2,y+72);ctx.fillStyle='#ff7b00';ctx.beginPath();ctx.roundRect(x+30,y+104,w-60,30,10);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px Jua,sans-serif';ctx.fillText(`${i+1} 선택`,x+w/2,y+120)});
@@ -479,12 +483,14 @@ const ptr=new Map();
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch')touchUI=true;const p=toLocal(e);
  if(state==='title'){state='play';say('<strong>🦸 출동!</strong><br>로봇들이 몰려와요!');return}
  if(state==='cards'){cards.forEach((u,i)=>{const x=60+i*180;if(p.x>x&&p.x<x+160&&p.y>196&&p.y<346)pickCard(i)});return}
- if(state!=='play')return;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+ if(state!=='play')return;try{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)}catch(_){}
  if(touchUI&&Math.hypot(p.x-LB.x,p.y-LB.y)<LB.r+8){ptr.set(e.pointerId,'laser');laserBtn=true;return}
  if(touchUI&&Math.hypot(p.x-PB.x,p.y-PB.y)<PB.r+8){ptr.set(e.pointerId,'punch');punchQ=true;return}
- if(touchUI&&p.x<W*.62){ptr.set(e.pointerId,'joy');joy={ox:p.x,oy:p.y,dx:0,dy:0};return}
+ if(touchUI&&Math.hypot(p.x-78,p.y-322)<62){ptr.set(e.pointerId,'joy');joy={ox:78,oy:322,dx:0,dy:0};joyMove(p);return}
+ if(touchUI){ptr.set(e.pointerId,'goto');S.tgt={x:p.x,y:p.y};return}
  if(!touchUI){ptr.set(e.pointerId,'mouse');laserBtn=true}},{passive:false});
-cv.addEventListener('pointermove',e=>{const k=ptr.get(e.pointerId);if(k==='joy'&&joy){const p=toLocal(e);let dx=(p.x-joy.ox)/36,dy=(p.y-joy.oy)/36;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.dx=dx;joy.dy=dy}});
+function joyMove(p){let dx=(p.x-joy.ox)/36,dy=(p.y-joy.oy)/36;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.dx=dx;joy.dy=dy}
+cv.addEventListener('pointermove',e=>{const k=ptr.get(e.pointerId);if(k==='joy'&&joy)joyMove(toLocal(e));if(k==='goto'){const p=toLocal(e);S.tgt={x:p.x,y:p.y}}});
 const up=e=>{const k=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(k==='joy')joy=null;if(k==='laser'||k==='mouse')laserBtn=[...ptr.values()].some(v=>v==='laser'||v==='mouse')};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&document.activeElement===document.body)e.preventDefault();
