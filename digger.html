@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>땅속 광부 대작전 - 드릴로 파고 내려가 보석 캐기</title>
+<meta name="description" content="드릴차를 타고 땅속으로 파고 내려가 석탄부터 금, 다이아몬드까지 캐요. 광물을 팔아 드릴과 연료통을 키우고 4,000m 아래 땅속 심장에 도전하는 무료 게임이에요.">
+<meta property="og:title" content="땅속 광부 대작전">
+<meta property="og:description" content="파고, 캐고, 팔고, 키우고! 4,000m 아래까지 내려가 보자">
+<meta property="og:image" content="https://ttokttokgame.com/thumbs/digger.webp">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff4e2;--gold:#ffc83d;--o:#ff8a2a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#2a1a10;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(26px,6vw,42px)/1.05 Jua,sans-serif;margin:0}
+header h1 b{font-weight:400;color:var(--gold)}
+header a{margin-left:auto;color:#e6c7a0;font-size:14px;text-decoration:none}
+#wrap{position:relative;width:min(100%,calc(min(80vh,840px)*0.62));aspect-ratio:400/660;margin:0 auto;border:3px solid #6b4422;border-radius:20px;overflow:hidden;font-family:Jua,sans-serif;line-height:1.4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#17110d}
+#wrap.fs{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:0;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;background:linear-gradient(#000b,#0000)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px;text-shadow:0 2px 0 #0009;white-space:nowrap}
+#dep{font-size:26px;line-height:1}#mon{color:var(--gold)}
+.bl{display:flex;align-items:center;gap:7px;font-size:14px}
+.bar{flex:1;height:13px;border-radius:7px;background:#000a;overflow:hidden;border:2px solid #000c}
+.bar i{display:block;height:100%;width:0}
+#fu i{background:linear-gradient(#ffe07a,#e09a10)}#hp i{background:linear-gradient(#8df08a,#2f9e44)}
+#fu.low{animation:bl .5s infinite alternate}@keyframes bl{to{border-color:#ff5a3c;box-shadow:0 0 10px #ff5a3c}}
+.tb{position:absolute;right:10px;bottom:12px;display:flex;gap:7px;z-index:4}
+.tb button{width:44px;height:44px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:17px;cursor:pointer}
+.it{position:absolute;left:10px;bottom:12px;display:flex;gap:8px;z-index:4}
+.it button{position:relative;width:58px;height:58px;border-radius:16px;border:2px solid #fff5;background:#000a;font-size:28px;line-height:1;cursor:pointer;padding:0}
+.it button span{position:absolute;right:-5px;top:-7px;min-width:23px;height:23px;border-radius:12px;background:var(--o);color:#fff;font:400 15px/23px Jua,sans-serif;padding:0 5px}
+#toast{position:absolute;left:12px;right:12px;bottom:84px;background:#2b1a0eee;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.4;pointer-events:none;opacity:0;transform:translateY(16px);transition:.3s;z-index:3}
+#toast.on{opacity:1;transform:none}
+#toast b{color:var(--gold);font-size:18px;font-weight:400}
+#toast em{display:block;font-style:normal;color:#9ff0c0;font-size:15px;margin-top:3px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:#120a05b8;z-index:5}
+.ov.on{display:flex}
+.card{width:min(430px,100%);max-height:100%;overflow-y:auto;background:#fff3dc;color:#3a2410;border:3px solid #8a5a22;border-radius:18px;padding:16px 14px;text-align:center;touch-action:pan-y}
+.card h1{font-size:40px;font-weight:400;line-height:1.08;margin:4px 0 8px;color:#c4520c}
+.card h2{font-size:26px;font-weight:400;margin:0 0 6px;color:#c4520c}
+.card p{margin:6px 0 10px;font-size:16px}.card p b{font-weight:400;color:#c4520c}
+button.b{font:inherit;font-size:21px;min-height:52px;width:100%;border:0;border-radius:14px;background:#e8640f;color:#fff;box-shadow:0 5px 0 #933a03;cursor:pointer;margin-top:8px}
+button.b:active{transform:translateY(3px);box-shadow:0 2px 0 #933a03}
+button:focus-visible{outline:3px solid #3a2410;outline-offset:2px}
+button.sub{background:#8a6a3a;box-shadow:0 5px 0 #4a3418;font-size:18px;min-height:46px}
+button.kk{background:#fee500;color:#191919;box-shadow:0 5px 0 #a89500}
+.hint2{font-size:15px;color:#7a5a34}
+.cashrow{display:flex;justify-content:space-between;align-items:center;font-size:18px;background:#3a2410;color:#fff;border-radius:12px;padding:6px 12px;margin:4px 0 8px}
+.cashrow b{font-weight:400;color:var(--gold);font-size:22px}
+.sl{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:15px}
+.sl span{background:#fff;border-radius:10px;padding:3px 9px}.sl i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid;margin-right:5px}
+.card p.gain{font-size:28px;color:#1d8a45;margin:4px 0;line-height:1.1}
+.ups{display:flex;flex-direction:column;gap:5px}
+.ups button{font:inherit;display:flex;align-items:center;gap:9px;width:100%;min-height:52px;text-align:start;border:2px solid #dcc59a;border-radius:12px;background:#fffaf0;color:#3a2410;padding:5px 10px;cursor:pointer}
+.ups button:disabled{color:#8a7a62;background:#f2e6cd;cursor:default}
+.ups button.ok{border-color:#1d8a45;background:#f1ffe9}
+.ups .e{font-size:25px}.ups .t{flex:1;line-height:1.25}.ups .t b{font-weight:400;font-size:18px}.ups small{font-size:14px;color:#7a5a34}
+.ups .d2{display:block}
+.ups .c{font-size:16px;white-space:nowrap}.ups .ok .c{color:#1d8a45;font-size:18px}
+.pip{display:flex;gap:3px;margin-top:3px}.pip i{width:17px;height:6px;border-radius:3px;background:#d9c7a2}.pip i.on{background:#e8640f}
+.lift{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.lift p{margin:0 4px 0 0}
+.lift button{font:inherit;font-size:16px;min-height:42px;padding:0 13px;border-radius:12px;border:2px solid #8a6a3a;background:#fff;color:#3a2410;cursor:pointer}.lift button.cur{background:#3a2410;color:#fff}
+.stick{position:sticky;bottom:-16px;background:linear-gradient(#fff3dc00,#fff3dc 22%);padding:10px 0 14px;margin-bottom:-14px}
+.book{max-height:52vh;overflow-y:auto;text-align:start;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.book div{background:#fffaf0;border:1px solid #d9b77a;border-radius:10px;padding:8px 10px;font-size:15px}
+.book div b{color:#c4520c;font-weight:400;font-size:18px}.book div.no{color:#7d6b50}
+.rank{list-style:none;margin:6px 0 0;padding:0;font:14px "Noto Sans KR",sans-serif;text-align:start}
+.rank li{display:flex;gap:8px;padding:5px 8px;border-bottom:1px solid #0001}
+.rank li.me{background:#ffc23d55;border-radius:8px}
+.rank .rk{width:2em}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .empty{opacity:.7}
+.endad p{font:12px "Noto Sans KR",sans-serif;opacity:.8;margin:10px 0 4px}
+.hint{max-width:680px;margin:10px auto 0;font-size:14px;color:#e6c7a0;text-align:center}
+.guide{max-width:760px;margin:26px auto 0;background:#fff7e8;color:#2e2010;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:#b84a08}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}.guide .rank{font-size:16px}
+@media (max-width:350px){.it button{width:48px;height:48px;font-size:23px}.tb button{width:38px;height:38px}.tb{gap:5px}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}#fu.low{animation:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>땅속 <b>광부 대작전</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="row"><span id="dep">0m</span><span id="tmp">15℃</span><span id="mon">0원</span></div>
+  <div class="bl"><span>연료</span><div class="bar" id="fu"><i></i></div><span id="car">📦 0/8</span></div>
+  <div class="bl"><span>튼튼</span><div class="bar" id="hp"><i></i></div></div>
+</div>
+<div class="it"><button id="bBomb" aria-label="다이너마이트 쓰기">🧨<span>1</span></button><button id="bRope" aria-label="구조 풍선으로 돌아가기">🎈<span>1</span></button></div>
+<div class="tb"><button id="bM" aria-label="소리">🔊</button><button id="bFs" aria-label="전체 화면">⛶</button><button id="bP" aria-label="일시정지">II</button></div>
+<div id="toast"></div>
+
+<div class="ov on" id="start"><div class="card">
+  <h1>땅속 광부 대작전</h1>
+  <p>아래로 끌면 <b>파고</b>, 옆으로 끌면 옆을 파고,<br>위로 끌면 <b>날아올라요</b>.</p>
+  <p class="hint2">연료가 떨어지기 전에 돌아와서 광물을 팔고, 더 센 드릴로 더 깊이 내려가요!</p>
+  <p class="hint2" id="bestTxt"></p>
+  <button class="b" id="go">출발!</button>
+  <button class="b sub bk">땅속 보물 도감</button>
+  <button class="b sub" id="reset">처음부터 새로 하기</button>
+</div></div>
+
+<div class="ov" id="shop"><div class="card">
+  <h2 id="shopT">똑똑 광산 정비소</h2>
+  <div id="sold"></div>
+  <div class="cashrow"><span>가진 돈</span><b id="cash">0원</b></div>
+  <div class="ups" id="ups"></div>
+  <div class="stick"><div class="lift" id="lift"></div><button class="b" id="dive">땅속으로 출발!</button></div>
+</div></div>
+
+<div class="ov" id="paused"><div class="card">
+  <h2>잠깐 쉬는 중</h2>
+  <button class="b" id="resume">계속 파기</button>
+  <button class="b sub bk">땅속 보물 도감</button>
+  <button class="b kk share">카톡으로 자랑하기</button>
+  <button class="b sub" id="quit">저장하고 처음으로</button>
+</div></div>
+
+<div class="ov" id="win"><div class="card">
+  <h2>땅속 심장 발견!</h2>
+  <p id="winS"></p>
+  <button class="b" id="newMine">새 광산 열기 (광물값 더 비싸요)</button>
+  <button class="b kk share">카톡으로 자랑하기</button>
+  <button class="b sub" id="stay">이 광산에서 더 캐기</button>
+  <p style="margin:14px 0 0">순위표 (번 돈, 상위 10명)</p><ol class="rank"><li class="empty">불러오는 중…</li></ol>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+</div></div>
+
+<div class="ov" id="bookOv"><div class="card">
+  <h2>땅속 보물 도감</h2>
+  <p id="bookN"></p>
+  <div class="book" id="book"></div>
+  <button class="b" id="bookX">닫기</button>
+</div></div>
+
+<div class="ov" id="resetOv"><div class="card">
+  <h2>정말 처음부터 할까요?</h2>
+  <p>드릴과 돈, 파 놓은 땅이 모두 사라져요. 보물 도감은 남아요.</p>
+  <button class="b" id="resetN">아니요, 이어서 할래요</button>
+  <button class="b sub" id="resetY">네, 새로 할래요</button>
+</div></div>
+</div>
+<p class="hint">화면 아무 데나 손가락을 대고 끌어요. 컴퓨터에서는 방향키나 W·A·S·D로 움직이고, 스페이스는 다이너마이트, 2번은 구조 풍선이에요. 하던 곳은 이 기기에 저장돼요.</p>
+
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<article class="guide">
+<h2>땅속 광부 대작전, 이렇게 놀고 이렇게 배워요</h2>
+<p>두더지 광부가 모는 작은 드릴차로 땅을 파고 내려가 광물을 캐는 게임이에요. 처음엔 석탄 몇 덩이만 캐도 화물칸이 가득 차지만, 광물을 팔아 드릴과 연료통을 키우면 점점 더 깊이 내려갈 수 있어요. 목표는 4,000m 아래에 잠든 땅속 심장이에요. 하던 광산은 이 기기에 저장되니 언제든 이어서 파면 돼요.</p>
+<h3>하는 방법</h3>
+<ul>
+<li><strong>파기:</strong> 손가락을 아래로 끌면 아래를, 옆으로 끌면 옆을 파요. 위쪽은 팔 수 없어요.</li>
+<li><strong>날기:</strong> 위로 끌면 프로펠러로 날아올라요. 판 굴을 따라 땅 위로 나오면 캔 광물이 저절로 팔려요.</li>
+<li><strong>연료:</strong> 땅속에 있는 동안 계속 줄어요. 돌아갈 만큼 남기고 올라오는 것이 요령이에요. 연료가 떨어지면 구조대가 와서 캔 광물의 절반을 구조비로 받아요.</li>
+<li><strong>장비:</strong> 드릴, 연료통, 화물칸, 프로펠러, 냉각 장갑, 전등을 여섯 단계씩 키워요.</li>
+<li><strong>정거장:</strong> 1,000m, 2,000m, 3,000m 한가운데에 정거장이 있어요. 한 번 찾으면 승강기로 바로 내려가요.</li>
+<li><strong>도구:</strong> 🧨 다이너마이트는 바위까지 뚫고, 🎈 구조 풍선은 어디서든 땅 위로 데려다줘요.</li>
+</ul>
+<h3>조심할 것</h3>
+<ul>
+<li><strong>바위:</strong> 드릴이 튕겨 나가요. 돌아가거나 다이너마이트를 쓰세요.</li>
+<li><strong>가스:</strong> 초록 거품이 올라오는 흙은 파면 터져요.</li>
+<li><strong>열과 용암:</strong> 깊어질수록 뜨거워져요. 위쪽 온도가 붉게 바뀌면 냉각 장갑이 모자란다는 뜻이에요.</li>
+</ul>
+<h3>깊이 갈수록 좋은 것이 나와요</h3>
+<p>석탄, 구리, 철, 은, 금, 루비, 에메랄드, 다이아몬드 순서로 비싸져요. 반짝이는 보물 상자에는 빗살무늬토기, 암모나이트, 종유석, 자수정처럼 땅속에서 만날 수 있는 20가지 이야기가 들어 있어요. 찾은 것은 도감에 모여요.</p>
+<h3>이런 걸 배워요</h3>
+<ul>
+<li><strong>암석:</strong> 쌓여서 굳은 퇴적암, 열과 압력으로 바뀐 변성암, 마그마가 식은 화강암과 현무암을 만나요.</li>
+<li><strong>땅속 온도:</strong> 땅속은 1km 내려갈 때마다 25~30도쯤 뜨거워져요. 게임 속 온도도 그 비율로 올라가요.</li>
+<li><strong>계획 세우기:</strong> 남은 연료와 화물칸을 보고 더 팔지 돌아갈지 정하는 판단력을 길러요.</li>
+</ul>
+<p>게임 속 땅은 여러 암석과 광물을 한 번에 만나 보도록 재미있게 섞어 놓은 것이에요. 실제 땅속은 곳마다 쌓인 순서와 나오는 광물이 달라요.</p>
+<h3>순위표 (번 돈, 상위 10명)</h3>
+<ol class="rank"><li class="empty">불러오는 중…</li></ol>
+</article>
+</div>
+<script src="digger.js"></script>
+<script src="online.js" data-page="digger"></script>
+</body>
+</html>
