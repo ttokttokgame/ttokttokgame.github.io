@@ -327,7 +327,10 @@ const CARS=[{name:'경차',col:0xb8c0c8,s:.8,top:28,acc:3.2},{name:'소형차',c
 /* ---------- 3D 장면 ---------- */
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('best').textContent='이 기기는 3D(WebGL)를 지원하지 않아요.'}
-const scene=new THREE.Scene();const sky=new THREE.Color(0x9fd3ff);scene.background=sky;scene.fog=new THREE.Fog(sky,40,175);
+const scene=new THREE.Scene();const sky=new THREE.Color(0x8cc8d8);scene.background=sky;scene.fog=new THREE.Fog(sky,40,175);
+const TL=new THREE.TextureLoader(),skyTex=TL.load('img/drive/sky.webp');skyTex.wrapS=THREE.MirroredRepeatWrapping;skyTex.repeat.set(4,1);
+const skyCyl=new THREE.Mesh(new THREE.CylinderGeometry(300,300,235,48,1,true),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));skyCyl.renderOrder=-1;scene.add(skyCyl);
+const CARTEX=[0,1,2,3,4,5].map(i=>TL.load('img/drive/car'+i+'.webp'));
 const camera=new THREE.PerspectiveCamera(65,1,.1,400);camera.position.set(0,3.4,7.5);
 scene.add(new THREE.HemisphereLight(0xdff0ff,0x3a5a2a,1));const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(6,12,4);scene.add(sun);
 function resize(){const W=innerWidth,H=innerHeight;if(renderer){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,H,false)}camera.aspect=W/H;camera.fov=W<H?78:60;camera.updateProjectionMatrix()}
@@ -360,6 +363,7 @@ function makeCar(color,player){
  const cab=new THREE.Mesh(G.cab,M.glass);cab.position.set(0,1.1,.25);c.add(cab);
  for(const[x,z]of[[-.85,1.1],[.85,1.1],[-.85,-1.1],[.85,-1.1]]){const w=new THREE.Mesh(G.wheel,M.wheel);w.rotation.z=Math.PI/2;w.position.set(x,.36,z);c.add(w)}
  for(const sx of[-.55,.55]){const t=new THREE.Mesh(G.light,M.tail);t.position.set(sx,.68,1.71);c.add(t);if(player){const h=new THREE.Mesh(G.light,M.head);h.position.set(sx,.68,-1.71);c.add(h)}}
+ {const map={0x3d8bfd:2,0xf2f2f2:0,0x2bd17e:0,0xffcf33:3,0x9b6bff:5,0xff8a3d:1},tx=CARTEX[map[color]??1];if(tx.image&&tx.image.width){c.children.forEach(ch=>ch.visible=false);const pw=2.2,ph=pw/1.285,pl=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.04}));pl.position.set(0,ph/2+.04,1.6);pl.rotation.x=-.18;c.add(pl)}}
  return c;
 }
 function makeCone(){const c=new THREE.Group();const a=new THREE.Mesh(G.cone,mat(0xff7a1a));a.position.y=.55;const b=new THREE.Mesh(G.band,M.white);b.position.y=.55;const d=new THREE.Mesh(G.base,mat(0xd85a00));d.position.y=.04;c.add(a,b,d);return c}
@@ -415,6 +419,8 @@ function makePlayerCar(n){
  if(n>=3){const w=new THREE.Mesh(new THREE.BoxGeometry(1.8,.06,.4),n>=4?P.gold:P.dark);w.position.set(0,1.08,1.7);c.add(w);
   for(const sx of[-.6,.6]){const t=new THREE.Mesh(new THREE.BoxGeometry(.06,.3,.1),P.dark);t.position.set(sx,.92,1.7);c.add(t)}}
  if(n>=5){const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.2),new THREE.MeshBasicMaterial({color:0x3df2ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.04;c.add(gl)}
+ {const tx=CARTEX[n],pw=2.5,ph=pw/1.285,pl=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.04}));pl.position.set(0,ph/2+.04,1.75);pl.rotation.x=-.22;pl.visible=false;c.add(pl);
+  c.userData.tx=tx;c.userData.applyImg=()=>{for(const ch of c.children)if(ch!==pl&&Math.abs(ch.rotation.x+Math.PI/2)>.01)ch.visible=false;pl.visible=true}}
  c.userData.base=CARS[n].s;return c}
 let player=makePlayerCar(1);player.scale.setScalar(CARS[1].s);scene.add(player);
 function setCar(n,instant){const old=player.scale.x;scene.remove(player);player=makePlayerCar(n);player.scale.setScalar(instant?CARS[n].s:old);scene.add(player)}
@@ -859,7 +865,7 @@ function loop(now){
  const shake=S.hurt>1.1?(Math.random()-.5)*.4:0;
  camera.position.x+=(S.x*.6-camera.position.x)*Math.min(1,dt*5);camera.position.x+=shake;
  camera.position.y=3.4+hgt(7.5)*.9;
- camera.lookAt(S.x*.4+bend(-14),1+hgt(-14),-14);camera.rotateZ(S.bank*.5);
+ camera.lookAt(S.x*.4+bend(-14),1+hgt(-14),-14);skyCyl.position.set(camera.position.x,camera.position.y+89,camera.position.z);if(player.userData.applyImg&&!player.userData.imgOn&&player.userData.tx.image&&player.userData.tx.image.width){player.userData.applyImg();player.userData.imgOn=1}camera.rotateZ(S.bank*.5);
  {const base=innerWidth<innerHeight?78:60,tf=base+(S.boost>0?16:0);if(Math.abs(camera.fov-tf)>.1){camera.fov+=(tf-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
  flames(dt);
  if(running)hud();
