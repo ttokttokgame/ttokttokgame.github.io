@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 인형뽑기 - 집게로 콕! 3D 인형뽑기 게임 (무료·설치 없음)</title>
+<meta name="description" content="돈 없이 마음껏 즐기는 무료 3D 인형뽑기 게임이에요. 집게를 움직여 무게중심을 콕 집고, 흔들리지 않게 옮겨 인형 30종을 진열장에 모아요. 숲·바다·공룡·간식·우주 다섯 기계, 20판과 자유 뽑기.">
+<meta property="og:title" content="똑똑 인형뽑기 - 집게로 콕!">
+<meta property="og:description" content="무게중심을 콕! 인형 30종을 모아 진열장을 채워요">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#4a2178;--ink:#1a1f2b;--bg:#fff0f7;--acc:#d92f6c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#4a2178;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:min(470px,calc((100vh - 90px)*.714));width:100%;margin:0 auto}
+#stage{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;overflow:hidden;background:#2a1b5e;box-shadow:0 6px 0 #241042}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#board{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 250px}}
+.keys{font:13px "Noto Sans KR",sans-serif;color:#cfd8ea;background:#0003;border-radius:12px;padding:8px 10px;line-height:1.6}
+.keys b{color:#ffd24a;font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0a1024d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #8e1a30}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}.th{margin:6px 0 0;font:15px Jua,sans-serif;color:#ffe28a}
+.lg button{min-height:46px;color:#23306b;font:17px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff;cursor:pointer;line-height:1.15}
+.lg button.cur{background:#ffd24a}.lg button.lock{opacity:.35;cursor:default}
+.lg small{display:block;font-size:10px;color:#c07a10}
+#fsBtn{position:absolute;right:4px;top:4px;z-index:5;width:clamp(30px,8.5%,44px);height:auto;aspect-ratio:1;padding:0;border:0;border-radius:10px;background:#0009;color:#fff;font-size:22px;cursor:pointer}
+#fsBtn:focus-visible{outline:3px solid #ffd24a}
+#boardBox.fs{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#1a1138}
+#boardBox.fs #stage{width:min(100vw,calc(100vh*5/7));width:min(100vw,calc(100dvh*5/7));border-radius:0;box-shadow:none}
+body.fsOn{overflow:hidden}
+.sheet{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(12,18,52,.72);z-index:4}
+.sheet.on{display:flex}.sheet .card{width:min(420px,100%);padding:14px 14px 12px}
+#ov2 .card h2{font-size:29px;margin-bottom:4px}#ov2 p{margin:4px 0 8px;font-size:15.5px;line-height:1.5}#ov2 b{color:var(--acc)}
+#rStar{display:flex;justify-content:center;gap:14px}#rStar span{font:14px Jua,sans-serif;color:#777}#rStar span.on{color:#23306b}#rStar i{display:block;font-style:normal;font-size:31px;line-height:1.1}
+#rPhoto{margin:6px auto;max-width:270px;background:#fff;border:7px solid #fff;box-shadow:0 3px 12px #0005;transform:rotate(-1.6deg)}#rPhoto canvas{position:static;width:100%;height:auto}#rPhoto p{margin:4px 0 0;font:15px Jua,sans-serif;color:#23306b}
+#ov2 .b{font-size:17.5px;padding:8px 14px;min-height:46px;margin:3px}.b.gray{background:#dfe5f5;color:#23306b;box-shadow:0 5px 0 #aab4d2}
+#mapOv .card,#roomOv .card{background:#4a2178;color:#fff;text-align:left}#mapOv h2,#roomOv h2{color:#fff;font-size:25px;text-align:center}#roomOv{z-index:6}.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:5px 5px 7px;background:#c98a4b;border-radius:8px;border-bottom:7px solid #8a5426;margin-bottom:7px}.shelf button{position:relative;border:0;padding:0;border-radius:7px;overflow:hidden;background:#fdf2f8;cursor:pointer;aspect-ratio:1}.shelf canvas{position:static!important;width:100%!important;height:auto!important;display:block}.shelf i{position:absolute;right:2px;bottom:1px;font:13px Jua,sans-serif;font-style:normal;color:#fff;background:#d92f6c;border-radius:8px;padding:0 5px}#roomTxt{min-height:66px;background:#fff;color:#1a1f2b;border-radius:12px;padding:8px 10px;font:15px/1.5 "Noto Sans KR",sans-serif;margin:6px 0}#roomTxt b{color:#d92f6c;font:400 18px Jua,sans-serif}
+@media(max-width:460px){#boardBox:not(.fs) #rPhoto{max-width:148px;border-width:5px;margin:3px auto}#boardBox:not(.fs) #rPhoto p{font-size:12px;margin:2px 0 0}#ov2 .card{padding:10px 10px 8px}#ov2 .card h2{font-size:23px;margin:0}#rStar i{font-size:24px}#rStar span{font-size:12px}#ov2 p{font-size:14px;margin:2px 0 4px;line-height:1.4}#ov2 .b{font-size:16px;padding:6px 10px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){#rPhoto{transform:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>인형뽑기</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox">
+  <div id="stage">
+   <canvas id="gl" aria-hidden="true"></canvas>
+   <canvas id="board" width="800" height="1120" aria-label="집게를 움직여 인형을 뽑는 3D 인형뽑기 기계"></canvas>
+   <button id="fsBtn" type="button" aria-label="전체 화면">⛶</button>
+   <div class="sheet" id="mapOv"><div class="card"><h2>🗺️ 판 고르기</h2><div id="mapIn"></div><p class="th">🎈 자유 뽑기 (기회 끝없이)</p><div class="lg" id="freeIn" style="grid-template-columns:repeat(5,1fr)"></div><div style="text-align:center"><button class="b gray" id="mapX" type="button">닫기</button></div></div></div>
+   <div class="sheet" id="roomOv"><div class="card"><h2>🧸 내 인형 진열장 <small id="roomN"></small></h2><div id="roomTxt">인형을 누르면 이야기를 볼 수 있어요.</div><div id="roomIn"></div><div style="text-align:center"><button class="b gray" id="roomX" type="button">닫기</button></div></div></div>
+   <div class="sheet" id="ov2"><div class="card">
+    <h2 id="rT">성공!</h2><div id="rStar"></div><div id="rPhoto"></div><p id="rS"></p>
+    <button class="b" id="rNext" type="button">다음 판 ▶</button><button class="b gray" id="rAgain" type="button">↻ 다시 하기</button><button class="b gray" id="rRoom" type="button">🧸 진열장</button>
+    <button class="b" id="share" type="button" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+    <div class="tipbox" id="rTip"></div>
+    <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+   </div></div>
+  </div>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="keys"><b>🕹️ 움직이기</b> 화면을 누른 채 끌어요 (PC는 화살표)<br><b>🔴 내리기·놓기</b> 빨간 단추 (PC는 스페이스)<br><b>🎥 보는 곳</b> 앞·옆·위에서 살펴봐요 (PC는 C)</div>
+  <div class="row ctl"><button id="pauseBtn" type="button">⏸ 잠깐 멈춤</button><button id="restart" type="button">↻ 다시</button><button id="roomBtn" type="button" class="hint">🧸 진열장</button></div>
+  <div class="score">🧸 모은 인형 <b id="kinds">0</b>/30가지 · 모두 <b id="total">0</b>개<br>모은 별 <b id="best">0</b>/60</div>
+  <details class="keys"><summary style="cursor:pointer"><b>🗺️ 판 고르기</b></summary><div id="lvGrid"></div></details>
+ </div>
+</div>
+<p class="hintp">돈이 들지 않는 인형뽑기예요. 인형 한가운데를 집을수록 꽉 잡혀요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<section class="guide" style="max-width:860px;margin:22px auto 0;padding:0 4px;line-height:1.75">
+<h2>🧸 똑똑 인형뽑기 하는 법</h2>
+<p>집게를 인형 위로 옮기고 빨간 단추를 누르면 집게가 내려가 인형을 잡아요. 잡은 인형은 왼쪽 앞 노란 테두리 구멍 위로 옮긴 다음 놓아 주세요. 구멍으로 쏙 들어가면 내 인형이 돼요. 돈을 내는 곳은 어디에도 없으니 마음껏 뽑아도 돼요.</p>
+<h3>🎯 잘 뽑는 비결</h3>
+<ul>
+<li><b>한가운데를 노려요</b>: 무게중심에 가까운 곳을 집을수록 ‘잡는 힘’이 꽉 차요. 머리나 꼬리만 잡으면 금방 미끄러져요.</li>
+<li><b>옆에서도 봐요</b>: 왼쪽 위 작은 화면은 옆에서 본 모습이에요. 앞뒤 거리를 맞출 때 보면 쉬워요.</li>
+<li><b>맨 위 인형부터</b>: 다른 인형에 눌려 있으면 잡는 힘이 빨리 줄어요.</li>
+<li><b>천천히 옮겨요</b>: 갑자기 멈추면 집게가 그네처럼 흔들려요.</li>
+<li><b>툭 치기</b>: 인형이 구석에 끼었을 때 한 판에 한 번, 기계를 툭 쳐서 자리를 바꿀 수 있어요.</li>
+</ul>
+<h3>⭐ 별 3개 모으기</h3>
+<p>기회 안에 목표를 이루면 별 1개, 기회가 1번 남으면 2개, 2번 넘게 남으면 3개예요. 목표는 정해진 마리 수, 특별한 인형 찾기, 무게 모으기 세 가지예요. 실패한 판에서 뽑은 인형도 진열장에 그대로 남아요.</p>
+<h3>🎪 다섯 기계, 인형 30종</h3>
+<ul>
+<li><b>🌳 숲속 친구들</b>: 집게 힘이 세서 처음 하기 좋아요. 조준 고리 색이 도와줘요.</li>
+<li><b>🌊 바다 친구들</b>: 길쭉한 고래와 상어는 어디가 한가운데일까요?</li>
+<li><b>🦖 공룡 시대</b>: 무거운 인형이 많아요.</li>
+<li><b>🍩 간식 나라</b>: 바닥 접시가 빙글빙글 돌아요. 때를 맞춰 내려요.</li>
+<li><b>🚀 우주 정거장</b>: 중력이 약해서 인형도 집게도 느릿느릿 움직여요.</li>
+</ul>
+<p>기계마다 황금 인형이 숨어 있어요. 크고 무거워서 정확히 집어야 해요.</p>
+<h3>🔬 놀면서 배우는 무게중심</h3>
+<p>무게중심은 물건의 무게가 고르게 나뉘는 가운데 점이에요. 자를 손가락 하나에 올려 균형을 잡아 보면 찾을 수 있어요. 무게중심에서 먼 곳을 들면 물건이 기우뚱 돌아가요. 게임에서도 인형 끝을 잡으면 빙그르 기울면서 매달리는 모습을 볼 수 있어요.</p>
+<h3>💡 진짜 뽑기 기계와 다른 점</h3>
+<p>이 게임은 집게 힘을 몰래 바꾸거나 뽑히는 차례를 정해 두지 않았어요. 어디를 집었는지, 얼마나 무거운지, 얼마나 흔들렸는지로만 결과가 정해져요. 20판 모두 목표를 이룰 수 있는지 미리 시험했어요.</p>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="claw-core.js"></script><script src="claw-3d.js"></script><script src="claw.js"></script>
+<script src="online.js" data-page="claw"></script></body></html>
