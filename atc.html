@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 관제탑 - 하늘길을 그려 비행기 착륙시키기</title>
+<meta name="description" content="손가락으로 하늘길을 그려 비행기를 활주로에 내려 주는 무료 관제탑 게임이에요. 바람 방향에 맞춰 착륙시키고, 천둥 구름을 피하고, 기름이 모자란 비행기를 먼저 내려요. 활주로 번호와 맞바람 같은 비행 과학도 배워요.">
+<meta property="og:title" content="똑똑 관제탑 - 하늘길을 그려라!">
+<meta property="og:description" content="비행기가 몰려온다! 부딪히지 않게 모두 착륙시킬 수 있을까?">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#12305a;--ink:#1a1f2b;--bg:#eef2f8;--acc:#1c78d0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#17325c;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:760px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:pointer;box-shadow:0 6px 0 #070d1d;user-select:none;-webkit-user-select:none}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 250px}}
+.keys{font:13px "Noto Sans KR",sans-serif;color:#cfd8ea;background:#0003;border-radius:12px;padding:8px 10px;line-height:1.6}
+.keys b{color:#ffd24a;font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0a1024d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #0f4a86}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+#lvGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
+#lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
+#lvGrid small{display:block;font-size:10px;color:#c07a10}
+#fsBtn{position:absolute;right:4px;top:4px;z-index:5;width:clamp(30px,8.5%,44px);height:auto;aspect-ratio:1;padding:0;border:0;border-radius:10px;background:#0009;color:#fff;font-size:22px;cursor:pointer}
+#fsBtn:focus-visible{outline:3px solid #ffd24a}
+#boardBox.fs{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(#8fd0f5,#17325c)}
+#boardBox.fs::before{content:'';position:absolute;inset:0;backdrop-filter:blur(10px) brightness(.6);-webkit-backdrop-filter:blur(10px) brightness(.6)}
+#boardBox.fs #board{position:relative;width:auto;height:auto;max-width:100vw;max-height:100vh;max-height:100dvh;aspect-ratio:16/10;border-radius:0;box-shadow:0 0 40px #000a}
+#boardBox.fs #over{z-index:3}
+body.fsOn{overflow:hidden}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>관제탑</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><button id="fsBtn" type="button" aria-label="전체 화면">⛶</button>
+  <canvas id="board" width="1280" height="800" aria-label="공항을 위에서 내려다본 하늘"></canvas>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="keys"><b>✈️ 하늘길</b> 비행기를 누른 채 끌어서 같은 색 활주로 화살표까지 이어요<br><b>🔴</b> 긴 활주로 · <b>🟡</b> 짧은 활주로 · <b>🟢</b> 헬기장<br><b>▶▶</b> 왼쪽 아래 단추(PC는 F)로 빠르게 볼 수 있어요</div>
+  <div class="row ctl"><button id="pauseBtn">⏸ 잠깐 멈춤</button><button id="restart">🔄 처음부터</button></div>
+  <details id="notes" class="keys" style="cursor:pointer"></details>
+  <div class="score">최고 기록 <b id="best">0</b>단계 · 최고 점수 <b id="bestS">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">출동 끝!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 관제 ▶</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">비행기에 빨간 동그라미가 뜨면 너무 가까운 거예요. 한 대의 길을 빙 돌려 주세요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<section class="guide" style="max-width:860px;margin:22px auto 0;padding:0 4px;line-height:1.75">
+<h2>🗼 똑똑 관제탑 하는 법</h2>
+<p>공항 하늘을 위에서 내려다보는 관제사가 되어 봐요. 비행기를 누른 채 손가락을 끌면 하늘길이 그려지고, 비행기는 그 길을 따라 날아요. 비행기와 같은 색 활주로의 움직이는 화살표까지 이으면 착륙해요. 길은 언제든 다시 그릴 수 있어요.</p>
+<h3>🛬 비행기마다 내리는 곳이 달라요</h3>
+<ul>
+<li><b>빨강 여객기와 화물기</b>: 긴 활주로에 내려요. 화물기는 크고 느려요.</li>
+<li><b>노랑 경비행기</b>: 짧은 활주로에 내려요.</li>
+<li><b>초록 헬리콥터</b>: H 표시가 있는 헬기장에 내려요. 어느 방향에서 들어와도 괜찮아요.</li>
+</ul>
+<h3>⚠️ 조심할 것</h3>
+<ul>
+<li><b>가까워지면 위험</b>: 빨간 동그라미와 삐 소리가 나면 한 대를 돌려요. 너무 가까워지면 두 대 모두 급히 피해 가고 하트가 줄어요.</li>
+<li><b>기름 부족 ⛽</b>: 동그란 막대가 다 줄기 전에 먼저 내려 주세요.</li>
+<li><b>바람</b>: 3단계부터 바람이 바뀌어요. 그러면 내리는 방향도 반대가 돼요.</li>
+<li><b>천둥 구름</b>: 들어가면 흔들려서 그려 둔 길이 지워져요.</li>
+</ul>
+<h3>🧭 활주로 번호의 비밀</h3>
+<p>활주로 끝에 적힌 숫자는 나침반 방향을 10으로 나눈 수예요. 09라고 적힌 활주로는 동쪽(90도)을 보고 달리는 길이에요. 같은 활주로라도 반대쪽 끝에서는 27이 돼요.</p>
+<h3>🌬️ 왜 맞바람에 내릴까</h3>
+<p>비행기는 날개를 스치는 공기의 힘으로 떠 있어요. 바람을 마주 보면 땅에서 보기에 느린 속도로도 떠 있을 수 있어서, 더 짧고 안전하게 멈출 수 있어요.</p>
+<h3>✈️ 여섯 곳의 하늘</h3>
+<p>제주 섬, 서울, 알프스, 사막, 열대 섬, 밤의 큰 도시를 차례로 맡아요. 단계를 깰 때마다 하늘 과학 노트가 한 장씩 열려요. 게임 속 지도와 활주로는 실제 공항과 다르게 꾸민 거예요.</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+
+const store={get(k,d){try{const v=localStorage.getItem('atc-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('atc-'+k,JSON.stringify(v))}catch(e){}}};
+const cv=$('board'),ctx=cv.getContext('2d'),W=640,H=400,TOP=34;
+const TAU=Math.PI*2,D=Math.PI/180;
+// 비행기 종류: 어디에 내리나 (A 긴 활주로, B 짧은 활주로, P 헬기장)
+const KIND={
+ jet:{n:'여객기',to:'A',sp:27,r:14,col:'#ff4d4d',s:1},
+ cargo:{n:'화물기',to:'A',sp:21,r:16,col:'#ff4d4d',s:1.22},
+ light:{n:'경비행기',to:'B',sp:18.5,r:11,col:'#ffc61a',s:.86},
+ heli:{n:'헬리콥터',to:'P',sp:14.5,r:11,col:'#3ddc84',s:.9}};
+const RC={A:'#ff4d4d',B:'#ffc61a',P:'#3ddc84'},RN={A:'긴 활주로',B:'짧은 활주로',P:'헬기장'};
+const ST=[
+ {n:'제주 섬 하늘',th:'isle',A:[345,190,-8,196],B:[285,292,14,128],P:[445,286],f:'제주와 서울을 잇는 하늘길은 세계에서 손꼽히게 붐벼요.'},
+ {n:'서울 하늘',th:'city',A:[330,176,16,200],B:[245,292,-22,128],P:[440,300],f:'큰 도시 하늘에는 비행기가 몇 분마다 한 대씩 내려요.'},
+ {n:'알프스 하늘',th:'snow',A:[290,172,-20,196],B:[285,300,-20,126],P:[438,300],f:'산이 많은 곳은 산을 피해 들어오는 길이 정해져 있어요.'},
+ {n:'사막 하늘',th:'sand',A:[320,166,0,206],B:[295,290,0,130],P:[455,272],f:'아주 더운 날은 공기가 옅어져서 비행기가 뜰 때 더 길게 달려야 해요.'},
+ {n:'열대 섬 하늘',th:'jungle',A:[262,216,58,196],B:[392,236,58,124],P:[322,118],f:'적도 가까운 곳은 오후에 천둥 구름이 자주 생겨요.'},
+ {n:'밤의 큰 도시',th:'night',A:[352,178,-24,200],B:[262,302,20,126],P:[462,290],f:'밤에는 활주로 등이 조종사에게 길을 알려 줘요.'}];
+const NOTES=[
+['활주로 번호의 비밀','활주로 번호는 <b>나침반 방향을 10으로 나눈 수</b>예요. 동쪽(90도)을 보면 09, 남쪽(180도)을 보면 18! 반대쪽 끝은 번호가 18만큼 달라요.'],
+['맞바람을 좋아해요','비행기는 보통 <b>바람을 마주 보고</b> 뜨고 내려요. 날개에 바람이 더 많이 스쳐서 느린 속도로도 떠 있고, 짧게 설 수 있어요.'],
+['비행기는 어떻게 뜰까','날개가 공기를 <b>아래로 밀어내면</b> 그 반작용으로 위로 뜨는 힘이 생겨요. 이 힘을 <b>양력</b>이라고 해요.'],
+['하늘에도 길이 있어요','비행기들은 정해진 하늘길을 다녀요. 같은 길에서는 보통 <b>위아래로 300m쯤</b> 떨어져서 날아요.'],
+['번개를 맞으면?','비행기는 번개를 맞아도 전기가 <b>겉면을 타고 흘러 나가게</b> 만들어져 있어요. 그래도 심하게 흔들리니 천둥 구름은 피해서 가요.'],
+['관제사의 알파벳','무전은 잘 안 들릴 수 있어서 A는 <b>알파</b>, B는 <b>브라보</b>, C는 <b>찰리</b>처럼 낱말로 말해요.'],
+['꼬리의 하얀 줄','비행기 뒤의 하얀 줄은 연기가 아니라 <b>구름</b>이에요. 엔진에서 나온 수증기가 찬 하늘에서 얼어붙은 거예요.'],
+['블랙박스는 주황색','이름은 블랙박스지만 사실 <b>눈에 잘 띄는 주황색</b>이에요. 비행 기록과 조종실 소리를 담아 둬요.'],
+['제트 기류','높은 하늘에는 서쪽에서 동쪽으로 부는 아주 빠른 바람이 있어요. 그래서 <b>미국 갈 때가 올 때보다 빨라요</b>.'],
+['헬리콥터는 왜 제자리에?','돌아가는 날개가 스스로 바람을 만들어서 <b>달리지 않아도</b> 떠요. 그래서 활주로 없이 내릴 수 있어요.'],
+['귀가 먹먹한 이유','높이가 바뀌면 귀 안과 밖의 <b>공기 누르는 힘</b>이 달라져요. 침을 삼키거나 하품하면 뚫려요.'],
+['창문이 둥근 이유','네모난 창은 모서리에 힘이 몰려 금이 가기 쉬워요. <b>둥글게</b> 만들면 힘이 골고루 퍼져요.']];
+const CITY=['도쿄','파리','런던','뉴욕','하노이','방콕','베이징','시드니','카이로','로마','베를린','마드리드','델리','자카르타','토론토','부산','오사카','타이베이','리마','나이로비'];
+let notesSeen=store.get('notes',[]),best=store.get('best',0),bestS=store.get('bestS',0);$('best').textContent=best;$('bestS').textContent=bestS;
+let S=null,state='title',planes=[],soon=[],clouds=[],fx=[],draw1=null,paused=false,fast=false,tAll=0,MAP={},RW=[];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
+const angd=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+function newGame(st=1){S={st:st-1,score:0,hearts:3,land:0,combo:0,wind:1,msg:'',msgT:0,flash:0,t:0};nextStage()}
+function setRW(){const s=ST[(S.st-1)%ST.length];RW=['A','B'].map(k=>{const[x,y,a,l]=s[k];return{k,x,y,a:a*D,l,w:k==='A'?25:18}});RW.push({k:'P',x:s.P[0],y:s.P[1],r:19})}
+const dirA=r=>S.wind>0?r.a:r.a+Math.PI;
+const entry=r=>r.k==='P'?{x:r.x,y:r.y}:{x:r.x-Math.cos(dirA(r))*r.l/2,y:r.y-Math.sin(dirA(r))*r.l/2};
+function kinds(){return S.st<2?['jet','jet','light']:S.st<3?['jet','jet','light','heli']:['jet','jet','cargo','light','light','heli']}
+function nextStage(){S.st++;setRW();planes=[];soon=[];fx=[];draw1=null;S.quota=6+S.st*3;S.left=S.quota;S.done=0;S.lost=0;S.near=0;S.sp=1.2;S.t=0;S.wind=Math.random()<.5?1:-1;S.windT=S.st>=3?rnd(22,30):1e9;
+ clouds=[];const n=S.st<3?0:S.st<6?1:2;for(let i=0;i<n;i++)clouds.push({x:rnd(80,560),y:rnd(90,340),vx:rnd(5,9)*(Math.random()<.5?-1:1),vy:rnd(-3,3),r:rnd(34,42),z:rnd(2,5),b:0});
+ say(`🗼 ${S.st}단계 · ${ST[(S.st-1)%ST.length].n}! `+(S.st===1?'비행기를 끌어서 같은 색 활주로 화살표까지!':S.st===2?'초록 헬리콥터는 H 헬기장으로!':S.st===3?'바람이 바뀌면 내리는 방향도 바뀌어요!':''),4)}
+function say(m,t=2){if(S){S.msg=m;S.msgT=t}$('msg').innerHTML=m}
+const pop=(x,y,t,c)=>fx.push({x,y,t,c,l:1.4});
+function plan(){ // 새 비행기 예고
+ let b=null,bs=-1;for(let i=0;i<9;i++){const e=Math.floor(rnd(0,4)),p=e===0?{x:-26,y:rnd(80,370)}:e===1?{x:W+26,y:rnd(90,370)}:e===2?{x:rnd(130,560),y:TOP-20}:{x:rnd(60,580),y:H+26};let m=1e9;for(const q of planes.concat(soon))m=Math.min(m,hyp(q.x-p.x,q.y-p.y));if(m>bs){bs=m;b=p}}
+ const k=pick(kinds());b.k=k;b.t=1.7;b.a=Math.atan2(rnd(140,290)-b.y,rnd(210,430)-b.x);b.fuel=S.st>=2&&k!=='cargo'&&Math.random()<.08+S.st*.012?(k==='heli'?40:k==='light'?36:30):0;soon.push(b);S.left--}
+function update(dt){tAll+=dt;if(state!=='play'||paused)return;const g=dt*(fast?2:1);S.t+=g;S.msgT-=dt;S.flash=Math.max(0,S.flash-dt);
+ const gap=Math.max(1.9,(S.st===1?7.6:6.2)-S.st*.42)*(1-.3*(1-S.left/S.quota)),cap=S.st===1?3:4+S.st;S.sp-=g;if(S.left>0&&S.sp<=0&&planes.filter(p=>!p.land).length+soon.length<cap){plan();S.sp=gap*rnd(.75,1.25)}if(S.left>0&&!planes.length&&!soon.length)S.sp=Math.min(S.sp,.3);
+ for(const s of soon){s.t-=g;if(s.t<=0){planes.push({k:s.k,K:KIND[s.k],x:s.x,y:s.y,a:s.a,path:[],lock:null,land:0,in:false,sc:1,shake:0,fuel:s.fuel,f0:s.fuel,city:pick(CITY),pr:rnd(0,9),tr:[]});s.dead=1;snd(s.fuel?900:640,.08,'triangle',.05);if(s.fuel){say('⛽ 기름이 얼마 안 남은 비행기예요! 먼저 내려 줘요!',2.6);snd(900,.1,'square',.03,0,.16)}}}soon=soon.filter(s=>!s.dead);
+ S.windT-=g;if(S.windT<=0){S.windT=rnd(24,34);S.wind*=-1;S.wf=2.2;say('🌬️ 바람이 바뀌었어요! 이제 반대쪽에서 내려요',2.8);tune([700,560,700],.1,.12,'sine',.05)}S.wf=(S.wf||0)-dt;
+ for(const c of clouds){c.x+=c.vx*g;c.y+=c.vy*g;if(c.x<30||c.x>610)c.vx=Math.abs(c.vx)*(c.x<30?1:-1);if(c.y<80||c.y>365)c.vy=Math.abs(c.vy)*(c.y<80?1:-1);c.z-=g;c.b=Math.max(0,c.b-dt*4);if(c.z<0){c.z=rnd(2.5,6);c.b=1}}
+ for(const p of planes){p.pr+=g*(p.k==='heli'?26:30);const sp=p.K.sp*(1+Math.min(.35,(S.st-1)*.035));
+  if(p.land){p.land+=g;const r=p.lock,T=r.k==='P'?1.5:2.1,q=p.land/T;if(r.k!=='P'){const e=p.le,v=q<1?q*(1.75-.75*q):1;p.x=e.x+Math.cos(p.la)*r.l*.84*v;p.y=e.y+Math.sin(p.la)*r.l*.84*v;p.a=p.la}p.sc=1-.28*Math.min(1,q*1.6);p.al=Math.min(1,Math.max(0,(1.15-q)/.25));if(q>=1.15)p.dead=1;continue}
+  p.shake=Math.max(0,p.shake-g);let step=sp*g;
+  if(p.path.length){while(step>0&&p.path.length){const n=p.path[0],d=hyp(n.x-p.x,n.y-p.y);if(d<=step){p.x=n.x;p.y=n.y;step-=d;p.path.shift()}else{const ta=Math.atan2(n.y-p.y,n.x-p.x);p.x+=(n.x-p.x)/d*step;p.y+=(n.y-p.y)/d*step;p.ta=ta;step=0}}
+   if(p.ta!=null)p.a+=angd(p.a,p.ta)*Math.min(1,g*9);if(!p.path.length&&p.lock)touch(p)}
+  else{p.x+=Math.cos(p.a)*step;p.y+=Math.sin(p.a)*step;const m=20;if(p.in){let vx=Math.cos(p.a),vy=Math.sin(p.a),h=0;if(p.x<m&&vx<0||p.x>W-m&&vx>0){vx=-vx;h=1}if(p.y<TOP+m&&vy<0||p.y>H-m&&vy>0){vy=-vy;h=1}if(h)p.a=Math.atan2(vy,vx)}}
+  if(!p.in&&p.x>12&&p.x<W-12&&p.y>TOP+8&&p.y<H-12)p.in=true;
+  if(p.fuel&&p.in){p.fuel-=g;if(p.fuel<8&&!p.fw){p.fw=1;snd(330,.25,'square',.04)}if(p.fuel<=0){miss(p,null,'⛽ 기름이 모자라 가까운 다른 공항에 내렸어요');if(state!=='play')return}}
+  if(p.k==='jet'||p.k==='cargo'){p.tt=(p.tt||0)-g;if(p.tt<=0){p.tt=.12;p.tr.push({x:p.x,y:p.y,l:1})}}for(const q of p.tr)q.l-=g*.55;p.tr=p.tr.filter(q=>q.l>0);
+  for(const c of clouds)if(!p.shake&&p.in&&hyp(p.x-c.x,p.y-c.y)<c.r*.72){p.shake=3.4;c.b=1;p.path=[];p.lock=null;p.a+=rnd(-.9,.9);if(draw1&&draw1.p===p)draw1=null;say('⛈️ 천둥 구름이에요! 비행기가 흔들려서 길이 지워졌어요',2.2);snd(90,.4,'sawtooth',.07,-30)}}
+ planes=planes.filter(p=>!p.dead);
+ let warn=false;const fl=planes.filter(p=>!p.land&&p.in);for(const p of planes)p.warn=0;
+ for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++){const a=fl[i],b=fl[j],d=hyp(a.x-b.x,a.y-b.y),R=a.K.r+b.K.r;if(d<R*.8){miss(a,b,'💨 부딪힐 뻔했어요! 두 대 모두 급히 위로 피했어요');return}if(d<R+22){a.warn=b.warn=1;warn=true}}
+ S.al=(S.al||0)-dt;if(warn&&S.al<=0){S.al=.42;snd(980,.09,'square',.035)}
+ for(const f of fx){f.l-=dt;if(f.t)f.y-=dt*18}fx=fx.filter(f=>f.l>0);
+ if(S.left<=0&&!planes.length&&!soon.length&&state==='play')clear();
+ $('msg').innerHTML=S.msgT>0?S.msg:`🗼 ${S.st}단계 · 남은 비행기 ${S.left+soon.length+planes.filter(p=>!p.land).length} · 점수 ${S.score.toLocaleString()}`}
+function touch(p){const r=p.lock;p.land=.001;p.le={x:p.x,y:p.y};p.la=p.ld;p.tr=[];S.land++;S.done++;S.combo++;const g=100+Math.min(100,S.combo*5)+(p.f0?80:0);S.score+=g;pop(p.x,p.y-14,`${p.city} +${g}`,'#fff2a8');if(r.k!=='P')for(let i=0;i<7;i++)fx.push({x:p.x+rnd(-5,5),y:p.y+rnd(-5,5),p:1,l:.8});tune(p.f0?[660,830,990,1320]:[660,880],.07,.11,'triangle',.05)}
+function miss(a,b,m){a.dead=1;if(b)b.dead=1;if(draw1&&(draw1.p===a||draw1.p===b))draw1=null;for(const p of[a,b])if(p)fx.push({x:p.x,y:p.y,up:p,l:1.1});planes=planes.filter(p=>!p.dead);S.hearts--;S.lost++;S.combo=0;S.flash=.7;say(m+' ❤️ -1',2.8);snd(260,.5,'sawtooth',.06,-120);if(S.hearts<=0)over()}
+function clear(){state='note';S.at=performance.now();draw1=null;const i=(S.st-1)%NOTES.length;S.note=i;if(!notesSeen.includes(i)){notesSeen.push(i);store.set('notes',notesSeen);renderNotes()}S.stars=S.lost===0?3:S.lost===1?2:1;S.score+=S.stars*200;if(S.stars===3&&S.hearts<3)S.hearts++;if(S.st>best){best=S.st;store.set('best',best);$('best').textContent=best}tune([523,659,784,1046],.1,.18,'triangle',.06);say(`✅ ${S.st}단계 끝! ${'⭐'.repeat(S.stars)} 화면을 누르면 다음 공항`,99)}
+function over(){state='over';draw1=null;if(S.score>bestS){bestS=S.score;store.set('bestS',bestS)}$('bestS').textContent=bestS;$('oT').textContent='오늘 관제는 여기까지!';$('oS').innerHTML=`<b>${S.st}단계 · ${ST[(S.st-1)%ST.length].n}</b><br>점수 ${S.score.toLocaleString()} · ${S.land}대 착륙<br>최고 기록 ${best}단계`;const n=pick(NOTES);$('oTip').innerHTML=`<b>✈️ ${n[0]}</b><br>${n[1]}`;setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},800)}
+function renderNotes(){$('notes').innerHTML=`<summary><b>📘 하늘 과학 노트 ${notesSeen.length}/${NOTES.length}</b> (단계를 깰 때마다 열려요)</summary>`+NOTES.map((n,i)=>notesSeen.includes(i)?`<p style="margin:6px 0"><b>${i+1}. ${n[0]}</b><br>${n[1]}</p>`:`<p style="margin:6px 0;opacity:.5">${i+1}. ???</p>`).join('')}
+renderNotes();
+/* ---------- 길 그리기 ---------- */
+function startPath(p){draw1={p,last:{x:p.x,y:p.y}};p.path=[];p.lock=null}
+function addPt(x,y){if(!draw1)return;const p=draw1.p;if(p.dead||p.land||p.shake>2.6){draw1=null;return}x=Math.max(8,Math.min(W-8,x));y=Math.max(TOP+8,Math.min(H-8,y));const l=draw1.last,d=hyp(x-l.x,y-l.y);if(d<5)return;const n=Math.floor(d/5);
+ for(let i=1;i<=n;i++){const q={x:l.x+(x-l.x)*i/n,y:l.y+(y-l.y)*i/n};p.path.push(q);
+  for(const r of RW){const e=entry(r);if(hyp(q.x-e.x,q.y-e.y)>(r.k==='P'?17:16))continue;
+   if(p.K.to!==r.k){if(S.msgT<.5){say(`${p.K.n}는 ${RN[p.K.to]}에 내려요!`,1.5);snd(220,.12,'square',.03)}continue}
+   const da=dirA(r);if(r.k!=='P'){const b=p.path[Math.max(0,p.path.length-7)],aa=p.path.length>2?Math.atan2(e.y-b.y,e.x-b.x):p.a;if(Math.abs(angd(aa,da))>1.45){if(S.msgT<.5)say('➡️ 화살표 방향으로 들어와야 해요 (맞바람!)',1.6);continue}}
+   p.path=smooth(p);p.path.push(e);p.lock=r;p.ld=da;draw1=null;snd(880,.07);snd(1175,.09,'triangle',.05,0,.07);return}}
+ draw1.last={x,y};if(p.path.length>260)p.path.length=260}
+function smooth(p){let a=[{x:p.x,y:p.y},...p.path];for(let k=0;k<3;k++)a=a.map((q,i)=>i&&i<a.length-1?{x:(a[i-1].x+q.x*2+a[i+1].x)/4,y:(a[i-1].y+q.y*2+a[i+1].y)/4}:q);return a.slice(1)}
+/* ---------- 지도 그리기 ---------- */
+const rr=(x,a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+const ci=(x,a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,TAU);x.fill()};
+const T=(s,x,y,z,c,al='center')=>{ctx.font=`${z}px Jua,sans-serif`;ctx.textAlign=al;ctx.fillStyle=c;ctx.fillText(s,x,y)};
+const TH={isle:['#1f8fc4','#7cc466','#f4e2ae'],city:['#3d93bd','#8fbf72','#cfd6c2'],snow:['#6fb3d6','#e9f1f6','#cddbe5'],sand:['#1d9fc9','#ebca8c','#f7e3b5'],jungle:['#129a9c','#3f9a4e','#f2dfa4'],night:['#0d1f3d','#1c2b45','#26395a']};
+function buildMap(i){const s=ST[i],[WA,LA,BE]=TH[s.th],c=document.createElement('canvas');c.width=W*3;c.height=H*3;const x=c.getContext('2d');x.scale(3,3);let sd=i*97+13;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,ra=(a,b)=>a+R()*(b-a),night=s.th==='night';
+ const near=(px,py,m)=>{for(const k of['A','B']){const[a,b,g,l]=s[k],u=Math.cos(g*D),v=Math.sin(g*D),t=Math.max(-l/2-16,Math.min(l/2+16,(px-a)*u+(py-b)*v));if(hyp(px-a-u*t,py-b-v*t)<m)return true}return hyp(px-s.P[0],py-s.P[1])<m+8||hyp(px-TM[0],py-TM[1])<52};
+ const TM=[[505,176],[495,196],[510,232],[500,212],[500,170],[505,222]][i];
+ const water=()=>{x.fillStyle=WA;x.fillRect(0,0,W,H);for(let k=0;k<26;k++){const a=ra(0,W),b=ra(0,H),r=ra(40,130),g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,k%2?'rgba(255,255,255,.07)':'rgba(0,30,80,.10)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2)}x.strokeStyle='rgba(255,255,255,.20)';x.lineWidth=1;for(let k=0;k<120;k++){const a=ra(0,W),b=ra(0,H);x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+4,b-2.4,a+8,b);x.stroke()}};
+ const blob=(cx,cy,rx,ry,n,j)=>{const q=[];for(let k=0;k<n;k++){const a=k/n*TAU,r=1+ra(-j,j);q.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}const p=new Path2D();for(let k=0;k<n;k++){const a=q[k],b=q[(k+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];k?p.quadraticCurveTo(a[0],a[1],m[0],m[1]):p.moveTo(m[0],m[1])}const a=q[0],b=q[1];p.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);p.closePath();return p};
+ const land=p=>{x.save();x.lineJoin='round';x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=17;x.stroke(p);x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=9;x.stroke(p);x.strokeStyle=BE;x.lineWidth=6;x.stroke(p);x.fillStyle=LA;x.fill(p);x.restore()};
+ const tex=(n,a,b)=>{for(let k=0;k<n;k++){const u=ra(0,W),v=ra(0,H),r=ra(14,70),g=x.createRadialGradient(u,v,0,u,v,r);const kk=k%2?a:b;g.addColorStop(0,kk);g.addColorStop(1,kk.replace(/,[^,]*\)$/,',0)'));x.fillStyle=g;x.fillRect(u-r,v-r,r*2,r*2)}};
+ const tree=(a,b,r,k)=>{ci(x,a+r*.45,b+r*.55,r,'rgba(0,20,10,.25)');ci(x,a,b,r,k);ci(x,a-r*.28,b-r*.3,r*.58,'rgba(255,255,255,.2)')};
+ const forest=(cx,cy,n,sp,ks)=>{for(let k=0;k<n;k++){const a=cx+ra(-sp,sp),b=cy+ra(-sp*.7,sp*.7);if(!near(a,b,26))tree(a,b,ra(3.5,6.5),ks[Math.floor(R()*ks.length)])}};
+ const bld=(a,b,w,h,z,k)=>{x.fillStyle='rgba(0,0,0,.25)';x.fillRect(a+z*.6,b+z*.8,w,h);x.fillStyle=k;x.fillRect(a,b,w,h);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(a,b,w,h*.3);x.fillStyle='rgba(0,0,0,.14)';x.fillRect(a+w*.62,b,w*.38,h);if(night){for(let u=a+2;u<a+w-1.5;u+=3.4)for(let v=b+2;v<b+h-1.5;v+=3.4)if(R()<.42){x.fillStyle=R()<.7?'#ffe08a':'#a8d8ff';x.fillRect(u,v,1.5,1.5)}}else{x.fillStyle='rgba(255,255,255,.4)';x.fillRect(a+w*.2,b+h*.42,w*.24,h*.24)}};
+ const field=(a,b,w,h,g,k)=>{if(near(a+w/2,b+h/2,46))return;x.save();x.translate(a,b);x.rotate(g);x.fillStyle=k;x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.10)';x.lineWidth=1;for(let q=3;q<h;q+=4){x.beginPath();x.moveTo(0,q);x.lineTo(w,q);x.stroke()}x.restore()};
+ const road=(pts,w,k)=>{x.strokeStyle=k;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();pts.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()};
+ const ship=(a,b,g)=>{x.save();x.translate(a,b);x.rotate(g);x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=2;x.beginPath();x.moveTo(-12,0);x.lineTo(-32,5);x.moveTo(-12,0);x.lineTo(-32,-5);x.stroke();x.fillStyle='#fff';x.beginPath();x.moveTo(-12,-4);x.lineTo(6,-4);x.lineTo(13,0);x.lineTo(6,4);x.lineTo(-12,4);x.fill();x.fillStyle='#d9573f';x.fillRect(-8,-2.2,9,4.4);x.restore()};
+ const GR=['#2f7d43','#3f9a50','#58ad55'];
+ if(s.th==='isle'||s.th==='jungle'){water();const p=blob(s.th==='isle'?355:335,s.th==='isle'?226:220,235,s.th==='isle'?140:158,15,.09);land(p);x.save();x.clip(p);tex(34,'rgba(40,120,50,.16)','rgba(240,255,170,.16)');if(s.th==='isle'){for(let k=0;k<26;k++)field(ra(130,560),ra(80,350),ra(26,44),ra(18,30),ra(-.4,.4),pick2(R,['#a5d06b','#c9d56a','#8cc25f','#e3cf6f']));for(let k=0;k<9;k++)forest(ra(140,570),ra(90,350),9,24,GR);}else for(let k=0;k<44;k++)forest(ra(100,570),ra(60,380),9,30,['#1f6e3a','#2b8a47','#46a04c']);x.restore();land2();if(s.th==='isle'){land(blob(70,120,38,24,9,.12));forest(70,120,8,18,GR);land(blob(596,346,30,20,9,.12))}else{land(blob(66,330,44,30,9,.12));forest(66,330,14,26,GR);land(blob(590,90,36,24,9,.12));forest(590,90,10,20,GR)}ship(70,230,.3);ship(590,200,2.6);ship(180,378,-.1);ship(110,56,.2)}
+ function land2(){}
+ if(s.th==='city'){x.fillStyle=LA;x.fillRect(0,0,W,H);tex(40,'rgba(40,110,60,.18)','rgba(250,250,200,.16)');x.strokeStyle='#e9e2c4';x.lineWidth=46;x.lineCap='round';const rv=()=>{x.beginPath();x.moveTo(-20,366);x.bezierCurveTo(120,330,170,398,330,372);x.bezierCurveTo(470,350,540,396,670,352)};rv();x.stroke();x.strokeStyle=WA;x.lineWidth=39;x.stroke();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.stroke();road([[0,60],[200,70],[420,50],[640,66]],7,'#b9bfc4');road([[90,34],[110,330]],7,'#b9bfc4');road([[575,34],[560,400]],7,'#b9bfc4');for(const[a,b,w,h]of[[8,76,92,250],[120,84,70,60],[584,72,54,270],[470,72,80,60],[8,34,190,24],[430,344,110,8]])for(let u=a;u<a+w-10;u+=ra(15,20))for(let v=b;v<b+h-10;v+=ra(15,20))if(!near(u+7,v+7,40))bld(u,v,ra(9,14),ra(9,14),ra(3,9),pick2(R,['#e8ebef','#c9d3dc','#f1ddc4','#b8c7d4','#dfe7d9']));for(let k=0;k<10;k++)forest(ra(120,560),ra(80,340),6,20,GR);x.fillStyle='#e6e9ec';for(const a of[150,400]){x.fillRect(a,340,9,62)}ship(270,378,0)}
+ if(s.th==='snow'){x.fillStyle=LA;x.fillRect(0,0,W,H);tex(44,'rgba(120,160,190,.18)','rgba(255,255,255,.5)');land3(blob(120,330,86,42,10,.12));for(let k=0;k<34;k++){const a=ra(0,W),b=ra(40,H),z=ra(22,46);if(near(a,b,66)||hyp(a-120,(b-330)*1.6)<104)continue;x.fillStyle='rgba(40,70,100,.22)';x.beginPath();x.moveTo(a-z*.7,b+z*.5);x.lineTo(a+z*1.2,b+z*.75);x.lineTo(a+z*.2,b-z*.5);x.fill();x.fillStyle='#8ea3b5';x.beginPath();x.moveTo(a-z*.75,b+z*.5);x.lineTo(a,b-z*.62);x.lineTo(a+z*.12,b+z*.55);x.fill();x.fillStyle='#657c92';x.beginPath();x.moveTo(a,b-z*.62);x.lineTo(a+z*.8,b+z*.45);x.lineTo(a+z*.12,b+z*.55);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(a,b-z*.62);x.lineTo(a-z*.3,b-z*.17);x.lineTo(a-z*.1,b-z*.26);x.lineTo(a+z*.03,b-z*.1);x.lineTo(a+z*.16,b-z*.26);x.lineTo(a+z*.3,b-z*.2);x.fill()}for(let k=0;k<26;k++)forest(ra(20,620),ra(50,390),7,24,['#3d6b5a','#4d7f6a','#2f5a4c']);for(let k=0;k<9;k++){const a=ra(150,600),b=ra(80,380);if(!near(a,b,44))bld(a,b,10,8,4,'#b5533c')}}
+ function land3(p){x.strokeStyle='#fff';x.lineWidth=7;x.stroke(p);x.fillStyle=WA;x.fill(p);x.save();x.clip(p);tex(6,'rgba(255,255,255,.2)','rgba(0,60,110,.18)');x.restore()}
+ if(s.th==='sand'){x.fillStyle=LA;x.fillRect(0,0,W,H);tex(46,'rgba(190,130,60,.18)','rgba(255,245,210,.35)');x.strokeStyle='rgba(170,115,50,.22)';x.lineWidth=2;for(let k=0;k<70;k++){const a=ra(0,W),b=ra(40,300),l=ra(20,60);if(near(a,b,44))continue;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+l/2,b-ra(6,14),a+l,b);x.stroke()}const p=new Path2D('M-10 350 C120 322 200 372 330 350 C450 330 540 376 650 338 L650 420 L-10 420 Z');land(p.constructor===Path2D?p:p);x.save();x.clip(p);x.fillStyle=WA;x.fillRect(0,0,W,H);tex(16,'rgba(255,255,255,.14)','rgba(0,50,90,.14)');x.restore();road([[0,96],[230,84],[420,96],[640,78]],7,'#6f7378');x.setLineDash([6,6]);road([[0,96],[230,84],[420,96],[640,78]],1,'#fff');x.setLineDash([]);for(const[a,b]of[[40,150],[70,230],[590,130],[585,300],[120,60],[60,300]])for(let k=0;k<6;k++)bld(a+ra(-28,24),b+ra(-22,20),ra(8,13),ra(8,13),ra(4,14),pick2(R,['#fff6e3','#f0dcb4','#d9e6ee','#e7cfa0']));forest(150,196,12,24,['#5b8f3f','#77a84c']);ci(x,150,206,9,WA);forest(566,220,8,18,['#5b8f3f']);ship(120,380,0);ship(520,384,3.1)}
+ if(s.th==='night'){x.fillStyle='#1b2943';x.fillRect(0,0,W,H);tex(30,'rgba(90,130,210,.10)','rgba(0,0,0,.2)');x.strokeStyle='#0a1830';x.lineWidth=52;x.lineCap='round';x.beginPath();x.moveTo(40,20);x.bezierCurveTo(90,140,30,260,110,420);x.stroke();x.strokeStyle='rgba(120,180,255,.13)';x.lineWidth=2;for(let k=0;k<20;k++){x.beginPath();const b=ra(40,390);x.moveTo(ra(50,80),b);x.lineTo(ra(80,104),b);x.stroke()}for(const g of[[0,70,640],[0,376,640]]){road([[g[0],g[1]],[g[2],g[1]]],5,'#32466b');for(let a=4;a<W;a+=9){x.fillStyle=a%2?'#ffd98a':'#ff8f6b';x.fillRect(a,g[1]-1.4,2.6,1.3);x.fillRect(a+4,g[1]+.6,2.6,1.3)}}for(let u=2;u<W;u+=18)for(let v=38;v<H;v+=18){const rx=60+Math.sin((v-20)/90)*18+(v/400)*30;if(near(u+7,v+7,44)||Math.abs(u+7-rx)<36||Math.abs(v+6-70)<13||Math.abs(v+6-376)<13||R()<.12)continue;bld(u+ra(0,2),v+ra(0,2),ra(11,15),ra(11,15),ra(3,9),pick2(R,['#33486f','#2c3f63','#3d5480','#273a5c']))}x.fillStyle='#3b4f78';x.fillRect(20,210,90,7);for(let a=22;a<108;a+=5)ci(x,a,213.5,1.1,'#ffe9a8')}
+ // 공항 땅
+ const G=night?'#24324a':s.th==='snow'?'#c3d0da':s.th==='sand'?'#d8b878':'#93c675';for(const k of['A','B']){const[a,b,g,l]=s[k],w=k==='A'?25:18;x.save();x.translate(a,b);x.rotate(g*D);rr(x,-l/2-20,-w/2-13,l+40,w+26,14,G);x.restore()}ci(x,s.P[0],s.P[1],32,G);
+ // 유도로와 터미널
+ const TA=night?'#3c4a63':'#8d959d';x.strokeStyle=TA;x.lineWidth=8;x.lineCap='round';for(const k of['A','B']){const[a,b,g,l]=s[k];x.beginPath();x.moveTo(a+Math.cos(g*D)*l*.3*(TM[0]>a?1:-1),b+Math.sin(g*D)*l*.3*(TM[0]>a?1:-1));x.lineTo(TM[0]-20,TM[1]);x.stroke()}
+ rr(x,TM[0]-38,TM[1]-32,76,64,8,TA);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(TM[0]-7,TM[1]-22,30,56);rr(x,TM[0]-12,TM[1]-27,30,54,5,night?'#6d82ab':'#f4f7fa');rr(x,TM[0]-9,TM[1]-24,24,10,3,night?'#ffdf8f':'#7fb8dd');rr(x,TM[0]-9,TM[1]-9,24,18,3,night?'#8ea4cf':'#dfe6ec');rr(x,TM[0]-9,TM[1]+14,24,10,3,night?'#ffdf8f':'#7fb8dd');ci(x,TM[0]+27,TM[1]-23,8,'rgba(0,0,0,.25)');ci(x,TM[0]+25,TM[1]-25,7.5,'#fff');ci(x,TM[0]+25,TM[1]-25,5,'#3f8fd0');ci(x,TM[0]+25,TM[1]-25,2,'#ff5a4a');
+ for(const b of[-18,0,18]){x.save();x.translate(TM[0]-25,TM[1]+b);x.scale(.36,.36);planeShape(x,'jet','#8aa0b5',0);x.restore()}
+ // 활주로
+ for(const k of['A','B']){const[a,b,g,l]=s[k],w=k==='A'?25:18;x.save();x.translate(a,b);x.rotate(g*D);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(-l/2-3,-w/2+3,l+8,w+2);x.fillStyle=night?'#2b3140':'#50565e';x.fillRect(-l/2-4,-w/2,l+8,w);x.strokeStyle='#ffffffcc';x.lineWidth=1.2;x.strokeRect(-l/2-2,-w/2+2,l+4,w-4);x.fillStyle='#fff';for(let q=-l/2+44;q<l/2-44;q+=15)x.fillRect(q,-.9,9,1.8);for(const e of[-1,1])for(let q=-w/2+4.5;q<w/2-3;q+=3.6)x.fillRect(e>0?l/2-12:-l/2+2,q,10,1.7);const N=((Math.round(((g+90+360)%360)/10)+35)%36)+1,M=(N+17)%36+1;x.font=`bold ${k==='A'?11:8.5}px sans-serif`;x.textAlign='center';for(const[e,n]of[[-1,N],[1,M]]){x.save();x.translate(e*(l/2-22),0);x.rotate(e<0?Math.PI/2:-Math.PI/2);x.fillText(String(n).padStart(2,'0'),0,3.4);x.restore()}for(let q=-l/2;q<=l/2+1;q+=l/12){ci(x,q,-w/2-1.5,1.3,night?'#ffe9a0':'#ffd24a');ci(x,q,w/2+1.5,1.3,night?'#ffe9a0':'#ffd24a')}x.restore()}
+ const[a,b]=s.P;ci(x,a+1.5,b+2.5,20,'rgba(0,0,0,.22)');ci(x,a,b,20,night?'#2b3140':'#50565e');x.strokeStyle='#3ddc84';x.lineWidth=2.5;x.beginPath();x.arc(a,b,16.5,0,TAU);x.stroke();x.fillStyle='#fff';x.font='bold 19px sans-serif';x.textAlign='center';x.fillText('H',a,b+7);
+ const v=x.createRadialGradient(W/2,H/2,220,W/2,H/2,420);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,night?'rgba(0,0,20,.5)':'rgba(0,20,50,.28)');x.fillStyle=v;x.fillRect(0,0,W,H);return c}
+const pick2=(R,a)=>a[Math.floor(R()*a.length)];
+function planeShape(x,k,col,pr,shadow){const B=shadow||'#fbfdff',C=shadow||col,L=shadow||'#cfd9e3';x.lineJoin='round';const P=(f,...q)=>{x.fillStyle=f;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()};
+ if(k==='jet'||k==='cargo'){const c=k==='cargo';P(L,[5,-2],[-7,-21],[-12,-21],[-5,-2]);P(L,[5,2],[-7,21],[-12,21],[-5,2]);P(C,[-6.6,-20],[-8,-22.5],[-13,-22.5],[-11,-19]);P(C,[-6.6,20],[-8,22.5],[-13,22.5],[-11,19]);rr(x,-1.5,-11.5,7,3.6,1.8,shadow||'#7f8d9b');rr(x,-1.5,8,7,3.6,1.8,shadow||'#7f8d9b');if(c){rr(x,-6,-17,6.4,3.2,1.6,shadow||'#7f8d9b');rr(x,-6,13.8,6.4,3.2,1.6,shadow||'#7f8d9b')}P(C,[-15,-1],[-21,-8.5],[-24,-8.5],[-21,0],[-24,8.5],[-21,8.5],[-15,1]);x.fillStyle=B;x.beginPath();const w=c?4.7:3.7;x.moveTo(22,0);x.quadraticCurveTo(19,-w,12,-w);x.lineTo(-13,-w);x.quadraticCurveTo(-20,-w*.6,-23,0);x.quadraticCurveTo(-20,w*.6,-13,w);x.lineTo(12,w);x.quadraticCurveTo(19,w,22,0);x.fill();if(!shadow){x.fillStyle='#25405e';x.beginPath();x.moveTo(18.6,-1.9);x.lineTo(15,-2.7);x.lineTo(15,2.7);x.lineTo(18.6,1.9);x.fill();x.fillStyle=C;x.fillRect(-13,-.9,25,1.8);if(c)x.fillRect(-4,-w,5,w*2);x.fillStyle='rgba(0,30,60,.12)';x.fillRect(-13,1.4,25,w-1.4)}}
+ if(k==='light'){rr(x,-2,-19,8.5,38,3.5,C);rr(x,-20,-7.5,5,15,2.5,C);x.fillStyle=B;x.beginPath();x.moveTo(14,0);x.quadraticCurveTo(12,-3.8,5,-3.8);x.lineTo(-19,-1.4);x.lineTo(-19,1.4);x.lineTo(5,3.8);x.quadraticCurveTo(12,3.8,14,0);x.fill();if(!shadow){rr(x,1,-2.7,6,5.4,2,'#25405e');x.fillStyle='rgba(255,255,255,.4)';x.fillRect(-1,-18,2,36);ci(x,14,0,1.8,'#555');x.globalAlpha=.35;x.fillStyle='#fff';x.beginPath();x.ellipse(15.5,0,1.6,8.5,0,0,TAU);x.fill();x.globalAlpha=1}}
+ if(k==='heli'){rr(x,-23,-1.5,18,3,1.5,C);rr(x,-24,-5,3,10,1.5,C);x.fillStyle=C;x.beginPath();x.ellipse(2,0,10.5,6.6,0,0,TAU);x.fill();if(!shadow){x.fillStyle='#25405e';x.beginPath();x.ellipse(7,0,4.4,4.6,0,0,TAU);x.fill();x.fillStyle='#ffffff66';x.beginPath();x.ellipse(8,-1.8,1.6,1.4,0,0,TAU);x.fill();rr(x,-4,-5.5,9,1.4,.7,'#444');rr(x,-4,4.1,9,1.4,.7,'#444')}x.save();x.translate(0,0);x.rotate(pr);x.globalAlpha=shadow?.6:.85;for(let q=0;q<4;q++){x.rotate(Math.PI/2);rr(x,0,-1.1,20,2.2,1.1,shadow||'#3b4652')}x.globalAlpha=.13;ci(x,0,0,20,'#fff');x.globalAlpha=1;x.restore();if(!shadow)ci(x,0,0,2,'#222')}}
+function drawPlane(p){const s=p.K.s*(p.sc||1),h=p.land?Math.max(0,1-p.land*2.4):1,sx=p.shake>0?Math.sin(tAll*50)*2:0;ctx.globalAlpha=p.al==null?1:p.al;
+ ctx.save();ctx.translate(p.x+2+7*h,p.y+2+11*h);ctx.rotate(p.a);ctx.scale(s*.94,s*.94);ctx.globalAlpha*=.3;planeShape(ctx,p.k,'',p.pr,'#04142a');ctx.restore();ctx.globalAlpha=p.al==null?1:p.al;
+ ctx.save();ctx.translate(p.x+sx,p.y);ctx.rotate(p.a);ctx.scale(s,s);planeShape(ctx,p.k,p.K.col,p.pr);if(MAPN()==='night'&&!p.land){const b=Math.sin(tAll*7+p.pr*.01)>.2;ci(ctx,-9,-20,1.6,b?'#ff4040':'#6a1a1a');ci(ctx,-9,20,1.6,b?'#50ff80':'#1a5a2a')}ctx.restore();ctx.globalAlpha=1}
+const MAPN=()=>S?ST[(S.st-1)%ST.length].th:'isle';
+function drawCloud(c){ctx.save();ctx.translate(c.x+9,c.y+14);ctx.globalAlpha=.2;for(const[a,b,r]of CP)ci(ctx,a*c.r,b*c.r,r*c.r,'#04142a');ctx.restore();ctx.save();ctx.translate(c.x,c.y);ctx.globalAlpha=.93;for(const[a,b,r]of CP)ci(ctx,a*c.r,b*c.r+2,r*c.r,'#3f4a5e');for(const[a,b,r]of CP)ci(ctx,a*c.r-1.5,b*c.r-2,r*c.r*.88,c.b>.4?'#c9d2ff':'#66728a');for(const[a,b,r]of CP)ci(ctx,a*c.r-4,b*c.r-5,r*c.r*.5,c.b>.4?'#fff':'#8693ab');ctx.globalAlpha=1;const k=.8+.2*Math.sin(tAll*4);ctx.fillStyle=c.b>.2?'#fff27a':'#ffd23f';ctx.scale(k,k);ctx.beginPath();[[3,-13],[-8,3],[-1,3],[-4,14],[8,-3],[1,-3]].forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath();ctx.fill();ctx.strokeStyle='#5a4300';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+const CP=[[0,0,.62],[-.55,.1,.45],[.55,.08,.46],[-.25,-.36,.45],[.3,-.34,.42],[-.2,.38,.42],[.3,.38,.38]];
+const FASTB={x:6,y:356,w:74,h:38};
+function draw(){const mi=S?(S.st-1)%ST.length:0;if(!MAP[mi]){MAP={};MAP[mi]=buildMap(mi)}ctx.setTransform(2,0,0,2,0,0);ctx.textBaseline='alphabetic';ctx.drawImage(MAP[mi],0,0,W,H);
+ if(S){ // 활주로 화살표
+  for(const r of RW){const e=entry(r),c=RC[r.k],hot=draw1&&draw1.p.K.to===r.k,z=hot?1.25+.12*Math.sin(tAll*10):1;if(r.k==='P'){ctx.strokeStyle=c;ctx.lineWidth=hot?4:2;ctx.globalAlpha=hot?1:.6;ctx.beginPath();ctx.arc(r.x,r.y,22+(hot?Math.sin(tAll*9)*2:0),0,TAU);ctx.stroke();ctx.globalAlpha=1;continue}
+   ctx.save();ctx.translate(e.x,e.y);ctx.rotate(dirA(r));ctx.scale(z,z);for(let q=0;q<3;q++){const f=(tAll*1.6+q/3)%1,x=-34+f*30;ctx.globalAlpha=Math.sin(f*Math.PI);ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=6.5;ctx.lineCap=ctx.lineJoin='round';const ch=()=>{ctx.beginPath();ctx.moveTo(x-5,-8);ctx.lineTo(x+3,0);ctx.lineTo(x-5,8);ctx.stroke()};ch();ctx.strokeStyle=c;ctx.lineWidth=4;ch()}ctx.globalAlpha=1;ctx.fillStyle=c;rr(ctx,-3.5,-r.w/2-3,5,r.w+6,2,c);ctx.restore()}
+  for(const p of planes)if(p.path.length){ctx.lineCap=ctx.lineJoin='round';const go=()=>{ctx.beginPath();ctx.moveTo(p.x,p.y);for(const q of p.path)ctx.lineTo(q.x,q.y);ctx.stroke()};ctx.strokeStyle='rgba(0,20,50,.35)';ctx.lineWidth=5;go();ctx.strokeStyle=p.lock?p.K.col:'#fff';ctx.lineWidth=p.lock?3:2.6;ctx.setLineDash(p.lock?[]:[7,6]);ctx.lineDashOffset=-tAll*22;go();ctx.setLineDash([])}
+  for(const p of planes)for(const q of p.tr){ctx.globalAlpha=q.l*.4;ci(ctx,q.x-Math.cos(p.a)*0,q.y,2.2+(1-q.l)*2.5,'#fff')}ctx.globalAlpha=1;
+  for(const p of planes)if(p.land)drawPlane(p);for(const p of planes)if(!p.land){if(p.warn){ctx.strokeStyle='#ff2f2f';ctx.lineWidth=3;ctx.globalAlpha=.6+.4*Math.sin(tAll*18);ctx.beginPath();ctx.arc(p.x,p.y,p.K.r+13,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,40,40,.18)';ctx.fill();ctx.globalAlpha=1}if(draw1&&draw1.p===p){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(p.x,p.y,p.K.r+10,0,TAU);ctx.stroke()}drawPlane(p);
+   if(p.fuel){const q=p.fuel/p.f0,hot=q<.35;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(p.x,p.y,p.K.r+9,0,TAU);ctx.stroke();ctx.strokeStyle=hot?'#ff3b30':'#ff9f1a';ctx.beginPath();ctx.arc(p.x,p.y,p.K.r+9,-1.57,-1.57+TAU*q);ctx.stroke();T('⛽',p.x+p.K.r+11,p.y-p.K.r-3+(hot?Math.sin(tAll*16)*2:0),13,'#fff')}}
+  for(const c of clouds)drawCloud(c);
+  for(const s of soon){const x=Math.max(17,Math.min(W-17,s.x)),y=Math.max(TOP+17,Math.min(H-17,s.y)),a=Math.atan2(s.y-y,s.x-x),k=1+.12*Math.sin(tAll*12);ctx.save();ctx.translate(x,y);ctx.scale(k,k);ci(ctx,0,0,13,'rgba(0,15,40,.75)');ctx.rotate(a+Math.PI);ctx.fillStyle=KIND[s.k].col;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-5,-7.5);ctx.lineTo(-2,0);ctx.lineTo(-5,7.5);ctx.fill();ctx.restore();if(s.fuel)T('⛽',x+13,y-9,12,'#fff')}
+  for(const f of fx){if(f.p){ctx.globalAlpha=f.l*.6;ci(ctx,f.x,f.y,4+(.8-f.l)*9,'#fff');ctx.globalAlpha=1}else if(f.up){const q=1.1-f.l,p=f.up;ctx.save();ctx.globalAlpha=Math.max(0,f.l);ctx.translate(p.x,p.y-q*34);ctx.rotate(p.a);ctx.scale(p.K.s*(1+q*.9),p.K.s*(1+q*.9));planeShape(ctx,p.k,p.K.col,p.pr);ctx.restore()}else{ctx.globalAlpha=Math.min(1,f.l*2);ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#12305a';ctx.font='14px Jua,sans-serif';ctx.textAlign='center';ctx.strokeText(f.t,f.x,f.y);T(f.t,f.x,f.y,14,f.c);ctx.globalAlpha=1}}
+  // 위쪽 표시
+  rr(ctx,4,3,560,29,10,'rgba(10,26,54,.86)');T(`🗼 ${S.st}단계`,13,23,16,'#ffe27a','left');T(ST[mi].n,86,22.5,13,'#bcd4f2','left');ctx.font='14px sans-serif';ctx.fillStyle='#fff';ctx.fillText('❤️'.repeat(Math.max(0,S.hearts))+'🖤'.repeat(3-Math.max(0,S.hearts)),178,23);T(`✈️ ${S.done}/${S.quota}`,250,23,14.5,'#fff','left');T(`점수 ${S.score.toLocaleString()}`,322,23,14,'#fff','left');if(S.combo>2)T(`🔥${S.combo}`,418,23,14,'#ffb35a','left');
+  {const a=S.wind>0?RW[0].a+Math.PI:RW[0].a,x=528,y=17.5,k=S.wf>0?1.25+.2*Math.sin(tAll*14):1;T('바람',488,22.5,13,S.wf>0?'#ffe27a':'#bcd4f2');ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(k,k);ctx.strokeStyle=S.wf>0?'#ffe27a':'#9fe0ff';ctx.lineWidth=3;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(10,0);ctx.moveTo(4,-5.5);ctx.lineTo(10,0);ctx.lineTo(4,5.5);ctx.stroke();ctx.restore()}
+  if(S.wf>0){const a=S.wind>0?RW[0].a+Math.PI:RW[0].a;ctx.save();ctx.translate(W/2,H/2+20);ctx.rotate(a);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.lineCap='round';for(let q=0;q<16;q++){const f=(tAll*.9+q*.37)%1;ctx.globalAlpha=Math.sin(f*Math.PI)*.55*Math.min(1,S.wf);const y=(q-8)*25;ctx.beginPath();ctx.moveTo(-330+f*560,y);ctx.lineTo(-270+f*560,y);ctx.stroke()}ctx.restore();ctx.globalAlpha=1}
+  if(state==='play'){rr(ctx,FASTB.x,FASTB.y,FASTB.w,FASTB.h,11,fast?'rgba(255,210,74,.95)':'rgba(10,26,54,.8)');T(fast?'▶▶ 빠름':'▶ 보통',FASTB.x+37,FASTB.y+25,15,fast?'#3a2a00':'#fff')}
+  if(state==='play'&&S.msgT>0){ctx.font='14px Jua,sans-serif';const w=Math.min(520,ctx.measureText(S.msg).width+24);rr(ctx,350-w/2,368,w,26,10,'rgba(10,26,54,.9)');ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(S.msg,350,386,505)}
+  if(S.flash>0){ctx.fillStyle=`rgba(255,60,50,${S.flash*.4})`;ctx.fillRect(0,0,W,H)}}
+ if(state==='title'){ctx.fillStyle='rgba(6,20,46,.66)';ctx.fillRect(0,0,W,H);T('🗼 똑똑 관제탑',W/2,98,48,'#fff');['비행기를 끌어서 하늘길을 그려요','같은 색 활주로의 화살표까지 이으면 착륙!','비행기끼리 가까워지지 않게 조심해요','바람이 바뀌면 내리는 방향도 바뀌어요'].forEach((l,i)=>T(l,W/2,152+i*31,19,'#e6f0ff'));[['jet',250],['light',320],['heli',390]].forEach(([k,x])=>{ctx.save();ctx.translate(x,282);ctx.rotate(-.5);ctx.scale(1.15,1.15);planeShape(ctx,k,KIND[k].col,tAll*20);ctx.restore()});T('화면을 눌러 관제 시작!',W/2,346,27,'#ffd24a')}
+ if(state==='note'){const n=NOTES[S.note];ctx.fillStyle='rgba(6,20,46,.7)';ctx.fillRect(0,0,W,H);rr(ctx,70,36,500,328,18,'#fbfdff');T('⭐'.repeat(S.stars)+'▫️'.repeat(3-S.stars),W/2,80,34,'#000');T(`${S.st}단계 끝!  ${S.done}대 착륙`+(S.lost?` · 놓친 일 ${S.lost}번`:' · 완벽해요!'),W/2,111,19,'#1c6fc0');T(ST[mi].f,W/2,134,13.5,'#5a6b82');ctx.strokeStyle='#d5e0ec';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(104,146);ctx.lineTo(536,146);ctx.stroke();T('📘 '+n[0],W/2,180,25,'#12305a');ctx.font='16.5px "Noto Sans KR",sans-serif';ctx.fillStyle='#2b3650';let line='',yy=212;for(const wd of n[1].replace(/<[^>]+>/g,'').split(' ')){if(ctx.measureText(line+wd).width>440){ctx.fillText(line,W/2,yy);yy+=26;line=''}line+=wd+' '}ctx.fillText(line,W/2,yy);T(`화면을 누르면 다음: ${ST[S.st%ST.length].n} ▶`,W/2,344,19,'#1c6fc0')}
+ if(paused&&state==='play'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);T('잠깐 멈춤',W/2,H/2,30,'#fff')}}
+/* ---------- 입력 ---------- */
+function toLocal(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();const p=toLocal(e);
+ if(state==='title'){newGame();state='play';return}if(state==='note'){if(performance.now()-S.at<700)return;state='play';nextStage();return}if(state!=='play'||paused)return;
+ let b=null,bd=34;for(const q of planes)if(!q.land){const d=hyp(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}
+ if(b){startPath(b);draw1.id=e.pointerId;snd(620,.05);addPt(p.x,p.y);return}
+ if(p.x<=FASTB.x+FASTB.w+4&&p.y>=FASTB.y-4){fast=!fast;snd(700,.06)}});
+cv.addEventListener('pointermove',e=>{if(draw1&&draw1.id===e.pointerId&&!paused){const p=toLocal(e);addPt(p.x,p.y)}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(draw1){draw1.p.path=smooth(draw1.p);draw1=null}}));
+document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'||e.key==='ㄹ')fast=!fast;if(e.key==='p'||e.key==='Escape')paused=!paused});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'▶ 계속하기':'⏸ 잠깐 멈춤'};
+$('restart').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+$('again').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/atc.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 관제탑',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 관제탑에서 ${S.st}단계까지 비행기 ${S.land}대를 착륙시켰어요! 너도 하늘길을 그려 봐!`);
+$('fsBtn').onclick=()=>{const bx=$('boardBox'),on=!bx.classList.contains('fs');bx.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('fsBtn').textContent=on?'✕':'⛶';
+ try{if(on){const r=bx.requestFullscreen?bx.requestFullscreen():bx.webkitRequestFullscreen&&bx.webkitRequestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('boardBox').classList.contains('fs')){$('boardBox').classList.remove('fs');document.body.classList.remove('fsOn');$('fsBtn').textContent='⛶'}});
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt)}catch(e){console.error(e)}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+say('🗼 화면을 눌러 관제를 시작하세요!',99);
+window.__atc={get S(){return S},get state(){return state},set state(v){state=v},update,newGame,nextStage,draw,startPath,addPt,entry,dirA,rw:()=>RW,planes:()=>planes,clouds:()=>clouds,soon:()=>soon,KIND,plan,set fast(v){fast=v},get draw1(){return draw1}};
+}</script><script src="online.js" data-page="atc"></script></body></html>
