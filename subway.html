@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똑똑 지하철 - 우리 도시 노선 만들기 게임</title>
+<meta name="description" content="손가락으로 역과 역을 이어 지하철 노선을 만드는 무료 게임이에요. 서울, 부산, 대구, 대전, 광주, 인천에서 아침 출근과 저녁 퇴근 손님을 태워 나르며 우리나라 지리와 길 찾기 원리를 배워요.">
+<meta property="og:title" content="똑똑 지하철 - 노선을 그어라!">
+<meta property="og:description" content="출근길 손님이 몰려온다! 역이 붐비기 전에 노선을 이을 수 있을까?">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#14305c;--ink:#1a1f2b;--bg:#eef2f8;--acc:#1c78d0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#17325c;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:760px;width:100%;margin:0 auto}
+#board{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:pointer;box-shadow:0 6px 0 #070d1d;user-select:none;-webkit-user-select:none}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 250px}}
+.keys{font:13px "Noto Sans KR",sans-serif;color:#cfd8ea;background:#0003;border-radius:12px;padding:8px 10px;line-height:1.6}
+.keys b{color:#ffd24a;font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;font-family:Jua,sans-serif;color:#fff}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt div{background:#0003;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:17px;border:3px solid transparent}
+.cnt div.on{border-color:#ffd24a}
+.cnt i{width:26px;height:26px;border-radius:50%;flex:none}
+.cnt .k i{background:radial-gradient(circle at 35% 30%,#666,#111)}.cnt .w i{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf)}
+.cnt b{margin-left:auto;font:400 28px Jua,sans-serif;color:#ffd24a}
+.bar{height:14px;border-radius:8px;background:#f2f2f2;overflow:hidden}
+.bar span{display:block;height:100%;background:#1b1b1b;transition:width .4s}
+.ratio{font:14px "Noto Sans KR",sans-serif;color:#f3dcc0;text-align:center;margin-top:-4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.ctl button{font:400 16px Jua,sans-serif;border:2px solid #fff5;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer;flex:1;white-space:nowrap}
+.seg button.on{background:#ffd9a8;color:var(--dark);border-color:#ffd9a8}
+.ctl button{background:#fff;color:var(--dark);border:0;box-shadow:0 4px 0 #0005}
+.ctl button.hint{background:#ffd24a}
+.ctl button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#msg{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;min-height:104px;font:16px/1.55 "Noto Sans KR",sans-serif}
+#msg strong{color:var(--acc);font:400 19px Jua,sans-serif}
+.score{font-size:16px;background:#0003;border-radius:12px;padding:8px 12px}
+.score b{color:#ffd24a;font-weight:400}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#0a1024d9;border-radius:20px;z-index:5}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}
+.card h2{font:400 32px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}
+.card p{margin:6px 0 12px}
+.tipbox{text-align:left;font-size:14px;background:#fbf1e3;border-radius:12px;padding:10px 12px;margin:8px 0}
+.b{font:400 19px Jua,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:48px;margin:4px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #0f4a86}
+.endad{margin-top:12px;font-size:12px;color:#666}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}
+.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:26px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}
+.guide ul{padding-left:20px}
+.ctl button.pass{background:#ffe6c4}
+#confirm{display:none;background:#ffd24a}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:10px auto 0}
+.pad button{font-size:26px;border:0;border-radius:12px;background:#fff3dd;box-shadow:0 4px 0 #b88a4a;cursor:pointer;touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a4a}
+.stat{display:flex;justify-content:space-around;color:#fff;font:17px Jua,sans-serif;margin:6px 0}
+#lvGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#lvGrid button{font:15px Jua,sans-serif;border:0;border-radius:8px;padding:6px 0;background:#fff3dd;cursor:pointer;line-height:1.2}
+#lvGrid button.cur{background:#ffd24a}#lvGrid button.lock{opacity:.35;cursor:default}
+#lvGrid small{display:block;font-size:10px;color:#c07a10}
+#fsBtn{position:absolute;right:4px;top:4px;z-index:5;width:clamp(30px,8.5%,44px);height:auto;aspect-ratio:1;padding:0;border:0;border-radius:10px;background:#0009;color:#fff;font-size:22px;cursor:pointer}
+#fsBtn:focus-visible{outline:3px solid #ffd24a}
+#boardBox.fs{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(#8fd0f5,#17325c)}
+#boardBox.fs::before{content:'';position:absolute;inset:0;backdrop-filter:blur(10px) brightness(.6);-webkit-backdrop-filter:blur(10px) brightness(.6)}
+#boardBox.fs #board{position:relative;width:auto;height:auto;max-width:100vw;max-height:100vh;max-height:100dvh;aspect-ratio:16/10;border-radius:0;box-shadow:0 0 40px #000a}
+#boardBox.fs #over{z-index:3}
+body.fsOn{overflow:hidden}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>똑똑 <b>지하철</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+
+<div id="wrap">
+ <div id="boardBox"><button id="fsBtn" type="button" aria-label="전체 화면">⛶</button>
+  <canvas id="board" width="1280" height="800" aria-label="도시 지도와 지하철 노선"></canvas>
+ </div>
+ <div class="side">
+  <div id="msg"></div>
+  <div class="keys"><b>노선 긋기</b> 역을 누른 채 다른 역으로 끌어요. 여러 역을 쭉 지나가도 돼요<br><b>이어 긋기</b> 노선 끝 역에서 다시 끌기 · <b>역 끼우기</b> 선을 잡아 역으로 끌기<br><b>지우기</b> 아래 색깔 단추를 고르고 🗑️ · <b>▶▶</b> 두 배 빠르게(PC는 F)</div>
+  <div class="row ctl"><button id="pauseBtn">⏸ 잠깐 멈춤</button><button id="restart">🔄 처음부터</button></div>
+  <details id="notes" class="keys" style="cursor:pointer"></details>
+  <div class="score">완성한 도시 <b id="best">0</b>곳 · 최고 점수 <b id="bestS">0</b></div>
+ </div>
+ <div class="ov" id="over"><div class="card">
+  <h2 id="oT">출동 끝!</h2>
+  <p id="oS"></p>
+  <div class="tipbox" id="oTip"></div>
+  <button class="b" id="again">다시 운행 ▶</button>
+  <button class="b" id="share" style="background:#fee500;box-shadow:0 5px 0 #a89500;color:#191919">카톡으로 자랑하기</button>
+  <div class="endad"><p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="endAd"></div></div>
+ </div></div>
+</div>
+<p class="hintp">손님 옷 색깔이 가고 싶은 곳이에요. 파란 손님은 회사, 주황 손님은 학교, 초록 손님은 집!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<section class="guide" style="max-width:860px;margin:22px auto 0;padding:0 4px;line-height:1.75">
+<h2>🚇 똑똑 지하철 하는 법</h2>
+<p>도시 곳곳에 역이 생겨요. 역을 누른 채 다른 역으로 손가락을 끌면 노선이 생기고, 열차는 알아서 달려요. 손님도 스스로 가장 빠른 길을 찾아 타고 갈아타요. 내가 할 일은 노선을 똑똑하게 잇는 거예요. 한 도시에서 4일을 버티면 완성이에요.</p>
+<h3>🎨 손님 옷 색깔을 봐요</h3>
+<ul>
+<li><b>초록</b>은 집, <b>파랑</b>은 회사, <b>주황</b>은 학교에 가고 싶은 손님이에요.</li>
+<li><b>보라</b>는 시장, <b>청록</b>은 공원, <b>빨강</b>은 병원이에요.</li>
+<li>같은 색 역이면 어디든 내려요. 그래서 한 노선에 여러 색 역을 섞어 이으면 좋아요.</li>
+</ul>
+<h3>⏰ 시간마다 손님이 달라져요</h3>
+<p>아침에는 집에서 회사와 학교로, 낮에는 시장과 공원으로, 저녁에는 모두 집으로 몰려요. 진짜 도시의 출퇴근 시간과 같아요.</p>
+<h3>😰 역이 붐비면</h3>
+<p>기다리는 손님이 너무 많아지면 역 둘레에 빨간 고리가 차올라요. 다 차면 역이 잠깐 문을 닫고 하트가 하나 줄어요. 다른 노선을 이어 주거나 노선 모양을 바꿔 봐요.</p>
+<h3>💡 노선을 잘 짜는 방법</h3>
+<ul>
+<li>같은 색 역만 이으면 손님이 갈 곳이 없어요. 집, 회사, 학교를 번갈아 이어요.</li>
+<li>두 노선이 만나는 환승역을 만들면 멀리까지 갈 수 있어요.</li>
+<li>처음 역으로 돌아오면 순환선이 돼요. 끝에서 되돌아가지 않아 빨라요.</li>
+<li>하루가 끝나면 새 노선, 열차, 더 큰 객차, 빠른 선로, 넓은 승강장 가운데 하나를 골라요.</li>
+</ul>
+<h3>🗺️ 우리나라 여섯 도시</h3>
+<p>서울, 부산, 대구, 대전, 광주, 인천을 차례로 맡아요. 동네 이름과 방향은 실제와 비슷하게 놓았지만, 노선도처럼 간단하게 꾸민 거라 진짜 거리나 노선과는 달라요.</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+let ac=null;const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',au,true);document.addEventListener('keydown',au,true);
+function snd(f,d,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function knock(v=.25,f=1800,d=.06,delay=0){if(!ac)return;try{const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=2;g.gain.value=v;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+const tune=(fs,step=.09,d=.14,type='triangle',v=.05)=>fs.forEach((f,i)=>snd(f,d,type,v,0,i*step));
+
+
+const store={get(k,d){try{const v=localStorage.getItem('sub-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sub-'+k,JSON.stringify(v))}catch(e){}}};
+const cv=$('board'),ctx=cv.getContext('2d'),W=640,H=400,TAU=Math.PI*2;
+const TY={home:{n:'집',i:'🏠',c:'#2fae66'},work:{n:'회사',i:'🏢',c:'#2f7de0'},school:{n:'학교',i:'🏫',c:'#f28c1e'},shop:{n:'시장',i:'🛍️',c:'#a257d6'},park:{n:'공원',i:'🌳',c:'#12a5a0'},hosp:{n:'병원',i:'🏥',c:'#e5484d'}};
+const LC=['#e8394a','#1f6fe5','#13a35b','#f39a12','#8a4fd8','#0bb3c4'];
+const CITY=[
+ {n:'서울',f:'서울 지하철 1호선은 1974년 8월 15일, 우리나라에서 처음 달렸어요.',s:[['사당','home',126.981,37.477],['강남','work',127.028,37.498],['신촌','school',126.937,37.555],['노원','home',127.061,37.655],['여의도','work',126.915,37.523],['청량리','shop',127.045,37.58],['건대입구','school',127.07,37.54],['천호','home',127.13,37.54],['잠실','park',127.1,37.51],['종로','work',126.99,37.572],['목동','home',126.866,37.526],['김포공항','work',126.801,37.565],['불광','home',126.93,37.612],['고속터미널','shop',127.002,37.505]],r:[[126.76,37.61],[126.84,37.572],[126.9,37.542],[126.945,37.531],[126.975,37.516],[127.01,37.524],[127.045,37.533],[127.085,37.522],[127.12,37.555],[127.18,37.575]]},
+ {n:'부산',f:'부산 지하철은 1985년에 열려서, 서울 다음으로 두 번째예요.',s:[['동래','home',129.078,35.208],['서면','work',129.059,35.158],['부산대','school',129.089,35.234],['남포','shop',129.03,35.096],['덕천','home',129.005,35.21],['해운대','park',129.168,35.166],['사상','work',128.982,35.162],['하단','school',128.966,35.108],['연산','hosp',129.088,35.183],['센텀시티','shop',129.128,35.172],['노포','home',129.098,35.284],['다대포','park',128.968,35.056]],w:[[128.92,35.03],[128.985,35.035],[129.01,35.068],[129.05,35.078],[129.066,35.115],[129.1,35.128],[129.12,35.148],[129.18,35.15],[129.22,35.19],[129.26,35.24],[129.4,35.24],[129.4,34.9],[128.9,34.9]],r:[[128.985,35.33],[128.985,35.24],[128.945,35.17],[128.94,35.09],[128.925,35.0]]},
+ {n:'대구',f:'대구 3호선은 땅 위 높은 곳을 달리는 모노레일이에요.',s:[['안심','home',128.733,35.873],['동대구','work',128.63,35.879],['계명대','school',128.49,35.856],['반월당','shop',128.593,35.862],['대곡','home',128.525,35.808],['영남대','school',128.745,35.838],['수성못','park',128.617,35.829],['칠곡','home',128.545,35.937],['북구청','work',128.58,35.888],['칠곡병원','hosp',128.56,35.955],['다사','home',128.462,35.872],['수목원','park',128.51,35.796]],r:[[128.8,35.905],[128.7,35.893],[128.64,35.908],[128.56,35.908],[128.51,35.888],[128.475,35.842],[128.43,35.815]]},
+ {n:'대전',f:'대전 지하철은 대전역과 정부청사, 유성을 한 줄로 이어요.',s:[['판암','home',127.458,36.315],['시청','work',127.388,36.348],['충남대','school',127.344,36.37],['대전역','shop',127.434,36.334],['반석','home',127.312,36.394],['유성온천','park',127.338,36.352],['신탄진','work',127.429,36.445],['카이스트','school',127.366,36.376],['관저','home',127.335,36.302],['수목원','park',127.394,36.372],['서대전','hosp',127.41,36.32],['둔산','home',127.378,36.336]],r:[[127.42,36.47],[127.408,36.42],[127.398,36.386],[127.37,36.362],[127.36,36.335],[127.358,36.3],[127.35,36.27]]},
+ {n:'광주',f:'광주 지하철은 무등산 쪽과 송정역 쪽을 동서로 이어요.',s:[['풍암','home',126.879,35.124],['상무','work',126.85,35.148],['전남대','school',126.907,35.178],['금남로','shop',126.915,35.152],['첨단','home',126.846,35.22],['송정역','work',126.791,35.137],['무등산','park',126.985,35.136],['수완','home',126.822,35.193],['학동','hosp',126.926,35.133],['조선대','school',126.95,35.146],['일곡','home',126.897,35.207],['평동','work',126.765,35.12]],r:[[126.87,35.25],[126.868,35.2],[126.84,35.17],[126.822,35.14],[126.81,35.1],[126.8,35.08]]},
+ {n:'인천',f:'인천은 바다를 메운 땅 송도까지 지하철이 가요.',s:[['주안','home',126.68,37.463],['시청','work',126.705,37.452],['인하대','school',126.65,37.446],['부평','shop',126.724,37.49],['계양','home',126.737,37.565],['인천대','school',126.635,37.385],['대공원','park',126.755,37.45],['청라','home',126.645,37.532],['소래포구','shop',126.735,37.402],['송도','work',126.662,37.395],['검단','home',126.668,37.592],['인천공항','work',126.52,37.455]],w:[[126.3,37.66],[126.61,37.63],[126.605,37.56],[126.618,37.5],[126.61,37.468],[126.632,37.428],[126.612,37.395],[126.62,37.36],[126.7,37.37],[126.76,37.34],[126.3,37.3]],is:[126.51,37.458]}];
+const NOTES=[
+['우리나라 첫 지하철','1974년 8월 15일, <b>서울역과 청량리</b> 사이를 달린 1호선이 우리나라 첫 지하철이에요.'],
+['세계 첫 지하철','1863년 <b>영국 런던</b>에서 처음 열렸어요. 그때는 전기가 아니라 증기 기관차가 연기를 뿜으며 달렸어요!'],
+['노선도는 진짜 지도와 달라요','지하철 노선도는 거리를 줄이고 선을 곧게 펴서 그려요. 1930년대 런던의 <b>해리 벡</b>이 전기 회로 그림처럼 그린 것이 시작이에요.'],
+['러시아워','아침 출근과 저녁 퇴근처럼 사람이 한꺼번에 몰리는 때를 <b>러시아워</b>라고 해요. 이때는 열차를 더 자주 보내요.'],
+['환승의 힘','두 노선이 만나는 <b>환승역</b>이 있으면 노선 몇 개로도 도시 곳곳에 갈 수 있어요. 수학에서는 이런 그림을 <b>그래프</b>라고 해요.'],
+['지하철은 무엇으로 달릴까','<b>전기</b>로 달려요. 멈출 때는 모터를 거꾸로 써서 전기를 다시 만들어 내기도 해요.'],
+['왜 덜컹거릴까','쇠는 더우면 늘어나요. 그래서 예전 철길은 <b>이음매에 틈</b>을 뒀고, 바퀴가 지날 때 덜컹 소리가 났어요.'],
+['내리는 사람 먼저','문 앞에서는 <b>옆으로 비켜서서</b> 내리는 사람이 다 내린 뒤 타요. 모두가 더 빨리 타고 내릴 수 있어요.'],
+['스크린도어','승강장의 유리문은 떨어지는 사고를 막고, 열차 바람과 먼지, 소음도 줄여 줘요.'],
+['지구에 좋은 이동','한 번에 많은 사람을 태우니, 혼자 자동차를 탈 때보다 <b>한 사람당 탄소</b>가 훨씬 적게 나와요.'],
+['한 줄로 도는 노선','서울 2호선처럼 둥글게 도는 노선을 <b>순환선</b>이라고 해요. 끝에서 되돌아가지 않아 계속 달릴 수 있어요.'],
+['최단 경로 찾기','길 찾기 앱은 여러 길의 시간을 견주어 가장 짧은 길을 골라요. 게임 속 손님들도 <b>같은 방법</b>으로 노선을 골라 타요.']];
+const GIFT=[{k:'line',i:'🎨',n:'새 노선',d:'선을 하나 더 그을 수 있어요'},{k:'train',i:'🚇',n:'열차 한 대 더',d:'붐비는 노선에 알아서 들어가요'},{k:'cap',i:'🚃',n:'더 큰 객차',d:'열차마다 두 명씩 더 타요'},{k:'fast',i:'⚡',n:'빠른 선로',d:'모든 열차가 더 빨라져요'},{k:'hall',i:'🏛️',n:'넓은 승강장',d:'역마다 두 명 더 기다릴 수 있어요'}];
+let notesSeen=store.get('notes',[]),best=store.get('best',0),bestS=store.get('bestS',0);$('best').textContent=best;$('bestS').textContent=bestS;
+let S=null,state='title',st=[],lines=[],trains=[],fx=[],MAP={},GEO=null,drag=null,sel=0,paused=false,fast=false,tAll=0,dirty=true,DD={},gifts=[];
+const rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
+/* ---------- 도시 좌표 ---------- */
+function geo(i){const c=CITY[i],X=c.s.map(a=>a[2]),Y=c.s.map(a=>a[3]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);const f=(a,b)=>[44+(a-x0)/(x1-x0)*552,66+(y1-b)/(y1-y0)*262];const p=c.s.map(a=>f(a[2],a[3])),o=p.map(a=>[...a]);
+ for(let k=0;k<160;k++){for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){let dx=p[j][0]-p[i][0],dy=(p[j][1]-p[i][1])*1.25,d=hyp(dx,dy)||1;if(d<74){const m=(74-d)/2;dx/=d;dy/=d;p[i][0]-=dx*m;p[j][0]+=dx*m;p[i][1]-=dy*m*.8;p[j][1]+=dy*m*.8}}for(const q of p){q[0]=Math.max(42,Math.min(598,q[0]));q[1]=Math.max(64,Math.min(330,q[1]))}}
+ // 물길은 역이 밀린 만큼 같이 밀기
+ const w=(a,b)=>{const[x,y]=f(a,b);let sx=0,sy=0,sw=0;for(let i=0;i<p.length;i++){const d=hyp(o[i][0]-x,o[i][1]-y),z=1/(d*d+400);sx+=(p[i][0]-o[i][0])*z;sy+=(p[i][1]-o[i][1])*z;sw+=z}return[x+sx/sw*.8,y+sy/sw*.8]};
+ return{p,r:c.r&&c.r.map(a=>w(...a)),w:c.w&&c.w.map(a=>w(...a)),is:c.is&&w(...c.is)}}
+function newGame(n=1){S={lv:n-1,score:0,hearts:3,sent:0,t:0,msg:'',msgT:0,flash:0};nextCity()}
+function nextCity(){S.lv++;const ci=(S.lv-1)%CITY.length;GEO=geo(ci);S.ci=ci;const c=CITY[ci];st=[];lines=LC.map((c,i)=>({i,c,s:[],loop:false}));trains=[];fx=[];drag=null;sel=0;S.max=3;S.trains=3;S.cap=6;S.sp=66;S.hall=8;S.day=1;S.days=4;S.t=0;S.lost=0;S.csent=0;S.ns=0;S.pt=2.2;S.need=c.s.length;for(let i=0;i<4;i++)addSt(true);S.nst=10;dirty=true;
+ say(`🚇 ${c.n}! `+(S.lv===1?'역에서 역으로 손가락을 끌어 노선을 이어요!':'이 도시도 부탁해요!'),4)}
+function addSt(q){const c=CITY[S.ci];if(st.length>=c.s.length)return;const i=st.length,a=c.s[i];st.push({i,n:a[0],k:a[1],x:GEO.p[i][0],y:GEO.p[i][1],w:[],over:0,born:q?1:0});dirty=true;if(!q){say(`✨ 새 역 "${a[0]}" (${TY[a[1]].n})이 생겼어요! 노선을 이어 주세요`,2.4);tune([660,880],.09,.12,'sine',.05)}}
+function say(m,t=2){if(S){S.msg=m;S.msgT=t}$('msg').innerHTML=m}
+const hour=()=>6+(S.t/52)*17.5; // 아침 6시~밤 11시 반
+const part=()=>{const h=hour();return h<10?0:h<16.5?1:h<21?2:3};
+/* ---------- 노선 ---------- */
+const off=l=>(l.i-2)*2.6;
+function seg(a,b,l){const f=a.i<b.i,p=f?a:b,q=f?b:a,dx=q.x-p.x,dy=q.y-p.y,m=Math.min(Math.abs(dx),Math.abs(dy)),o=off(l);let P=[[p.x+o,p.y+o],[p.x+Math.sign(dx)*m+o,p.y+Math.sign(dy)*m+o],[q.x+o,q.y+o]];if(!f)P.reverse();const L=[hyp(P[1][0]-P[0][0],P[1][1]-P[0][1]),hyp(P[2][0]-P[1][0],P[2][1]-P[1][1])];return{P,L,len:L[0]+L[1]}}
+function at(g,d){let k=0;if(d>g.L[0]){d-=g.L[0];k=1}const a=g.P[k],b=g.P[k+1],l=g.L[k]||1,q=Math.min(1,d/l);return{x:a[0]+(b[0]-a[0])*q,y:a[1]+(b[1]-a[1])*q,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+const alive=()=>lines.filter(l=>l.s.length>1);
+function nextOf(l,s,dir){const n=l.s.length,i=l.s.indexOf(s);if(i<0||n<2)return null;if(l.loop)return{s:l.s[(i+dir+n)%n],dir};let j=i+dir;if(j<0||j>=n){dir=-dir;j=i+dir}return{s:l.s[j],dir}}
+function balance(){for(const l of lines)if(l.s.length<2)for(const t of trains.filter(t=>t.l===l)){dump(t);t.dead=1}trains=trains.filter(t=>!t.dead);const A=alive();if(!A.length)return;const cnt=l=>trains.filter(t=>t.l===l).length;
+ for(const l of A)if(!cnt(l)){if(trains.length>=S.trains){const r=A.slice().sort((a,b)=>cnt(b)-cnt(a))[0];if(cnt(r)>1){const t=trains.find(t=>t.l===r);dump(t);trains.splice(trains.indexOf(t),1)}else continue}spawnTrain(l)}
+ while(trains.length<S.trains){const b=A.slice().sort((a,b)=>load(b)/(cnt(b)+.2)-load(a)/(cnt(a)+.2))[0];spawnTrain(b)}}
+const load=l=>l.s.reduce((a,s)=>a+s.w.length,0)+l.s.length*.6;
+function spawnTrain(l){const same=trains.filter(t=>t.l===l).length;const s=l.s[same%2?l.s.length-1:0];trains.push({l,s,dir:same%2?-1:1,to:null,d:0,stop:.4,p:[],x:s.x+off(l),y:s.y+off(l),a:0})}
+function dump(t){let b=t.s||t.to,bd=1e9;for(const s of st){const d=hyp(s.x-t.x,s.y-t.y);if(d<bd){bd=d;b=s}}for(const p of t.p)if(b.w.length<S.hall+3)b.w.push(p);t.p=[]}
+function routes(){ // 손님이 스스로 가장 빠른 길 찾기
+ dirty=false;DD={};const N=[],id=new Map();for(const l of alive())for(const s of l.s){id.set(l.i*100+s.i,N.length);N.push({l,s})}const E=N.map(()=>[]);for(const l of alive()){const n=l.s.length;for(let i=0;i<(l.loop?n:n-1);i++){const a=l.s[i],b=l.s[(i+1)%n],w=seg(a,b,l).len+34,u=id.get(l.i*100+a.i),v=id.get(l.i*100+b.i);E[u].push([v,w]);E[v].push([u,w])}}N.forEach((n,i)=>N.forEach((m,j)=>{if(i!==j&&n.s===m.s)E[i].push([j,85])}));
+ for(const k in TY){const D=N.map(n=>n.s.k===k?0:1e9);const done=N.map(()=>0);for(let q=0;q<N.length;q++){let b=-1;for(let i=0;i<N.length;i++)if(!done[i]&&(b<0||D[i]<D[b]))b=i;if(b<0||D[b]>=1e9)break;done[b]=1;for(const[v,w]of E[b])if(D[b]+w<D[v])D[v]=D[b]+w}DD[k]=(l,s)=>{const i=id.get(l.i*100+s.i);return i==null?1e9:D[i]}}}
+function bestAt(k,s){let m=1e9;for(const l of alive())if(l.s.includes(s))m=Math.min(m,DD[k](l,s));return m}
+function arrive(t){const s=t.s,l=t.l;if(!l.s.includes(s)){dump(t);t.s=l.s[0];t.x=t.s.x+off(l);t.y=t.s.y+off(l)}const n=nextOf(l,t.s,t.dir);if(!n)return;t.dir=n.dir;const stay=[];let got=0;
+ for(const p of t.p){if(p.k===t.s.k){got++;continue}const go=seg(t.s,n.s,l).len+34+DD[p.k](l,n.s);let tr=1e9;for(const m of alive())if(m!==l&&m.s.includes(t.s))tr=Math.min(tr,DD[p.k](m,t.s)+85);if(go>=1e9||tr<go-4)t.s.w.push(p);else stay.push(p)}t.p=stay;
+ if(got){S.sent+=got;S.csent+=got;S.score+=got*10;fx.push({x:t.s.x,y:t.s.y-20,t:'+'+got*10,l:1});snd(780+got*60,.06,'triangle',.035)}
+ const keep=[];for(const p of t.s.w){const b=bestAt(p.k,t.s),go=seg(t.s,n.s,l).len+34+DD[p.k](l,n.s);if(t.p.length<S.cap&&go<1e9&&go<=b*1.12+30)t.p.push(p);else keep.push(p)}t.s.w=keep}
+/* ---------- 진행 ---------- */
+function spawnP(){const h=part(),have=new Set(st.map(s=>s.k));const wO=[{home:5,work:.5,school:.4,shop:.6,park:.3,hosp:.6},{home:1.6,work:1.4,school:1.6,shop:1.2,park:1.2,hosp:1.2},{home:.5,work:4,school:3,shop:1.6,park:1.4,hosp:1},{home:.3,work:1.4,school:.8,shop:2.4,park:1,hosp:.8}][h],wT=[{work:5,school:4,shop:.4,park:.4,hosp:.9,home:.2},{work:1,school:.8,shop:3,park:3,hosp:2,home:1.4},{home:6,shop:1.6,park:1,hosp:.5,work:.2,school:.3},{home:7,shop:1,park:.2,hosp:.4,work:.1,school:.1}][h];
+ const pk=(L,f)=>{let r=Math.random()*L.reduce((a,b)=>a+f(b),0);for(const x of L){r-=f(x);if(r<=0)return x}return L[0]};const s=pk(st,a=>wO[a.k]);const T=[...have].filter(k=>k!==s.k);if(!T.length)return;s.w.push({k:pk(T,k=>wT[k]),b:0})}
+function update(dt){tAll+=dt;if(state!=='play'||paused)return;const g=dt*(fast?2:1);S.msgT-=dt;S.flash=Math.max(0,S.flash-dt);if(!alive().length&&S.lv===1&&S.t>3){for(const f of fx)f.l-=dt;fx=fx.filter(f=>f.l>0);if(S.msgT<=0)say('👆 역을 누른 채 다른 역까지 끌어 보세요!',3);return}S.t+=g;if(dirty)routes();
+ const p0=S.pp;S.pp=part();if(p0!==S.pp){if(S.pp===0)say(`🌅 ${S.day}일째 아침! 회사랑 학교로 출발!`,2.2);if(S.pp===1)say('☀️ 낮이에요. 시장과 공원에 가요',1.8);if(S.pp===2)say('🌆 퇴근 시간! 모두 집으로 가요',2.2)}
+ S.nst-=g;if(S.nst<=0){addSt();S.nst=Math.max(7,13-S.lv)}
+ const D=(S.lv-1)*4+S.day,rush=[1.7,.8,1.75,.45][S.pp];S.pt-=g;if(S.pt<=0){spawnP();S.pt=1/(rush*(.21+st.length*.030+D*.040))*rnd(.7,1.3)}
+ for(const s of st){s.born=Math.min(1,s.born+dt*2);for(const p of s.w)p.b=Math.min(1,p.b+dt*4);if(s.w.length>S.hall){s.over+=g;if(s.over>1&&!s.al){s.al=1;snd(420,.2,'square',.04);say(`😰 ${s.n}역이 너무 붐벼요!`,1.6)}}else{s.over=Math.max(0,s.over-g*1.6);if(!s.over)s.al=0}
+  if(s.over>18){s.over=0;s.al=0;s.w=[];S.hearts--;S.lost++;S.flash=.7;say(`🚧 ${s.n}역이 너무 붐벼서 잠깐 문을 닫았어요 ❤️ -1`,2.8);snd(240,.5,'sawtooth',.05,-90);if(S.hearts<=0)return over()}}
+ for(const t of trains){if(t.stop>0){t.stop-=g;if(t.stop<=0){arrive(t);const n=nextOf(t.l,t.s,t.dir);if(!n){t.stop=.3;continue}t.dir=n.dir;t.to=n.s;t.g=seg(t.s,t.to,t.l);t.d=0;t.fr=t.s;t.s=null}continue}
+  const L=t.g.len;let v=S.sp;const e=Math.min(t.d,L-t.d);if(e<16)v*=.45+.55*e/16;t.d+=v*g;if(t.d>=L){t.d=L;t.s=t.to;t.stop=.55+Math.min(.5,t.s.w.length*.04)}const q=at(t.g,t.d);t.x=q.x;t.y=q.y;if(t.d<L)t.a=q.a}
+ for(const f of fx){f.l-=dt;f.y-=dt*20}fx=fx.filter(f=>f.l>0);
+ if(S.t>=52)dayEnd();
+ $('msg').innerHTML=S.msgT>0?S.msg:`🚇 ${CITY[S.ci].n} ${S.day}일째 · 태워 준 손님 ${S.sent}명 · 점수 ${S.score.toLocaleString()}`}
+function dayEnd(){S.t=0;S.pp=-1;drag=null;S.score+=50;if(S.day>=S.days){clear();return}state='gift';S.at=performance.now();const pool=GIFT.filter(x=>x.k!=='line'||S.max<LC.length);gifts=[];const must=S.day%2===1&&S.max<LC.length?pool.find(x=>x.k==='line'):null;if(must)gifts.push(must);while(gifts.length<3){const x=pool[Math.floor(Math.random()*pool.length)];if(!gifts.includes(x))gifts.push(x)}tune([523,659,784],.1,.16,'triangle',.05);say('🎁 하루가 끝났어요! 선물을 하나 골라요',99)}
+function take(i){const x=gifts[i];if(!x)return;if(x.k==='line')S.max++;if(x.k==='train'){S.trains++}if(x.k==='cap')S.cap+=2;if(x.k==='fast')S.sp*=1.16;if(x.k==='hall')S.hall+=2;S.day++;S.msgT=0;state='play';balance();tune([660,880,1100],.07,.12,'triangle',.05)}
+function clear(){state='note';S.at=performance.now();const i=(S.lv-1)%NOTES.length;S.note=i;if(!notesSeen.includes(i)){notesSeen.push(i);store.set('notes',notesSeen);renderNotes()}S.stars=S.lost===0?3:S.lost===1?2:1;S.score+=S.stars*200;if(S.stars===3&&S.hearts<3)S.hearts++;if(S.lv>best){best=S.lv;store.set('best',best);$('best').textContent=best}tune([523,659,784,1046],.1,.18,'triangle',.06);say(`✅ ${CITY[S.ci].n} 지하철 완성! ${'⭐'.repeat(S.stars)}`,99)}
+function over(){state='over';drag=null;if(S.score>bestS){bestS=S.score;store.set('bestS',bestS)}$('bestS').textContent=bestS;$('oT').textContent='오늘 운행은 여기까지!';$('oS').innerHTML=`<b>${CITY[S.ci].n} ${S.day}일째</b><br>점수 ${S.score.toLocaleString()} · 손님 ${S.sent}명<br>완성한 도시 최고 ${best}곳`;const n=NOTES[Math.floor(Math.random()*NOTES.length)];$('oTip').innerHTML=`<b>🚇 ${n[0]}</b><br>${n[1]}`;setTimeout(()=>{$('over').classList.add('on');adFrame($('endAd'))},800)}
+function renderNotes(){$('notes').innerHTML=`<summary><b>📘 지하철 상식 노트 ${notesSeen.length}/${NOTES.length}</b> (도시를 완성할 때마다 열려요)</summary>`+NOTES.map((n,i)=>notesSeen.includes(i)?`<p style="margin:6px 0"><b>${i+1}. ${n[0]}</b><br>${n[1]}</p>`:`<p style="margin:6px 0;opacity:.5">${i+1}. ???</p>`).join('')}
+renderNotes();
+/* ---------- 노선 긋기 ---------- */
+const stAt=(x,y,r=26)=>{let b=null,d=r;for(const s of st){const q=hyp(s.x-x,s.y-y);if(q<d){d=q;b=s}}return b};
+const isEnd=(l,s)=>l.s.length>1&&!l.loop&&(l.s[0]===s||l.s[l.s.length-1]===s);
+function begin(s){const C=lines[sel];let l=null,end=1;if(C&&sel<S.max&&isEnd(C,s))l=C;else if(C&&sel<S.max&&!C.s.length)l=C;else l=lines.slice(0,S.max).find(q=>!q.s.length)||lines.find(q=>isEnd(q,s));
+ if(!l){say('노선을 다 썼어요! 노선 끝 역에서 이어 그리거나, 선을 끌어 역에 붙여요',2.6);snd(220,.12,'square',.03);return false}sel=l.i;if(!l.s.length)l.s=[s];else end=l.s[l.s.length-1]===s?1:0;drag={l,end,x:s.x,y:s.y,base:l.s.length};snd(560,.06);return true}
+function over1(x,y){if(!drag)return;drag.x=x;drag.y=y;const s=stAt(x,y,21);if(drag.ins){if(s&&!drag.l.s.includes(s)){drag.l.s.splice(drag.ins,0,s);dirty=true;drag=null;snd(880,.08);balance()}return}
+ if(!s){drag.last=null;return}if(s===drag.last)return;drag.last=s;const l=drag.l,E=drag.end?l.s[l.s.length-1]:l.s[0];if(s===E||l.loop)return;const i=l.s.indexOf(s);
+ if(i>=0){const prev=drag.end?l.s.length-2:1,far=drag.end?0:l.s.length-1;if(i===far&&l.s.length>2){l.loop=true;snd(1046,.12);say('⭕ 순환선 완성! 빙글빙글 돌아요',1.6);dirty=true;drag=null;balance();return}if(i===prev&&l.s.length>drag.base-0&&l.s.length>1){drag.end?l.s.pop():l.s.shift();dirty=true;snd(440,.05)}return}
+ drag.end?l.s.push(s):l.s.unshift(s);dirty=true;snd(700+l.s.length*40,.07);balance()}
+function finish(){if(!drag)return;const l=drag.l;drag=null;if(l.s.length<2){l.s=[];l.loop=false}dirty=true;balance()}
+function erase(i){const l=lines[i];if(!l.s.length)return;for(const t of trains.filter(t=>t.l===l))dump(t);trains=trains.filter(t=>t.l!==l);l.s=[];l.loop=false;dirty=true;balance();snd(300,.15,'triangle',.05,-80)}
+function segAt(x,y){let b=null,bd=13;for(const l of alive()){const n=l.s.length;for(let i=0;i<(l.loop?n:n-1);i++){const g=seg(l.s[i],l.s[(i+1)%n],l);for(let d=0;d<=g.len;d+=5){const q=at(g,d),k=hyp(q.x-x,q.y-y);if(k<bd){bd=k;b={l,i:i+1}}}}}return b}
+/* ---------- 그리기 ---------- */
+const rr=(x,a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+const ci=(x,a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,TAU);x.fill()};
+const T=(s,x,y,z,c,al='center')=>{ctx.font=`${z}px Jua,sans-serif`;ctx.textAlign=al;ctx.fillStyle=c;ctx.fillText(s,x,y)};
+const curve=(x,P)=>{x.beginPath();x.moveTo(...P[0]);for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];x.quadraticCurveTo(...P[i],...m)}x.lineTo(...P[P.length-1])};
+function buildMap(i){const G=geo(i),c=document.createElement('canvas');c.width=W*3;c.height=H*3;const x=c.getContext('2d');x.scale(3,3);let sd=i*131+29;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,ra=(a,b)=>a+R()*(b-a);
+ x.fillStyle='#e9eddc';x.fillRect(0,0,W,H);for(let k=0;k<34;k++){const a=ra(0,W),b=ra(0,H),r=ra(40,110),g=x.createRadialGradient(a,b,0,a,b,r),q=['214,228,190','244,238,214','222,230,226'][k%3];g.addColorStop(0,`rgba(${q},.8)`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2)}
+ const land=document.createElement('canvas').getContext('2d');land.canvas.width=W;land.canvas.height=H;land.fillStyle=land.strokeStyle='#000';
+ if(G.w){curve(land,[...G.w,G.w[0]]);land.closePath();land.fill()}if(G.r){land.lineWidth=40;land.lineCap='round';curve(land,G.r);land.stroke()}const px=land.getImageData(0,0,W,H).data,wet=(a,b)=>px[((b|0)*W+(a|0))*4+3]>20;
+ // 길
+ x.strokeStyle='#fff';x.lineCap='round';for(let k=0;k<15;k++){x.lineWidth=k%4?2.2:4.6;x.beginPath();const v=k%2,a=ra(0,v?W:H);if(v){x.moveTo(a,0);x.bezierCurveTo(a+ra(-40,40),130,a+ra(-40,40),270,a+ra(-50,50),H)}else{x.moveTo(0,a);x.bezierCurveTo(210,a+ra(-30,30),420,a+ra(-30,30),W,a+ra(-40,40))}x.stroke()}
+ // 산
+ for(let k=0;k<9;k++){const a=ra(20,620),b=ra(50,380),r=ra(24,44);if(wet(a,b)||G.p.some(p=>hyp(p[0]-a,p[1]-b)<r+16))continue;for(let q=0;q<26;q++){const u=ra(0,TAU),z=Math.sqrt(R())*r,m=a+Math.cos(u)*z,n=b+Math.sin(u)*z*.75,s=ra(4,7);ci(x,m+1.5,n+2.2,s,'rgba(40,80,40,.16)');ci(x,m,n,s,['#a9cf8d','#97c37d','#b8d89c'][q%3]);ci(x,m-s*.3,n-s*.35,s*.5,'rgba(255,255,255,.25)')}}
+ // 건물
+ const B=(a,b,w,h,z)=>{x.fillStyle='rgba(60,70,90,.13)';x.fillRect(a+z*.5,b+z*.7,w,h);x.fillStyle=['#f7f4ec','#eae6da','#e3e8ec','#f3e7da','#e8ecdf'][Math.floor(R()*5)];x.fillRect(a,b,w,h);x.fillStyle='rgba(120,130,150,.16)';x.fillRect(a+w*.6,b,w*.4,h)};
+ for(const p of G.p)for(let k=0;k<17;k++){const a=p[0]+ra(-50,42),b=p[1]+ra(-38,36);if(!wet(a+5,b+5))B(a,b,ra(7,13),ra(7,12),ra(3,8))}for(let k=0;k<120;k++){const a=ra(0,W),b=ra(40,H);if(!wet(a+4,b+4))B(a,b,ra(5,9),ra(5,9),3)}
+ // 물
+ const paint=f=>{x.save();x.lineJoin=x.lineCap='round';f();x.restore()};if(G.r)paint(()=>{for(const[w,c]of[[40,'#f7f0d6'],[34,'#7cc4e8'],[24,'#8fd0ef']]){x.lineWidth=w;x.strokeStyle=c;curve(x,G.r);x.stroke()}x.lineWidth=1.3;x.strokeStyle='rgba(255,255,255,.65)';x.setLineDash([16,26]);curve(x,G.r);x.stroke()});
+ if(G.w)paint(()=>{const P=()=>{curve(x,[...G.w,G.w[0]]);x.closePath()};x.strokeStyle='#f7f0d6';x.lineWidth=9;P();x.stroke();const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#86cdee');g.addColorStop(1,'#4fa9d8');x.fillStyle=g;P();x.fill();P();x.clip();x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.2;for(let k=0;k<90;k++){const a=ra(0,W),b=ra(0,H);x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+5,b-3,a+10,b);x.stroke()}});
+ if(G.is){ci(x,G.is[0],G.is[1],47,'#f7f0d6');ci(x,G.is[0],G.is[1],43,'#e4ecd2')}
+ const v=x.createRadialGradient(W/2,H/2,230,W/2,H/2,430);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(30,50,80,.2)');x.fillStyle=v;x.fillRect(0,0,W,H);return c}
+function drawLine(l,al=1){const n=l.s.length;if(n<2)return;ctx.lineCap=ctx.lineJoin='round';const go=()=>{ctx.beginPath();for(let i=0;i<(l.loop?n:n-1);i++){const g=seg(l.s[i],l.s[(i+1)%n],l);ctx.moveTo(...g.P[0]);ctx.arcTo(...g.P[1],...g.P[2],Math.min(12,g.L[0]*.8,g.L[1]*.8));ctx.lineTo(...g.P[2])}ctx.stroke()};ctx.strokeStyle='rgba(20,30,50,.22)';ctx.lineWidth=10;ctx.save();ctx.translate(1.2,2.4);go();ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=9.5;go();ctx.strokeStyle=l.c;ctx.lineWidth=6.4;go();
+ if(!l.loop)for(const[e,f]of[[l.s[0],l.s[1]],[l.s[n-1],l.s[n-2]]]){const g=seg(e,f,l),a=Math.atan2(g.P[1][1]-g.P[0][1]||g.P[2][1]-g.P[0][1],g.P[1][0]-g.P[0][0]||g.P[2][0]-g.P[0][0])+Math.PI,x=g.P[0][0]+Math.cos(a)*25,y=g.P[0][1]+Math.sin(a)*25;ctx.strokeStyle=l.c;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...g.P[0]);ctx.lineTo(x,y);ctx.stroke();ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x-Math.sin(a)*8,y+Math.cos(a)*8);ctx.lineTo(x+Math.sin(a)*8,y-Math.cos(a)*8);ctx.stroke()}}
+function pip(x,y,k,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineWidth=1.6;ctx.strokeStyle='#fff';const b=()=>{ctx.beginPath();ctx.roundRect(-3.6,-3.4,7.2,8,3)};b();ctx.stroke();ctx.fillStyle=TY[k].c;b();ctx.fill();ctx.beginPath();ctx.arc(0,-5.8,3.1,0,TAU);ctx.stroke();ci(ctx,0,-5.8,3.1,'#ffdcbd');ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.arc(0,-6.3,3.1,Math.PI,0);ctx.fill();ctx.restore()}
+function drawSt(s){const t=TY[s.k],z=s.born<1?.3+s.born*.9-(s.born>.8?(s.born-.8):0):1,x=s.x,y=s.y;if(s.born<1||!alive().some(l=>l.s.includes(s))){const q=(tAll*.9+s.i*.3)%1;ctx.strokeStyle=t.c;ctx.globalAlpha=1-q;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,17+q*17,0,TAU);ctx.stroke();ctx.globalAlpha=1}
+ if(s.over>0){const q=s.over/18;ctx.lineWidth=6;ctx.strokeStyle='rgba(120,0,0,.25)';ctx.beginPath();ctx.arc(x,y,21,0,TAU);ctx.stroke();ctx.strokeStyle='#ff2f2f';ctx.beginPath();ctx.arc(x,y,21+(q>.5?Math.sin(tAll*16):0),-1.57,-1.57+TAU*q);ctx.stroke()}
+ ctx.save();ctx.translate(x,y);ctx.scale(z,z);ci(ctx,1.2,2.6,16,'rgba(20,30,50,.28)');ci(ctx,0,0,16,t.c);ci(ctx,0,0,12.8,'#fff');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(t.i,0,5.4);ctx.restore();
+ ctx.font='11.5px Jua,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3.4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(s.n,x,y+28);ctx.fillStyle='#1d2b45';ctx.fillText(s.n,x,y+28);
+ const lf=x>560,n=Math.min(12,s.w.length);for(let i=0;i<n;i++){const c=i%4,r=Math.floor(i/4),p=s.w[i];pip(x+(lf?-1:1)*(23+c*9.4),y-9+r*13+(s.over>0?Math.sin(tAll*20+i)*.8:0),p.k,p.b)}}
+function drawTrain(t){const L=27+(S.cap-6)*2.2;ctx.save();ctx.translate(t.x,t.y);let a=t.a;if(Math.cos(a)<-.01)a+=Math.PI;ctx.rotate(a);rr(ctx,-L/2+1,-6,L,15,5,'rgba(20,30,50,.3)');rr(ctx,-L/2-1.2,-8.7,L+2.4,17.4,6,'#fff');rr(ctx,-L/2,-7.5,L,15,5,t.l.c);rr(ctx,-L/2+2.5,-5.2,L-5,10.4,3,'rgba(255,255,255,.28)');const n=S.cap/2;for(let i=0;i<t.p.length;i++){const c=Math.floor(i/2),r=i%2;ctx.fillStyle='#fff';const px=-L/2+5+(L-10)*(n>1?c/(n-1):.5),py=r?3:-3;ci(ctx,px,py,2.9,'#fff');ci(ctx,px,py,2.2,TY[t.p[i].k].c)}ctx.restore()}
+const chip=i=>({x:26+i*42,y:378,r:17}),FASTB={x:556,y:361,w:78,h:35},DELB=()=>({x:chip(LC.length).x-16,y:361,w:70,h:35}),inR=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+const gRect=i=>({x:44+i*188,y:118,w:176,h:192});
+function draw(){const mi=S?S.ci:0;if(!MAP[mi]){MAP={};MAP[mi]=buildMap(mi)}ctx.setTransform(2,0,0,2,0,0);ctx.textBaseline='alphabetic';ctx.drawImage(MAP[mi],0,0,W,H);
+ if(S){for(const l of lines)drawLine(l);
+  if(drag){const l=drag.l,x=drag.x,y=drag.y;ctx.lineCap='round';ctx.strokeStyle=l.c;ctx.globalAlpha=.75;ctx.lineWidth=6.4;ctx.setLineDash([10,9]);ctx.lineDashOffset=-tAll*40;ctx.beginPath();if(drag.ins){const a=l.s[drag.ins-1],b=l.s[drag.ins%l.s.length];ctx.moveTo(a.x,a.y);ctx.lineTo(x,y);ctx.lineTo(b.x,b.y)}else{const e=drag.end?l.s[l.s.length-1]:l.s[0];ctx.moveTo(e.x,e.y);ctx.lineTo(x,y)}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ci(ctx,x,y,9,'#fff');ci(ctx,x,y,6,l.c)}
+  for(const s of st)drawSt(s);for(const t of trains)drawTrain(t);
+  // 하루의 빛
+  const h=hour(),nt=state==='play'||state==='gift'?(h<7?(7-h)/2:h>18.5?Math.min(1,(h-18.5)/3):0):0,ev=h>16&&h<20.5?1-Math.abs(h-18.2)/2.3:h<8&&h>5.5?.5:0;if(ev>0){ctx.fillStyle=`rgba(255,150,60,${Math.max(0,ev)*.13})`;ctx.fillRect(0,0,W,H)}if(nt>0){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(${Math.round(255-nt*98)},${Math.round(255-nt*82)},${Math.round(255-nt*30)},1)`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='lighter';for(const s of st){const g=ctx.createRadialGradient(s.x,s.y,4,s.x,s.y,46);g.addColorStop(0,`rgba(255,220,130,${nt*.24})`);g.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=g;ctx.fillRect(s.x-46,s.y-46,92,92)}ctx.globalCompositeOperation='source-over'}
+  for(const f of fx){ctx.globalAlpha=Math.min(1,f.l*2);ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#14305c';ctx.font='15px Jua,sans-serif';ctx.textAlign='center';ctx.strokeText(f.t,f.x,f.y);T(f.t,f.x,f.y,15,'#ffe27a');ctx.globalAlpha=1}
+  rr(ctx,4,3,560,30,10,'rgba(16,32,62,.88)');T(`🚇 ${CITY[S.ci].n}`,13,23.5,16,'#ffe27a','left');T(`${S.day}/${S.days}일째`,86,23,14,'#fff','left');ctx.font='14px sans-serif';ctx.fillStyle='#fff';ctx.fillText('❤️'.repeat(Math.max(0,S.hearts))+'🖤'.repeat(3-Math.max(0,S.hearts)),150,23.5);T(`점수 ${S.score.toLocaleString()}`,222,23,14,'#fff','left');T(`🙂 ${S.sent}`,322,23,14,'#fff','left');
+  {const hh=Math.floor(h),ic=['🌅','☀️','🌆','🌙'][part()];T(`${ic} ${hh<12?'오전':'오후'} ${(hh+11)%12+1}시`,388,23,14,'#bfe0ff','left');rr(ctx,484,14,70,8,4,'#ffffff33');rr(ctx,484,14,70*Math.min(1,S.t/52),8,4,'#ffd24a')}
+  // 노선 단추
+  if(state==='play'){rr(ctx,4,358,LC.length*42+4,40,14,'rgba(16,32,62,.82)');LC.forEach((c,i)=>{const p=chip(i),L=lines[i],lk=i>=S.max;if(sel===i&&!lk){ci(ctx,p.x,p.y,18.5,'#fff')}ci(ctx,p.x,p.y,15.5,lk?'#5b6780':c);if(lk)T('🔒',p.x,p.y+5,13,'#fff');else{T(L.s.length?String(i+1):'+',p.x,p.y+6,L.s.length?16:21,'#fff');const n=trains.filter(t=>t.l===L).length;if(n>1){ci(ctx,p.x+12,p.y-11,7,'#fff');T('×'+n,p.x+12,p.y-7.6,9,'#14305c')}}});
+   if(lines[sel]&&lines[sel].s.length>1){const r=DELB();rr(ctx,r.x,r.y,r.w,r.h,11,'rgba(200,40,50,.92)');T('🗑️ 지우기',r.x+35,r.y+23,13.5,'#fff')}
+   rr(ctx,FASTB.x,FASTB.y,FASTB.w,FASTB.h,11,fast?'rgba(255,210,74,.96)':'rgba(16,32,62,.82)');T(fast?'▶▶ 빠름':'▶ 보통',FASTB.x+39,FASTB.y+23,14.5,fast?'#3a2a00':'#fff')}
+  if(state==='play'&&S.msgT>0){ctx.font='14px Jua,sans-serif';const w=Math.min(540,ctx.measureText(S.msg).width+24);rr(ctx,320-w/2,37,w,25,10,'rgba(16,32,62,.9)');ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(S.msg,320,54.5,524)}
+  if(S.flash>0){ctx.fillStyle=`rgba(255,60,50,${S.flash*.4})`;ctx.fillRect(0,0,W,H)}}
+ if(state==='title'){ctx.fillStyle='rgba(10,24,52,.68)';ctx.fillRect(0,0,W,H);T('🚇 똑똑 지하철',W/2,98,48,'#fff');['역에서 역으로 손가락을 끌면 노선이 생겨요','손님 옷 색깔과 같은 색 역에 데려다줘요','아침엔 회사와 학교로, 저녁엔 집으로 몰려요','역이 너무 붐비기 전에 노선을 잘 이어요!'].forEach((l,i)=>T(l,W/2,150+i*31,19,'#e6f0ff'));Object.keys(TY).forEach((k,i)=>{const x=170+i*60;ci(ctx,x,288,17,TY[k].c);ci(ctx,x,288,13.5,'#fff');ctx.font='16px sans-serif';ctx.fillText(TY[k].i,x,294)});T('화면을 눌러 운행 시작!',W/2,350,27,'#ffd24a')}
+ if(state==='gift'){ctx.fillStyle='rgba(10,24,52,.74)';ctx.fillRect(0,0,W,H);T(`🌙 ${S.day}일째 끝! 선물을 하나 골라요`,W/2,82,25,'#fff');gifts.forEach((x,i)=>{const r=gRect(i);rr(ctx,r.x,r.y,r.w,r.h,18,'#fff');ctx.strokeStyle='#ffd24a';ctx.lineWidth=4;ctx.stroke();T(x.i,r.x+88,r.y+76,52,'#000');T(x.n,r.x+88,r.y+116,21,'#14305c');const w=x.d.split(' ');let a='',b='';for(const q of w)(a+q).length<11&&!b?a+=q+' ':b+=q+' ';T(a,r.x+88,r.y+142,14,'#51617a');T(b,r.x+88,r.y+162,14,'#51617a')});T(`지금: 노선 ${S.max}개 · 열차 ${S.trains}대 · 정원 ${S.cap}명`,W/2,346,16,'#bfe0ff')}
+ if(state==='note'){const n=NOTES[S.note];ctx.fillStyle='rgba(10,24,52,.7)';ctx.fillRect(0,0,W,H);rr(ctx,70,36,500,328,18,'#fbfdff');T('⭐'.repeat(S.stars)+'▫️'.repeat(3-S.stars),W/2,80,34,'#000');T(`${CITY[S.ci].n} 지하철 완성!  손님 ${S.csent}명`,W/2,111,19,'#1c6fc0');T(CITY[S.ci].f,W/2,134,13.5,'#5a6b82');ctx.strokeStyle='#d5e0ec';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(104,146);ctx.lineTo(536,146);ctx.stroke();T('📘 '+n[0],W/2,180,25,'#14305c');ctx.font='16.5px "Noto Sans KR",sans-serif';ctx.fillStyle='#2b3650';let line='',yy=212;for(const wd of n[1].replace(/<[^>]+>/g,'').split(' ')){if(ctx.measureText(line+wd).width>440){ctx.fillText(line,W/2,yy);yy+=26;line=''}line+=wd+' '}ctx.fillText(line,W/2,yy);T(`화면을 누르면 다음 도시: ${CITY[S.lv%CITY.length].n} ▶`,W/2,344,19,'#1c6fc0')}
+ if(paused&&state==='play'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);T('잠깐 멈춤',W/2,H/2,30,'#fff')}}
+/* ---------- 입력 ---------- */
+function toLocal(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();const p=toLocal(e);
+ if(state==='title'){newGame();state='play';return}if(state==='note'){if(performance.now()-S.at<700)return;state='play';nextCity();return}if(state==='gift'){if(performance.now()-S.at<500)return;for(let i=0;i<3;i++)if(inR(p,gRect(i))){take(i);return}return}if(state!=='play'||paused||drag)return;
+ if(p.y>355){for(let i=0;i<LC.length;i++){const c=chip(i);if(hyp(c.x-p.x,c.y-p.y)<21){if(i>=S.max)say('🔒 하루가 끝날 때 선물로 새 노선을 받을 수 있어요',1.8);else{sel=i;snd(620,.05)}return}}if(lines[sel]&&lines[sel].s.length>1&&inR(p,DELB())){erase(sel);return}if(inR(p,FASTB)){fast=!fast;snd(700,.06);return}}
+ const s=stAt(p.x,p.y,27);if(s){if(begin(s))drag.id=e.pointerId;return}const g=segAt(p.x,p.y);if(g){sel=g.l.i;drag={l:g.l,ins:g.i,x:p.x,y:p.y,id:e.pointerId};snd(500,.05)}});
+cv.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const p=toLocal(e);const x0=drag.x,y0=drag.y,n=Math.max(1,Math.ceil(hyp(p.x-x0,p.y-y0)/12));for(let i=1;i<=n&&drag;i++)over1(x0+(p.x-x0)*i/n,y0+(p.y-y0)*i/n)}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,finish));
+document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'||e.key==='ㄹ')fast=!fast;if(e.key>='1'&&e.key<='6'&&S&&+e.key<=S.max)sel=+e.key-1;if(e.key==='p'||e.key==='Escape')paused=!paused});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'▶ 계속하기':'⏸ 잠깐 멈춤'};
+$('restart').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+$('again').onclick=()=>{$('over').classList.remove('on');newGame();state='play'};
+function adFrame(box){if(!box)return;const w=Math.max(260,Math.min(360,Math.round(box.clientWidth||300))),h=150;box.innerHTML=`<iframe src="cp-banner.html?w=${w}&h=${h}&r=${Date.now()}" width="${w}" height="${h}" frameborder="0" scrolling="no" title="쿠팡 추천 상품" style="display:block;margin:0 auto;width:${w}px;max-width:100%"></iframe>`}
+async function share(text){const url='https://ttokttokgame.com/subway.html';
+ try{if(navigator.share){await navigator.share({title:'똑똑 지하철',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사됐어요! 카톡에 붙여넣기'}catch(e){$('share').textContent='주소창의 링크를 복사해서 보내 주세요'}}
+$('share').onclick=()=>share(`똑똑 지하철에서 손님 ${S.sent}명을 태웠어요! ${CITY[S.ci].n} 노선, 너는 어떻게 이을래?`);
+$('fsBtn').onclick=()=>{const bx=$('boardBox'),on=!bx.classList.contains('fs');bx.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('fsBtn').textContent=on?'✕':'⛶';
+ try{if(on){const r=bx.requestFullscreen?bx.requestFullscreen():bx.webkitRequestFullscreen&&bx.webkitRequestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('boardBox').classList.contains('fs')){$('boardBox').classList.remove('fs');document.body.classList.remove('fsOn');$('fsBtn').textContent='⛶'}});
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt)}catch(e){console.error(e)}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+say('🚇 화면을 눌러 운행을 시작하세요!',99);
+window.__sub={get S(){return S},get state(){return state},set state(v){state=v},update,draw,newGame,nextCity,begin,over1,finish,erase,take,get gifts(){return gifts},st:()=>st,lines:()=>lines,trains:()=>trains,set sel(v){sel=v},get drag(){return drag},set drag(v){drag=v},addSt,set dirty(v){dirty=v},balance,seg,spawnP,CITY,TY};
+}</script><script src="online.js" data-page="subway"></script></body></html>

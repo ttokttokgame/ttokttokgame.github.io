@@ -421,6 +421,7 @@ const GAMES = [
   { t:'똑똑 안경원 키우기', d:'내 이름을 건 작은 안경원으로 시작해 10호점까지! 매달 물건을 얼마나 들여올지, 현금·위탁·외상 중 무엇으로 할지, 직원은 어떻게 대할지 직접 골라요. 잘 고르면 매장이 커지고, 잘못 고르면 재고와 결제에 쫓기다 폐업해요. 광고, 구인, 단골 상담, 법 문제까지 진짜 경영 그대로. 책임자가 되어 버티는 직장 생존 모드도 있어요.', tag:'경영 시뮬레이션 · 사회와 경제', url:'optshop.html', art:'optshop' },
   { t:'땅속 광부 대작전', d:'두더지 광부의 드릴차로 파고 내려가 석탄부터 금, 다이아몬드까지 캐요! 광물을 팔아 드릴과 연료통을 키우고, 바위와 가스와 용암을 피해 4,000m 아래 땅속 심장까지 도전해요. 하던 광산은 저장돼서 언제든 이어서 팔 수 있어요. 암석과 땅속 온도 이야기도 보물처럼 숨어 있어요.', tag:'파고 키우기 · 땅속 과학', url:'digger.html', art:'digger' },
   { t:'무술왕 대격돌', d:'100번째 게임! 태권도 한결, 무에타이 탄야, 카포에이라 루아, 쿵푸 설란, 권투 잭슨, 씨름 태산. 세계 무술가 여섯 명 중 한 명을 골라 1대1로 겨루는 정통 격투 게임이에요. 주먹을 연달아 눌러 연속기를 잇고, 막고 잡고 던지고, 막대가 차면 필살기 폭발! 일곱 명을 꺾으면 무술왕. 한 컴퓨터에서 둘이 대결할 수도 있어요.', tag:'격투 액션 · 세계의 무술', url:'fighter.html', art:'fighter' },
+  { t:'똑똑 지하철', d:'역에서 역으로 손가락을 쭉 그으면 지하철 노선이 생겨요! 아침엔 회사와 학교로, 저녁엔 집으로 몰리는 손님들을 같은 색 역에 데려다주세요. 열차와 손님은 알아서 움직이고, 나는 노선만 똑똑하게! 서울·부산·대구·대전·광주·인천, 진짜 우리나라 도시에서 지리와 길 찾기 원리를 배워요.', tag:'노선 긋기 · 우리나라 지리', url:'subway.html', art:'subway' },
   { t:'똑똑 관제탑', d:'손가락으로 하늘길을 그려 비행기를 착륙시켜요! 여객기는 긴 활주로, 경비행기는 짧은 활주로, 헬리콥터는 헬기장으로. 비행기끼리 가까워지지 않게 길을 돌리고, 바람이 바뀌면 반대쪽에서 내리고, 천둥 구름은 피하고, 기름이 모자란 비행기는 먼저! 제주 섬부터 밤의 큰 도시까지 여섯 곳의 하늘에서 비행 과학도 배워요.', tag:'길 그리기 · 비행 과학', url:'atc.html', art:'atc' },
   { t:'응급실 대작전', d:'밀려오는 환자, 누구부터 살릴까요? 온 순서가 아니라 급한 순서! 환자를 맞는 방으로 보내면 의사 선생님이 달려가 치료해요. 심장이 멈춘 환자는 1분에 100~120번, 박자에 맞춰 직접 가슴압박! 동전을 모아 의사와 장비를 늘리며 병원을 키우고, 화상·골절·뇌졸중 같은 응급 상식도 배워요.', tag:'병원 액션 · 응급 상식', url:'er.html', art:'er' },
   { t:'똑똑 소방관 출동', d:'불난 똑똑 빌딩에 소방관 팀이 출동해요! 내가 호스로 불을 꺼서 길을 열면, 구조대원이 계단으로 올라가 갇힌 사람을 업고 나와요. 물, 폼, 이산화탄소, 분말 소화기를 골라 쓸 수 있어요. 그런데 기름 불에 물을 뿌리면 불이 확 번지고, 전기 불에 물을 뿌리면 감전돼요. 불 위 A·B·C·K 글자를 보고 맞는 소화기를 고르고, 불의 3요소와 소화기 사용법, 화재 대피 요령을 배워요.', tag:'소방 액션 · 불의 과학과 안전', url:'firefighter.html', art:'firefighter' },
@@ -456,6 +457,7 @@ const OX = [
 const $ = id => document.getElementById(id);
 /* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
 const UPDATES = [
+  { k:'subway', d:'2026-12-25', tag:'새 게임', note:'손가락으로 우리 도시 지하철 노선을 그어요!' },
   { k:'atc', d:'2026-12-25', tag:'새 게임', note:'하늘길을 그려 비행기를 착륙시켜요!' },
   { k:'er', d:'2026-12-25', tag:'새 게임', note:'급한 환자부터! 박자에 맞춰 심폐소생술까지' },
   { k:'firefighter', d:'2026-12-25', tag:'업그레이드', note:'구조대원이 사람을 업고 나와요! 팀으로 불 끄기' },
@@ -503,7 +505,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTS=new Set(['subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -636,7 +638,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
   const G = {
     sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer','airhockey','dodgeball'],
     puzzle:['optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
-    arcade:['atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
+    arcade:['subway','atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
     ride:['ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
     grow:['cook','farm','fishing','dino','weather'],
     multi:['territory','cell','airhockey'],
