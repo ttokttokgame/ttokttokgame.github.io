@@ -163,7 +163,7 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-h
     <div class="lv" id="lvBox"><button data-lv="0">초등</button><button data-lv="1" class="sel">중등</button><button data-lv="2">고등</button></div>
     <div class="lbl">조작 방법 (하나 고르기)</div>
     <div class="lv two" id="ctlBox"><button data-m="tilt" class="sel">휴대폰 운전대<small>기울여서 조향</small></button><button data-m="touch">화면 버튼<small>◀ ▶ 버튼으로 조향</small></button></div>
-    <button class="sub" id="bInv" style="width:100%;margin-top:8px">좌우 방향: 정상</button>
+    <button class="sub" id="bInv" style="width:100%;margin-top:8px">좌우 방향 다시 맞추기</button>
     <button class="main" id="bStart">시작</button>
     <p class="note">휴대폰 운전대: 시작을 누르면 휴대폰을 옆으로 눕히라는 안내가 나오고, 눕히면 게임 시작 버튼이 떠요. 화면 버튼: 오른쪽 아래 ◀ ▶로 조향. 두 방식 모두 점프·브레이크·가속 버튼은 오른쪽 아래, 가속은 자동(한 번 누르면 수동, 다시 누르면 오토). PC: 방향키, ↓ 브레이크, J 점프.</p>
     <p class="note" id="best"></p>
@@ -452,14 +452,16 @@ function setSurface(i){const s=SURF[i];S&&(S.mu=s.mu);roadMat.color.setHex(s.col
 newGame();
 
 /* ---------- 입력 ---------- */
-let autoGas=true,mode='touch',keyDir=0,keyGas=false,keyBrk=false,padL=false,padR=false,gasDown=false,brkDown=false,tilt=0,g0=null,gNow=0,invert=false,gotMotion=false;
+let autoGas=true,mode='touch',keyDir=0,keyGas=false,keyBrk=false,padL=false,padR=false,gasDown=false,brkDown=false,tilt=0,g0=null,gNow=0,gotMotion=false;
+/* 좌우 방향: 휴대폰마다 센서 부호가 달라서, 처음 한 번 '왼쪽으로 기울이기'를 직접 재서 기억한다 */
+let tDir=0,gRaw=0,cal=null;try{tDir=+localStorage.getItem('pd3Dir')||0}catch(_){}
 let rawX=0,rawY=0,motionOn=false;
 const sideways=()=>Math.abs(rawX)>5.5&&Math.abs(rawX)>Math.abs(rawY);
 function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;gotMotion=true;rawX=isIOS?-a.x:a.x;rawY=isIOS?-a.y:a.y;
  let ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
  if(ang===0&&sideways())ang=rawX>0?90:270;
  let g;if(ang===90)g=a.y;else if(ang===270||ang===-90)g=-a.y;else if(ang===180)g=a.x;else g=-a.x;
- if(isIOS)g=-g;g=-g;/* 운전대 방향: 왼쪽으로 돌리면 좌회전 */if(invert)g=-g;gNow=g;if(g0===null)g0=g;let v=(g-g0)/4.2;if(Math.abs(v)<.06)v=0;tilt=Math.max(-1,Math.min(1,v))}
+ if(isIOS)g=-g;gRaw=g;if(tDir<0)g=-g;gNow=g;if(g0===null)g0=g;let v=(g-g0)/4.2;if(Math.abs(v)<.06)v=0;tilt=Math.max(-1,Math.min(1,v))}
 function pad(id,set){const b=$(id);const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true);b.classList.add('on')};const off=()=>{set(false);b.classList.remove('on')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 pad('bLeft',v=>padL=v);$('bJump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('bJump').addEventListener('contextmenu',e=>e.preventDefault());pad('bRight',v=>padR=v);{const b=$('bGas');let t0=0,toggled=false;
@@ -473,7 +475,7 @@ pad('bLeft',v=>padL=v);$('bJump').addEventListener('pointerdown',e=>{e.preventDe
 addEventListener('keydown',e=>{const k=e.key;if(running&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='j'||k==='x'||k==='Shift')jump();if(k==='ArrowLeft'||k==='a')keyDir=-1;if(k==='ArrowRight'||k==='d')keyDir=1;if(k==='ArrowUp'||k==='w')keyGas=true;if(k==='ArrowDown'||k==='s'||k===' ')keyBrk=true});
 addEventListener('keyup',e=>{const k=e.key;if((k==='ArrowLeft'||k==='a')&&keyDir<0)keyDir=0;if((k==='ArrowRight'||k==='d')&&keyDir>0)keyDir=0;if(k==='ArrowUp'||k==='w')keyGas=false;if(k==='ArrowDown'||k==='s'||k===' ')keyBrk=false});
 $('center').addEventListener('click',()=>{g0=gNow;tilt=0});
-$('bInv').addEventListener('click',()=>{invert=!invert;$('bInv').textContent=invert?'좌우 방향: 반대':'좌우 방향: 정상';g0=null});
+$('bInv').addEventListener('click',()=>{tDir=0;cal=null;g0=null;try{localStorage.removeItem('pd3Dir')}catch(_){}$('bInv').textContent='시작할 때 좌우를 다시 맞춰요'});
 for(const b of document.querySelectorAll('#lvBox button'))b.addEventListener('click',()=>{LV=+b.dataset.lv;document.querySelectorAll('#lvBox button').forEach(x=>x.classList.toggle('sel',x===b));showBest()});
 function layout(){const tiltMode=mode==='tilt';$('mq').hidden=true;$('bLeft').hidden=tiltMode;$('bRight').hidden=tiltMode;$('center').hidden=!tiltMode||!running}
 
@@ -503,9 +505,19 @@ async function askTilt(){
  if(!motionOn){try{addEventListener('devicemotion',onMotion);motionOn=true}catch(_){}}
  $('start').hidden=true;$('end').hidden=true;$('rot').hidden=false;$('bGo').hidden=true;$('rotP').textContent='운전대처럼 가로로 잡으면 게임 시작 버튼이 나타나요.';rotT0=performance.now();checkRot();
 }
+/* 왼쪽으로 기울여 보게 해서 방향을 정한다. 아직 재는 중이면 true */
+function calib(){
+ if(tDir&&!cal)return false;const n=performance.now();if(!cal)cal={s:0,t:n,b:gRaw,h:0};
+ $('rot').classList.add('ready');$('bGo').hidden=true;
+ if(cal.s===0){$('rotT').textContent='똑바로 잡고 잠깐만요';$('rotP').textContent='운전대처럼 두 손으로 똑바로 잡아 주세요.';if(Math.abs(gRaw-cal.b)>.9){cal.b=gRaw;cal.t=n}else cal.b+=(gRaw-cal.b)*.1;if(n-cal.t>900)cal.s=1;return true}
+ const d=gRaw-cal.b;
+ if(cal.s===1){$('rotT').textContent='◀ 왼쪽으로 기울여 보세요';$('rotP').textContent='운전대를 왼쪽으로 돌리듯이 기울이면 좌회전 방향을 기억해요. 처음 한 번만 해요.';if(Math.abs(d)>2.4){if(!cal.h)cal.h=n;if(n-cal.h>220){tDir=d<0?1:-1;try{localStorage.setItem('pd3Dir',tDir)}catch(_){}g0=null;cal.s=2}}else cal.h=0;return true}
+ $('rotT').textContent='좋아요! 다시 똑바로';$('rotP').textContent='이제 왼쪽으로 기울이면 왼쪽으로 가요. 휴대폰을 똑바로 세워 주세요.';if(Math.abs(d)>1.1)return true;$('bInv').textContent='좌우 방향 다시 맞추기';cal=null;return false}
 function checkRot(){
  if($('rot').hidden)return;
  const land=innerWidth>innerHeight||sideways();
+ if(land&&gotMotion&&calib()){setTimeout(checkRot,60);return}
+ if(!land)cal=null;
  $('rot').classList.toggle('ready',land);$('bGo').hidden=!land;$('rotT').textContent=land?'좋아요! 이대로 잡고 시작하세요':'휴대폰을 옆으로 눕혀 주세요';
  if(land)$('rotP').textContent='운전대를 똑바로 잡은 상태에서 게임 시작을 누르세요. 그 자세가 가운데가 돼요.';
  else if(!gotMotion&&performance.now()-rotT0>2500)$('rotP').textContent='기울기 센서가 응답하지 않아요. 크롬에서 열거나 ‘버튼으로 하기’를 누르세요.';
