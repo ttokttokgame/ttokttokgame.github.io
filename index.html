@@ -421,6 +421,7 @@ const GAMES = [
   { t:'똑똑 안경원 키우기', d:'내 이름을 건 작은 안경원으로 시작해 10호점까지! 매달 물건을 얼마나 들여올지, 현금·위탁·외상 중 무엇으로 할지, 직원은 어떻게 대할지 직접 골라요. 잘 고르면 매장이 커지고, 잘못 고르면 재고와 결제에 쫓기다 폐업해요. 광고, 구인, 단골 상담, 법 문제까지 진짜 경영 그대로. 책임자가 되어 버티는 직장 생존 모드도 있어요.', tag:'경영 시뮬레이션 · 사회와 경제', url:'optshop.html', art:'optshop' },
   { t:'땅속 광부 대작전', d:'두더지 광부의 드릴차로 파고 내려가 석탄부터 금, 다이아몬드까지 캐요! 광물을 팔아 드릴과 연료통을 키우고, 바위와 가스와 용암을 피해 4,000m 아래 땅속 심장까지 도전해요. 하던 광산은 저장돼서 언제든 이어서 팔 수 있어요. 암석과 땅속 온도 이야기도 보물처럼 숨어 있어요.', tag:'파고 키우기 · 땅속 과학', url:'digger.html', art:'digger' },
   { t:'무술왕 대격돌', d:'100번째 게임! 태권도 한결, 무에타이 탄야, 카포에이라 루아, 쿵푸 설란, 권투 잭슨, 씨름 태산. 세계 무술가 여섯 명 중 한 명을 골라 1대1로 겨루는 정통 격투 게임이에요. 주먹을 연달아 눌러 연속기를 잇고, 막고 잡고 던지고, 막대가 차면 필살기 폭발! 일곱 명을 꺾으면 무술왕. 한 컴퓨터에서 둘이 대결할 수도 있어요.', tag:'격투 액션 · 세계의 무술', url:'fighter.html', art:'fighter' },
+  { t:'나사 풀기 3D', d:'로봇, 자동차, 로켓을 빙글빙글 돌려 가며 나사를 드르륵! 같은 색 공구함에 담고 판자를 다 떼면 속에서 깜짝 선물이 짜잔! 40판 + 끝없는 나사. 🔩', tag:'3D·분해 퍼즐', url:'screw.html', art:'screw' },
   { t:'색깔 물병 정리', d:'병을 기울여 색 물을 졸졸~ 한 병에 한 가지 색만 모아요! 물음표 물, 잠긴 병까지 100판. 시간 제한 없이 느긋하게, 막히면 전구가 도와줘요. 🧴', tag:'퍼즐·100판', url:'bottle.html', art:'bottle' },
   { t:'똑똑 택배 센터 3D', d:'상자를 돌리고 눕혀 트럭에 빈틈없이 쏙! 무거운 건 아래, 깨짐 주의는 위, 먼저 내릴 상자는 문 쪽에. 다 실으면 부릉~ 배달 출발! 📦', tag:'3D·짐 싣기', url:'parcel.html', art:'parcel' },
   { t:'원숭이 밧줄 타기', d:'꾹 누르면 덩굴을 잡고, 놓으면 휙! 한 손가락으로 정글을 날아다녀요. 버섯에 통통 튀고, 벌을 피하고, 바람을 타고 바나나 나무까지! 금바나나를 모으면 원숭이 옷도 늘어나요. 🐒', tag:'한 손가락·모험', url:'monkey.html', art:'monkey' },
@@ -465,6 +466,7 @@ const OX = [
 const $ = id => document.getElementById(id);
 /* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
 const UPDATES = [
+  { k:'screw', d:'2026-12-26', tag:'새 게임', note:'나사를 다 풀면 속에서 짜잔! 돌려 보는 3D 퍼즐이에요.' },
   { k:'bottle', d:'2026-12-26', tag:'새 게임', note:'졸졸 따라 같은 색끼리! 느긋한 물병 퍼즐 100판이에요.' },
   { k:'parcel', d:'2026-12-26', tag:'새 게임', note:'상자를 돌려 트럭에 빈틈없이! 3D 짐 싣기 퍼즐이에요.' },
   { k:'monkey', d:'2026-12-26', tag:'새 게임', note:'덩굴 잡고 휙휙! 한 손가락으로 정글을 날아요.' },
@@ -521,7 +523,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTS=new Set(['screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -653,7 +655,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
 (() => {
   const G = {
     sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer','airhockey','dodgeball'],
-    puzzle:['bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
+    puzzle:['screw','bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
     arcade:['claw','subway','atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
     ride:['monkey','parking','coaster','ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
     grow:['cook','farm','fishing','dino','weather'],
