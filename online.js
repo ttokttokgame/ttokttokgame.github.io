@@ -5,6 +5,10 @@ fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){var m
 /* ---------- 똑똑 도감 + 오늘의 도전: 게임 화면에서 실제로 한 시간을 이 기기에만 저장 ---------- */
 (function(){
   var me=document.currentScript,pg=me&&me.dataset.page;
+  /* 게임 중에는 아무것도 띄우지 않는다. 모아 두었다가 첫 화면에 돌아왔을 때 알린다 */
+  var tq=[],tbusy=false;var PK='ttok-study-new';function pend(){try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return{}}}function keepN(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}}
+  if(pg==='dogam'){try{localStorage.removeItem(PK)}catch(e){}}
+  if(pg==='home'){var showN=function(){var q=pend();if(!q.n&&!q.s)return;try{localStorage.removeItem(PK)}catch(e){}if(q.n)toast('📘 도감에 새 상식 '+q.n+'개!',q.n>1?'게임하면서 모은 상식이 들어왔어요.':'“'+q.f+'”','도감 보기','dogam.html');if(q.s)toast('🎯 오늘의 도전 성공! 도장 쾅!',q.s>1?q.s+'일 연속 도전 성공이에요. 내일 또 만나요!':'내일 또 새 도전이 기다려요.','도장판 보기','dogam.html#stamps')};setTimeout(showN,900);addEventListener('pageshow',function(e){if(e.persisted)setTimeout(showN,900)})}
   if(!pg||['home','about','privacy','dogam'].indexOf(pg)>=0)return;
   var src=(me.src||'').replace(/online\.js.*$/,'dogam-data.js');
   function go(){if(!window.DOGAM||!window.DOGAM[pg])return;
@@ -16,14 +20,13 @@ fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){var m
       var d=S.today();o.sec[pg]=(o.sec[pg]||0)+1;o.day[d]=o.day[d]||{};o.day[d][pg]=(o.day[d][pg]||0)+1;
       var n=Math.min(window.DOGAM[pg].f.length,Math.floor(o.sec[pg]/60));
       if(n>(o.got[pg]||0)){o.got[pg]=n;S.save(o);var f=window.DOGAM[pg].f[n-1];
-        toast('📘 똑똑 도감에 새 상식!','“'+f+'”','도감 보기','dogam.html')}
+        var q=pend();q.n=(q.n||0)+1;q.f=f;keepN(q)}
       if(S.pick(keys,d)===pg&&!o.stamps[d]&&o.day[d][pg]>=S.NEED){o.stamps[d]=pg;S.save(o);
         var st=0;for(var k=0;k<400;k++){var x=new Date();x.setDate(x.getDate()-k);if(o.stamps[S.today(x)])st++;else break}
-        toast('🎯 오늘의 도전 성공! 도장 쾅!',st>1?st+'일 연속 도전 성공이에요. 내일 또 만나요!':'내일 또 새 도전이 기다려요.','도장판 보기','dogam.html#stamps')}
+        var q2=pend();q2.s=st;keepN(q2)}
       if(++tick%5===0){var keep={};Object.keys(o.day).sort().slice(-40).forEach(function(k){keep[k]=o.day[k]});o.day=keep;S.save(o)}
     },1000);
   }
-  var tq=[],tbusy=false;
   function toast(h,t,btn,href){tq.push([h,t,btn,href]);if(!tbusy)nextT()}
   function nextT(){var a=tq.shift();if(!a){tbusy=false;return}tbusy=true;showT(a[0],a[1],a[2],a[3]);setTimeout(nextT,7600)}
   function showT(h,t,btn,href){var el=document.getElementById('ttkStudyToast');
