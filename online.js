@@ -1,3 +1,7 @@
+/* 휴대폰에 남은 옛 페이지면 한 번만 새것으로 바꾼다 (이미 만지기 시작했으면 그대로 둔다) */
+(function(){try{if(!/^http/.test(location.protocol)||!window.fetch)return;var mine=Date.parse(document.lastModified),k='ttok-fresh:'+location.pathname,touched=false,t0=Date.now();if(!mine||Date.now()-mine<5000)return;
+['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){touched=true},{once:true,capture:true})});
+fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){var m=r.headers.get('last-modified'),n=m&&Date.parse(m);if(!r.ok||!n||n<=mine+2000||touched||Date.now()-t0>5000||sessionStorage.getItem(k)===m)return;sessionStorage.setItem(k,m);return fetch(location.href,{cache:'reload'}).then(function(){if(!touched)location.reload()})}).catch(function(){})}catch(e){}})();
 /* ---------- 똑똑 도감 + 오늘의 도전: 게임 화면에서 실제로 한 시간을 이 기기에만 저장 ---------- */
 (function(){
   var me=document.currentScript,pg=me&&me.dataset.page;
