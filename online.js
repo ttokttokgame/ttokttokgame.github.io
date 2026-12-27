@@ -46,7 +46,7 @@ fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){var m
     var host=document.querySelector('.page')||document.body;
     var d=document.createElement('div');d.id='ttkFam';
     d.style.cssText='max-width:760px;margin:22px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font:15px/1.4 "Noto Sans KR",system-ui,sans-serif';
-    var L=[['https://www.youtube.com/channel/UCBzDguETnaeCxJxX_Mo8qFQ?sub_confirmation=1','▶ 유튜브에서 플레이 영상 보기','#ff0033'],['https://ttokttokgameblog.blogspot.com/','✎ 블로그에서 하는 법 보기','#f57c00'],['./','🏠 다른 게임 110개 더 보기','#1d2340']];
+    var L=[['https://www.youtube.com/channel/UCBzDguETnaeCxJxX_Mo8qFQ?sub_confirmation=1','▶ 유튜브에서 플레이 영상 보기','#ff0033'],['https://ttokttokgameblog.blogspot.com/','✎ 블로그에서 하는 법 보기','#f57c00'],['./','🏠 다른 게임 더 보기','#1d2340']];
     L.forEach(function(x){var a=document.createElement('a');a.href=x[0];if(x[0].indexOf('http')===0){a.target='_blank';a.rel='noopener'}a.textContent=x[1];
       a.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;color:'+x[2]+';border:2px solid '+x[2]+'33;text-decoration:none;font-weight:700';d.appendChild(a)});
     host.appendChild(d);
@@ -67,13 +67,34 @@ const CONFIG={
   appId:"1:839705052292:web:e9abf669b9635b1b72aed1"
 };
 const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
-const ADJ=['용감한','빠른','똑똑한','신나는','반짝이는','씩씩한','행복한','멋진','튼튼한','상냥한','재빠른','즐거운','든든한','귀여운','부지런한','차분한','힘센','날쌘','밝은','따뜻한'];
-const NOUN=['사과','호랑이','고래','토끼','다람쥐','펭귄','여우','부엉이','판다','수달','돌고래','참새','거북이','코알라','사자','곰','기린','오리','고양이','강아지'];
+/* 이름: 준비된 낱말만 골라 조합해요. 글자나 숫자를 직접 넣을 수 없어서 연락처·나이·나쁜 말이 들어갈 수 없어요 */
+const ADJ=['용감한','빠른','똑똑한','신나는','반짝이는','씩씩한','행복한','멋진','튼튼한','상냥한','재빠른','즐거운','든든한','귀여운','부지런한','차분한','힘센','날쌘','밝은','따뜻한','느긋한','엉뚱한','졸린','배고픈','춤추는','노래하는','웃는','달리는','꿈꾸는','수줍은','당당한','호기심 많은','포근한','시원한','동글동글','폭신한','씽씽','살금살금','우당탕','말랑한'];
+const HUE=['빨간','주황','노란','초록','파란','하늘색','보라','분홍','하얀','까만','금빛','은빛','무지개','민트','갈색','별빛'];
+const NOUN=['사과','호랑이','고래','토끼','다람쥐','펭귄','여우','부엉이','판다','수달','돌고래','참새','거북이','코알라','사자','곰','기린','오리','고양이','강아지','햄스터','고슴도치','너구리','알파카','하마','코끼리','치타','늑대','공룡','용','문어','상어','꽃게','해달','나비','꿀벌','무당벌레','로봇','우주선','로켓','별똥별','구름','번개','눈사람','도토리','딸기','수박','감자','고구마','호떡','붕어빵','김밥','떡볶이','만두','찐빵','단추','안경','모자','양말','우산'];
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
-function newNick(){return rnd(ADJ)+' '+rnd(NOUN)+' '+(1+Math.floor(Math.random()*99));}
-function getNick(){let n=null;try{n=localStorage.getItem('ttkNick');}catch(e){}if(!n){n=newNick();try{localStorage.setItem('ttkNick',n);}catch(e){}}return n;}
+function newNick(){return rnd(ADJ)+' '+rnd(HUE)+' '+rnd(NOUN);}
+/* 준비된 낱말로 된 이름만 보여 줘요. 예전 이름(끝에 숫자)은 숫자를 색으로 바꿔 보여요 */
+function okName(n){n=String(n==null?'':n);const a=ADJ.find(q=>n.indexOf(q+' ')===0);if(!a)return null;const w=n.slice(a.length+1).split(' ');
+  if(w.length===2&&HUE.indexOf(w[0])>=0&&NOUN.indexOf(w[1])>=0)return n;
+  if(w.length===2&&NOUN.indexOf(w[0])>=0&&/^[0-9]{1,2}$/.test(w[1]))return a+' '+HUE[(+w[1]*7+NOUN.indexOf(w[0]))%HUE.length]+' '+w[0];return null}
+function getNick(){let n=null;try{n=okName(localStorage.getItem('ttkNick'));}catch(e){}if(!n)n=newNick();try{localStorage.setItem('ttkNick',n);}catch(e){}return n;}
 const api={nick:getNick(),ready:false,uid:null};
-api.reroll=function(){api.nick=newNick();try{localStorage.setItem('ttkNick',api.nick);}catch(e){}return api.nick;};
+api.okName=okName;
+/* 이름은 자꾸 바뀌지 않아요: 정하면 30일 동안 그대로 */
+const NK_DAYS=30;
+function nkLeft(){let t=0;try{t=+localStorage.getItem('ttkNickAt')||0}catch(e){}return Math.max(0,Math.ceil((t+NK_DAYS*864e5-Date.now())/864e5))}
+function nkApply(n){api.nick=n;try{localStorage.setItem('ttkNick',n);localStorage.setItem('ttkNickAt',String(Date.now()))}catch(e){}if(api._rename)api._rename()}
+api.nickUI=function(done){if(document.getElementById('ttkNk'))return;const w=document.createElement('div');w.id='ttkNk';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','내 이름 정하기');
+  const cur=api.nick,A=ADJ.find(q=>cur.indexOf(q+' ')===0),rest=cur.slice(A.length+1).split(' '),L=nkLeft(),op=(l,v)=>l.map(q=>`<option${q===v?' selected':''}>${q}</option>`).join('');
+  w.innerHTML=`<style>#ttkNk{position:fixed;inset:0;z-index:10030;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,14,40,.62);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif}#ttkNk .c{width:min(400px,100%);max-height:100%;overflow:auto;background:#fff;color:#16203a;border-radius:18px;padding:18px 16px;text-align:center;word-break:keep-all}#ttkNk h2{margin:0 0 6px;font:400 26px Jua,sans-serif;color:#16203a}#ttkNk p{margin:6px 0;font-size:15px;color:#56627a}#ttkNk .p{font:400 25px/1.3 Jua,sans-serif;color:#1f6fd0;background:#eaf3ff;border-radius:12px;padding:12px 8px;margin:10px 0}#ttkNk select{width:100%;min-height:48px;margin:4px 0;font:inherit;border:2px solid #c9d4ea;border-radius:10px;padding:6px 10px;background:#fff;color:#16203a}#ttkNk button{display:block;width:100%;min-height:50px;margin:8px 0 0;border:0;border-radius:12px;font:400 19px Jua,sans-serif;cursor:pointer;background:#e9eef8;color:#33405e}#ttkNk .go{background:#1f9a56;color:#fff}#ttkNk .go:disabled{background:#c3ccd9}#ttkNk .m{min-height:24px;color:#c22b3a;font-weight:700}#ttkNk button:focus-visible,#ttkNk select:focus-visible{outline:3px solid #ffb02e}</style><div class="c"><h2>✏️ 내 이름 정하기</h2>${L?`<div class="p">${esc(cur)}</div><p>친구가 알아볼 수 있게, 정한 이름은 ${NK_DAYS}일 동안 그대로 써요.<br><b>${L}일 뒤</b>에 다시 바꿀 수 있어요.</p>`:`<p>낱말을 골라 나만의 이름을 만들어요.</p><div class="p" aria-live="polite"></div><select aria-label="꾸밈말">${op(ADJ,A)}</select><select aria-label="색">${op(HUE,rest[0])}</select><select aria-label="이름">${op(NOUN,rest[1])}</select><button type="button" class="rn">🎲 아무거나</button><p class="m" role="status"></p><button type="button" class="go">이 이름으로 정하기</button><p>정하면 ${NK_DAYS}일 동안 바꿀 수 없어요. 전화번호나 나이가 드러나지 않게 준비된 낱말만 쓸 수 있어요.</p>`}<button type="button" class="x">닫기</button></div>`;
+  const close=()=>w.remove();w.querySelector('.x').onclick=close;w.onclick=e=>{if(e.target===w)close()};w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
+  if(!L){const S=[].slice.call(w.querySelectorAll('select')),pv=w.querySelector('.p'),ms=w.querySelector('.m'),go=w.querySelector('.go'),nm=()=>S.map(q=>q.value).join(' '),dr=()=>{pv.textContent=nm();ms.textContent=''};S.forEach(q=>q.onchange=dr);dr();
+    w.querySelector('.rn').onclick=()=>{S[0].value=rnd(ADJ);S[1].value=rnd(HUE);S[2].value=rnd(NOUN);dr()};
+    go.onclick=()=>{const n=nm();go.disabled=true;ms.textContent='같은 이름이 있는지 보는 중…';if(!api._claim){ms.textContent='아직 연결 중이에요. 잠깐 뒤에 다시 눌러 주세요.';go.disabled=false;return}
+      api._claim(n).then(ok=>{if(!ok){ms.textContent='이미 다른 사람이 쓰는 이름이에요. 다른 이름으로 바꿔 주세요.';go.disabled=false;return}nkApply(n);close();msgShow(`이제 내 이름은 <b>${esc(n)}</b>이에요!`);if(done)done(n)}).catch(()=>{ms.textContent='확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';go.disabled=false})}}
+  document.body.appendChild(w);const f=w.querySelector('select')||w.querySelector('.x');f.focus()};
+/* 예전 화면의 '이름 바꾸기' 단추: 30일 동안 안 바꿨을 때만 새 이름 */
+api.reroll=function(){if(!nkLeft())nkApply(newNick());return api.nick;};
 window.TTK=api;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page=document.currentScript&&document.currentScript.dataset.page||'home';
@@ -85,9 +106,9 @@ if(['home','about','privacy'].indexOf(page)<0){
 
 
 /* ---------- 지금 접속한 사람 창: 모든 페이지 한쪽에 늘 떠 있어요 (별명과 하고 있는 게임만, 채팅 없음) ---------- */
-const TITLES={"blackhole": "꿀꺽 블랙홀 3D", "wash": "반짝반짝 세차장 3D", "screw": "나사 풀기 3D", "bottle": "색깔 물병 정리", "parcel": "똑똑 택배 센터 3D", "monkey": "원숭이 밧줄 타기", "parking": "똑똑 주차왕 3D", "waterdig": "물길 파기 대작전", "claw": "똑똑 인형뽑기", "coaster": "똑똑 롤러코스터", "acorn": "싹둑! 도토리", "subway": "똑똑 지하철", "atc": "똑똑 관제탑", "er": "응급실 대작전", "firefighter": "똑똑 소방관 출동", "hero": "똑똑맨 하늘 영웅", "digger": "땅속 광부 대작전", "fighter": "무술왕 대격돌", "optshop": "똑똑 안경원 키우기", "pipes": "똑똑 물길 잇기", "simon": "똑똑 따라 하기", "sokoban": "똑똑 창고지기", "onecard": "똑똑 원카드", "battleship": "똑똑 해전 놀이", "checkers": "똑똑 체커", "baduk": "똑똑 바둑", "worldtour": "똑똑 세계 일주", "knifehit": "똑똑 칼 던지기", "dungeon": "똑똑 던전 탐험", "artillery": "똑똑 포격전", "monbattle": "똑똑 몬스터 배틀", "tankwar": "똑똑 탱크 대전", "nonogram": "똑똑 네모로직", "numbaseball": "똑똑 숫자 야구", "reversi": "똑똑 리버시", "stairs": "똑똑 무한의 계단", "chess": "똑똑 체스", "eyematch": "눈 건강 카드 짝맞추기", "eyediff": "눈 건강 틀린 그림 찾기", "omok": "똑똑 오목", "acidrain": "똑똑 산성비 타자", "yut": "똑똑 윷놀이", "shisen": "똑똑 사천성", "fruitmerge": "과일 합치기", "solitaire": "똑똑 솔리테어", "sudoku": "똑똑 스도쿠", "hanoi": "하노이의 탑", "slide15": "숫자 밀기 퍼즐", "janggi": "똑똑 장기", "dogam": "똑똑 도감", "marble": "구슬 블록", "physics-drive": "물리 드라이빙 3D", "word": "다국어 단어 벽돌깨기", "starswarm-history": "스타 스웜 한국사", "human-vs-robot": "인간 vs 로봇 전쟁", "sling": "행성 새총 대작전", "element": "별빛 원소 합치기", "arrow": "화살표 탈출 좌표 퍼즐", "farm": "햇살 과학 농장", "territory": "넓이 대작전 땅따먹기", "cell": "세포 진화 대작전", "runner": "맞춤법 달리기", "rhythm": "구구단 리듬 톡톡", "rhythm3d": "구구단 리듬 톡톡 3D", "tower": "셈셈 타워 디펜스", "immune": "백혈구 서바이벌", "stack": "하늘까지 탑 쌓기", "bubble": "10 만들기 버블팡", "wordsnake": "영어 단어 꼬리잡기", "flag": "세계 국기 비행", "otter": "거품 수달 대모험", "sky": "번개 비행대", "mole": "충치균 뿅망치", "bee": "꿀벌 미로 대작전", "pool": "물리 포켓볼", "carom": "물리 사구 당구", "golf": "물리 미니골프 3D", "bowling": "물리 볼링 3D", "fishing": "바다 낚시 도감", "lander": "우주 착륙선", "volcano": "화산 탐험 레이싱", "dino": "공룡 발굴 도감", "archery": "물리 양궁", "penalty": "물리 승부차기", "mines": "논리 지뢰찾기", "pingpong": "물리 탁구", "darts": "다트 501", "curling": "물리 컬링", "basketball": "물리 농구 슛", "skijump": "물리 스키 점프", "army": "수학 군대 방어전", "baseball": "물리 야구 홈런 더비", "domino": "도미노 연쇄 반응", "tennis": "물리 테니스", "shorttrack": "물리 쇼트트랙", "volleyball": "물리 배구", "swim": "물리 수영", "planetpang": "행성 팡", "kart": "물리 카트 레이싱", "jetpack": "톡톡 우주 날기", "crossing": "고슴이 길 건너기", "dash": "다람이 점프 대시", "frog": "개굴이 점프 모험", "soccer": "물리 미니 축구", "weather": "구름 마법사 날씨 게임", "quake": "지진 버티기 건축가", "airhockey": "물리 에어하키", "dodgeball": "물리 피구", "basewar": "물리 기지 전쟁", "slice": "물리 과일 썰기", "double": "두 배 합치기 2048", "pinball": "물리 핀볼", "brick3d": "물리 벽돌 부수기 3D", "jenga": "물리 젠가 3D", "bowsword": "활과 칼 보물 원정대", "ninja": "달빛 닌자 두루마리 대모험", "pirate": "해적선 대포 대모험", "cook": "꼬마 셰프 버거 러시"};window.TTK_TITLES=TITLES;
+const TITLES={"party": "똑똑 한판 붙자", "blackhole": "꿀꺽 블랙홀 3D", "wash": "반짝반짝 세차장 3D", "screw": "나사 풀기 3D", "bottle": "색깔 물병 정리", "parcel": "똑똑 택배 센터 3D", "monkey": "원숭이 밧줄 타기", "parking": "똑똑 주차왕 3D", "waterdig": "물길 파기 대작전", "claw": "똑똑 인형뽑기", "coaster": "똑똑 롤러코스터", "acorn": "싹둑! 도토리", "subway": "똑똑 지하철", "atc": "똑똑 관제탑", "er": "응급실 대작전", "firefighter": "똑똑 소방관 출동", "hero": "똑똑맨 하늘 영웅", "digger": "땅속 광부 대작전", "fighter": "무술왕 대격돌", "optshop": "똑똑 안경원 키우기", "pipes": "똑똑 물길 잇기", "simon": "똑똑 따라 하기", "sokoban": "똑똑 창고지기", "onecard": "똑똑 원카드", "battleship": "똑똑 해전 놀이", "checkers": "똑똑 체커", "baduk": "똑똑 바둑", "worldtour": "똑똑 세계 일주", "knifehit": "똑똑 칼 던지기", "dungeon": "똑똑 던전 탐험", "artillery": "똑똑 포격전", "monbattle": "똑똑 몬스터 배틀", "tankwar": "똑똑 탱크 대전", "nonogram": "똑똑 네모로직", "numbaseball": "똑똑 숫자 야구", "reversi": "똑똑 리버시", "stairs": "똑똑 무한의 계단", "chess": "똑똑 체스", "eyematch": "눈 건강 카드 짝맞추기", "eyediff": "눈 건강 틀린 그림 찾기", "omok": "똑똑 오목", "acidrain": "똑똑 산성비 타자", "yut": "똑똑 윷놀이", "shisen": "똑똑 사천성", "fruitmerge": "과일 합치기", "solitaire": "똑똑 솔리테어", "sudoku": "똑똑 스도쿠", "hanoi": "하노이의 탑", "slide15": "숫자 밀기 퍼즐", "janggi": "똑똑 장기", "dogam": "똑똑 도감", "marble": "구슬 블록", "physics-drive": "물리 드라이빙 3D", "word": "다국어 단어 벽돌깨기", "starswarm-history": "스타 스웜 한국사", "human-vs-robot": "인간 vs 로봇 전쟁", "sling": "행성 새총 대작전", "element": "별빛 원소 합치기", "arrow": "화살표 탈출 좌표 퍼즐", "farm": "햇살 과학 농장", "territory": "넓이 대작전 땅따먹기", "cell": "세포 진화 대작전", "runner": "맞춤법 달리기", "rhythm": "구구단 리듬 톡톡", "rhythm3d": "구구단 리듬 톡톡 3D", "tower": "셈셈 타워 디펜스", "immune": "백혈구 서바이벌", "stack": "하늘까지 탑 쌓기", "bubble": "10 만들기 버블팡", "wordsnake": "영어 단어 꼬리잡기", "flag": "세계 국기 비행", "otter": "거품 수달 대모험", "sky": "번개 비행대", "mole": "충치균 뿅망치", "bee": "꿀벌 미로 대작전", "pool": "물리 포켓볼", "carom": "물리 사구 당구", "golf": "물리 미니골프 3D", "bowling": "물리 볼링 3D", "fishing": "바다 낚시 도감", "lander": "우주 착륙선", "volcano": "화산 탐험 레이싱", "dino": "공룡 발굴 도감", "archery": "물리 양궁", "penalty": "물리 승부차기", "mines": "논리 지뢰찾기", "pingpong": "물리 탁구", "darts": "다트 501", "curling": "물리 컬링", "basketball": "물리 농구 슛", "skijump": "물리 스키 점프", "army": "수학 군대 방어전", "baseball": "물리 야구 홈런 더비", "domino": "도미노 연쇄 반응", "tennis": "물리 테니스", "shorttrack": "물리 쇼트트랙", "volleyball": "물리 배구", "swim": "물리 수영", "planetpang": "행성 팡", "kart": "물리 카트 레이싱", "jetpack": "톡톡 우주 날기", "crossing": "고슴이 길 건너기", "dash": "다람이 점프 대시", "frog": "개굴이 점프 모험", "soccer": "물리 미니 축구", "weather": "구름 마법사 날씨 게임", "quake": "지진 버티기 건축가", "airhockey": "물리 에어하키", "dodgeball": "물리 피구", "basewar": "물리 기지 전쟁", "slice": "물리 과일 썰기", "double": "두 배 합치기 2048", "pinball": "물리 핀볼", "brick3d": "물리 벽돌 부수기 3D", "jenga": "물리 젠가 3D", "bowsword": "활과 칼 보물 원정대", "ninja": "달빛 닌자 두루마리 대모험", "pirate": "해적선 대포 대모험", "cook": "꼬마 셰프 버거 러시"};window.TTK_TITLES=TITLES;
 const PW={open:null,data:{}};
-function pwInit(){if(page==='home'||document.getElementById('ttkPeople'))return;
+function pwInit(){if(document.getElementById('ttkPeople'))return;
   const st=document.createElement('style');st.textContent=`
 #ttkPeople{position:fixed;right:0;top:34%;z-index:40;font-family:"Noto Sans KR",system-ui,sans-serif}
 #ttkPeople .tab{display:flex;flex-direction:column;align-items:center;gap:2px;background:#16203a;color:#fff;border:0;border-radius:12px 0 0 12px;padding:8px 6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);font:700 13px "Noto Sans KR",sans-serif}
@@ -110,36 +131,41 @@ function pwInit(){if(page==='home'||document.getElementById('ttkPeople'))return;
 #ttkPeople .star{color:#e0a800;font-size:12px;margin-left:4px}
 #ttkPeople .sec{margin:8px 0 4px;font:400 15px Jua,sans-serif;color:#16203a}
 #ttkPeople .off{color:#9aa3b5}
-#ttkMsg{position:fixed;left:12px;bottom:12px;z-index:98;width:min(320px,calc(100vw - 24px));background:#16203a;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.45 "Noto Sans KR",sans-serif;transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none}
+#ttkMsg{position:fixed;left:12px;bottom:12px;z-index:10005;width:min(320px,calc(100vw - 24px));background:#16203a;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.45 "Noto Sans KR",sans-serif;transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none}
 #ttkMsg.on{opacity:1;transform:none;pointer-events:auto}
 #ttkMsg b{color:#ffd76a}#ttkMsg .r{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 #ttkMsg button,#ttkMsg a{border:0;border-radius:9px;background:#2f7fe0;color:#fff;font:700 13px "Noto Sans KR",sans-serif;padding:6px 10px;cursor:pointer;text-decoration:none}
 #ttkMsg .x{background:#3a4566}
 body.fsOn #ttkPeople,body.fs #ttkPeople{display:none}
-@media (min-width:1180px){#ttkPeople{top:90px}}`;document.head.appendChild(st);
+@media (min-width:1180px){#ttkPeople{top:90px}}`;document.head.appendChild(st);if(page==='home')return;
   const box=document.createElement('div');box.id='ttkPeople';document.body.appendChild(box);
   let o=null;try{o=localStorage.getItem('ttkPeopleOpen');}catch(e){}
   PW.open=o===null?window.innerWidth>=1180:o==='1';pwDraw();}
 function heroNow(){const el=document.querySelector('[data-people-now]');if(!el)return;
-  const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'})).filter(p=>!isBlocked(p.u));list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
-  el.innerHTML=list.length?list.slice(0,60).map(p=>{const t=p.g==='home'?'첫 화면':(TITLES[p.g]||'둘러보는 중');return p.u===api.uid?`<span class="pc me">${esc(p.n)} (나) <i>${esc(t)}</i></span>`:`<button class="pc" style="border:0;cursor:pointer;font:inherit" data-inv="${esc(p.u)}" data-n="${esc(p.n)}" title="에어하키 같이 하자">${esc(p.n)} <i>${esc(t)}</i> <b style="color:#e5348c">🏒같이</b></button>`}).join(''):'<span class="pc">나 혼자 있어요</span>';invBind(el)}
+  const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:okName(v&&v.n)||'손님',g:(v&&v.g)||'home'})).filter(p=>!isBlocked(p.u));list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
+  el.innerHTML=list.length?list.slice(0,60).map(p=>{const t=p.g==='home'?'첫 화면':(TITLES[p.g]||'둘러보는 중');return p.u===api.uid?`<button class="pc me" style="border:0;cursor:pointer;font:inherit" data-nk="1" title="내 이름 정하기">${esc(p.n)} (나) <b>✏️ 이름</b></button>`:`<button class="pc" style="border:0;cursor:pointer;font:inherit" data-who="${esc(p.u)}" data-n="${esc(p.n)}" title="친구 신청 · 같이 하기">${isFriend(p.u)?'⭐ ':''}${esc(p.n)} <i>${esc(t)}</i> <b style="color:#b0105e">👋</b></button>`}).join(''):'<span class="pc">나 혼자 있어요</span>';
+  const off=friends().filter(f=>!(PW.data||{})[f.u]).slice(0,20);if(off.length)el.innerHTML+=off.map(f=>`<button class="pc" style="border:0;cursor:pointer;font:inherit;opacity:.72" data-off="${esc(f.u)}" data-n="${esc(f.n)}" title="들어오라고 조르기">⭐ ${esc(f.n)} <i>지금 없음</i> <b>📣</b></button>`).join('');
+  invBind(el);el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>whoMenu(b.dataset.who,b.dataset.n));el.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>msgSend(b.dataset.off,'come',b.dataset.n))}
+/* 첫 화면에서 사람을 누르면: 친구 신청, 정해진 말, 같이 하기, 차단 */
+function whoMenu(u,n){const f=isFriend(u),el=msgShow(`<b>${esc(n)}</b>님과 무엇을 할까요?`,`${f?['hi','play','come'].map(k=>`<button data-qm="${k}" data-to="${esc(u)}" data-n="${esc(n)}">${QM[k].replace(/ [^ ]+$/,'')}</button>`).join(''):`<button data-freq="${esc(u)}" data-n="${esc(n)}">⭐ 친구 신청</button>`}<button data-pinv="${esc(u)}" data-n="${esc(n)}" style="background:#c77700">⚡ 한판 붙자</button><button data-inv="${esc(u)}" data-n="${esc(n)}" style="background:#c22b7a">🏒 에어하키</button><button class="x">닫기</button><button data-blk="${esc(u)}" data-n="${esc(n)}" style="background:#5a2a3a">🚫 차단</button>`);invBind(el);msgBind(el)}
 function todayDraw(all){const el=document.querySelector('[data-people-today]');if(!el)return;
   const d0=new Date(Date.now()+9*36e5);d0.setUTCHours(0,0,0,0);const start=d0.getTime()-9*36e5;
-  const rows=Object.entries(all).map(([u,v])=>({u,n:(v&&v.n)||'손님',t:(v&&(v.off||v.t))||0,on:v&&!v.off})).filter(r=>r.t>=start&&r.n!=='손님');rows.sort((a,b)=>(b.on-a.on)||(b.t-a.t));
+  const rows=Object.entries(all).map(([u,v])=>({u,n:okName(v&&v.n)||'손님',t:(v&&(v.off||v.t))||0,on:v&&!v.off})).filter(r=>r.t>=start&&r.n!=='손님');rows.sort((a,b)=>(b.on-a.on)||(b.t-a.t));
   el.innerHTML=rows.length?rows.slice(0,80).map(r=>{const d=new Date(r.t+9*36e5);const hm=r.on?'접속 중':String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');return`<span class="pc${r.u===api.uid?' me':''}">${esc(r.n)}${r.u===api.uid?' (나)':''} <i>${hm}</i></span>`}).join(''):'<span class="pc">아직 없어요</span>'}
 function pwDraw(){heroNow();if(page==='home')return;const box=document.getElementById('ttkPeople');if(!box)return;const now=Date.now();
-  const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:(v&&v.n)||'손님',g:(v&&v.g)||'home'})).filter(p=>!isBlocked(p.u));
+  const list=Object.entries(PW.data||{}).map(([u,v])=>({u,n:okName(v&&v.n)||'손님',g:(v&&v.g)||'home'})).filter(p=>!isBlocked(p.u));
   list.sort((a,b)=>(b.u===api.uid)-(a.u===api.uid));
   const n=Math.max(list.length,1);
   if(!PW.open){box.innerHTML=`<button class="tab" title="지금 접속한 사람"><span>👥</span><b>${n}</b><span>접속</span></button>`;box.firstChild.onclick=()=>{PW.open=true;try{localStorage.setItem('ttkPeopleOpen','1')}catch(e){}pwDraw()};return}
-  const row=p=>{const t=p.g==='home'?'첫 화면':p.g==='about'||p.g==='privacy'?'둘러보는 중':(TITLES[p.g]||p.g);const link=TITLES[p.g]&&p.g!==page?`<a href="${p.g==='word'?'word':p.g}.html">▶ ${esc(t)} 하러 가기</a>`:'';const inv=p.u!==api.uid?`<button class="inv" data-inv="${esc(p.u)}" data-n="${esc(p.n)}">🏒 에어하키 같이 하자</button>`:'';
+  const row=p=>{const t=p.g==='home'?'첫 화면':p.g==='about'||p.g==='privacy'?'둘러보는 중':(TITLES[p.g]||p.g);const link=TITLES[p.g]&&p.g!==page?`<a href="${p.g==='word'?'word':p.g}.html">▶ ${esc(t)} 하러 가기</a>`:'';const inv=p.u!==api.uid?`<button class="inv" data-inv="${esc(p.u)}" data-n="${esc(p.n)}">🏒 에어하키 같이 하자</button><button class="inv" style="background:#fff0c2;color:#7a4b00" data-pinv="${esc(p.u)}" data-n="${esc(p.n)}">⚡ 한판 붙자</button>`:'';
     const fr=p.u===api.uid?'':isFriend(p.u)?qmBtns(p.u,p.n):`<button class="fr" data-freq="${esc(p.u)}" data-n="${esc(p.n)}">⭐ 친구 신청</button>`;
-    return`<li class="${p.u===api.uid?'me':''}"><span><span class="dot"></span><b>${esc(p.n)}</b>${p.u===api.uid?' (나)':''}${p.u!==api.uid&&isFriend(p.u)?'<span class="star">⭐친구</span>':''}</span><span style="color:#56627a">${esc(t)}${p.g!=='home'&&TITLES[p.g]?' 하는 중':''}</span>${link}${fr}${inv}${p.u!==api.uid?`<button class="blk" data-blk="${esc(p.u)}" data-n="${esc(p.n)}">🚫 차단</button>`:''}</li>`};
+    return`<li class="${p.u===api.uid?'me':''}"><span><span class="dot"></span><b>${esc(p.n)}</b>${p.u===api.uid?' (나) <button class="blk" data-nk="1">✏️ 이름</button>':''}${p.u!==api.uid&&isFriend(p.u)?'<span class="star">⭐친구</span>':''}</span><span style="color:#56627a">${esc(t)}${p.g!=='home'&&TITLES[p.g]?' 하는 중':''}</span>${link}${fr}${inv}${p.u!==api.uid?`<button class="blk" data-blk="${esc(p.u)}" data-n="${esc(p.n)}">🚫 차단</button>`:''}</li>`};
   const offF=friends().filter(f=>!(PW.data||{})[f.u]);
   const frSec=offF.length?`<div class="sec">⭐ 내 게임 친구 (지금 없음)</div><ul>${offF.slice(0,30).map(f=>`<li><span class="off"><b>${esc(f.n)}</b> · 접속 안 함</span><div class="qm"><button data-qm="come" data-to="${esc(f.u)}" data-n="${esc(f.n)}">📣 들어와! 조르기</button><button data-fdel="${esc(f.u)}" style="background:#f1f1f4;color:#7a8499">친구 끊기</button></div></li>`).join('')}</ul>`:'';
   const bl=blocked();const blSec=bl.length?`<div class="sec">🚫 차단한 사람 ${bl.length}명</div><ul>${bl.slice(0,30).map(f=>`<li><span class="off"><b>${esc(f.n)}</b></span><div class="qm"><button data-unblk="${esc(f.u)}" style="background:#f1f1f4;color:#7a8499">차단 풀기</button></div></li>`).join('')}</ul>`:'';
   box.innerHTML=`<div class="pan"><h4>👥 지금 접속 ${n}명<button aria-label="접기">접기</button></h4><ul>${list.slice(0,40).map(row).join('')||'<li>나 혼자 있어요</li>'}</ul>${frSec}${blSec}<small>별명과 하고 있는 게임만 보여요. 채팅 없이 정해진 말만 보낼 수 있어요. 귀찮게 하는 사람은 🚫 차단하면 말과 신청이 더 이상 오지 않아요.</small></div>`;
   invBind(box);msgBind(box);box.querySelector('h4 button').onclick=()=>{PW.open=false;try{localStorage.setItem('ttkPeopleOpen','0')}catch(e){}pwDraw()};}
+api.people=()=>Object.entries(PW.data||{}).filter(([u])=>u!==api.uid&&!isBlocked(u)).map(([u,v])=>({u,n:okName(v&&v.n)||'손님'}));
 api._pw=d=>{PW.data=d;pwDraw()};
 /* ---------- 어디서든 '에어하키 같이 하자' 신청 ----------
    신청: 신청하는 사람은 에어하키 화면으로 가서 방을 만들고 기다려요(hockey/lobby에 inv를 적어요).
@@ -147,15 +173,17 @@ api._pw=d=>{PW.data=d;pwDraw()};
    수락하면 airhockey.html?room=코드 로 넘어가서 바로 대전이 시작돼요. 채팅은 없어요. */
 function invBind(root){root.querySelectorAll('[data-inv]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const u=b.dataset.inv,n=b.dataset.n||'친구';
   if(page==='airhockey'&&window.__hkInvite){window.__hkInvite(u,n);return}
-  location.href='airhockey.html?inv='+encodeURIComponent(u)+'&n='+encodeURIComponent(n)})}
+  location.href='airhockey.html?inv='+encodeURIComponent(u)+'&n='+encodeURIComponent(n)});
+  root.querySelectorAll('[data-pinv]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();if(page==='party'&&window.__partyInvite&&window.__partyInvite(b.dataset.pinv,b.dataset.n))return;location.href='party.html?inv='+encodeURIComponent(b.dataset.pinv)+'&n='+encodeURIComponent(b.dataset.n||'친구')});
+  root.querySelectorAll('[data-nk]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();api.nickUI(()=>pwDraw())})}
 const INV={box:null,t:0};
-function invAsk(n,left,onYes,onNo){invClose();const st=document.createElement('style');st.id='ttkInvSt';st.textContent=`#ttkInv{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(10,14,40,.55);font-family:"Noto Sans KR",system-ui,sans-serif}
+function invAsk(n,left,onYes,onNo,gt){gt=gt||['🏒','물리 에어하키','에어하키'];invClose();const st=document.createElement('style');st.id='ttkInvSt';st.textContent=`#ttkInv{position:fixed;inset:0;z-index:10010;display:flex;align-items:center;justify-content:center;background:rgba(10,14,40,.55);font-family:"Noto Sans KR",system-ui,sans-serif}
 #ttkInv .c{width:min(340px,90vw);background:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);text-align:center;color:#16203a}
 #ttkInv h3{margin:0 0 6px;font:400 24px Jua,sans-serif}#ttkInv p{margin:0 0 10px;font-size:15px;line-height:1.5}#ttkInv small{color:#7a8499}
 #ttkInv .r{display:flex;gap:8px}#ttkInv button{flex:1;min-height:46px;border:0;border-radius:12px;font:400 19px Jua,sans-serif;cursor:pointer}
 #ttkInv .y{background:linear-gradient(180deg,#ff6fbb,#e5348c);color:#fff}#ttkInv .n{background:#eef2fa;color:#16203a}`;
   if(!document.getElementById('ttkInvSt'))document.head.appendChild(st);
-  const box=document.createElement('div');box.id='ttkInv';box.innerHTML=`<div class="c"><h3>🏒 같이 하자!</h3><p><b>${esc(n)}</b>님이 <b>물리 에어하키</b>를 같이 하자고 해요.<br>수락하면 에어하키로 넘어가요.</p><p><small id="ttkInvT">${left}초 안에 골라 주세요</small></p><div class="r"><button class="y">수락</button><button class="n">거절</button></div></div>`;
+  const box=document.createElement('div');box.id='ttkInv';box.innerHTML=`<div class="c"><h3>${gt[0]} 같이 하자!</h3><p><b>${esc(n)}</b>님이 <b>${gt[1]}</b> 같이 하자고 해요.<br>수락하면 바로 넘어가요.</p><p><small id="ttkInvT">${left}초 안에 골라 주세요</small></p><div class="r"><button class="y">수락</button><button class="n">거절</button></div></div>`;
   document.body.appendChild(box);INV.box=box;
   try{const C=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,C.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+i*.12+.15);o.connect(g);g.connect(C.destination);o.start(C.currentTime+i*.12);o.stop(C.currentTime+i*.12+.16)})}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(e){}
@@ -166,9 +194,12 @@ function invClose(){clearInterval(INV.t);if(INV.box){INV.box.remove();INV.box=nu
 function invListen(D,db,uid){let tOff=0;D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>{tOff=s.val()||0});const now=()=>Date.now()+tOff;const seen={};
   const mine=D.ref(db,'hockey/lobby/p/'+uid);
   D.onValue(D.ref(db,'hockey/lobby/p'),s=>{const all=s.val()||{};
-    for(const u in all){const v=all[u];if(u===uid||!v||!v.inv||v.inv.to!==uid||isBlocked(u))continue;const iv=v.inv,age=now()-iv.ts;
+    for(const u in all){const v=all[u];if(u===uid||!v||isBlocked(u))continue;const pv=v.pinv;
+      /* 똑똑 한판 붙자 초대: 대결하는 중에는 띄우지 않아요 */
+      if(pv&&pv.to===uid&&/^[0-9]{5}$/.test(String(pv.code))&&!api.busy&&!seen['p'+pv.ts]&&now()-pv.ts<35000){seen['p'+pv.ts]=1;invAsk(okName(v.n)||'친구',Math.max(3,Math.round(35-(now()-pv.ts)/1000)),()=>{location.href='party.html?room='+pv.code},()=>{},['⚡','똑똑 한판 붙자'])}
+      if(page==='airhockey'||!v.inv||v.inv.to!==uid)continue;const iv=v.inv,age=now()-iv.ts;
       if(age>35000||seen[iv.ts])continue;seen[iv.ts]=1;
-      invAsk(v.n||'친구',Math.max(3,Math.round(35-age/1000)),
+      invAsk(okName(v.n)||'친구',Math.max(3,Math.round(35-age/1000)),
         ()=>{location.href='airhockey.html?room='+encodeURIComponent(iv.code)},
         ()=>{D.update(mine,{n:api.nick,ts:now(),busy:1,rej:{to:u,code:iv.code,ts:now()}}).then(()=>D.onDisconnect(mine).remove()).catch(()=>{})});}
   },()=>{});}
@@ -183,7 +214,7 @@ function saveFriends(f){try{localStorage.setItem('ttkFriends',JSON.stringify(f.s
 function isFriend(u){return friends().some(f=>f.u===u)}
 function addFriend(u,n){const f=friends().filter(x=>x.u!==u);f.unshift({u,n});saveFriends(f);pwDraw()}
 function delFriend(u){saveFriends(friends().filter(x=>x.u!==u));pwDraw()}
-api.friends=friends;
+api.friends=friends;api.isFriend=isFriend;api.sendMsg=(to,k,n)=>{if(QM[k])msgSend(to,k,n)};
 /* 차단: 이 기기에만 저장. 차단한 사람은 목록에서 안 보이고, 그 사람이 보내는 말·친구 신청·같이 하자 신청을 받지 않아요 */
 function blocked(){try{const f=JSON.parse(localStorage.getItem('ttkBlocked')||'[]');return Array.isArray(f)?f:[]}catch(e){return[]}}
 function isBlocked(u){return blocked().some(f=>f.u===u)}
@@ -212,7 +243,7 @@ function msgListen(D,db,uid){MSG.D=D;MSG.db=db;D.onValue(D.ref(db,'.info/serverT
   D.onValue(D.ref(db,'hockey/lobby/p'),s=>{const all=s.val()||{},now=Date.now()+MSG.off;
     for(const u in all){const v=all[u];if(u===uid||!v||!v.msg||v.msg.to!==uid||isBlocked(u))continue;const m=v.msg;if(seen[u]>=m.ts)continue;
       const age=now-m.ts,limit=m.k==='come'?864e5:m.k==='req'?3e5:12e4;seen[u]=m.ts;try{localStorage.setItem('ttkMsgSeen',JSON.stringify(seen))}catch(e){}
-      if(age>limit||!QM[m.k])continue;const n=esc(v.n||'친구');
+      if(age>limit||!QM[m.k])continue;v.n=okName(v.n);const n=esc(v.n||'친구');
       if(m.k!=='req'&&m.k!=='ok'&&!isFriend(u))continue; /* 친구가 아닌 사람의 말은 받지 않아요 */
       ding();try{navigator.vibrate&&navigator.vibrate([50,40,50])}catch(e){}
       if(m.k==='req'){if(isFriend(u)){continue}
@@ -223,7 +254,7 @@ function msgListen(D,db,uid){MSG.D=D;MSG.db=db;D.onValue(D.ref(db,'.info/serverT
         msgShow(`<b>${n}</b>: ${esc(QM[m.k])}${g&&(m.k==='play'||m.k==='beat')?`<br><small style="color:#b9c4dc">${esc(TITLES[g])}</small>`:''}`,`${go}${isFriend(u)?['hi','gg','play'].map(k=>`<button data-qm="${k}" data-to="${esc(u)}" data-n="${n}">${QM[k].replace(/ [^ ]+$/,'')}</button>`).join(''):''}<button class="x">닫기</button><button data-blk="${esc(u)}" data-n="${n}" style="background:#5a2a3a">🚫 차단</button>`);
         msgBind(document.getElementById('ttkMsg'))}}
     /* 친구 별명이 바뀌었으면 따라 바꿔요 */
-    const fl=friends();let ch=false;for(const f of fl){const p=(PW.data||{})[f.u];if(p&&p.n&&p.n!==f.n){f.n=p.n;ch=true}}if(ch)saveFriends(fl);
+    const fl=friends();let ch=false;for(const f of fl){const p=(PW.data||{})[f.u];const pn=p&&okName(p.n);if(pn&&pn!==f.n){f.n=pn;ch=true}}if(ch)saveFriends(fl);
   },()=>{})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pwInit);else pwInit();
 
@@ -256,6 +287,9 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
     });
     D.onValue(D.ref(db,'presence'),s=>{const all=s.val()||{},on={};for(const k in all){const v=all[k];if(v&&!v.off)on[k]=v;}
       setCount(Math.max(1,Object.keys(on).length));PW.data=on;pwDraw();todayDraw(all);});
+    api._rename=()=>{D.update(me,{n:api.nick}).catch(()=>{});D.update(D.ref(db,'hockey/lobby/p/'+user.uid),{n:api.nick}).catch(()=>{})};
+    /* 정한 이름은 한 사람만: 이름 목록(hockey/names)에서 겹치는지 보고 내 칸에 적어요 */
+    api._claim=n=>D.get(D.ref(db,'hockey/names/p')).then(s=>{const all=s.val()||{};for(const u in all)if(u!==user.uid&&all[u]&&all[u].n===n)return false;for(const u in PW.data)if(u!==user.uid&&okName(PW.data[u]&&PW.data[u].n)===n)return false;return D.set(D.ref(db,'hockey/names/p/'+user.uid),{n,t:Date.now()}).then(()=>true)});
     const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10); /* 한국 날짜 */
     /* 오늘 방문자: 어느 페이지든 기기당 하루 1번만 +1 */
     let lv=null;try{lv=localStorage.getItem('ttkVisit');}catch(e){}
@@ -279,7 +313,7 @@ Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'
     }
     /* 체류 시간: 게임 화면을 보고 있는 동안만 초를 모아 30초마다 올려요 (2분 동안 손대지 않으면 멈춤) */
     if(['home','about','privacy'].indexOf(page)<0)stayStart(D,db);
-    if(page!=='airhockey')invListen(D,db,user.uid);
+    invListen(D,db,user.uid);
     msgListen(D,db,user.uid);
     document.dispatchEvent(new CustomEvent('ttk-ready'));
   });

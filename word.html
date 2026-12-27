@@ -656,7 +656,7 @@ function rankInit(){
   sel.innerHTML=`<option value="daily-${todayKey()}">${esc(T('daily'))}</option>`+WORDS.map((w,i)=>`<option value="stage-${i+1}">${esc(T('stage',{n:i+1}))} · ${esc(stageName(i))}</option>`).join('');
   sel.onchange=()=>rankShow();
   $('myNick').textContent=TTK.nick;
-  $('reNick').onclick=()=>{$('myNick').textContent=TTK.reroll();};
+  $('reNick').onclick=()=>{TTK.nickUI?TTK.nickUI(n=>{$('myNick').textContent=n}):$('myNick').textContent=TTK.reroll();};
   $('rankBox').hidden=false;rankShow();
 }
 if(window.TTK&&TTK.watch)rankInit();else document.addEventListener('ttk-api',rankInit);
