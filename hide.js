@@ -136,7 +136,7 @@ function hud(dt){const H2=H,t=P.t/1000,m=me(),hs=HT(rd.i),amH=ME&&ME.hunt;x.clea
  if(ME&&!amH&&(P.ph==='seek'||P.ph==='hide')){const p=C.nearProp(ME,W0),can=p&&p.k!==ME.k;BT[0].on=true;btn(BT[0],can?'#7a3ff0':ME.k?'#8f8aa8':'#a9a3c4',can?'변신':ME.k?'풀기':'변신',can?C.K[p.k].n:ME.k?C.K[ME.k].n:'물건 옆에서',cdT/1.2,can);if(P.ph==='seek'){BT[1].on=true;btn(BT[1],'#ffb21e','휘파람',(5-(ta[key(rd.i,m)]||0))+'번',cdW/6)}}
  if(P.ph==='hide'&&ME&&!amH){ban(ME.k?'좋아요! 자리 잡고 가만히':'물건 옆에서 변신을 눌러요',ME.k?'#2f9a5a':'#7a3ff0')}else if(P.ph==='seek'&&t<2.6)ban(amH?'수상한 물건을 찾아 톡!':'술래가 나왔다! 가만히 있어요','#ff3b4e');else if(late&&t%1000<1e9&&P.left>7600&&P.left<10000)ban('10초 남았어요! 술래가 빨라져요','#ff3b4e');
  if(stun>0&&ME)txt('어질어질~',400,520,58,'#fff',12);
- if(popA>0){popA-=dt;x.globalAlpha=cl(popA*2);fit(popT,400,262,54,740,'#fff',13);x.globalAlpha=1}
+ if(popA>0){popA-=dt;x.globalAlpha=cl(popA*2);fit(popT,400,306,54,740,'#fff',13);x.globalAlpha=1}
  if(m<0)txt('구경하는 중',400,H2-40,36,'#fff',9);
  if(joy&&joy.on){x.globalAlpha=.42;x.fillStyle='#fff';x.beginPath();x.arc(joy.x,joy.y,88,0,7);x.fill();x.globalAlpha=.9;x.beginPath();x.arc(joy.x+joy.dx*62,joy.y+joy.dy*62,40,0,7);x.fill();x.globalAlpha=1}
  if(P.ph==='res')resHud(t,dt)}
