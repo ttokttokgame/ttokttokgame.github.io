@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 그림 맞혀 봐 - 친구와 하는 무료 그림 맞히기 게임 (최대 6명)</title>
+<meta name="description" content="한 명이 손가락으로 그리면 친구들이 각자 폰으로 보면서 먼저 맞혀요. 못 그릴수록 더 웃긴 그림 퀴즈. 카톡으로 불러 최대 6명, 혼자면 로봇이 그려 주고 내 그림도 맞혀 줘요. 설치 없이 무료.">
+<meta property="og:title" content="내 그림 맞혀 봐 🎨">
+<meta property="og:description" content="누르면 바로 들어와요. 내가 그린 거, 뭐게?">
+<meta property="og:image" content="https://ttokttokgame.com/thumbs/draw.webp">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#a33d12;--ink:#2a2233;--bg:#fff6ea;--acc:#ef6a2c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+header h1{font:400 clamp(28px,6vw,44px)/1.05 Jua,sans-serif;margin:0;color:var(--dark)}
+header h1 b{font-weight:400;color:var(--acc)}
+header a{margin-left:auto;color:#555;font-size:14px;text-decoration:none}
+#wrap{position:relative;background:#3b4a8c;border-radius:20px;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:840px){#wrap{grid-template-columns:minmax(0,1fr) 290px}}
+#boardBox{position:relative;max-width:min(470px,calc((100vh - 90px)*.625));width:100%;margin:0 auto}
+#stage{position:relative;width:100%;aspect-ratio:5/8;border-radius:12px;overflow:hidden;background:#ffe3b8;box-shadow:0 6px 0 #222c5c}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+@media(max-width:480px){#boardBox{max-width:none}#stage{aspect-ratio:5/8}}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb02e;outline-offset:2px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:10px;background:linear-gradient(160deg,#ffb457,#f2694f);z-index:3}
+.ov.on{display:flex}
+.card{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;border-radius:18px;padding:14px 14px 12px;text-align:center;word-break:keep-all}
+.card h2{font:400 29px/1.15 Jua,sans-serif;margin:0 0 6px;color:var(--dark)}.card h2 small{font-size:18px;color:#7a6fb0}
+.card h3{font:400 18px Jua,sans-serif;margin:12px 0 4px;color:var(--dark);text-align:left}
+.card p{margin:5px 0 8px;font-size:15.5px;line-height:1.5}
+.b{display:block;width:100%;font:400 20px Jua,sans-serif;border:0;border-radius:14px;padding:10px 12px;min-height:52px;margin:8px 0;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 5px 0 #a83f0f}
+.b.gray{background:#e3e7f6;color:#23306b;box-shadow:0 5px 0 #b3bcdc}.b.kk{background:#fee500;color:#191919;box-shadow:0 5px 0 #b5a300}
+.tipbox{text-align:left;font-size:14px;line-height:1.55;background:#f4f0ff;border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.st{min-height:22px;color:#b0304a;font-weight:700}
+.nk{background:#eef5ff;border-radius:12px;padding:8px 10px}.nk b{font:400 19px Jua,sans-serif;color:#1f5fb8}
+.nk button,.slots button,.inv button,.fin button{border:0;border-radius:10px;background:#ffe9a8;color:#5a3f00;font:700 14px "Noto Sans KR",sans-serif;min-height:38px;padding:6px 10px;cursor:pointer}
+.slots button:disabled,.inv button:disabled,.fin button:disabled{background:#ececf2;color:#777}
+.card ul{list-style:none;margin:0;padding:0;text-align:left}
+.slots li,.inv li,.fin li{display:flex;align-items:center;gap:8px;background:#f5f4fd;border-radius:12px;padding:5px 9px;margin:5px 0;min-height:46px;font:400 17px/1.25 Jua,sans-serif}
+.slots span,.inv span,.fin span{flex:1}.slots img,.fin img{width:36px;height:36px;flex:none}.slots i{width:36px;text-align:center;font:400 22px Jua,sans-serif;color:#aaa3d6}.slots em{font-style:normal;font-size:14px;color:#a07400}
+.slots .em{background:none;border:2px dashed #dcd8f4;color:#8f88bd;min-height:38px;padding:2px 9px}.inv .none{font:14px/1.5 "Noto Sans KR",sans-serif;color:#666}
+.fin li{font-size:16px;gap:6px}.fin button{padding:4px 7px;font-size:13px}.fin li.me{background:#ffe9a8}.fin i{font-style:normal;color:#5a3fd0}.fin b{width:28px;text-align:center;font-weight:400}
+.ck{display:block;font-size:14.5px;padding:6px 0;cursor:pointer}.ck input{width:20px;height:20px;vertical-align:middle}
+.endad{margin-top:12px;font-size:12px;color:#666}
+#emoBar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#emoBar[hidden]{display:none}#emoBar button{min-height:44px;border:0;border-radius:12px;background:#fff;color:#a33d12;font:400 16px Jua,sans-serif;cursor:pointer;padding:4px}
+.side{color:#fff;font-size:15px;line-height:1.65}.side b{font:400 18px Jua,sans-serif;color:#ffd24a}.side p{margin:0 0 10px}
+.top{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}.top button{width:46px;height:40px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font-size:18px;cursor:pointer;padding:0}
+body.ptPlay #ttkPeople{display:none}
+#boardBox.fs{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;margin:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222c5c}
+#boardBox.fs #stage{width:min(100vw,calc((100vh - 170px)*5/8));width:min(100vw,calc((100dvh - 170px)*5/8));border-radius:0;box-shadow:none}#boardBox.fs #emoBar{width:min(100vw,460px);padding:0 6px}
+body.fsOn{overflow:hidden}
+.hintp{text-align:center;color:#555;font-size:14px;margin:10px 0 0}
+.guide{max-width:760px;margin:26px auto 0;background:#fff;border-radius:18px;padding:22px 20px}
+.guide h2{font:400 27px/1.2 Jua,sans-serif;margin:0 0 12px;color:var(--dark)}.guide h3{font:400 21px/1.3 Jua,sans-serif;margin:24px 0 8px;color:var(--acc)}
+.guide p,.guide li{font-size:16px;line-height:1.75}.guide ul{padding-left:20px}
+.hs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.hs button{border:3px solid #e6e2f7;border-radius:14px;background:linear-gradient(#eef5ff,#dfe6fb);padding:3px 2px 6px;cursor:pointer;color:#2b2350}.hs button.on{border-color:#ffb21e;background:linear-gradient(#fff6d8,#ffe39a)}.hs img{width:100%;max-width:84px;display:block;margin:0 auto}.hs b{display:block;font:400 15px/1.15 Jua,sans-serif}.hs i{display:block;font:normal 12.5px/1.3 "Noto Sans KR",sans-serif;color:#555}
+.card .hd{text-align:left;background:#fff6dc;border-radius:12px;padding:8px 11px;margin:7px 0;font-size:14px;line-height:1.5}.hd b{font:400 15.5px Jua,sans-serif;color:#b0560a}
+.lv{display:flex;gap:6px;margin:6px 0}.lv.mp button{font-size:13.5px;padding:2px}.lv button{flex:1;min-height:42px;border:2px solid #d8dcf0;background:#fff;border-radius:12px;font:400 16px Jua,sans-serif;color:#4a4f78;cursor:pointer}.lv button.on{background:#23306b;border-color:#23306b;color:#fff}
+.tms{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tm{border-radius:14px;padding:6px}.tm h4{font:400 16px Jua,sans-serif;margin:0 0 3px;color:#23306b}.t0{background:#dcebff}.t1{background:#ffe0e4}.tms .slots li{padding:3px 6px;font-size:14.5px;gap:4px;min-height:42px}.tms .slots li{position:relative}.tms .slots img{width:32px}.tms .slots span{font-size:13.5px;line-height:1.2}.tms .slots button{position:absolute;right:-3px;top:-6px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;box-shadow:0 1px 4px #0003}.mv{width:100%;min-height:40px;border:0;border-radius:10px;background:#fff;color:#23306b;font:400 15px Jua,sans-serif;cursor:pointer}.mv:disabled{opacity:.5}
+.one .tm{margin:6px 0}.one .fin li{padding:2px 9px;min-height:40px;margin:3px 0}.card .mini{font-size:13.5px;color:#555;margin:3px 0}
+/* 놀이 화면: --u 는 화면 너비의 1/100 */
+#play{position:absolute;inset:0;font:400 calc(var(--u)*5)/1.1 Jua,sans-serif;color:#2a2233;user-select:none;-webkit-user-select:none;touch-action:none}
+#play>*{position:absolute}
+#tp{left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(var(--u)*2);height:calc(var(--u)*12.5);display:flex;align-items:center;gap:calc(var(--u)*2)}
+#tm{width:calc(var(--u)*12.5);height:calc(var(--u)*12.5);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:calc(var(--u)*6);flex:none;position:relative}#tm::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--tc,#38a85a) var(--tp,100%),#e9dcc8 0);-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80%);mask:radial-gradient(closest-side,transparent 78%,#000 80%)}#tm.hot{animation:bump .5s infinite}
+#sl{flex:1;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*1.4);min-width:0;text-align:center;font-size:calc(var(--u)*6.4)}#sl i{font-style:normal;width:calc(var(--u)*10.4);height:calc(var(--u)*11.4);border-radius:calc(var(--u)*2.4);background:#fff;border:calc(var(--u)*.7) dashed #d8b98d;display:grid;place-items:center;font-size:calc(var(--u)*7);color:#c9b397;flex:0 1 auto}#sl i.on{border-style:solid;border-color:#ef6a2c;color:#2a2233}#sl i.ht{color:#2f6fe8}#sl.sm i{width:calc(var(--u)*9);font-size:calc(var(--u)*6)}#sl.ok i{background:#38a85a;border:0;color:#fff}#sl.no{animation:shake .35s}#sl em{font-style:normal;color:#ef4a2c}
+#rd{flex:none;font-size:calc(var(--u)*4);background:#fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*2.2);text-align:center}
+#pl{left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(var(--u)*15.5);height:calc(var(--u)*20);display:flex;justify-content:center;gap:calc(var(--u)*1.2)}
+.pp{position:relative;width:calc(var(--u)*15);height:100%;text-align:center;font-size:calc(var(--u)*3.6);line-height:calc(var(--u)*4.2)}.pp svg{width:calc(var(--u)*10.4);height:calc(var(--u)*10.4);display:block;margin:0 auto}.pp b{font-weight:400;display:block;background:#fff;border-radius:99px;line-height:calc(var(--u)*5);height:calc(var(--u)*5);margin-top:calc(var(--u)*.6);overflow:hidden;white-space:nowrap}.pp.dr b{background:#ef6a2c;color:#fff}.pp.ok b{background:#38a85a;color:#fff}.pp.me svg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 calc(var(--u)*.6) #ef6a2c)}.pp.aw{opacity:.4}.pp s{text-decoration:none;position:absolute;z-index:4;left:50%;top:calc(var(--u)*-1);transform:translate(-50%,-70%);background:#fff;border:calc(var(--u)*.6) solid #2a2233;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*2);white-space:nowrap;font-size:calc(var(--u)*4.2);animation:pop .25s}.pp[data-i="-1"] s{left:78%;top:calc(var(--u)*5.4);transform:translate(0,-50%);animation:none}.pp u{text-decoration:none;position:absolute;z-index:3;right:calc(var(--u)*-3);top:calc(var(--u)*-1);background:#ffcf2e;border-radius:99px;padding:calc(var(--u)*.8) calc(var(--u)*1.4);animation:up 1.6s forwards}
+#pb{left:calc(var(--u)*3.5);top:calc(var(--u)*37);width:calc(var(--u)*93);height:calc(var(--u)*93);background:#c98a52;border-radius:calc(var(--u)*4);padding:calc(var(--u)*2);box-shadow:0 calc(var(--u)*1.4) 0 #96602f}
+#pp{width:100%;height:100%;display:block;background:#fff;border-radius:calc(var(--u)*2.4);touch-action:none}
+#mid{left:calc(var(--u)*5.5);top:calc(var(--u)*39);width:calc(var(--u)*89);height:calc(var(--u)*89);display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*7);background:#fff;border-radius:calc(var(--u)*2.4)}#mid.on{display:flex}#mid button{width:calc(var(--u)*66);height:calc(var(--u)*17);border:0;border-radius:calc(var(--u)*5);font:400 calc(var(--u)*8.4) Jua,sans-serif;background:#ffcf2e;color:#2a2233;box-shadow:0 calc(var(--u)*1.2) 0 #c99b00;cursor:pointer}#mid button:nth-of-type(2){background:#8ad8ff;box-shadow:0 calc(var(--u)*1.2) 0 #3f97c4}#mid button:nth-of-type(3){background:#ff9ec0;box-shadow:0 calc(var(--u)*1.2) 0 #cc5f88}#mid svg{width:calc(var(--u)*34);height:calc(var(--u)*34)}#mid small{font-size:calc(var(--u)*4.6);color:#7a6f86}
+#bt{left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(var(--u)*132.6);height:calc(var(--u)*25.4)}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.6);height:100%}.tl.six{grid-template-columns:repeat(6,1fr)}.tl button{border:0;border-radius:calc(var(--u)*3);background:#fff;color:#2a2233;font:400 calc(var(--u)*8.4)/1 Jua,sans-serif;box-shadow:0 calc(var(--u)*1.1) 0 #d3ab74;cursor:pointer;touch-action:manipulation;padding:0}.tl button:active{transform:translateY(calc(var(--u)*.8));box-shadow:none}.tl button.u{background:#e7d3b4;color:#c4a981;box-shadow:none}
+.dw{display:grid;grid-template-columns:repeat(6,1fr) 1.5fr 1.5fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.5);height:100%}.dw button{border:calc(var(--u)*.7) solid #fff;border-radius:calc(var(--u)*3);cursor:pointer;padding:0;font:400 calc(var(--u)*4.4)/1.1 Jua,sans-serif;color:#2a2233;background:#fff;touch-action:manipulation}.dw button.on{border-color:#2a2233;transform:scale(1.08);box-shadow:0 0 0 calc(var(--u)*.6) #fff}.dw [data-c="1"]{font-size:calc(var(--u)*3.1)}.dw [data-un]{font-size:calc(var(--u)*3.3)}.dw [data-un] span{display:block;font-size:calc(var(--u)*6);line-height:.8}.dw .wd{display:flex;align-items:center;justify-content:space-evenly}.dw .wd i{border-radius:50%;background:#2a2233}
+.rv{height:100%;background:#fff;border-radius:calc(var(--u)*4);display:flex;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*3)}.rv div{flex:1;font-size:calc(var(--u)*4.6);line-height:1.3}.rv big{display:block;font-size:calc(var(--u)*9.5);color:#ef6a2c;line-height:1.15}.rv button{border:0;border-radius:calc(var(--u)*4);width:calc(var(--u)*27);height:calc(var(--u)*20);background:#ffe1ea;color:#d0305f;font:400 calc(var(--u)*4.6)/1.2 Jua,sans-serif;cursor:pointer}.rv button span{display:block;font-size:calc(var(--u)*9)}.rv button:disabled{background:#ff6f91;color:#fff}
+.wt{height:100%;display:grid;place-items:center;text-align:center;font-size:calc(var(--u)*6);line-height:1.35;background:#ffffffaa;border-radius:calc(var(--u)*4)}
+#say{left:0;right:0;top:calc(var(--u)*72);text-align:center;pointer-events:none;font-size:calc(var(--u)*15);color:#ffcf2e;-webkit-text-stroke:calc(var(--u)*2.6) #2a2233;paint-order:stroke fill;opacity:0}#say.on{animation:say 1.5s}
+#hts{inset:0;pointer-events:none;overflow:hidden}#hts span{position:absolute;bottom:20%;font-size:calc(var(--u)*9);animation:fly 1.8s ease-out forwards}
+#skip{right:calc(var(--u)*6.5);top:calc(var(--u)*40);border:0;border-radius:99px;background:#2a223322;color:#2a2233;font:400 calc(var(--u)*3.6) Jua,sans-serif;padding:calc(var(--u)*1.4) calc(var(--u)*2.4);cursor:pointer;z-index:2}
+@keyframes bump{50%{transform:scale(1.12)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes pop{from{transform:translate(-50%,-70%) scale(.4)}}@keyframes up{0%{transform:scale(.3)}20%{transform:scale(1.25)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}@keyframes say{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}80%{opacity:1;transform:none}100%{opacity:0}}@keyframes fly{to{transform:translateY(-340px) rotate(20deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#play *{animation-duration:.01s!important}#say.on{animation:say 1.5s!important}}
+.hs svg{width:100%;max-width:64px;display:block;margin:0 auto}.slots svg,.fin svg{width:38px;height:38px;flex:none}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}.gal button{border:2px solid #f0dcc0;background:#fff;border-radius:12px;padding:3px;cursor:pointer;font:400 14px/1.2 Jua,sans-serif;color:#2a2233}.gal img{width:100%;display:block;border-radius:8px}.gal small{display:block;font:12px "Noto Sans KR",sans-serif;color:#666}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>내 그림 <b>맞혀 봐</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+<div id="wrap">
+ <div id="boardBox">
+  <div id="stage">
+   <div id="play">
+    <div id="tp"><div id="tm"></div><div id="sl"></div><div id="rd"></div></div>
+    <div id="pl"></div>
+    <div id="pb"><canvas id="pp" width="960" height="960" aria-label="그림 종이"></canvas></div>
+    <button id="skip" type="button" hidden>이 그림 넘기기</button>
+    <div id="mid"></div><div id="bt"></div><div id="hts"></div><div id="say"></div>
+   </div>
+   <div class="ov on" id="ov"></div>
+  </div>
+  <div class="top"><button id="snd" type="button" aria-label="소리 켜고 끄기">🔊</button><button id="fsBtn" type="button" aria-label="전체 화면">⛶</button></div>
+  <div id="emoBar" hidden></div>
+ </div>
+ <div class="side"><p><b>👫 아는 사람끼리</b><br>카톡으로 부른 친구만 들어올 수 있어요. 모르는 사람과 저절로 이어지지 않아요.</p><p><b>🤖 혼자서도</b><br>로봇 그림을 맞히고, 내 그림은 로봇이 맞혀 줘요.</p><p><b>🖼️ 전시회</b><br>끝나면 그린 그림을 모아 보고 폰에 저장할 수 있어요.</p><p><b>💬 정해진 말만</b><br>답도 글자판으로 눌러요. 글자를 직접 쓰는 채팅은 없어요.</p></div>
+</div>
+<p class="hintp">PC에서는 마우스로 그려요.</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<style>.cp-ad iframe{max-width:100%!important}</style>
+
+<section class="guide">
+<h2>🎨 내 그림 맞혀 봐 하는 법</h2>
+<p>차례가 된 사람이 낱말 하나를 골라 60초 동안 그려요. 다른 친구들은 각자 폰으로 그림이 그려지는 걸 보면서 글자판을 눌러 맞혀요. 돌아가면서 그리고, 점수가 제일 높은 사람이 이겨요.</p>
+<h3>✏️ 그리는 사람</h3>
+<ul><li>낱말 세 개 가운데 하나를 골라요. 아래로 갈수록 어려워요.</li><li>손가락으로 쓱쓱 그려요. 색은 열두 가지, 굵기는 세 가지예요.</li><li>글자를 쓰면 재미없어요. 그림으로만 알려 줘요!</li><li>친구가 맞힐 때마다 25점을 받아요.</li></ul>
+<h3>🔍 맞히는 사람</h3>
+<ul><li>아래 글자판에서 글자를 차례로 눌러요. 틀려도 다시 하면 돼요.</li><li>빨리 맞힐수록 점수가 높아요. 1등으로 맞히면 20점을 더 받아요.</li><li>시간이 지나면 첫 글자의 자음이 힌트로 나와요.</li></ul>
+<h3>❤️ 그림에 하트 주기</h3>
+<p>정답이 나온 뒤 그림이 마음에 들면 하트를 눌러요. 그린 사람이 하트마다 5점을 받아요. 잘 그린 그림만 하트를 받는 게 아니에요. 웃긴 그림이 더 많이 받아요.</p>
+<h3>🤖 혼자 할 때</h3>
+<p>로봇과 번갈아 그려요. 로봇 그림을 내가 맞히고, 내 그림은 로봇이 맞혀요. 로봇은 내가 그은 선의 모양을 자기가 아는 그림들과 견줘서 제일 닮은 것부터 말해요.</p>
+<h3>🧠 왜 못 그린 그림도 알아볼까요?</h3>
+<p>우리 뇌는 그림 전체를 다 보지 않고 가장 두드러진 특징을 먼저 찾아요. 그래서 뾰족한 귀 두 개와 수염만 있어도 고양이로 보여요. 잘 맞히게 하려면 꼼꼼히 그리기보다 <b>특징 하나를 크게</b> 그려 보세요.</p>
+<h3>👫 친구랑 하기</h3>
+<p>방을 만들고 카톡으로 부르면 친구는 링크만 누르면 들어와요. 두 명부터 여섯 명까지 해요. 셋보다 적으면 로봇도 끼어서 그려 줘요. 하다가 누가 나가도 놀이는 이어져요.</p>
+<h3>🔒 안심하고 해요</h3>
+<p>방에는 링크를 받은 친구와 게임 친구만 들어와요. 방장은 언제든 그림을 넘길 수 있어요. 그림은 놀이하는 동안 방에 있는 친구에게만 보이고, 나가면 서버에서 지워져요. 이름은 준비된 낱말을 골라 만들고, 대화도 정해진 말만 보내요.</p>
+</section>
+<script src="draw-core.js"></script>
+<script src="online.js" data-page="draw"></script><script src="draw.js"></script></body></html>
