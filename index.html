@@ -421,6 +421,7 @@ const GAMES = [
   { t:'똑똑 안경원 키우기', d:'내 이름을 건 작은 안경원으로 시작해 10호점까지! 매달 물건을 얼마나 들여올지, 현금·위탁·외상 중 무엇으로 할지, 직원은 어떻게 대할지 직접 골라요. 잘 고르면 매장이 커지고, 잘못 고르면 재고와 결제에 쫓기다 폐업해요. 광고, 구인, 단골 상담, 법 문제까지 진짜 경영 그대로. 책임자가 되어 버티는 직장 생존 모드도 있어요.', tag:'경영 시뮬레이션 · 사회와 경제', url:'optshop.html', art:'optshop' },
   { t:'땅속 광부 대작전', d:'두더지 광부의 드릴차로 파고 내려가 석탄부터 금, 다이아몬드까지 캐요! 광물을 팔아 드릴과 연료통을 키우고, 바위와 가스와 용암을 피해 4,000m 아래 땅속 심장까지 도전해요. 하던 광산은 저장돼서 언제든 이어서 팔 수 있어요. 암석과 땅속 온도 이야기도 보물처럼 숨어 있어요.', tag:'파고 키우기 · 땅속 과학', url:'digger.html', art:'digger' },
   { t:'무술왕 대격돌', d:'100번째 게임! 태권도 한결, 무에타이 탄야, 카포에이라 루아, 쿵푸 설란, 권투 잭슨, 씨름 태산. 세계 무술가 여섯 명 중 한 명을 골라 1대1로 겨루는 정통 격투 게임이에요. 주먹을 연달아 눌러 연속기를 잇고, 막고 잡고 던지고, 막대가 차면 필살기 폭발! 일곱 명을 꺾으면 무술왕. 한 컴퓨터에서 둘이 대결할 수도 있어요.', tag:'격투 액션 · 세계의 무술', url:'fighter.html', art:'fighter' },
+  { t:'뒤뚱뒤뚱 장애물 달리기 3D', d:'빙글빙글 막대를 뛰어넘고, 가짜 문을 피하고, 굴러오는 공을 비켜요! 여섯이 출발해 세 판 뒤 마지막 한 명이 우승. 카톡 친구와 각자 폰으로 최대 6명, 혼자면 로봇과 달려요. 🏃', tag:'여럿이 함께·달리기', url:'wobble.html', art:'wobble' },
   { t:'합체 용사단', d:'같은 용사 셋이 모이면 합체! 호랑이, 문어, 아기 용까지 동물 용사 12명을 모아 용사단을 만들면 싸움은 저절로 해요. 카톡 친구와 각자 폰으로 최대 4명, 혼자면 로봇이 상대해 줘요. ⚔️', tag:'여럿이 함께·전략', url:'squad.html', art:'squad' },
   { t:'우주선 범인 찾기', d:'우주선에 탄 여섯 명 가운데 한 명은 범인! 짧은 놀이로 할 일을 하면서 수상한 친구를 찾고, 회의에서 투표해요. 각자 폰으로 카톡 친구와 최대 6명, 혼자면 로봇 다섯이 같이 타요. 범인이 되면 몰래 젤리에 쏙! 🚀', tag:'여럿이 함께·추리', url:'spy.html', art:'spy' },
   { t:'내 그림 맞혀 봐', d:'한 명이 손가락으로 쓱쓱 그리면 친구들이 각자 폰으로 보면서 먼저 맞혀요. 못 그릴수록 더 웃겨요! 카톡으로 불러 최대 6명, 혼자면 로봇이 그려 주고 내 그림도 맞혀 줘요. 끝나면 그림 전시회까지. 🎨', tag:'여럿이 함께·그림 퀴즈', url:'draw.html', art:'draw' },
@@ -475,6 +476,7 @@ const OX = [
 const $ = id => document.getElementById(id);
 /* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
 const UPDATES = [
+  { k:'wobble', d:'2026-12-30', tag:'새 게임', note:'여섯이 출발해 마지막 한 명만 남아요! 하늘 위 장애물 코스를 뒤뚱뒤뚱 달리는 3D 게임이에요.' },
   { k:'squad', d:'2026-12-30', tag:'새 게임', note:'셋이 모이면 합체! 동물 용사단을 키우고 싸움은 구경하는 자동 전투 게임이에요.' },
   { k:'spy', d:'2026-12-29', tag:'새 게임', note:'이 중에 범인이 있다! 할 일을 하면서 수상한 친구를 찾는 우주선 추리 놀이예요.' },
   { k:'draw', d:'2026-12-29', tag:'새 게임', note:'내가 그린 거, 뭐게? 친구들이 각자 폰으로 보면서 맞히는 그림 퀴즈예요.' },
@@ -542,7 +544,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTS=new Set(['wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -678,7 +680,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
     arcade:['blackhole','wash','claw','subway','atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
     ride:['monkey','parking','coaster','ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
     grow:['cook','farm','fishing','dino','weather'],
-    multi:['squad','spy','draw','splash','crystal','hide','party','territory','cell','airhockey'],
+    multi:['wobble','squad','spy','draw','splash','crystal','hide','party','territory','cell','airhockey'],
   };
   const LIST = [
     ['all','✨ 전체'],['new','🆕 새로 나온'],['sport','⚽ 스포츠'],['puzzle','🧩 퍼즐'],
