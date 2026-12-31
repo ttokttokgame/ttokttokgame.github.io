@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블록 팡팡 - 8×8 판에 끌어다 놓아 터뜨리는 무료 블록 퍼즐</title>
+<meta name="description" content="조각을 끌어다 놓아 가로줄이나 세로줄을 채우면 팡! 연달아 터뜨리면 콤보. 시간제한 없는 끝없는 놀이와 보석 모으기 모험이 있는 무료 블록 퍼즐. 설치 없이 바로.">
+<link rel="canonical" href="https://ttokttokgame.com/blocks.html">
+<meta property="og:title" content="블록 팡팡 🧩 한 줄 채우면 팡!">
+<meta property="og:description" content="누르면 바로 시작! 설치 없이 무료예요.">
+<meta property="og:image" content="https://ttokttokgame.com/thumbs/blocks.webp">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>:root{--dark:#1d2760;--bg:#eef1ff;--acc:#ff7a2f;--acd:#b84c10;--g1:#4a63c9;--g2:#8a5fe0}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5335655828721115" crossorigin="anonymous"></script>
+<script data-goatcounter="https://ttokttokgame.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="page">
+<header><h1>블록 <b>팡팡</b></h1><a href="./">← 똑똑게임</a></header>
+<p data-online hidden style="display:flex;align-items:center;gap:6px;margin:-2px 0 10px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.25);flex:none"></span><span>지금 <b data-online-count>-</b>명이 접속해 있어요</span></p>
+<div id="wrap">
+ <div id="boardBox">
+  <div id="stage">
+   <canvas id="board" width="800" height="1120" aria-label="블록 팡팡 게임 화면"></canvas>
+   <div class="ov on" id="ov"></div>
+  </div>
+  <div class="top"><button id="snd" type="button" aria-label="소리 켜고 끄기">🔊</button><button id="fsBtn" type="button" aria-label="전체 화면">⛶</button></div>
+  <div id="emoBar" hidden></div>
+ </div>
+ <div class="side"><p><b>🧩 끌어다 놓기</b><br>아래 조각 셋을 판에 놓아요. 셋을 다 놓으면 새 조각이 나와요.</p><p><b>💥 한 줄 채우기</b><br>가로든 세로든 여덟 칸이 차면 터져요.</p><p><b>🔥 콤보</b><br>연달아 터뜨릴수록 점수가 커져요.</p><p><b>💎 보석 모험</b><br>보석이 든 줄을 터뜨려 모두 모아요.</p></div>
+</div>
+<p class="hintp">조각은 돌릴 수 없어요. 큰 조각이 들어갈 자리를 늘 남겨 두세요!</p>
+<div class="cp-ad" style="padding:0 0 8px;max-width:680px;margin:18px auto 0;overflow:hidden;text-align:center">
+<p style="font-size:14px;font-weight:700;color:#2b2f45;background:#fff;border-radius:8px;padding:6px 10px;margin:0 0 6px;line-height:1.45">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+    new PartnersCoupang.G({"id":1062471,"trackingCode":"AF5872840","subId":null,"template":"carousel","width":"680","height":"140"});
+</script>
+</div>
+<section class="guide">
+<h2>🧩 블록 팡팡 하는 법</h2>
+<p>아래에 나오는 조각 세 개를 판에 끌어다 놓아요. 가로나 세로로 한 줄이 꽉 차면 팡 하고 사라져요. 셋을 다 놓으면 새 조각 세 개가 나와요. 어느 조각도 놓을 자리가 없으면 끝나요.</p>
+<h3>🔥 점수가 커지는 비결</h3>
+<ul><li>여러 줄을 <b>한 번에</b> 터뜨리면 점수가 확 커져요.</li><li>쉬지 않고 이어서 터뜨리면 <b>콤보</b>가 쌓여요.</li><li>판을 몽땅 비우면 300점을 더 줘요.</li></ul>
+<h3>💎 보석 모험</h3>
+<p>판마다 모아야 할 보석이 있어요. 보석이 든 줄을 터뜨리면 모여요. 뒤로 갈수록 보석이 많아지고 처음부터 놓인 블록도 늘어나요.</p>
+<h3>💡 오래 버티는 법</h3>
+<ul><li>3×3 네모와 긴 막대가 들어갈 자리를 남겨 두세요.</li><li>한 칸짜리 구멍을 만들지 않게 해요.</li><li>세 조각을 놓는 차례도 중요해요. 먼저 줄을 지우고 큰 조각을 놓아요.</li></ul>
+<p>하던 판은 저장되니까 언제든 이어서 할 수 있어요.</p>
+</section>
+</div>
+<script src="kit.js"></script>
+<script src="online.js" data-page="blocks"></script><script src="blocks.js"></script></body></html>
