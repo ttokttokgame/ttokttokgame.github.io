@@ -430,6 +430,7 @@ const GAMES = [
   { t:'블록 팡팡', d:'조각 셋을 끌어다 8×8 판에 착! 가로든 세로든 한 줄이 차면 팡 터져요. 연달아 터뜨리면 콤보가 불꽃처럼 쌓여요. 시간제한이 없어 느긋하게 즐기는 끝없는 놀이와, 보석을 모으는 모험까지. 🧩', tag:'퍼즐·블록', url:'blocks.html', art:'blocks' },
   { t:'빙글빙글 탑 내려가기 3D', d:'손가락으로 탑을 빙글! 통통 튀는 동물 친구를 구멍으로 쏙쏙 떨어뜨려요. 색이 다른 곳은 밟으면 안 돼요. 세 층을 한 번에 휙 내려가면 불꽃이 붙어 뭐든지 와장창! 한 번 시작하면 멈추기 힘들어요. 🌀', tag:'오락실·순발력', url:'helix.html', art:'helix' },
   { t:'강아지를 지켜라', d:'화난 벌 떼가 강아지에게 날아와요! 손가락으로 선을 딱 한 번 그어 막아 주세요. 그은 선은 진짜 물건처럼 떨어지고 기울어요. 용암 위에 다리를 놓고, 떨어지는 돌을 지붕으로 막는 30판 두뇌 퍼즐. 🐶', tag:'퍼즐·선 긋기', url:'puppy.html', art:'puppy' },
+  { t:'층층이 셋 모으기', d:'과일과 꽃, 무당벌레가 그려진 타일이 층층이! 같은 그림 셋을 모으면 뿅 사라져요. 모아 두는 칸은 일곱 개뿐이라 무엇부터 집을지 잘 골라야 해요. 시간제한 없이 느긋하게, 날마다 새로운 오늘의 판도 있어요. 🍀', tag:'퍼즐·짝 모으기', url:'triple.html', art:'triple' },
   { t:'뒤뚱뒤뚱 장애물 달리기 3D', d:'빙글빙글 막대를 뛰어넘고, 가짜 문을 피하고, 굴러오는 공을 비켜요! 여섯이 출발해 세 판 뒤 마지막 한 명이 우승. 카톡 친구와 각자 폰으로 최대 6명, 혼자면 로봇과 달려요. 🏃', tag:'여럿이 함께·달리기', url:'wobble.html', art:'wobble' },
   { t:'합체 용사단', d:'같은 용사 셋이 모이면 합체! 호랑이, 문어, 아기 용까지 동물 용사 12명을 모아 용사단을 만들면 싸움은 저절로 해요. 카톡 친구와 각자 폰으로 최대 4명, 혼자면 로봇이 상대해 줘요. ⚔️', tag:'여럿이 함께·전략', url:'squad.html', art:'squad' },
   { t:'우주선 범인 찾기', d:'우주선에 탄 여섯 명 가운데 한 명은 범인! 짧은 놀이로 할 일을 하면서 수상한 친구를 찾고, 회의에서 투표해요. 각자 폰으로 카톡 친구와 최대 6명, 혼자면 로봇 다섯이 같이 타요. 범인이 되면 몰래 젤리에 쏙! 🚀', tag:'여럿이 함께·추리', url:'spy.html', art:'spy' },
@@ -485,6 +486,7 @@ const OX = [
 const $ = id => document.getElementById(id);
 /* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
 const UPDATES = [
+  { k:'triple', d:'2026-12-31', tag:'새 게임', note:'겹겹이 쌓인 타일에서 같은 그림 셋을 모아요! 시간제한이 없고, 날마다 새로운 오늘의 판이 나와요.' },
   { k:'puppy', d:'2026-12-31', tag:'새 게임', note:'선을 딱 한 번 그어 벌 떼에게서 강아지를 지켜요! 용암, 가시, 돌까지 30판이에요.' },
   { k:'helix', d:'2026-12-31', tag:'새 게임', note:'탑을 돌려 통통 튀는 친구를 구멍으로 쏙! 세 층을 한 번에 떨어지면 불꽃 돌파예요.' },
   { k:'blocks', d:'2026-12-31', tag:'새 게임', note:'조각을 끌어다 놓아 한 줄을 채우면 팡! 시간제한 없이 느긋하게 즐기는 블록 퍼즐이에요.' },
@@ -562,7 +564,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['puppy','helix','blocks','rush','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTS=new Set(['triple','puppy','helix','blocks','rush','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -694,7 +696,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
 (() => {
   const G = {
     sport:['pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer','airhockey','dodgeball'],
-    puzzle:['puppy','blocks','tiles','screw','bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
+    puzzle:['triple','puppy','blocks','tiles','screw','bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
     arcade:['helix','bell','blackhole','wash','claw','subway','atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
     ride:['rush','monkey','parking','coaster','ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
     grow:['kitchen','cook','farm','fishing','dino','weather'],
