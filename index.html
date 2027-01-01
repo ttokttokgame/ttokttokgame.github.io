@@ -320,6 +320,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <script>
 {
 const GAMES = [
+  { t:'방탈출 3D', d:'문이 잠겼다! 방을 빙 둘러보고 수상한 것을 꾹꾹 눌러 단서를 찾아요. 멈춘 시계, 잠든 로봇, 불을 끄면 나타나는 숫자까지. 장난감 방에서 마법사의 방까지 다섯 방을 탈출해 보세요. 🚪', tag:'혼자서·추리', url:'escape.html', art:'escape' },
   { t:'텃밭 지키기', d:'배고픈 벌레 떼가 줄줄이 내려와요! 해바라기로 햇살을 모으고, 콩콩 완두와 호박 방패, 고추 폭탄을 심어 집을 지켜요. 쏘는 건 저절로, 나는 어디에 심을지만! 20판과 끝없는 텃밭. 🌻', tag:'혼자서·디펜스', url:'garden.html', art:'garden' },
   { t:'젤리 연쇄 대결', d:'말랑말랑 젤리를 돌려 쌓다가 같은 색 넷이 붙으면 팡! 위에서 떨어진 젤리가 또 터지면 2연쇄, 3연쇄! 연쇄가 길수록 상대 칸에 돌젤리가 와르르 쏟아져요. 카톡 친구와 각자 폰으로 최대 4명, 혼자면 로봇과. 🍮', tag:'여럿이 함께·퍼즐 대결', url:'jelly.html', art:'jelly' },
   { t:'쉿! 비밀 숫자 추리', d:'상대가 숨긴 숫자는 과연 몇? 왼쪽부터 작은 수로 늘어선 물음표를 보고 추리해서 딱 맞혀요. 틀리면 내 숫자가 들켜요! 가족이 둘러앉아 각자 폰으로 2~4명, 혼자면 로봇과 두뇌 대결. 🕵️', tag:'여럿이 함께·추리', url:'secret.html', art:'secret' },
@@ -493,6 +494,7 @@ const OX = [
 const $ = id => document.getElementById(id);
 /* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
 const UPDATES = [
+  { k:'escape', d:'2027-01-01', tag:'새 게임', note:'방을 둘러보고 단서를 찾아 문을 열어요! 번호가 매번 바뀌는 방 다섯 개가 기다려요.' },
   { k:'garden', d:'2027-01-01', tag:'새 게임', note:'채소 친구를 심어 벌레 떼를 막아요! 20판을 지나 끝없는 텃밭까지 도전해 보세요.' },
   { k:'jelly', d:'2027-01-01', tag:'새 게임', note:'같은 색 젤리 넷을 붙이면 팡! 연쇄로 상대에게 돌젤리를 보내는 퍼즐 대결이에요.' },
   { k:'secret', d:'2027-01-01', tag:'새 게임', note:'상대의 비밀 숫자를 추리로 맞혀요! 가족끼리 각자 폰으로 하기 좋은 보드게임이에요.' },
@@ -578,7 +580,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['garden','jelly','secret','paint','wiggle','carball','summon','triple','puppy','helix','blocks','rush','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTS=new Set(['escape','garden','jelly','secret','paint','wiggle','carball','summon','triple','puppy','helix','blocks','rush','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -710,7 +712,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
 (() => {
   const G = {
     sport:['carball','pool','carom','golf','bowling','archery','penalty','pingpong','darts','curling','basketball','skijump','baseball','tennis','shorttrack','volleyball','swim','soccer','airhockey','dodgeball'],
-    puzzle:['jelly','secret','triple','puppy','blocks','tiles','screw','bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
+    puzzle:['escape','jelly','secret','triple','puppy','blocks','tiles','screw','bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
     arcade:['garden','paint','wiggle','summon','helix','bell','blackhole','wash','claw','subway','atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
     ride:['carball','rush','monkey','parking','coaster','ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
     grow:['garden','kitchen','cook','farm','fishing','dino','weather'],
