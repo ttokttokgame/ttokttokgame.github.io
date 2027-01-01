@@ -71,7 +71,7 @@ let VS=[];function draw(dt){const x=K.x,now=performance.now()/1000,m=E[me];const
  R.bubble(me,BXx+190,130);o.forEach(e=>{const B=VS[e.k];B&&R.bubble(e.k,B[0]+B[2]*3,B[1]+30)});
  rr(300,14,200,58,24,'#2c2462');txt(Math.floor(Math.max(0,t)/60)+':'+String(Math.floor(Math.max(0,t)%60)).padStart(2,'0'),400,45,36,'#fff');if(t>60)txt('🔥',330,43,24+Math.min(14,t/15));
  if(say0){say0.t+=dt;if(say0.t<1.5){x.globalAlpha=cl((1.5-say0.t)*3);txt(say0.s,BXx+190,420,50,'#ffe14d',14,'center','#4a2aa0');x.globalAlpha=1}else say0=null}
- if(t>.9&&t<7&&games<2){rr(40,640,360,96,24,'#2c2462e0');txt('누르면 돌아가요',220,668,29,'#ffe14d');txt('같은 색 넷을 붙여요!',220,708,29,'#fff')}
+ if(t>.9&&t<7&&games<2){rr(40,420,360,96,24,'#2c2462e0');txt('누르면 돌아가요',220,448,29,'#ffe14d');txt('같은 색 넷을 붙여요!',220,488,29,'#fff')}
  if(t<0){const c=Math.ceil(-t);if(c<=3){if(c!==lastC){lastC=c;S.cnt()}txt(c,400,460,240,'#fff',34,'center','#7a3fd0')}}else if(t<.8){if(lastC!==0){lastC=0;S.go()}x.globalAlpha=cl((.8-t)*3);txt('시작!',400,460,170,'#ffe14d',28,'center','#7a3fd0');x.globalAlpha=1}
  if(ended){const A=E.filter(e=>e.al);txt(A[0]===m?'승리! 🍮':'졌어요…',400,460,150,A[0]===m?'#ffe14d':'#fff',28,'center','#7a3fd0')}K.confetti(dt)}
 function tick(dt){if(K.V!=='play'||!R.M||!E.length)return;t=(R.now()-R.M.at)/1000-GO;if(t>0&&!ended){if(held&&held.i<2){rep-=dt;if(rep<=0){rep=.07;act(held.i)}}const m=E[me];if(!dg&&!held)m.soft=K.keys.ArrowDown||K.keys.s?1:0;const n=Math.max(1,Math.ceil(dt*40));for(let i=0;i<n;i++)E.forEach(e=>run(e,dt/n));const A=E.filter(e=>e.al&&(e.bot||R.here(e.k)));if(A.length<=1){over(A[0])}}
