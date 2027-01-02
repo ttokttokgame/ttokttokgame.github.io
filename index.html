@@ -320,6 +320,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <script>
 {
 const GAMES = [
+  { t:'찜질방 사장님 3D', d:'수건 내주고, 구운 달걀 나르고, 번 돈으로 황토방과 얼음방까지! 걷기만 하면 나르는 건 저절로 돼요. 양머리 손님으로 가득 찬 황금 찜질방을 만들어 보세요. ♨️', tag:'혼자서·키우기', url:'sauna.html', art:'sauna' },
   { t:'북적북적 물건 찾기', d:'북적이는 시장, 바닷가, 장난감 가게에서 손님이 잃어버린 물건을 가장 먼저 찾아요! 화면을 끌어 구석구석 둘러보세요. 카톡 친구와 각자 폰으로 최대 6명. 🔍', tag:'각자 폰·최대 6명', url:'findit.html', art:'findit' },
   { t:'쉿! 나만 몰라', d:'모두 같은 낱말을 보는데 딱 한 명만 몰라요! 힌트를 하나씩 골라 내고 누가 아는 척하는지 찾아내요. 가짜가 되면 끝까지 들키지 마세요. 각자 폰으로 최대 6명. 🤫', tag:'각자 폰·최대 6명', url:'fakeword.html', art:'fakeword' },
   { t:'도둑잡기 카드', d:'옆 친구 카드를 한 장씩 뽑아 짝을 버려요. 짝 없는 도둑 너구리를 끝까지 쥐면 지는 거예요! 한 장을 살짝 올려 친구를 속여 보세요. 각자 폰으로 최대 5명. 🦝', tag:'각자 폰·최대 5명', url:'thiefcard.html', art:'thiefcard' },
@@ -505,6 +506,7 @@ const OX = [
 const $ = id => document.getElementById(id);
 /* 새로 나왔거나 바뀐 게임: 맨 위가 가장 최근. 새 게임을 올리거나 고칠 때마다 맨 앞에 한 줄 추가 */
 const UPDATES = [
+  { k:'sauna', d:'2027-01-02', tag:'새 게임', note:'걷기만 하면 저절로 척척! 작은 소금방을 커다란 황금 찜질방으로 키워요.' },
   { k:'findit', d:'2027-01-02', tag:'새 게임', note:'시장통에서 잃어버린 물건을 먼저 찾아라! 친구와 각자 폰으로 눈썰미를 겨뤄요.' },
   { k:'fakeword', d:'2027-01-02', tag:'새 게임', note:'딱 한 명만 낱말을 몰라요. 힌트를 듣고 가짜를 찾아내는 눈치 게임이에요.' },
   { k:'thiefcard', d:'2027-01-02', tag:'새 게임', note:'도둑 너구리를 피해라! 카드 한 장을 살짝 올려 친구를 속이는 카드 게임이에요.' },
@@ -602,7 +604,7 @@ const store = {
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 
 /* 게임 카드 그림: 실제 게임 화면 */
-const SHOTS=new Set(['findit','fakeword','thiefcard','snowroll','paperplane','trains','busline','yarn','mydog','beads','hangul','escape','garden','jelly','secret','paint','wiggle','carball','summon','triple','puppy','helix','blocks','rush','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
+const SHOTS=new Set(['sauna','findit','fakeword','thiefcard','snowroll','paperplane','trains','busline','yarn','mydog','beads','hangul','escape','garden','jelly','secret','paint','wiggle','carball','summon','triple','puppy','helix','blocks','rush','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','blackhole','wash','screw','bottle','parcel','monkey','parking','waterdig','claw','coaster','acorn','subway','atc','er','firefighter','hero','digger','fighter','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','knifehit','dungeon','artillery','monbattle','tankwar','nonogram','numbaseball','reversi','stairs','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','shisen','yut','acidrain','omok','eyediff','eyematch','bowsword','ninja','pirate','cook','marble','drive','abc','word','star','robot','sling','element','arrow','farm','terr','cell','runner','rhythm','rhythm3d','tower','immune','stack','bubble','wordsnake','flag','otter','sky','mole','bee','pool','carom','golf','bowling','fishing','lander','volcano','dino','archery','penalty','mines','pingpong','darts','curling','basketball','skijump','army','baseball','domino','tennis','shorttrack','volleyball','swim','planetpang','kart','jetpack','crossing','dash','frog','soccer','weather','quake','airhockey','dodgeball','basewar','slice','double','pinball','brick3d','jenga']);
 const SHOTFILE={abc:'word'};
 function thumb(k){if(!SHOTS.has(k))return art(k);return `<div class="shot"><img src="thumbs/${SHOTFILE[k]||k}.webp" alt="" loading="lazy" decoding="async" width="960" height="600"></div>`}
 function art(k) {
@@ -737,7 +739,7 @@ $('grid').innerHTML = GAMES.map(g => g.soon
     puzzle:['busline','yarn','beads','hangul','escape','jelly','secret','triple','puppy','blocks','tiles','screw','bottle','parcel','waterdig','acorn','optshop','pipes','simon','sokoban','onecard','battleship','checkers','baduk','worldtour','nonogram','numbaseball','reversi','chess','janggi','slide15','hanoi','sudoku','solitaire','fruitmerge','marble','element','arrow','stack','mines','domino','bubble','sling','planetpang','quake','double','jenga','eyematch','eyediff','omok','yut','shisen'],
     arcade:['snowroll','paperplane','trains','beads','garden','paint','wiggle','summon','helix','bell','blackhole','wash','claw','subway','atc','er','firefighter','hero','digger','fighter','knifehit','dungeon','artillery','monbattle','tankwar','stairs','acidrain','word','starswarm-history','sky','otter','bee','mole','wordsnake','army','immune','tower','human-vs-robot','rhythm','rhythm3d','basewar','slice','pinball','brick3d','bowsword','pirate'],
     ride:['trains','busline','carball','rush','monkey','parking','coaster','ninja','physics-drive','runner','volcano','flag','lander','kart','jetpack','crossing','dash','frog'],
-    grow:['paperplane','mydog','garden','kitchen','cook','farm','fishing','dino','weather'],
+    grow:['sauna','paperplane','mydog','garden','kitchen','cook','farm','fishing','dino','weather'],
     multi:['findit','fakeword','thiefcard','snowroll','jelly','secret','paint','wiggle','carball','summon','bell','tiles','kitchen','bridge','island','wobble','squad','spy','draw','splash','crystal','hide','party','territory','cell','airhockey'],
   };
   const LIST = [
